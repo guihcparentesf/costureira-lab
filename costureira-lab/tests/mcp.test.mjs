@@ -1,0 +1,121 @@
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { mkdtemp, readFile, rm, stat } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import test from 'node:test';
+import { fileURLToPath } from 'node:url';
+
+const pastaProjeto = fileURLToPath(new URL('..', import.meta.url));
+const servidorPath = path.join(pastaProjeto, 'src', 'mcp.mjs');
+const exemploShort = JSON.parse(await readFile(new URL('../exemplos/short.json', import.meta.url), 'utf8'));
+
+function abrirClienteStdio(t, raizTemp) {
+  const child = spawn(process.execPath, [servidorPath, raizTemp], {
+    cwd: pastaProjeto,
+    stdio: ['pipe', 'pipe', 'pipe'],
+  });
+  t.after(() => {
+    if (!child.killed) {
+      try { child.kill(); } catch {}
+    }
+  });
+
+  let buffer = '';
+  const pendentes = new Map();
+  let stderr = '';
+
+  child.stderr.on('data', chunk => {
+    stderr += chunk.toString('utf8');
+  });
+
+  child.on('exit', code => {
+    if (pendentes.size > 0) {
+      for (const [id, { reject, timer }] of pendentes.entries()) {
+        pendentes.delete(id);
+        clearTimeout(timer);
+        reject(new Error(`Servidor MCP encerrou prematuramente (code=${code}). stderr=${stderr}`));
+      }
+    }
+  });
+
+  child.stdout.on('data', chunk => {
+    buffer += chunk.toString('utf8');
+    let idx;
+    while ((idx = buffer.indexOf('\n')) >= 0) {
+      const linha = buffer.slice(0, idx).trim();
+      buffer = buffer.slice(idx + 1);
+      if (!linha) continue;
+      let msg;
+      try {
+        msg = JSON.parse(linha);
+      } catch {
+        continue;
+      }
+      if (msg.id !== undefined && pendentes.has(msg.id)) {
+        const { resolve, reject, timer } = pendentes.get(msg.id);
+        pendentes.delete(msg.id);
+        clearTimeout(timer);
+        if (msg.error) reject(new Error(msg.error.message || JSON.stringify(msg.error)));
+        else resolve(msg.result);
+      }
+    }
+  });
+
+  function call(method, params = {}, id = Math.floor(Math.random() * 1e6)) {
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => {
+        pendentes.delete(id);
+        reject(new Error(`Timeout aguardando ${method}. stderr=${stderr}`));
+      }, 10000);
+      pendentes.set(id, { resolve, reject, timer });
+      child.stdin.write(JSON.stringify({ jsonrpc: '2.0', id, method, params }) + '\n');
+    });
+  }
+
+  function notify(method, params = {}) {
+    child.stdin.write(JSON.stringify({ jsonrpc: '2.0', method, params }) + '\n');
+  }
+
+  return { child, call, notify };
+}
+
+test('Contrato real stdio do servidor MCP costureira-local (initialize, tools/list, estado_local, gerar_short)', async t => {
+  const raizTemp = await mkdtemp(path.join(tmpdir(), 'costureira-mcp-'));
+  t.after(() => rm(raizTemp, { recursive: true, force: true }));
+  const mcp = abrirClienteStdio(t, raizTemp);
+
+  const init = await mcp.call('initialize', {
+    protocolVersion: '2024-11-05',
+    capabilities: {},
+    clientInfo: { name: 'costureira-test', version: '1.0.0' },
+  }, 1);
+  assert.equal(init.serverInfo.name, 'costureira-local');
+  assert.equal(init.serverInfo.version, '1.0.0');
+
+  mcp.notify('notifications/initialized', {});
+
+  const lista = await mcp.call('tools/list', {}, 2);
+  const nomes = lista.tools.map(tool => tool.name);
+  for (const esperada of ['estado_local', 'gerar_short', 'revisar_short', 'exportar_clo_short', 'gerar_blusinha']) {
+    assert.ok(nomes.includes(esperada), `Ferramenta MCP ausente: ${esperada}`);
+  }
+
+  const estado = await mcp.call('tools/call', { name: 'estado_local', arguments: {} }, 3);
+  const dadosEstado = JSON.parse(estado.content.find(c => c.type === 'text').text);
+  assert.equal(dadosEstado.versao, '1.0.0');
+  assert.equal(path.resolve(dadosEstado.projeto), path.resolve(raizTemp));
+
+  const resShort = await mcp.call('tools/call', {
+    name: 'gerar_short',
+    arguments: { id: 'mcp-v1', medidas: { ...exemploShort, demo: true } },
+  }, 4);
+  assert.notEqual(resShort.isError, true, resShort.content?.[0]?.text);
+  const dadosShort = JSON.parse(resShort.content.find(c => c.type === 'text').text);
+  assert.equal(dadosShort.nivel, 'iniciante');
+  assert.equal((await stat(dadosShort.siteHtml)).isFile(), true);
+  assert.equal((await stat(dadosShort.planoDeCorteSvg)).isFile(), true);
+  assert.equal((await stat(dadosShort.clo.dxfSimulacao)).isFile(), true);
+
+  mcp.child.stdin.end();
+});

@@ -1,0 +1,511 @@
+{
+  "versaoMotor": "0.1.0",
+  "id": "B",
+  "anterior": "A",
+  "pedido": "Mais 8 cm na abertura de cada manga.",
+  "demo": true,
+  "dados": {
+    "modelo": "vestido-midi-dobra-ombro",
+    "tipo": "demonstracao",
+    "perfil": {
+      "bustoCm": 96,
+      "cinturaCm": 84,
+      "quadrilCm": 106,
+      "pescocoCm": 37,
+      "cabecaCm": 56,
+      "larguraNominalCm": 148,
+      "larguraUtilCm": 143,
+      "referencias": {
+        "faixaCm": 37,
+        "barraCm": 111,
+        "mangaCm": 43,
+        "origemManga": "Do ponto fictício do ombro anatômico, a 23 cm do centro, até a barra, pela dobra superior."
+      }
+    },
+    "corte": {
+      "construcao": "inteirico-simetrico",
+      "fendaPosicao": "centro-frente",
+      "origem": "exemplo-ficticio",
+      "fonte": "Geometria fictícia criada em código para exercitar o fluxo A/B.",
+      "decoteFrenteCm": [
+        [
+          0,
+          5.8
+        ],
+        [
+          2.5,
+          5.6
+        ],
+        [
+          5,
+          4.9
+        ],
+        [
+          7,
+          3.7
+        ],
+        [
+          8.4,
+          2.1
+        ],
+        [
+          9,
+          0
+        ]
+      ],
+      "decoteCostasCm": [
+        [
+          0,
+          2.9
+        ],
+        [
+          3,
+          2.8
+        ],
+        [
+          5.5,
+          2.4
+        ],
+        [
+          7.6,
+          1.5
+        ],
+        [
+          9,
+          0
+        ]
+      ],
+      "mangaTopoCm": [
+        66,
+        0
+      ],
+      "mangaFimCm": [
+        66,
+        19
+      ],
+      "sobBracoCm": [
+        [
+          66,
+          19
+        ],
+        [
+          44,
+          17
+        ],
+        [
+          29,
+          19
+        ]
+      ],
+      "lateralCm": [
+        [
+          29,
+          19
+        ],
+        [
+          28,
+          36
+        ],
+        [
+          29,
+          46
+        ]
+      ],
+      "fendaCm": 11.5
+    },
+    "estilo": {
+      "golaAcabadaCm": 4.8,
+      "aberturaExtraMangaCm": 8,
+      "acrescimoFendaCm": 0
+    }
+  },
+  "exportadoEm": "2026-11-18T00:30:09.662Z",
+  "provaFisica": "pendente",
+  "provaAnterior": null,
+  "medidas": {
+    "aberturaMangaMm": 460,
+    "sobBracoMm": 374.362,
+    "lateralMm": 270.793,
+    "larguraAbertaCorteMm": 1360,
+    "compProvaMm": 460,
+    "folgaNaFaixaMm": 284,
+    "decoteCosturaMm": 428.319,
+    "golaAcabadaMm": 48,
+    "fendaMm": 115
+  },
+  "bordas": [
+    {
+      "id": "gola / frente E",
+      "mmA": 115.459,
+      "mmB": 115.459,
+      "sobraIntencionalMm": 0
+    },
+    {
+      "id": "gola / costas E",
+      "mmA": 98.7,
+      "mmB": 98.7,
+      "sobraIntencionalMm": 0
+    },
+    {
+      "id": "gola / costas D",
+      "mmA": 98.7,
+      "mmB": 98.7,
+      "sobraIntencionalMm": 0
+    },
+    {
+      "id": "gola / frente D",
+      "mmA": 115.459,
+      "mmB": 115.459,
+      "sobraIntencionalMm": 0
+    },
+    {
+      "id": "sob braço (cada manga)",
+      "mmA": 374.362,
+      "mmB": 374.362,
+      "sobraIntencionalMm": 0
+    },
+    {
+      "id": "laterais (cada lado)",
+      "mmA": 270.793,
+      "mmB": 270.793,
+      "sobraIntencionalMm": 0
+    },
+    {
+      "id": "revel / fenda (cada lado)",
+      "mmA": 115.181,
+      "mmB": 115.181,
+      "sobraIntencionalMm": 0
+    }
+  ],
+  "geometriaSha256": "2a31fb919d2b93277eb4d5056e61ddc33cfa87292f44c95fd09f242e6795c664",
+  "paginas": [
+    {
+      "id": "C",
+      "linhasMapa": [
+        [
+          "C1.1",
+          "C1.2",
+          null,
+          null
+        ],
+        [
+          "C2.1",
+          "C2.2",
+          "C2.3",
+          "C2.4"
+        ],
+        [
+          "C3.1",
+          "C3.2",
+          "C3.3",
+          "C3.4"
+        ],
+        [
+          "C4.1",
+          "C4.2",
+          "C4.3",
+          "C4.4"
+        ],
+        [
+          "C5.1",
+          "C5.2",
+          null,
+          null
+        ]
+      ],
+      "paginas": [
+        {
+          "id": "C1.1",
+          "l": 0,
+          "c": 0,
+          "janela": {
+            "x": 0,
+            "y": 0,
+            "w": 186,
+            "h": 222
+          },
+          "dir": "C1.2",
+          "baixo": "C2.1"
+        },
+        {
+          "id": "C1.2",
+          "l": 0,
+          "c": 1,
+          "janela": {
+            "x": 176,
+            "y": 0,
+            "w": 186,
+            "h": 222
+          },
+          "esq": "C1.1",
+          "dir": null,
+          "baixo": "C2.2"
+        },
+        {
+          "id": "C2.1",
+          "l": 1,
+          "c": 0,
+          "janela": {
+            "x": 0,
+            "y": 212,
+            "w": 186,
+            "h": 222
+          },
+          "dir": "C2.2",
+          "cima": "C1.1",
+          "baixo": "C3.1"
+        },
+        {
+          "id": "C2.2",
+          "l": 1,
+          "c": 1,
+          "janela": {
+            "x": 176,
+            "y": 212,
+            "w": 186,
+            "h": 222
+          },
+          "esq": "C2.1",
+          "dir": "C2.3",
+          "cima": "C1.2",
+          "baixo": "C3.2"
+        },
+        {
+          "id": "C2.3",
+          "l": 1,
+          "c": 2,
+          "janela": {
+            "x": 352,
+            "y": 212,
+            "w": 186,
+            "h": 222
+          },
+          "esq": "C2.2",
+          "dir": "C2.4",
+          "cima": null,
+          "baixo": "C3.3"
+        },
+        {
+          "id": "C2.4",
+          "l": 1,
+          "c": 3,
+          "janela": {
+            "x": 528,
+            "y": 212,
+            "w": 186,
+            "h": 222
+          },
+          "esq": "C2.3",
+          "cima": null,
+          "baixo": "C3.4"
+        },
+        {
+          "id": "C3.1",
+          "l": 2,
+          "c": 0,
+          "janela": {
+            "x": 0,
+            "y": 424,
+            "w": 186,
+            "h": 222
+          },
+          "dir": "C3.2",
+          "cima": "C2.1",
+          "baixo": "C4.1"
+        },
+        {
+          "id": "C3.2",
+          "l": 2,
+          "c": 1,
+          "janela": {
+            "x": 176,
+            "y": 424,
+            "w": 186,
+            "h": 222
+          },
+          "esq": "C3.1",
+          "dir": "C3.3",
+          "cima": "C2.2",
+          "baixo": "C4.2"
+        },
+        {
+          "id": "C3.3",
+          "l": 2,
+          "c": 2,
+          "janela": {
+            "x": 352,
+            "y": 424,
+            "w": 186,
+            "h": 222
+          },
+          "esq": "C3.2",
+          "dir": "C3.4",
+          "cima": "C2.3",
+          "baixo": "C4.3"
+        },
+        {
+          "id": "C3.4",
+          "l": 2,
+          "c": 3,
+          "janela": {
+            "x": 528,
+            "y": 424,
+            "w": 186,
+            "h": 222
+          },
+          "esq": "C3.3",
+          "cima": "C2.4",
+          "baixo": "C4.4"
+        },
+        {
+          "id": "C4.1",
+          "l": 3,
+          "c": 0,
+          "janela": {
+            "x": 0,
+            "y": 636,
+            "w": 186,
+            "h": 222
+          },
+          "dir": "C4.2",
+          "cima": "C3.1",
+          "baixo": "C5.1"
+        },
+        {
+          "id": "C4.2",
+          "l": 3,
+          "c": 1,
+          "janela": {
+            "x": 176,
+            "y": 636,
+            "w": 186,
+            "h": 222
+          },
+          "esq": "C4.1",
+          "dir": "C4.3",
+          "cima": "C3.2",
+          "baixo": "C5.2"
+        },
+        {
+          "id": "C4.3",
+          "l": 3,
+          "c": 2,
+          "janela": {
+            "x": 352,
+            "y": 636,
+            "w": 186,
+            "h": 222
+          },
+          "esq": "C4.2",
+          "dir": "C4.4",
+          "cima": "C3.3",
+          "baixo": null
+        },
+        {
+          "id": "C4.4",
+          "l": 3,
+          "c": 3,
+          "janela": {
+            "x": 528,
+            "y": 636,
+            "w": 186,
+            "h": 222
+          },
+          "esq": "C4.3",
+          "cima": "C3.4",
+          "baixo": null
+        },
+        {
+          "id": "C5.1",
+          "l": 4,
+          "c": 0,
+          "janela": {
+            "x": 0,
+            "y": 848,
+            "w": 186,
+            "h": 222
+          },
+          "dir": "C5.2",
+          "cima": "C4.1"
+        },
+        {
+          "id": "C5.2",
+          "l": 4,
+          "c": 1,
+          "janela": {
+            "x": 176,
+            "y": 848,
+            "w": 186,
+            "h": 222
+          },
+          "esq": "C5.1",
+          "dir": null,
+          "cima": "C4.2"
+        }
+      ]
+    },
+    {
+      "id": "D",
+      "linhasMapa": [
+        [
+          "D1.1",
+          "D1.2",
+          "D1.3",
+          "D1.4"
+        ]
+      ],
+      "paginas": [
+        {
+          "id": "D1.1",
+          "l": 0,
+          "c": 0,
+          "janela": {
+            "x": 0,
+            "y": 0,
+            "w": 186,
+            "h": 222
+          },
+          "dir": "D1.2"
+        },
+        {
+          "id": "D1.2",
+          "l": 0,
+          "c": 1,
+          "janela": {
+            "x": 176,
+            "y": 0,
+            "w": 186,
+            "h": 222
+          },
+          "esq": "D1.1",
+          "dir": "D1.3"
+        },
+        {
+          "id": "D1.3",
+          "l": 0,
+          "c": 2,
+          "janela": {
+            "x": 352,
+            "y": 0,
+            "w": 186,
+            "h": 222
+          },
+          "esq": "D1.2",
+          "dir": "D1.4"
+        },
+        {
+          "id": "D1.4",
+          "l": 0,
+          "c": 3,
+          "janela": {
+            "x": 528,
+            "y": 0,
+            "w": 186,
+            "h": 222
+          },
+          "esq": "D1.3"
+        }
+      ]
+    }
+  ]
+}

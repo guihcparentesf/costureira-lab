@@ -1,0 +1,10 @@
+packages: []
+allowBuilds:
+  esbuild: true
+packageExtensions:
+  "@freesewing/core-plugins@4.10.2":
+    dependencies:
+      "@freesewing/plugin-transform": "4.10.2"
+  "@freesewing/plugin-annotations@4.10.2":
+    dependencies:
+      "@freesewing/config": "4.10.2"

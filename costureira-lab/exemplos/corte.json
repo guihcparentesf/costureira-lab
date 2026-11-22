@@ -1,0 +1,13 @@
+{
+  "construcao": "inteirico-simetrico",
+  "fendaPosicao": "centro-frente",
+  "origem": "exemplo-ficticio",
+  "fonte": "Geometria fictícia criada em código para exercitar o fluxo A/B.",
+  "decoteFrenteCm": [[0, 5.8], [2.5, 5.6], [5, 4.9], [7, 3.7], [8.4, 2.1], [9, 0]],
+  "decoteCostasCm": [[0, 2.9], [3, 2.8], [5.5, 2.4], [7.6, 1.5], [9, 0]],
+  "mangaTopoCm": [66, 0],
+  "mangaFimCm": [66, 19],
+  "sobBracoCm": [[66, 19], [44, 17], [29, 19]],
+  "lateralCm": [[29, 19], [28, 36], [29, 46]],
+  "fendaCm": 11.5
+}

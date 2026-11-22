@@ -1,0 +1,17 @@
+---
+name: modelar-blusinha
+description: Use para preparar, conferir ou ajustar o molde A4 da blusinha de tecido plano do Costureira Lab, com decote redondo, botões, barra curva e manga franzida com elástico.
+---
+
+# Blusinha de tecido plano (por níveis)
+
+1. Pergunte qual o nível desejado pelo usuário (`iniciante` — Nível 1 padrão quando não informado, `intermediario` ou `avancado`) e qual tecido será usado antes de gerar o molde:
+   - `iniciante` (padrão): todas as costuras simples em `1,0 cm` (túnel da manga `2,2 cm`).
+   - `intermediario`: Costura Francesa (`1,5 cm`) nos ombros, laterais e embaixo da manga; `1,0 cm` em decote, cavas e barra.
+   - `avancado`: `1,5 cm` também nas cavas e cabeça da manga para acabamento limpo e durável.
+2. Identifique na referência o decote, o fechamento, a barra e a manga. Este molde é para tecido plano com caimento leve, decote redondo, botões à frente, barra curva e manga montada com elástico. Se a referência pedir outra construção, explique quais recursos este modelo oferece antes de gerar o molde.
+3. Reaproveite as medidas confirmadas na conversa. Reúna busto, cintura, quadril, comprimento do ombro, volta do braço, volta no ponto do elástico, distância do ponto alto do ombro à cintura e à barra, e comprimento da manga desde a base lateral do pescoço, passando pelo ombro. As medidas são do corpo em centímetros, sem margens. Se houver, use também a volta na altura da barra e a profundidade vertical da cava medida do ponto alto do ombro à linha da axila. Para comparar com uma camisa pronta, use os mesmos pontos de medição, com a peça estendida e abotoada.
+4. Apresente as primeiras escolhas de comprimento, quando precisarem ser assumidas. As folgas iniciais são 14 cm no busto, 21 cm na cintura, 8 cm na barra e 11,6 cm no braço. Ajuste conforme o caimento pedido. Se a medida na altura da barra faltar, o molde usa a volta do quadril. A cava pode ser estimada pela volta do braço. Comunique essas estimativas como referências para a prova.
+5. Chame `gerar_blusinha` com `nivel`, `tecido`, as medidas coletadas e um identificador novo. O comando entrega automaticamente `molde-a4.pdf`, `site/index.html` (site interativo com perfil têxtil e aba CLO 3D) e `clo/` (`avatar-corpo-mm.obj`, `molde-blusinha-clo-simulacao.dxf`, `molde-blusinha-aama.dxf`, `mapa-costuras-clo.svg`, `costuras-clo.json` e `TUTORIAL-CLO6.md`). Se o MCP local estiver indisponível, use o comando `blusinha` no README com um JSON local de medidas. Guarde dados pessoais em `privado/` e mantenha o molde local. Quando houver uma correção, parta das entradas do `registro.json` da versão anterior e gere uma nova versão.
+6. Entregue o PDF em tamanho real e indique a página 3, com a miniatura de frente e de costas. Explique para iniciantes que o revel é o acabamento interno do decote e das bordas dos botões. A primeira página tem a calibração de 5 × 5 cm a 100%, o guia ilustrado vai até a página 16 e o molde começa na página 17. Confira no tecido cava, busto, fechamento, altura da barra e posição do elástico antes de cortar o tecido definitivo.
+7. Entregue `site/index.html` para o guia interativo na bancada e `clo/` para pré-visualização no CLO Standalone 6.0 (recomendando importar `molde-blusinha-clo-simulacao.dxf`, pois contém as linhas de costura líquidas já com `COSTAS_INTEIRA` desdobrada). Opcionalmente, `gerar_aulas_blusinha` gera o simulador 3D no Blender. Nunca trate a simulação virtual como prova física de caimento.

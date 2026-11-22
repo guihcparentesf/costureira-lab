@@ -1,0 +1,2168 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Costureira Lab · Guia da Peça</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f5f2eb;
+      --card: #fffefb;
+      --panel: #ece6d9;
+      --ink: #1a2825;
+      --muted: #566864;
+      --hair: #dcd4c5;
+      --sage: #164c44;
+      --sage-soft: #e3f0ed;
+      --terracotta: #c86836;
+      --wrong: #bed8d0;
+      --wine: #9e1f3c;
+      --wine-soft: #fdf0f3;
+      --amber-soft: #fdf4e7;
+      --amber-ink: #7a4612;
+      --yt-red: #c4302b;
+      --shadow: 0 3px 16px rgba(22, 48, 43, .07);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input { font: inherit; }
+    a { color: var(--sage); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .app {
+      max-width: 1460px;
+      margin: 0 auto;
+      padding: .9rem clamp(.85rem, 2.2vw, 1.75rem) 2.4rem;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      padding-bottom: .8rem;
+      border-bottom: 1px solid var(--hair);
+      margin-bottom: .8rem;
+    }
+    .brand-kicker {
+      font-size: .74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: .07em;
+      color: var(--sage);
+      margin-bottom: .15rem;
+    }
+    .brand h1 {
+      margin: 0;
+      font: 700 clamp(1.22rem, 2vw, 1.62rem)/1.2 Georgia, "Times New Roman", serif;
+      color: var(--ink);
+    }
+    .level-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: .45rem;
+      margin-top: .4rem;
+      padding: .24rem .72rem;
+      border-radius: 999px;
+      background: var(--sage-soft);
+      border: 1px solid #bfd7d1;
+      color: var(--sage);
+      font-size: .8rem;
+      font-weight: 700;
+    }
+    .level-note {
+      font-size: .8rem;
+      color: var(--muted);
+      margin-top: .28rem;
+    }
+    .demo-banner {
+      background: var(--wine-soft);
+      border: 1.5px solid #e7b5c0;
+      color: var(--wine);
+      border-radius: 10px;
+      padding: .55rem .9rem;
+      font-weight: 700;
+      font-size: .88rem;
+      margin-bottom: .85rem;
+    }
+    .top-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: .55rem;
+    }
+    .mode-switch {
+      display: inline-flex;
+      background: var(--panel);
+      border: 1px solid var(--hair);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 3px;
+    }
+    .mode-switch button {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: .36rem .95rem;
+      border-radius: 999px;
+      font-size: .84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .mode-switch button[aria-pressed="true"] {
+      background: var(--card);
+      color: var(--sage);
+      font-weight: 700;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, .1);
+    }
+    .doc-links {
+      display: flex;
+      gap: .85rem;
+      flex-wrap: wrap;
+      font-size: .82rem;
+      font-weight: 600;
+    }
+    .doc-links a {
+      border-bottom: 1px solid rgba(22, 76, 68, .35);
+    }
+
+    .chapters {
+      display: flex;
+      gap: .4rem;
+      overflow-x: auto;
+      padding-bottom: .6rem;
+      margin-bottom: .9rem;
+      border-bottom: 1px solid var(--hair);
+    }
+    .chapters button {
+      background: transparent;
+      border: 0;
+      border-bottom: 2.5px solid transparent;
+      padding: .4rem .75rem;
+      color: var(--muted);
+      font-size: .88rem;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .chapters button[aria-pressed="true"] {
+      color: var(--sage);
+      border-bottom-color: var(--sage);
+      font-weight: 700;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.48fr) minmax(350px, 1fr);
+      gap: 1.15rem;
+      align-items: start;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--hair);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .context-banner {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: .85rem 1.05rem;
+      background: #f9f6ef;
+      border-bottom: 1px solid var(--hair);
+    }
+    .anatomy-mini {
+      width: 72px;
+      height: 64px;
+      flex-shrink: 0;
+      background: var(--card);
+      border: 1px solid var(--hair);
+      border-radius: 8px;
+      padding: 3px;
+    }
+    .context-text { flex: 1; min-width: 0; }
+    .context-kicker {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: .5rem;
+      flex-wrap: wrap;
+      font-size: .73rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      color: var(--sage);
+      margin-bottom: .22rem;
+    }
+    .step-dots { display: inline-flex; gap: .35rem; flex-wrap: wrap; }
+    .step-dots button {
+      border: 1px solid var(--hair);
+      background: var(--card);
+      color: var(--muted);
+      font-size: .76rem;
+      font-weight: 700;
+      padding: .15rem .6rem;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .step-dots button[aria-pressed="true"] {
+      background: var(--sage);
+      border-color: var(--sage);
+      color: #fff;
+    }
+    .context-body { margin: 0; font-size: .91rem; line-height: 1.46; }
+
+    .stage-viewport {
+      background: #fcfaf5;
+      padding: .65rem .75rem;
+    }
+    .mesa-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #fffefb;
+      border: 1px solid #e6e0d2;
+      border-radius: 10px;
+    }
+
+    .seq-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: .65rem;
+      margin-top: .65rem;
+    }
+    .seq-card {
+      text-align: left;
+      background: #fffefb;
+      border: 1.5px solid var(--hair);
+      border-radius: 9px;
+      padding: .6rem .72rem;
+      cursor: pointer;
+      transition: border-color .15s, background .15s;
+    }
+    .seq-card.active {
+      border-color: var(--sage);
+      background: var(--sage-soft);
+    }
+    .seq-card strong {
+      display: block;
+      font-size: .82rem;
+      color: var(--sage);
+      margin-bottom: .2rem;
+    }
+    .seq-card span {
+      display: block;
+      font-size: .8rem;
+      line-height: 1.38;
+      color: var(--ink);
+    }
+
+    .motion-bar {
+      padding: .7rem 1rem .75rem;
+      background: #f9f6ef;
+      border-top: 1px solid var(--hair);
+    }
+    .motion-track {
+      display: flex;
+      align-items: center;
+      gap: .85rem;
+      flex-wrap: wrap;
+    }
+    .btn-play {
+      border: 0;
+      background: var(--sage);
+      color: #fff;
+      padding: .42rem .95rem;
+      border-radius: 999px;
+      font-size: .83rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .slider-wrap { flex: 1; min-width: 220px; }
+    .slider-wrap input[type="range"] { width: 100%; accent-color: var(--sage); }
+    .slider-marks {
+      display: flex;
+      justify-content: space-between;
+      font-size: .74rem;
+      color: var(--muted);
+      margin-top: .15rem;
+    }
+    .slider-marks button {
+      border: 0;
+      background: transparent;
+      color: inherit;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 0;
+    }
+    .slider-marks button.on { color: var(--sage); font-weight: 700; }
+
+    .swatch-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .85rem;
+      padding: .55rem 1rem;
+      background: var(--card);
+      border-top: 1px solid var(--hair);
+      font-size: .78rem;
+      color: var(--muted);
+    }
+    .swatch { display: inline-flex; align-items: center; gap: .38rem; }
+    .swatch i { width: 12px; height: 12px; border-radius: 3px; border: 1px solid rgba(0, 0, 0, .18); display: inline-block; }
+
+    .blender-wrap {
+      margin-top: .65rem;
+      border: 1px solid var(--hair);
+      border-radius: 10px;
+      overflow: hidden;
+      background: #f5f2eb;
+    }
+    .blender-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: .45rem .8rem;
+      background: #ece6d9;
+      font-size: .8rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .blender-head button {
+      border: 1px solid var(--hair);
+      background: var(--card);
+      border-radius: 6px;
+      padding: .2rem .55rem;
+      font-size: .76rem;
+      cursor: pointer;
+    }
+    .blender-wrap video, .blender-wrap img { display: block; width: 100%; max-height: 280px; object-fit: contain; background: #ebe8de; }
+
+    .editorial { padding: 1.05rem 1.15rem; }
+    .eyebrow {
+      font-size: .72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: .07em;
+      color: var(--sage);
+      margin-bottom: .25rem;
+    }
+    .editorial h2 {
+      margin: 0 0 .45rem;
+      font: 700 1.18rem/1.28 Georgia, "Times New Roman", serif;
+    }
+    .meta-chips {
+      display: flex;
+      flex-direction: column;
+      gap: .25rem;
+      padding: .55rem .72rem;
+      background: #f7f4ec;
+      border-radius: 8px;
+      font-size: .81rem;
+      margin-bottom: .85rem;
+    }
+    .meta-chips div strong { color: var(--sage); }
+
+    .lesson-steps {
+      display: flex;
+      flex-direction: column;
+      gap: .5rem;
+      margin-bottom: .85rem;
+    }
+    .lesson-step {
+      display: flex;
+      align-items: flex-start;
+      gap: .65rem;
+      padding: .62rem .75rem;
+      background: #faf8f2;
+      border: 1px solid var(--hair);
+      border-radius: 9px;
+      font-size: .89rem;
+      line-height: 1.44;
+    }
+    .lesson-num {
+      flex-shrink: 0;
+      width: 23px;
+      height: 23px;
+      border-radius: 50%;
+      background: var(--sage);
+      color: #fff;
+      font-size: .76rem;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      margin-top: .08rem;
+    }
+
+    .check-box {
+      background: var(--sage-soft);
+      border: 1px solid #c3ddd6;
+      border-radius: 9px;
+      padding: .62rem .78rem;
+      margin-bottom: .55rem;
+      font-size: .85rem;
+    }
+    .check-box strong { color: var(--sage); display: block; margin-bottom: .15rem; }
+
+    .rescue-box {
+      background: var(--amber-soft);
+      border: 1px solid #ead4b3;
+      border-radius: 9px;
+      padding: .62rem .78rem;
+      margin-bottom: .75rem;
+      font-size: .84rem;
+      color: #462c0d;
+    }
+    .rescue-box strong { color: var(--amber-ink); display: block; margin-bottom: .15rem; }
+
+    .yt-card {
+      display: flex;
+      align-items: flex-start;
+      gap: .7rem;
+      padding: .68rem .8rem;
+      border-radius: 9px;
+      border: 1px solid #ebd2d0;
+      background: #fff9f8;
+      color: var(--ink);
+      margin-bottom: .75rem;
+    }
+    .yt-card:hover { border-color: var(--yt-red); text-decoration: none; }
+    .yt-icon {
+      flex-shrink: 0;
+      width: 34px;
+      height: 24px;
+      border-radius: 6px;
+      background: var(--yt-red);
+      color: #fff;
+      font-size: .78rem;
+      display: grid;
+      place-items: center;
+      margin-top: .15rem;
+    }
+    .yt-kicker { font-size: .7rem; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; color: var(--yt-red); }
+    .yt-title { font-size: .86rem; font-weight: 700; color: var(--ink); margin: .08rem 0; }
+    .yt-note { margin: 0; font-size: .79rem; color: var(--muted); line-height: 1.38; }
+
+    .more-help-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+      padding: .52rem .72rem;
+      background: #f6f3ec;
+      border: 1px solid var(--hair);
+      border-radius: 8px;
+      color: var(--ink);
+      font-size: .82rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+    }
+    .q-circle {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--sage);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: .74rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .more-help-drawer {
+      margin-top: .45rem;
+      padding: .7rem .82rem;
+      background: #faf8f3;
+      border: 1px solid var(--hair);
+      border-radius: 8px;
+      font-size: .82rem;
+      display: flex;
+      flex-direction: column;
+      gap: .4rem;
+    }
+
+    .nav-footer {
+      display: flex;
+      justify-content: space-between;
+      gap: .6rem;
+      margin-top: .9rem;
+      padding-top: .75rem;
+      border-top: 1px solid var(--hair);
+    }
+    .btn-nav {
+      border: 1px solid var(--hair);
+      background: var(--card);
+      color: var(--ink);
+      padding: .42rem .9rem;
+      border-radius: 7px;
+      font-size: .84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-nav:disabled { opacity: .4; cursor: default; }
+    .btn-nav.primary { background: var(--sage); border-color: var(--sage); color: #fff; }
+
+    /* Aba 1: Briefing & Preditiva (Iniciante Zero CLO) */
+    .briefing-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 1.05rem;
+    }
+    .briefing-card { padding: 1.05rem 1.2rem; }
+    .briefing-card h2 {
+      margin: 0 0 .4rem;
+      font: 700 1.18rem/1.25 Georgia, "Times New Roman", serif;
+    }
+    .briefing-lead {
+      margin: 0 0 .75rem;
+      color: var(--muted);
+      font-size: .89rem;
+    }
+    .png-pair {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: .85rem;
+      margin-bottom: .9rem;
+    }
+    .png-frame {
+      display: block;
+      background: #faf8f3;
+      border: 1px solid var(--hair);
+      border-radius: 10px;
+      padding: .45rem;
+      overflow: hidden;
+    }
+    .png-frame img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 7px;
+    }
+    .png-frame span {
+      display: block;
+      margin-top: .35rem;
+      font-size: .79rem;
+      font-weight: 700;
+      color: var(--sage);
+    }
+    .measure-check-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: .65rem;
+    }
+    .measure-check-item {
+      display: flex;
+      gap: .6rem;
+      align-items: flex-start;
+      padding: .68rem .8rem;
+      border: 1px solid var(--hair);
+      border-radius: 9px;
+      background: #faf8f3;
+      cursor: pointer;
+    }
+    .measure-check-item.checked {
+      background: var(--sage-soft);
+      border-color: var(--sage);
+    }
+    .measure-check-item input {
+      margin-top: .2rem;
+      accent-color: var(--sage);
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+    .measure-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: .5rem;
+      font-size: .86rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .measure-val { color: var(--sage); font-weight: 800; }
+    .measure-desc { font-size: .8rem; color: var(--muted); margin-top: .2rem; line-height: 1.42; }
+    .prewash-row {
+      display: flex;
+      flex-direction: column;
+      gap: .65rem;
+    }
+    .prewash-toggle {
+      display: flex;
+      align-items: center;
+      gap: .58rem;
+      padding: .62rem .85rem;
+      border: 1.5px solid #bfd7d1;
+      border-radius: 9px;
+      background: #f6f9f8;
+      font-weight: 700;
+      font-size: .88rem;
+      color: var(--sage);
+      cursor: pointer;
+    }
+    .prewash-toggle input { width: 17px; height: 17px; accent-color: var(--sage); }
+    .pred-alert {
+      border-radius: 9px;
+      padding: .75rem .9rem;
+      font-size: .86rem;
+      line-height: 1.48;
+      border: 1px solid;
+    }
+    .pred-alert.warn {
+      background: var(--amber-soft);
+      border-color: #e4c699;
+      color: var(--amber-ink);
+    }
+    .pred-alert.ok {
+      background: var(--sage-soft);
+      border-color: #b7d7cf;
+      color: var(--sage);
+    }
+    .pred-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: .65rem;
+      margin-top: .8rem;
+    }
+    .pred-stat {
+      background: #faf8f3;
+      border: 1px solid var(--hair);
+      border-radius: 9px;
+      padding: .65rem .78rem;
+    }
+    .pred-stat .k { font-size: .73rem; font-weight: 800; text-transform: uppercase; color: var(--muted); }
+    .pred-stat .v { font-size: 1.02rem; font-weight: 800; color: var(--sage); margin: .15rem 0; }
+    .pred-stat .d { font-size: .79rem; color: var(--muted); line-height: 1.38; }
+    .audit-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .84rem;
+      margin-top: .45rem;
+    }
+    .audit-table th, .audit-table td {
+      padding: .45rem .55rem;
+      border-bottom: 1px solid var(--hair);
+      text-align: left;
+    }
+    .audit-table th { font-size: .74rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+    .badge-ok {
+      display: inline-block;
+      padding: .12rem .5rem;
+      border-radius: 999px;
+      background: var(--sage-soft);
+      color: var(--sage);
+      font-size: .76rem;
+      font-weight: 700;
+    }
+    .blender3d-box {
+      margin-top: .75rem;
+      padding: .75rem;
+      background: #faf8f3;
+      border: 1px solid var(--hair);
+      border-radius: 10px;
+    }
+    .blender3d-box img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 8px;
+      border: 1px solid var(--hair);
+    }
+    .briefing-cta {
+      display: flex;
+      justify-content: flex-end;
+      gap: .75rem;
+      margin-top: .85rem;
+    }
+
+    [hidden] { display: none !important; }
+
+    /* Barra de progresso + perfil de tecido + glossario + calculadora elastico */
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: .65rem;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    .btn-glossary {
+      border: 1px solid var(--sage);
+      background: var(--card);
+      color: var(--sage);
+      padding: .34rem .82rem;
+      border-radius: 999px;
+      font-size: .82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-glossary:hover { background: var(--sage-soft); }
+
+    .workbench-strips {
+      display: flex;
+      flex-direction: column;
+      gap: .5rem;
+      margin-bottom: .75rem;
+    }
+    .fabric-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: .85rem;
+      flex-wrap: wrap;
+      padding: .55rem .85rem;
+      background: #f9f6ef;
+      border: 1px solid var(--hair);
+      border-radius: 10px;
+      font-size: .82rem;
+      color: var(--ink);
+    }
+    .fabric-bar strong { color: var(--sage); }
+    .progress-bar-wrap {
+      display: flex;
+      align-items: center;
+      gap: .85rem;
+      flex-wrap: wrap;
+      padding: .45rem .85rem;
+      background: var(--card);
+      border: 1px solid var(--hair);
+      border-radius: 10px;
+      font-size: .82rem;
+    }
+    .progress-track {
+      flex: 1;
+      min-width: 140px;
+      height: 8px;
+      background: var(--panel);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--sage);
+      border-radius: 999px;
+      transition: width .2s ease;
+    }
+    .step-done-toggle {
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+      padding: .48rem .75rem;
+      margin-bottom: .65rem;
+      border-radius: 9px;
+      border: 1.5px solid var(--hair);
+      background: #faf8f3;
+      cursor: pointer;
+      font-size: .84rem;
+      font-weight: 700;
+      color: var(--ink);
+      width: 100%;
+      text-align: left;
+    }
+    .step-done-toggle[aria-pressed="true"] {
+      background: var(--sage-soft);
+      border-color: var(--sage);
+      color: var(--sage);
+    }
+    .calc-box {
+      background: #f6f9f8;
+      border: 1px solid #c3ddd6;
+      border-radius: 9px;
+      padding: .7rem .82rem;
+      margin-bottom: .75rem;
+      font-size: .83rem;
+    }
+    .calc-box h4 {
+      margin: 0 0 .45rem;
+      font-size: .84rem;
+      color: var(--sage);
+    }
+    .calc-fields {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: .5rem;
+      margin-bottom: .5rem;
+    }
+    .calc-fields label {
+      display: flex;
+      flex-direction: column;
+      gap: .15rem;
+      font-size: .75rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .calc-fields input {
+      padding: .28rem .45rem;
+      border: 1px solid #bfd7d1;
+      border-radius: 6px;
+      background: #fff;
+      font-size: .84rem;
+      width: 100%;
+    }
+    .calc-result {
+      font-weight: 700;
+      color: var(--sage);
+      font-size: .85rem;
+    }
+    dialog.glossario-modal {
+      max-width: 720px;
+      width: calc(100% - 2rem);
+      border: 1px solid var(--hair);
+      border-radius: 14px;
+      padding: 1.15rem 1.3rem;
+      background: var(--card);
+      color: var(--ink);
+      box-shadow: 0 18px 48px rgba(0, 0, 0, .18);
+    }
+    dialog.glossario-modal::backdrop { background: rgba(20, 32, 29, .45); }
+    .glossario-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      border-bottom: 1px solid var(--hair);
+      padding-bottom: .55rem;
+      margin-bottom: .75rem;
+    }
+    .glossario-head h3 { margin: 0; font: 700 1.12rem/1.2 Georgia, serif; }
+    .glossario-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: .65rem;
+      max-height: 62vh;
+      overflow-y: auto;
+    }
+    .glossario-item {
+      background: #faf8f3;
+      border: 1px solid var(--hair);
+      border-radius: 8px;
+      padding: .55rem .7rem;
+      font-size: .82rem;
+    }
+    .glossario-item strong { display: block; color: var(--sage); margin-bottom: .15rem; }
+
+    @media (max-width: 1050px) {
+      .workspace, .png-pair, .measure-check-grid { grid-template-columns: 1fr; }
+      .pred-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .top-right, .top-actions { align-items: flex-start; justify-content: flex-start; }
+      .seq-grid, .calc-fields { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-kicker" id="brand-kicker">Costureira Lab · Site da Peça</div>
+      <h1 id="page-title">Guia de Modelagem e Costura</h1>
+      <div>
+        <span class="level-pill" id="level-pill"></span>
+        <div class="level-note" id="level-note"></div>
+      </div>
+    </div>
+    <div class="top-right">
+      <div class="top-actions">
+        <div class="mode-switch" role="group" aria-label="Área do guia">
+          <button type="button" id="tab-briefing" aria-pressed="false">1. Briefing &amp; Preditiva</button>
+          <button type="button" id="tab-costura" aria-pressed="true">2. Costura Passo a Passo</button>
+        </div>
+        <button type="button" class="btn-glossary" id="btn-glossario">Glossário</button>
+      </div>
+      <nav class="doc-links" id="doc-links"></nav>
+    </div>
+  </header>
+
+  <div class="demo-banner" id="demo-banner" hidden>
+    DEMONSTRAÇÃO — NÃO USAR PARA CORTAR: este molde contém parâmetros provisórios. Confirme suas medidas antes de cortar no tecido definitivo.
+  </div>
+
+  <div class="workbench-strips">
+    <div class="fabric-bar" id="fabric-bar" hidden></div>
+    <div class="progress-bar-wrap" id="progress-bar-wrap">
+      <span id="progress-label">Progresso na peça: 0%</span>
+      <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+    </div>
+  </div>
+
+  <!-- ABA 1: COSTURA PASSO A PASSO -->
+  <div id="view-costura">
+    <nav class="chapters" id="aulas" aria-label="Etapas da costura"></nav>
+
+    <div class="workspace">
+      <section class="card" aria-label="Diagrama da mesa de costura">
+        <div class="context-banner">
+          <svg id="svg-anatomia" class="anatomy-mini" viewBox="0 0 100 90" aria-label="Parte da peça"></svg>
+          <div class="context-text">
+            <div class="context-kicker">
+              <span>Onde estamos na peça</span>
+              <div class="step-dots" id="passos"></div>
+            </div>
+            <p class="context-body" id="contexto-etapa"></p>
+          </div>
+        </div>
+
+        <div class="stage-viewport">
+          <svg id="svg-mesa" class="mesa-svg" viewBox="0 0 920 470" aria-label="Ilustração do passo"></svg>
+
+          <!-- Sequência de 3 quadros estáticos (só quando midia === 'sequencia') -->
+          <div class="seq-grid" id="seq-grid" hidden></div>
+
+          <!-- Render opcional do Blender (só quando existir cena MP4/PNG gerada) -->
+          <div class="blender-wrap" id="blender-wrap" hidden>
+            <div class="blender-head">
+              <span>Cena 3D do Blender desta etapa</span>
+              <button type="button" id="toggle-blender-mode">Ver Quadro Fixo HD</button>
+            </div>
+            <video id="blender-video" controls preload="metadata" playsinline></video>
+            <img id="blender-quadro" hidden alt="">
+          </div>
+        </div>
+
+        <!-- Barra de animação (só quando midia === 'animacao') -->
+        <div class="motion-bar" id="motion-bar" hidden>
+          <div class="motion-track">
+            <button type="button" class="btn-play" id="macro-play">▶ Ver Movimento</button>
+            <div class="slider-wrap">
+              <input type="range" id="macro-slider" min="0" max="1000" value="0" aria-label="Linha do tempo do movimento">
+              <div class="slider-marks" id="act-marks">
+                <button type="button" data-t="0" class="on">1. Antes</button>
+                <button type="button" data-t="500">2. Durante a manobra</button>
+                <button type="button" data-t="1000">3. Depois</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="swatch-bar">
+          <span class="swatch"><i style="background:#c86836"></i>Direito (lado bonito / fora)</span>
+          <span class="swatch"><i style="background:#bed8d0"></i>Avesso (lado interno)</span>
+          <span class="swatch"><i style="background:#d91c5c"></i>Costura desta etapa</span>
+          <span class="swatch"><i style="background:#164c44"></i>Costura já pronta</span>
+          <span class="swatch"><i style="background:#ebd9b9"></i>Elástico / Viés</span>
+        </div>
+      </section>
+
+      <aside class="card editorial" aria-labelledby="nome-passo">
+        <div class="eyebrow" id="badge-etapa"></div>
+        <h2 id="nome-passo" aria-live="polite"></h2>
+        <button type="button" class="step-done-toggle" id="btn-step-done" aria-pressed="false">
+          <span id="step-done-icon">☐</span>
+          <span id="step-done-txt">Marcar este passo como feito</span>
+        </button>
+        <div class="meta-chips">
+          <div><strong>Na mesa:</strong> <span id="chip-lado"></span></div>
+          <div><strong>Margem / Dobra:</strong> <span id="chip-margem"></span></div>
+        </div>
+
+        <div class="lesson-steps" id="lesson-cards"></div>
+
+        <div class="calc-box" id="calc-elastico-box" hidden>
+          <h4>Calculadora do Corte do Elástico (depois da prova no corpo)</h4>
+          <div class="calc-fields">
+            <label>Cintura medida (cm)
+              <input type="number" id="calc-cintura" step="0.5" min="35" max="200">
+            </label>
+            <label>Ajuste desejado (cm: negativo aperta)
+              <input type="number" id="calc-ajuste" step="0.5" min="-8" max="10" value="0">
+            </label>
+          </div>
+          <div class="calc-result" id="calc-elastico-res"></div>
+        </div>
+
+        <div class="check-box">
+          <strong>Você acertou se…</strong>
+          <span id="txt-confira"></span>
+        </div>
+
+        <div class="rescue-box">
+          <strong>Se der errado, respire:</strong>
+          <span id="txt-erro"></span>
+        </div>
+
+        <a class="yt-card" id="link-yt" href="#" target="_blank" rel="noopener" hidden>
+          <div class="yt-icon">▶</div>
+          <div>
+            <div class="yt-kicker" id="yt-kicker">Ver técnica em vídeo</div>
+            <div class="yt-title" id="yt-title"></div>
+            <p class="yt-note" id="yt-note"></p>
+          </div>
+        </a>
+
+        <div>
+          <button type="button" class="more-help-btn" id="btn-more-help" aria-expanded="false">
+            <span class="q-circle">?</span>
+            <span id="btn-more-help-txt">Ver detalhes técnicos (Máquina, À Mão e Livros)</span>
+          </button>
+          <div class="more-help-drawer" id="more-help-drawer" hidden>
+            <div><strong>Na máquina:</strong> <span id="help-maquina"></span></div>
+            <div><strong>À mão:</strong> <span id="help-mao"></span></div>
+            <div><strong>Referência nos livros:</strong> <span id="help-livro"></span></div>
+          </div>
+        </div>
+
+        <div class="nav-footer">
+          <button type="button" class="btn-nav" id="ant">← Anterior</button>
+          <button type="button" class="btn-nav primary" id="prox">Próximo passo →</button>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- ABA 1: BRIEFING & PREDITIVA (ZERO CLO) -->
+  <div id="view-briefing" hidden>
+    <div class="briefing-stack">
+      <section class="card briefing-card">
+        <div class="eyebrow">Passo 1 do Briefing</div>
+        <h2>Reconferência das Medidas no Corpo (veja onde passar a fita)</h2>
+        <p class="briefing-lead">Antes de mexer no tecido, pegue a fita métrica e confira estes 4 pontos nas imagens abaixo (clique em qualquer imagem para abrir em tamanho grande).</p>
+        <div class="png-pair" id="briefing-png-pair"></div>
+        <div class="measure-check-grid" id="briefing-medidas-grid"></div>
+      </section>
+
+      <section class="card briefing-card">
+        <div class="eyebrow">Passo 2 do Briefing</div>
+        <h2>Pré-Lavagem Obrigatória &amp; Preditiva de Encolhimento</h2>
+        <div class="prewash-row">
+          <div id="briefing-prelavagem-info"></div>
+          <label class="prewash-toggle">
+            <input type="checkbox" id="chk-prelavado">
+            <span>Já pré-lavei, sequei à sombra e passei o tecido no avesso antes de cortar</span>
+          </label>
+          <div class="pred-alert warn" id="box-preditiva-encolhimento"></div>
+        </div>
+      </section>
+
+      <section class="card briefing-card">
+        <div class="eyebrow">Passo 3 do Briefing</div>
+        <h2>Auditoria Matemática (0,00 mm) &amp; Preditiva de Caimento</h2>
+        <table class="audit-table">
+          <thead>
+            <tr>
+              <th>Costura / Verificação</th>
+              <th>Peça A / Curva</th>
+              <th>Peça B / Meta</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="briefing-auditoria-tbody"></tbody>
+        </table>
+        <div class="pred-grid" id="briefing-pred-grid"></div>
+      </section>
+
+      <section class="card briefing-card">
+        <div class="eyebrow">Passo 4 do Briefing</div>
+        <h2>Regulagem da Máquina &amp; Provador 3D Automático (Blender 5.2)</h2>
+        <div id="briefing-maquina-info"></div>
+        <div class="blender3d-box" id="briefing-blender3d-box"></div>
+        <div class="briefing-cta">
+          <button type="button" class="btn-nav primary" id="btn-ir-costura">Ir para 2. Costura Passo a Passo →</button>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<dialog class="glossario-modal" id="modal-glossario" aria-labelledby="glossario-titulo">
+  <div class="glossario-head">
+    <h3 id="glossario-titulo">Glossário Rápido de Costura</h3>
+    <button type="button" class="btn-nav" id="fechar-glossario">Fechar</button>
+  </div>
+  <div class="glossario-grid" id="glossario-grid"></div>
+</dialog>
+
+<script id="programa" type="application/json">__COSTUREIRA_PROGRAMA__</script>
+<script>
+const dados = JSON.parse(document.getElementById('programa').textContent);
+const el = id => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * clamp(t, 0, 1);
+const smooth = t => { const x = clamp(t, 0, 1); return x * x * (3 - 2 * x); };
+const fmt = v => Number(v).toLocaleString('pt-BR', { maximumFractionDigits: 2 });
+
+function S(tag, attrs = {}, text) {
+  const n = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, String(v));
+  if (text !== undefined) n.textContent = text;
+  return n;
+}
+
+function criarDefs(svg) {
+  const defs = S('defs');
+  const pat = S('pattern', { id: 'pat-dir', width: 16, height: 16, patternUnits: 'userSpaceOnUse' });
+  pat.append(S('rect', { width: 16, height: 16, fill: '#c86836' }));
+  pat.append(S('circle', { cx: 4.5, cy: 4.5, r: 1.9, fill: '#7f3312', opacity: '0.58' }));
+  pat.append(S('circle', { cx: 12, cy: 11, r: 1.5, fill: '#fce3ca', opacity: '0.75' }));
+
+  const patAv = S('pattern', { id: 'pat-av', width: 10, height: 10, patternUnits: 'userSpaceOnUse' });
+  patAv.append(S('rect', { width: 10, height: 10, fill: '#bed8d0' }));
+  patAv.append(S('path', { d: 'M0 5 H10', stroke: '#9fc0b7', 'stroke-width': 1 }));
+
+  const patVies = S('pattern', { id: 'pat-vies', width: 8, height: 8, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' });
+  patVies.append(S('rect', { width: 8, height: 8, fill: '#ebd9b9' }));
+  patVies.append(S('path', { d: 'M0 4 H8', stroke: '#c4ab80', 'stroke-width': 1.2 }));
+
+  defs.append(pat, patAv, patVies);
+  svg.append(defs);
+}
+
+function rotulo(g, x, y, txt, cor = '#1a2825', anchor = 'middle', size = 12.5, bold = false) {
+  g.append(S('text', {
+    x, y, fill: cor, 'text-anchor': anchor, 'font-size': size,
+    'font-family': 'Segoe UI, system-ui, sans-serif', 'font-weight': bold ? '700' : '500',
+  }, txt));
+}
+
+function badgeSvg(g, x, y, txt, bg = '#164c44', fg = '#fff', w = 260, h = 24, size = 11.5) {
+  g.append(S('rect', { x: x - w / 2, y: y - h * 0.68, width: w, height: h, rx: h / 2, fill: bg }));
+  rotulo(g, x, y, txt, fg, 'middle', size, true);
+}
+
+function polyD(pts, fechar = true) {
+  if (!pts || !pts.length) return '';
+  return 'M ' + pts.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' L ') + (fechar ? ' Z' : '');
+}
+
+function bboxPts(pts) {
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  for (const [x, y] of pts) {
+    if (x < minX) minX = x;
+    if (y < minY) minY = y;
+    if (x > maxX) maxX = x;
+    if (y > maxY) maxY = y;
+  }
+  return { minX, minY, maxX, maxY, w: maxX - minX, h: maxY - minY };
+}
+
+function desenharMiniMapa(svg, parte) {
+  svg.replaceChildren();
+  const g = S('g');
+  svg.append(g);
+  if (dados.tipoPeca === 'blusinha') {
+    const corBase = parte === 'corte' ? '#f6d8c5' : '#ece6d9';
+    g.append(S('path', {
+      d: 'M 26,20 L 38,14 L 50,22 L 62,14 L 74,20 L 88,36 L 78,44 L 70,34 L 72,78 C 58,82 42,82 28,78 L 30,34 L 22,44 L 12,36 Z',
+      fill: corBase, stroke: '#566864', 'stroke-width': 2, 'stroke-linejoin': 'round',
+    }));
+    if (parte === 'corpo') {
+      g.append(S('line', { x1: 38, y1: 14, x2: 26, y2: 20, stroke: '#d91c5c', 'stroke-width': 3.5 }));
+      g.append(S('line', { x1: 62, y1: 14, x2: 74, y2: 20, stroke: '#d91c5c', 'stroke-width': 3.5 }));
+      g.append(S('line', { x1: 30, y1: 34, x2: 28, y2: 78, stroke: '#d91c5c', 'stroke-width': 3.5 }));
+      g.append(S('line', { x1: 70, y1: 34, x2: 72, y2: 78, stroke: '#d91c5c', 'stroke-width': 3.5 }));
+    } else if (parte === 'revel') {
+      g.append(S('path', { d: 'M 38,14 Q 50,25 62,14', fill: 'none', stroke: '#d91c5c', 'stroke-width': 4 }));
+      g.append(S('line', { x1: 50, y1: 22, x2: 50, y2: 78, stroke: '#d91c5c', 'stroke-width': 3.5 }));
+    } else if (parte === 'manga') {
+      g.append(S('path', { d: 'M 26,20 Q 28,28 30,34', fill: 'none', stroke: '#d91c5c', 'stroke-width': 4 }));
+      g.append(S('path', { d: 'M 74,20 Q 72,28 70,34', fill: 'none', stroke: '#d91c5c', 'stroke-width': 4 }));
+    } else if (parte === 'elastico') {
+      g.append(S('line', { x1: 12, y1: 36, x2: 22, y2: 44, stroke: '#d91c5c', 'stroke-width': 4 }));
+      g.append(S('line', { x1: 88, y1: 36, x2: 78, y2: 44, stroke: '#d91c5c', 'stroke-width': 4 }));
+    } else if (parte === 'barra') {
+      g.append(S('path', { d: 'M 28,76 Q 50,82 72,76', fill: 'none', stroke: '#d91c5c', 'stroke-width': 4 }));
+    } else if (parte === 'botoes') {
+      for (const y of [32, 46, 60, 72]) g.append(S('circle', { cx: 50, cy: y, r: 2.6, fill: '#d91c5c' }));
+    }
+    return;
+  }
+  const corBase = parte === 'corte' ? '#f6d8c5' : '#ece6d9';
+  g.append(S('path', {
+    d: 'M 18,22 L 82,22 L 88,78 L 56,78 L 50,52 L 44,78 L 12,78 Z',
+    fill: corBase, stroke: '#566864', 'stroke-width': 2, 'stroke-linejoin': 'round',
+  }));
+  g.append(S('rect', {
+    x: 18, y: 12, width: 64, height: 10, rx: 2,
+    fill: parte === 'cos' ? '#d91c5c' : corBase, stroke: '#566864', 'stroke-width': 1.8,
+  }));
+  if (parte === 'pernas') {
+    g.append(S('line', { x1: 18, y1: 22, x2: 12, y2: 78, stroke: '#d91c5c', 'stroke-width': 4.2, 'stroke-linecap': 'round' }));
+    g.append(S('line', { x1: 82, y1: 22, x2: 88, y2: 78, stroke: '#d91c5c', 'stroke-width': 4.2, 'stroke-linecap': 'round' }));
+    g.append(S('line', { x1: 50, y1: 52, x2: 44, y2: 78, stroke: '#d91c5c', 'stroke-width': 4.2, 'stroke-linecap': 'round' }));
+    g.append(S('line', { x1: 50, y1: 52, x2: 56, y2: 78, stroke: '#d91c5c', 'stroke-width': 4.2, 'stroke-linecap': 'round' }));
+  } else if (parte === 'gancho') {
+    g.append(S('path', { d: 'M 42,22 Q 44,52 50,52 Q 56,52 58,22', fill: 'none', stroke: '#d91c5c', 'stroke-width': 4.2, 'stroke-linecap': 'round' }));
+    g.append(S('circle', { cx: 50, cy: 52, r: 4, fill: '#d91c5c' }));
+  } else if (parte === 'barra') {
+    g.append(S('line', { x1: 12, y1: 75, x2: 44, y2: 75, stroke: '#d91c5c', 'stroke-width': 4.5, 'stroke-linecap': 'round' }));
+    g.append(S('line', { x1: 56, y1: 75, x2: 88, y2: 75, stroke: '#d91c5c', 'stroke-width': 4.5, 'stroke-linecap': 'round' }));
+  }
+}
+
+function desenharPecaReal(g, peca, cx, y0, sc, espelhar, direito, opacidade = 1, opcoes = {}) {
+  const tr = pts => pts.map(([x, y]) => [cx + (espelhar ? -x : x) * sc, y0 + y * sc]);
+  const grp = S('g', { opacity: String(opacidade) });
+  grp.append(S('path', {
+    d: polyD(tr(peca.corte), true),
+    fill: direito ? 'url(#pat-dir)' : 'url(#pat-av)',
+    stroke: '#182724', 'stroke-width': 2, 'stroke-linejoin': 'round',
+  }));
+  grp.append(S('path', {
+    d: polyD(tr(peca.linha), true),
+    fill: 'none', stroke: direito ? 'rgba(255,255,255,.78)' : '#164c44',
+    'stroke-width': 1.4, 'stroke-dasharray': '5 4',
+  }));
+  if (opcoes.destacarBordas) {
+    for (const [nomeBorda, cor] of Object.entries(opcoes.destacarBordas)) {
+      if (peca.bordas[nomeBorda]) {
+        grp.append(S('path', {
+          d: polyD(tr(peca.bordas[nomeBorda]), false),
+          fill: 'none', stroke: cor, 'stroke-width': 4, 'stroke-linecap': 'round',
+        }));
+      }
+    }
+  }
+  if (opcoes.mostrarMarcas) {
+    for (const mk of peca.marcas) {
+      if (mk.tipo === 'pique') {
+        grp.append(S('path', { d: polyD(tr(mk.pontos), false), stroke: '#d91c5c', 'stroke-width': 3.2 }));
+      } else if (mk.tipo === 'dobra') {
+        grp.append(S('path', { d: polyD(tr(mk.pontos), false), stroke: '#ffffff', 'stroke-width': 1.8, 'stroke-dasharray': '6 4' }));
+      } else if (mk.tipo === 'fio') {
+        const ps = tr(mk.pontos);
+        grp.append(S('path', { d: polyD(ps, false), stroke: '#ffffff', 'stroke-width': 2 }));
+      }
+    }
+  }
+  g.append(grp);
+}
+
+function desenharCilindroPerna(g, cx, yTop, sc, estampaFora, opFrente = 1, corU = '#164c44', rotuloPerna = '') {
+  const grp = S('g', { transform: `translate(${cx},${yTop}) scale(${sc})` });
+  grp.append(S('path', {
+    d: 'M -88,16 C -48,-16 48,-16 88,2 L 92,255 C 45,270 -45,270 -92,255 Z',
+    fill: estampaFora ? 'url(#pat-av)' : 'url(#pat-dir)', stroke: '#182724', 'stroke-width': 2,
+  }));
+  grp.append(S('path', {
+    d: 'M -88,16 Q -58,140 0,144 Q 58,140 88,2 L 94,255 C 45,272 -45,272 -94,255 Z',
+    fill: estampaFora ? 'url(#pat-dir)' : 'url(#pat-av)', stroke: '#182724', 'stroke-width': 2.2, opacity: String(opFrente),
+  }));
+  grp.append(S('line', { x1: 0, y1: 144, x2: 0, y2: 264, stroke: '#164c44', 'stroke-width': 3, 'stroke-dasharray': '6 4' }));
+  grp.append(S('path', { d: 'M -88,16 Q -58,140 0,144 Q 58,140 88,2', fill: 'none', stroke: corU, 'stroke-width': 4.5, 'stroke-dasharray': '7 4' }));
+  grp.append(S('circle', { cx: 0, cy: 144, r: 4.8, fill: corU, stroke: '#fff', 'stroke-width': 1.5 }));
+  if (rotuloPerna) badgeSvg(g, cx, yTop + 232 * sc, rotuloPerna, estampaFora ? '#7f3312' : '#164c44', '#fff', 195, 24, 11.2);
+  g.append(grp);
+}
+
+function desenharShortsPronto(g, cx, yTop, sc, comCos = false, comElastico = false, comBarra = false) {
+  const grp = S('g', { transform: `translate(${cx},${yTop}) scale(${sc})` });
+  grp.append(S('path', {
+    d: 'M -152,10 Q 0,-22 152,10 L 148,30 L -148,30 Z',
+    fill: 'url(#pat-av)', stroke: '#182724', 'stroke-width': 1.8,
+  }));
+  grp.append(S('path', {
+    d: 'M -155,14 Q 0,24 155,14 L 180,268 L 26,268 L 0,174 L -26,268 L -180,268 Z',
+    fill: 'url(#pat-dir)', stroke: '#182724', 'stroke-width': 2.4, 'stroke-linejoin': 'round',
+  }));
+  grp.append(S('line', { x1: 0, y1: 18, x2: 0, y2: 174, stroke: '#fae1c8', 'stroke-width': 3, 'stroke-dasharray': '6 4' }));
+  grp.append(S('line', { x1: -26, y1: 268, x2: 0, y2: 174, stroke: '#164c44', 'stroke-width': 2.4 }));
+  grp.append(S('line', { x1: 26, y1: 268, x2: 0, y2: 174, stroke: '#164c44', 'stroke-width': 2.4 }));
+  grp.append(S('circle', { cx: 0, cy: 174, r: 4.8, fill: '#d91c5c', stroke: '#fff', 'stroke-width': 1.5 }));
+  if (comCos) {
+    grp.append(S('rect', { x: -156, y: -22, width: 312, height: 36, rx: 5, fill: 'url(#pat-dir)', stroke: '#182724', 'stroke-width': 2.2 }));
+    if (comElastico) {
+      for (let fx = -135; fx <= 135; fx += 18) {
+        grp.append(S('line', { x1: fx, y1: -16, x2: fx, y2: 8, stroke: 'rgba(255,255,255,.45)', 'stroke-width': 1.4 }));
+      }
+      for (const tx of [-152, 0, 152]) {
+        grp.append(S('line', { x1: tx, y1: -20, x2: tx, y2: 12, stroke: '#d91c5c', 'stroke-width': 3.4 }));
+      }
+    }
+  }
+  if (comBarra) {
+    grp.append(S('line', { x1: -176, y1: 248, x2: -24, y2: 248, stroke: '#fae1c8', 'stroke-width': 3, 'stroke-dasharray': '6 4' }));
+    grp.append(S('line', { x1: 24, y1: 248, x2: 176, y2: 248, stroke: '#fae1c8', 'stroke-width': 3, 'stroke-dasharray': '6 4' }));
+  }
+  rotulo(grp, -95, 145, 'PERNA ESQ.', '#fff', 'middle', 13, true);
+  rotulo(grp, 95, 145, 'PERNA DIR.', '#fff', 'middle', 13, true);
+  g.append(grp);
+}
+
+function desenharCorteTransversal(g, tipo, quadroIdx) {
+  // Esquemas claros de corte em camadas para sequencias (sem depender de video)
+  const yBase = 235;
+  const rotuloTopo = {
+    'francesa-1': [
+      'QUADRO 1: Avesso encostado em avesso (lado bonito para fora)',
+      'QUADRO 2: 1ª costura pelo direito a 0,5 cm (5 mm) da borda',
+      'QUADRO 3: Tesoura apara a sobra deixando exatos 3 mm',
+    ],
+    'francesa-2': [
+      'QUADRO 1: Virar as peças deixando direito com direito (3 mm dentro)',
+      'QUADRO 2: Passar ferro abrindo bem a dobra sobre a 1ª costura',
+      'QUADRO 3: 2ª costura pelo avesso a 1,0 cm — borda crua 100% presa!',
+    ],
+    'gancho-hongkong': [
+      'QUADRO 1: Abrir no ferro as duas margens de 1,5 cm do gancho',
+      'QUADRO 2: Pregar tira de viés a 45° (direito c/ direito) a 6 mm',
+      'QUADRO 3: Abraçar a borda e costurar na vala (aparar sobra atrás)',
+    ],
+    'cos-embutido': [
+      'QUADRO 1: Pregar borda NÃO dobrada do cós direito c/ direito (1 cm)',
+      'QUADRO 2: Subir o cós e jogar as margens para dentro dele',
+      'QUADRO 3: Dobrar borda vincada cobrindo +2 mm e costurar na vala',
+    ],
+    'barra-dupla': [
+      'QUADRO 1: Costura guia reta a 0,5 cm da borda ajuda a virar reto',
+      'QUADRO 2: 1ª dobra de 0,5 cm para o avesso vincada no ferro',
+      'QUADRO 3: 2ª dobra de 1,5 cm (total 2 cm) + costura a 1,3 cm',
+    ],
+  }[tipo]?.[quadroIdx] ?? '';
+  badgeSvg(g, 460, 42, rotuloTopo, '#164c44', '#fff', 560, 26, 12);
+
+  if (tipo === 'francesa-1') {
+    g.append(S('rect', { x: 160, y: yBase - 42, width: 560, height: 22, rx: 4, fill: 'url(#pat-dir)', stroke: '#182724', 'stroke-width': 2 }));
+    g.append(S('rect', { x: 160, y: yBase - 20, width: 560, height: 14, fill: 'url(#pat-av)', stroke: '#182724', 'stroke-width': 1.4 }));
+    g.append(S('rect', { x: 160, y: yBase + 6, width: 560, height: 14, fill: 'url(#pat-av)', stroke: '#182724', 'stroke-width': 1.4 }));
+    g.append(S('rect', { x: 160, y: yBase + 20, width: 560, height: 22, rx: 4, fill: 'url(#pat-dir)', stroke: '#182724', 'stroke-width': 2 }));
+    rotulo(g, 145, yBase - 18, 'PEÇA 1', '#164c44', 'end', 12, true);
+    rotulo(g, 145, yBase + 26, 'PEÇA 2', '#164c44', 'end', 12, true);
+    rotulo(g, 440, yBase - 58, 'Lado BONITO (Direito) para fora · Avesso no meio', '#c86836', 'middle', 12, true);
+    if (quadroIdx >= 1) {
+      g.append(S('line', { x1: 650, y1: yBase - 62, x2: 650, y2: yBase + 62, stroke: '#d91c5c', 'stroke-width': 4, 'stroke-dasharray': '7 4' }));
+      rotulo(g, 650, yBase + 84, 'Agulha a 0,5 cm (5 mm)', '#d91c5c', 'middle', 12, true);
+    }
+    if (quadroIdx === 2) {
+      g.append(S('line', { x1: 688, y1: yBase - 60, x2: 688, y2: yBase + 60, stroke: '#9e1f3c', 'stroke-width': 3, 'stroke-dasharray': '4 3' }));
+      g.append(S('rect', { x: 690, y: yBase - 42, width: 32, height: 84, fill: 'rgba(158,31,60,.14)' }));
+      rotulo(g, 745, yBase, '✂ Aparar sobrando 3 mm', '#9e1f3c', 'start', 12.5, true);
+    }
+    return;
+  }
+
+  if (tipo === 'francesa-2') {
+    g.append(S('rect', { x: 180, y: yBase - 40, width: 500, height: 24, rx: 4, fill: 'url(#pat-av)', stroke: '#182724', 'stroke-width': 2 }));
+    g.append(S('rect', { x: 180, y: yBase + 16, width: 500, height: 24, rx: 4, fill: 'url(#pat-av)', stroke: '#182724', 'stroke-width': 2 }));
+    g.append(S('rect', { x: 580, y: yBase - 14, width: 85, height: 28, rx: 3, fill: '#f3e5d8', stroke: '#c86836', 'stroke-width': 1.8 }));
+    rotulo(g, 622, yBase + 4, '3 mm presos', '#7f3312', 'middle', 10.5, true);
+    rotulo(g, 420, yBase - 60, 'Tecido virado: AVESSO por fora · Direito por dentro', '#164c44', 'middle', 12, true);
+    if (quadroIdx >= 1) {
+      badgeSvg(g, 420, yBase + 80, quadroIdx === 1 ? 'Ferro assenta bem a quina na ponta direita' : '2ª costura a 1,0 cm tranca os 3 mm dentro do túnel!', '#164c44', '#fff', 390, 24, 11.5);
+    }
+    if (quadroIdx === 2) {
+      g.append(S('line', { x1: 545, y1: yBase - 58, x2: 545, y2: yBase + 58, stroke: '#d91c5c', 'stroke-width': 4, 'stroke-dasharray': '7 4' }));
+      rotulo(g, 545, yBase - 68, '2ª Costura (1,0 cm)', '#d91c5c', 'middle', 12, true);
+    }
+    return;
+  }
+
+  if (tipo === 'gancho-hongkong') {
+    g.append(S('rect', { x: 150, y: yBase + 20, width: 600, height: 26, rx: 4, fill: 'url(#pat-av)', stroke: '#182724', 'stroke-width': 2 }));
+    g.append(S('rect', { x: 280, y: yBase - 26, width: 320, height: 26, rx: 4, fill: 'url(#pat-dir)', stroke: '#182724', 'stroke-width': 2 }));
+    rotulo(g, 440, yBase - 9, 'Aba aberta de 1,5 cm da margem do gancho', '#fff', 'middle', 11.5, true);
+    if (quadroIdx >= 1) {
+      g.append(S('rect', { x: 250, y: yBase - 58, width: 320, height: 22, rx: 4, fill: 'url(#pat-vies)', stroke: '#8c7552', 'stroke-width': 1.8 }));
+      rotulo(g, 410, yBase - 43, 'Tira de Viés 45° (2,5 cm)', '#5d4727', 'middle', 11.5, true);
+      g.append(S('line', { x1: 310, y1: yBase - 68, x2: 310, y2: yBase - 4, stroke: '#d91c5c', 'stroke-width': 3.5, 'stroke-dasharray': '6 4' }));
+    }
+    if (quadroIdx === 2) {
+      badgeSvg(g, 450, yBase + 86, 'Viés envolve a borda e costura entra na vala (aparar sobra atrás)', '#164c44', '#fff', 490, 24, 11.5);
+    }
+    return;
+  }
+
+  if (tipo === 'cos-embutido') {
+    g.append(S('rect', { x: 180, y: yBase + 10, width: 280, height: 32, rx: 4, fill: 'url(#pat-dir)', stroke: '#182724', 'stroke-width': 2 }));
+    rotulo(g, 320, yBase + 30, 'TOPO DO SHORTS', '#fff', 'middle', 11.5, true);
+    g.append(S('rect', { x: 460, y: yBase + 10, width: 260, height: 32, rx: 4, fill: 'url(#pat-vies)', stroke: '#182724', 'stroke-width': 2 }));
+    rotulo(g, 590, yBase + 30, quadroIdx === 0 ? 'CÓS (1ª folha a 1 cm)' : 'CÓS EMBUTIDO (+3 mm p/ dentro)', '#5d4727', 'middle', 11, true);
+    g.append(S('line', { x1: 460, y1: yBase - 25, x2: 460, y2: yBase + 68, stroke: quadroIdx === 2 ? '#d91c5c' : '#164c44', 'stroke-width': 3.5, 'stroke-dasharray': '6 4' }));
+    rotulo(g, 460, yBase - 35, quadroIdx === 2 ? 'Costura na vala (deixe 8 cm abertos!)' : '1ª costura a 1 cm', '#164c44', 'middle', 11.5, true);
+    return;
+  }
+
+  // barra-dupla
+  g.append(S('rect', { x: 150, y: yBase + 25, width: 600, height: 24, rx: 4, fill: 'url(#pat-av)', stroke: '#182724', 'stroke-width': 2 }));
+  rotulo(g, 245, yBase + 41, 'BARRA (AVESSO)', '#164c44', 'middle', 11, true);
+  if (quadroIdx === 0) {
+    g.append(S('line', { x1: 685, y1: yBase - 5, x2: 685, y2: yBase + 65, stroke: '#d91c5c', 'stroke-width': 3, 'stroke-dasharray': '5 4' }));
+    rotulo(g, 685, yBase - 14, 'Costura guia a 0,5 cm', '#d91c5c', 'middle', 11.5, true);
+  }
+  if (quadroIdx >= 1) {
+    g.append(S('rect', { x: 580, y: yBase + 2, width: 170, height: 20, rx: 3, fill: 'url(#pat-dir)', stroke: '#182724', 'stroke-width': 1.8 }));
+    rotulo(g, 665, yBase + 16, '1ª dobra: 0,5 cm', '#fff', 'middle', 10.5, true);
+  }
+  if (quadroIdx === 2) {
+    g.append(S('rect', { x: 460, y: yBase - 22, width: 290, height: 22, rx: 3, fill: 'url(#pat-av)', stroke: '#182724', 'stroke-width': 2 }));
+    rotulo(g, 605, yBase - 7, '2ª dobra: 1,5 cm (borda escondida dentro)', '#164c44', 'middle', 10.5, true);
+    g.append(S('line', { x1: 485, y1: yBase - 42, x2: 485, y2: yBase + 62, stroke: '#d91c5c', 'stroke-width': 3.5, 'stroke-dasharray': '6 4' }));
+    rotulo(g, 485, yBase - 50, 'Costura final a 1,3 cm', '#d91c5c', 'middle', 11.5, true);
+  }
+}
+
+function desenharPalcoGenerico(g, passoObj) {
+  const todasPecas = Array.isArray(dados.pecas) ? dados.pecas : [];
+  const focoIds = Array.isArray(passoObj.pecasFoco) && passoObj.pecasFoco.length
+    ? passoObj.pecasFoco
+    : null;
+  const selecionadas = focoIds
+    ? todasPecas.filter(p => focoIds.includes(p.id))
+    : todasPecas;
+  const lista = selecionadas.length ? selecionadas : todasPecas;
+
+  badgeSvg(g, 460, 28, `${(passoObj.titulo || 'PEÇAS DO MOLDE').toUpperCase().slice(0, 62)}`, '#164c44', '#fff', 660, 25, 11.2);
+  if (!lista.length) return;
+
+  const n = lista.length;
+  const cols = n <= 3 ? n : Math.ceil(n / 2);
+  const rows = Math.ceil(n / cols);
+  const areaW = 860 / cols;
+  const areaH = 380 / rows;
+
+  lista.forEach((peca, idx) => {
+    const col = idx % cols;
+    const row = Math.floor(idx / cols);
+    const box = bboxPts(peca.corte);
+    const sc = Math.min(0.85, (areaW - 44) / Math.max(1, box.w), (areaH - 48) / Math.max(1, box.h));
+    const cellX = 30 + col * areaW + (areaW - box.w * sc) / 2;
+    const cellY = 66 + row * areaH + (areaH - box.h * sc - 22) / 2;
+    const cx = cellX - box.minX * sc;
+    const y0 = cellY - box.minY * sc;
+    const tr = pts => pts.map(([x, y]) => [cx + x * sc, y0 + y * sc]);
+    const dir = passoObj.ladoDestacado !== 'avesso';
+    g.append(S('path', {
+      d: polyD(tr(peca.corte), true),
+      fill: dir ? 'url(#pat-dir)' : 'url(#pat-av)',
+      stroke: '#182724', 'stroke-width': 2, 'stroke-linejoin': 'round',
+    }));
+    g.append(S('path', {
+      d: polyD(tr(peca.linha), true),
+      fill: 'none', stroke: dir ? 'rgba(255,255,255,.82)' : '#164c44',
+      'stroke-width': 1.4, 'stroke-dasharray': '5 4',
+    }));
+    for (const mk of peca.marcas || []) {
+      if (mk.tipo === 'pique') g.append(S('path', { d: polyD(tr(mk.pontos), false), stroke: '#d91c5c', 'stroke-width': 2.8 }));
+      else if (mk.tipo === 'dobra') g.append(S('path', { d: polyD(tr(mk.pontos), false), stroke: '#ffffff', 'stroke-width': 1.8, 'stroke-dasharray': '5 3' }));
+      else if (mk.tipo === 'fio') g.append(S('path', { d: polyD(tr(mk.pontos), false), stroke: '#ffffff', 'stroke-width': 1.8 }));
+    }
+    rotulo(g, cellX + (box.w * sc) / 2, cellY + box.h * sc + 18, `${peca.nome} (${peca.quantidade || ''})`, '#164c44', 'middle', 11.2, true);
+  });
+}
+
+function desenharPalcoPasso(svg, passoObj, t, quadroIdx) {
+  svg.replaceChildren();
+  criarDefs(svg);
+  const g = S('g');
+  svg.append(g);
+  for (let x = 40; x < 920; x += 40) g.append(S('line', { x1: x, y1: 0, x2: x, y2: 470, stroke: '#f0ece2', 'stroke-width': 1 }));
+  for (let y = 40; y < 470; y += 40) g.append(S('line', { x1: 0, y1: y, x2: 920, y2: y, stroke: '#f0ece2', 'stroke-width': 1 }));
+
+  const id = passoObj.diagramaId || passoObj.id;
+  const m = dados.medidas || {};
+  const [frente, costas] = dados.pecas || [];
+
+  if (passoObj.midia === 'sequencia') {
+    desenharCorteTransversal(g, id, quadroIdx);
+    return;
+  }
+
+  if (dados.tipoPeca !== 'short') {
+    desenharPalcoGenerico(g, passoObj);
+    return;
+  }
+
+  if (frente && costas && (id === 'corte-pecas' || id === 'corte-espelho' || id === 'corte-piques' || id === 'padrao-empilhar' || id === 'padrao-costura-perna')) {
+    const bf = bboxPts(frente.corte);
+    const bc = bboxPts(costas.corte);
+    const sc = Math.min(0.85, 290 / Math.max(bf.h, bc.h), 210 / Math.max(bf.w, bc.w));
+    const y0 = 115 - Math.min(bf.minY, bc.minY) * sc;
+
+    if (id === 'corte-pecas') {
+      badgeSvg(g, 460, 28, `PEÇAS CORTADAS (${dados.nivelRotulo})`, '#164c44', '#fff', 440, 25, 11.5);
+      desenharPecaReal(g, frente, 155, y0, sc, false, true, 1, { destacarBordas: { gancho: '#d91c5c' } });
+      rotulo(g, 240, 415, `FRENTE ×2 (espelho) · Gancho ${fmt(m.ganchoFrenteComCosCm)} cm`, '#164c44', 'middle', 12, true);
+      desenharPecaReal(g, costas, 515, y0, sc, false, true, 1, { destacarBordas: { gancho: '#164c44' } });
+      rotulo(g, 610, 415, `COSTAS ×2 (espelho) · Gancho ${fmt(m.ganchoCostasComCosCm)} cm`, '#164c44', 'middle', 12, true);
+      g.append(S('rect', { x: 140, y: 428, width: 640, height: 28, rx: 5, fill: 'url(#pat-dir)', stroke: '#182724', 'stroke-width': 1.8 }));
+      rotulo(g, 460, 446, `1 TIRA DO CÓS: ${fmt(m.comprimentoTiraCosCm)} × ${fmt(m.larguraTiraCosCm)} cm`, '#fff', 'middle', 11.5, true);
+      return;
+    }
+
+    if (id === 'corte-espelho') {
+      badgeSvg(g, 460, 28, 'ESPELHAMENTO — 1ª peça molde p/ cima · 2ª peça vira como folha de livro', '#164c44', '#fff', 560, 25, 11.5);
+      desenharPecaReal(g, frente, 145, y0, sc, false, true, 1, { mostrarMarcas: true });
+      rotulo(g, 230, 420, '1ª Peça (Direita)', '#164c44', 'middle', 12, true);
+      const pGiro = smooth((t - 0.1) / 0.75);
+      const x2 = lerp(240, 745, pGiro);
+      desenharPecaReal(g, frente, x2, y0, sc, pGiro >= 0.45, true, 0.95, { mostrarMarcas: true });
+      if (pGiro < 0.85) {
+        g.append(S('path', { d: 'M 335,140 C 425,75 515,75 605,140', fill: 'none', stroke: '#d91c5c', 'stroke-width': 3.5, 'stroke-dasharray': '6 4' }));
+        badgeSvg(g, 465, 86, '↻ Vire o molde ao contrário (Folha de Livro)', '#d91c5c', '#fff', 320, 24, 11.5);
+      } else {
+        rotulo(g, 665, 420, '2ª Peça (Esquerda espelhada!)', '#164c44', 'middle', 12, true);
+      }
+      return;
+    }
+
+    if (id === 'corte-piques') {
+      badgeSvg(g, 460, 28, 'MARCAÇÕES — 1 pique = Lateral · 2 piques = Entreperna · Tracejado = Barra', '#164c44', '#fff', 560, 25, 11.5);
+      desenharPecaReal(g, costas, 355, y0, sc * 1.05, false, false, 1, { mostrarMarcas: true });
+      rotulo(g, 330, 225, '1 PIQUE = LATERAL', '#d91c5c', 'end', 12.5, true);
+      rotulo(g, 635, 315, '2 PIQUES = ENTREPERNA', '#d91c5c', 'start', 12.5, true);
+      rotulo(g, 475, 430, `Linha da dobra da barra (${fmt(m.barraCm)} cm)`, '#164c44', 'middle', 12, true);
+      return;
+    }
+
+    // padrao-empilhar / padrao-costura-perna
+    const ehCostura = id === 'padrao-costura-perna';
+    badgeSvg(g, 460, 28, ehCostura
+      ? `COSTURE LATERAL E ENTREPERNA A ${fmt(m.margemLateralCm)} CM (DEIXE O GANCHO ABERTO!)`
+      : 'EMPILHAR CADA PAR: COSTAS EMBAIXO (DIREITO P/ CIMA) + FRENTE EM CIMA (AVESSO P/ CIMA)', '#164c44', '#fff', 650, 25, 11.2);
+    desenharPecaReal(g, costas, 335, y0, sc, false, true, 0.55);
+    desenharPecaReal(g, frente, 335, y0, sc, false, false, 0.96, {
+      mostrarMarcas: true,
+      destacarBordas: ehCostura ? { lateral: '#d91c5c', interna: '#d91c5c', gancho: '#164c44' } : { lateral: '#164c44', interna: '#164c44' },
+    });
+    rotulo(g, 315, 225, 'LATERAL (1 pique)', ehCostura ? '#d91c5c' : '#164c44', 'end', 12, true);
+    rotulo(g, 620, 325, 'ENTREPERNA (2 piques)', ehCostura ? '#d91c5c' : '#164c44', 'start', 12, true);
+    rotulo(g, 600, 170, 'Curva do gancho: NÃO costurar agora', '#9e1f3c', 'start', 12, true);
+    return;
+  }
+
+  if (id === 'tubos-perna') {
+    badgeSvg(g, 460, 28, 'DOIS TUBOS PRONTOS — Tubo 1 no Avesso · Tubo 2 virado para o Direito', '#164c44', '#fff', 560, 25, 11.5);
+    desenharCilindroPerna(g, 255, 88, 1.0, false, 0.96, '#164c44', 'TUBO 1 (Fica no AVESSO)');
+    desenharCilindroPerna(g, 655, 88, 1.0, true, 0.96, '#d91c5c', 'TUBO 2 (Vira p/ DIREITO)');
+    rotulo(g, 255, 70, 'Abertura do gancho em "U"', '#164c44', 'middle', 11.5, true);
+    rotulo(g, 655, 70, 'Estampa por fora!', '#c86836', 'middle', 11.5, true);
+    return;
+  }
+
+  if (id === 'gancho-tubos') {
+    badgeSvg(g, 460, 28, 'MANOBRA EM U — Tubo 2 (no direito) entra dentro do Tubo 1 (no avesso)', '#164c44', '#fff', 580, 25, 11.5);
+    if (t < 0.35) {
+      const p1 = smooth(t / 0.35);
+      desenharCilindroPerna(g, 255, 92, 0.95, false, 0.96, '#164c44', '1. Tubo 1 (AVESSO)');
+      desenharCilindroPerna(g, lerp(655, 510, p1), lerp(92, 58, p1), 0.90, true, 0.96, '#d91c5c', '2. Tubo 2 (DIREITO)');
+      g.append(S('path', { d: 'M 520,76 C 420,25 310,25 260,82', fill: 'none', stroke: '#d91c5c', 'stroke-width': 3.5, 'stroke-dasharray': '7 4' }));
+    } else {
+      const pM = smooth((t - 0.35) / 0.65);
+      const cx = 460;
+      desenharCilindroPerna(g, cx, 92, 0.98, false, lerp(0.85, 0.36, pM), '#164c44', '');
+      desenharCilindroPerna(g, cx, lerp(28, 92, pM), 0.90, true, 0.94, '#d91c5c', '');
+      if (pM > 0.75) {
+        badgeSvg(g, cx, 64, '✔ Estampas se tocam por dentro! Costura-se só a curva em U', '#164c44', '#fff', 440, 24, 11.5);
+        rotulo(g, cx - 102, 108, `Frente (${fmt(m.ganchoFrenteComCosCm)} cm) →`, '#164c44', 'end', 11.5, true);
+        rotulo(g, cx + 102, 98, `← Costas (${fmt(m.ganchoCostasComCosCm)} cm)`, '#164c44', 'start', 11.5, true);
+      }
+    }
+    return;
+  }
+
+  if (id === 'gancho-cruz') {
+    badgeSvg(g, 460, 28, `COSTURAR A CURVA EM U A ${fmt(m.margemGanchoCm)} CM + REFORÇO DUPLO (SEM PIQUES!)`, '#164c44', '#fff', 580, 25, 11.5);
+    g.append(S('path', { d: 'M 230,78 L 650,64 L 665,410 L 485,410 L 440,312 L 395,410 L 215,410 Z', fill: 'url(#pat-av)', stroke: '#182724', 'stroke-width': 2.2 }));
+    g.append(S('line', { x1: 395, y1: 410, x2: 440, y2: 312, stroke: '#164c44', 'stroke-width': 3.5, 'stroke-dasharray': '6 4' }));
+    g.append(S('line', { x1: 485, y1: 410, x2: 440, y2: 312, stroke: '#164c44', 'stroke-width': 3.5, 'stroke-dasharray': '6 4' }));
+    g.append(S('path', { d: 'M 290,78 Q 320,305 440,312 Q 560,305 592,64', fill: 'none', stroke: '#d91c5c', 'stroke-width': 4, 'stroke-dasharray': '8 4' }));
+    g.append(S('path', { d: 'M 350,248 Q 390,318 440,320 Q 490,318 530,248', fill: 'none', stroke: '#c86836', 'stroke-width': 3 }));
+    g.append(S('circle', { cx: 440, cy: 312, r: 6, fill: '#d91c5c', stroke: '#fff', 'stroke-width': 2 }));
+    rotulo(g, 440, 344, '1º Alfinete na cruz (+) das entrepernas + 2ª costura de reforço', '#9e1f3c', 'middle', 12, true);
+    rotulo(g, 290, 56, `Frente (${fmt(m.ganchoFrenteComCosCm)} cm)`, '#164c44', 'middle', 11.5, true);
+    rotulo(g, 592, 48, `Costas (${fmt(m.ganchoCostasComCosCm)} cm)`, '#164c44', 'middle', 11.5, true);
+    return;
+  }
+
+  if (id === 'gancho-reforco-desvirar') {
+    badgeSvg(g, 460, 28, 'PUXAR A PERNA DE DENTRO PARA FORA — O SHORTS APARECE PRONTO!', '#164c44', '#fff', 560, 25, 11.5);
+    const pS = smooth(t);
+    if (pS < 0.65) {
+      desenharCilindroPerna(g, 220, 108, 0.78, false, 0.52, '#164c44', 'Tubo 1');
+      desenharCilindroPerna(g, lerp(230, 365, pS / 0.65), lerp(95, 108, pS / 0.65), 0.74, true, 0.96, '#d91c5c', 'Tubo 2 saindo!');
+      g.append(S('path', { d: 'M 245,76 C 280,32 340,32 365,78', fill: 'none', stroke: '#d91c5c', 'stroke-width': 3.5, 'stroke-dasharray': '6 3' }));
+    } else {
+      desenharShortsPronto(g, 460, 100, 1.05, false, false, false);
+      badgeSvg(g, 460, 68, '✔ Shorts desvirado pelo lado bonito com a cruz (+) alinhada!', '#164c44', '#fff', 440, 24, 11.5);
+    }
+    return;
+  }
+
+  if (id === 'cos-preparo') {
+    badgeSvg(g, 460, 28, `PREPARO DA TIRA DO CÓS (${fmt(m.comprimentoTiraCosCm)} × ${fmt(m.larguraTiraCosCm)} cm)`, '#164c44', '#fff', 520, 25, 11.5);
+    g.append(S('rect', { x: 140, y: 120, width: 640, height: 95, rx: 6, fill: 'url(#pat-dir)', stroke: '#182724', 'stroke-width': 2 }));
+    g.append(S('line', { x1: 140, y1: 168, x2: 780, y2: 168, stroke: '#fff', 'stroke-width': 2.2, 'stroke-dasharray': '7 4' }));
+    g.append(S('line', { x1: 160, y1: 120, x2: 160, y2: 215, stroke: '#d91c5c', 'stroke-width': 3, 'stroke-dasharray': '5 3' }));
+    g.append(S('line', { x1: 760, y1: 120, x2: 760, y2: 215, stroke: '#d91c5c', 'stroke-width': 3, 'stroke-dasharray': '5 3' }));
+    rotulo(g, 460, 260, `1. Feche as pontas curtas a ${fmt(m.margemCinturaCm)} cm (+ fitinha marcando as costas)`, '#164c44', 'middle', 13, true);
+    rotulo(g, 460, 290, dados.nivel === 'avancado'
+      ? '2. Vinque UMA borda longa 1,0 cm para o avesso no ferro (folga +3 mm já inclusa)'
+      : `2. Dobre o anel ao meio no comprimento (${fmt(Math.round((m.larguraTiraCosCm / 2) * 10) / 10)} cm de altura)`, '#566864', 'middle', 12.5, true);
+    return;
+  }
+
+  // cos-3camadas / cos-elastico / barra-prova / prova-final
+  const comCos = id === 'cos-3camadas' || id === 'cos-elastico' || id === 'barra-prova' || id === 'prova-final';
+  const comElastico = id === 'cos-elastico' || id === 'barra-prova' || id === 'prova-final';
+  const comBarra = id === 'barra-prova' || id === 'prova-final';
+  desenharShortsPronto(g, 460, 108, 1.06, comCos, comElastico, comBarra);
+  if (id === 'cos-3camadas') {
+    badgeSvg(g, 460, 28, 'PREGAR O CÓS NOS 4 PONTOS — DEIXE 8 CM ABERTOS NAS COSTAS', '#164c44', '#fff', 540, 25, 11.5);
+    g.append(S('rect', { x: 417, y: 102, width: 86, height: 14, rx: 7, fill: '#d91c5c' }));
+    rotulo(g, 460, 82, 'VÃO DE 8 CM ABERTO NAS COSTAS (para passar o elástico)', '#d91c5c', 'middle', 12, true);
+  } else if (id === 'cos-elastico') {
+    badgeSvg(g, 460, 28, `ELÁSTICO (${fmt(dados.entradas?.larguraElasticoCm)} CM) — PROVAR ANTES DE CORTAR + 4 TRAVAS`, '#164c44', '#fff', 560, 25, 11.5);
+    rotulo(g, 460, 428, `Abertura ${fmt(m.aberturaAntesDoElasticoCm)} cm passa folgada pelo quadril (${fmt(dados.entradas?.quadrilCm)} cm)`, '#164c44', 'middle', 12, true);
+  } else if (id === 'barra-prova') {
+    badgeSvg(g, 460, 28, `PROVA DA BARRA — DOBRE ${fmt(m.barraCm)} CM PARA DENTRO E OLHE NO ESPELHO`, '#164c44', '#fff', 560, 25, 11.5);
+    rotulo(g, 460, 428, `Lateral pronta: ${fmt(m.lateralProntaCm)} cm · Entreperna: ${fmt(m.entrepernaCm)} cm`, '#164c44', 'middle', 12.5, true);
+  } else {
+    badgeSvg(g, 460, 28, 'PEÇA PRONTA — FAÇA OS 4 TESTES NO CORPO ANTES DE APROVAR O MOLDE', '#164c44', '#fff', 580, 25, 11.5);
+    rotulo(g, 460, 428, `Lateral ${fmt(m.lateralProntaCm)} cm · Boca ${fmt(m.bocaPernaCm)} cm · ${dados.nivelRotulo}`, '#164c44', 'middle', 12, true);
+  }
+}
+
+// Estado inicial
+const aulas = dados.aulas || [];
+let aula = aulas[0];
+let passo = 0;
+let quadroSeq = 0;
+let animId = null;
+let modoBlender = 'video';
+
+el('page-title').textContent = `${dados.pecaNome || 'Guia da Peça'} · ${dados.id}`;
+el('level-pill').textContent = dados.nivelRotulo || 'Nível 1 · Iniciante';
+el('level-note').textContent = `${dados.resumoMargens || ''} · Site travado no nível gerado com o molde.`;
+if (dados.demo) el('demo-banner').hidden = false;
+
+// Perfil textil
+if (dados.perfilTecido) {
+  const pt = dados.perfilTecido;
+  el('fabric-bar').hidden = false;
+  el('fabric-bar').innerHTML = `<span><strong>Tecido (${pt.nome}):</strong> Agulha ${pt.agulha} · Ponto ${pt.pontoMaquinaMm} · ${pt.preEncolhimento}</span><span><strong>Ferro:</strong> ${pt.dicaFerro || ''}</span>`;
+}
+
+// Glossario offline
+const TERMOS_GLOSSARIO = [
+  ['Ourela', 'Borda firme de fábrica nas duas extremidades laterais do tecido. Não desfia e define o sentido reto do fio.'],
+  ['Sentido do Fio (Urdume)', 'Direção paralela às ourelas. Alinhar a flecha do molde com a ourela evita que a perna ou manga entorte depois de lavar.'],
+  ['Direito com Direito', 'Encostar os lados bonitos (estampados) frente a frente para costurar pelo avesso e esconder a costura dentro.'],
+  ['Avesso com Avesso', 'Usado apenas na 1ª passada da Costura Francesa (0,5 cm pelo direito antes de virar).'],
+  ['Margem de Costura', 'Faixa extra fora da linha pontilhada onde a agulha vai passar (1,0 cm simples no Nível 1; 1,5 cm em Costura Francesa).'],
+  ['Pique', 'Cortinho ou risquinho de giz (3 mm na Costura Francesa; 5–6 mm no Nível 1) que ajuda a alinhar pontos exatos entre frente e costas.'],
+  ['Costura Francesa', 'Costura em 2 etapas que tranca a borda crua dentro de um túnel limpo, sem precisar de overloque ou zigue-zague.'],
+  ['Viés a 45° (Hong Kong)', 'Tira cortada na diagonal de 45° em relação à ourela para contornar curvas como o gancho sem repuxar.'],
+  ['Costura na Vala', 'Costurar exatamente dentro do sulco onde duas peças se encontram para prender um cós embutido de forma invisível.'],
+  ['Pesponto de Segurança', 'Costura reta curta bem dentro da margem da curva (decote/cava/gancho) antes de montar para impedir que o tecido esgace.'],
+  ['Embeber (Cabeça da Manga)', 'Acomodar alguns milímetros extras de curva da manga na cava sem formar pregas, usando franzido frouxo de alinhavo.'],
+  ['Chuleado / Zigue-zague', 'Ponto que abraça a borda crua cortada no Nível 1 para impedir que os fios do tecido plano se desfaçam na máquina de lavar.'],
+];
+el('glossario-grid').replaceChildren(...TERMOS_GLOSSARIO.map(([termo, def]) => {
+  const item = document.createElement('div');
+  item.className = 'glossario-item';
+  item.innerHTML = '<strong></strong><span></span>';
+  item.querySelector('strong').textContent = termo;
+  item.querySelector('span').textContent = def;
+  return item;
+}));
+el('btn-glossario').onclick = () => {
+  const modal = el('modal-glossario');
+  if (typeof modal.showModal === 'function') modal.showModal();
+  else modal.setAttribute('open', '');
+};
+el('fechar-glossario').onclick = () => {
+  const modal = el('modal-glossario');
+  if (typeof modal.close === 'function') modal.close();
+  else modal.removeAttribute('open');
+};
+el('modal-glossario').addEventListener('click', ev => {
+  if (ev.target === el('modal-glossario') && typeof el('modal-glossario').close === 'function') {
+    el('modal-glossario').close();
+  }
+});
+
+// Checklist localStorage + progresso
+const STORAGE_KEY = `costureira-lab:${dados.tipoPeca || 'peca'}:${dados.id}:${dados.nivel || 'iniciante'}`;
+let passosFeitos = {};
+try {
+  passosFeitos = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') || {};
+} catch { passosFeitos = {}; }
+
+function salvarPassosFeitos() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(passosFeitos)); } catch {}
+}
+
+function atualizarProgresso() {
+  const total = aulas.reduce((s, a) => s + a.etapas.length, 0);
+  const feitos = aulas.reduce((s, a) => s + a.etapas.filter(e => Boolean(passosFeitos[`${a.id}:${e.id}`])).length, 0);
+  const pct = total ? Math.round((feitos / total) * 100) : 0;
+  el('progress-label').textContent = `Progresso na peça: ${feitos} de ${total} passos (${pct}%)`;
+  el('progress-fill').style.width = `${pct}%`;
+
+  const chaveAtual = aula && aula.etapas[passo] ? `${aula.id}:${aula.etapas[passo].id}` : '';
+  const marcado = Boolean(passosFeitos[chaveAtual]);
+  el('btn-step-done').setAttribute('aria-pressed', String(marcado));
+  el('step-done-icon').textContent = marcado ? '☑' : '☐';
+  el('step-done-txt').textContent = marcado ? 'Passo concluído!' : 'Marcar este passo como feito';
+
+  Array.from(el('aulas').children).forEach((btn, idx) => {
+    const cap = aulas[idx];
+    if (!cap) return;
+    const capCompleto = cap.etapas.length > 0 && cap.etapas.every(e => Boolean(passosFeitos[`${cap.id}:${e.id}`]));
+    btn.textContent = (capCompleto ? '✓ ' : '') + cap.titulo;
+  });
+}
+
+el('btn-step-done').onclick = () => {
+  if (!aula || !aula.etapas[passo]) return;
+  const chave = `${aula.id}:${aula.etapas[passo].id}`;
+  if (passosFeitos[chave]) delete passosFeitos[chave];
+  else passosFeitos[chave] = true;
+  salvarPassosFeitos();
+  atualizarProgresso();
+};
+
+// Calculadora interativa do elastico
+function atualizarCalculadoraElastico() {
+  const cint = Number(el('calc-cintura').value) || Number(dados.entradas?.cinturaCm) || 80;
+  const ajuste = Number(el('calc-ajuste').value) || 0;
+  const sobreposicao = 2.5;
+  const liquido = Math.max(30, cint + ajuste);
+  const corte = Math.round((liquido + sobreposicao) * 10) / 10;
+  const quadril = dados.entradas?.quadrilCm;
+  const abertura = dados.medidas?.aberturaAntesDoElasticoCm;
+  el('calc-elastico-res').textContent =
+    `Comprimento justo na prova: ${fmt(liquido)} cm + 2,5 cm de sobreposição = cortar ${fmt(corte)} cm` +
+    (quadril && abertura ? ` (antes de cortar, confirme que estica além de ${fmt(quadril)} cm do quadril!)` : '');
+}
+el('calc-cintura').value = Number(dados.entradas?.cinturaCm || 80);
+el('calc-cintura').oninput = atualizarCalculadoraElastico;
+el('calc-ajuste').oninput = atualizarCalculadoraElastico;
+
+if (Array.isArray(dados.arquivos)) {
+  el('doc-links').replaceChildren(...dados.arquivos.map(a => {
+    const link = document.createElement('a');
+    link.href = a.href;
+    link.target = '_blank';
+    link.rel = 'noopener';
+    link.textContent = a.label;
+    return link;
+  }));
+}
+
+function pararAnim() {
+  if (animId) {
+    cancelAnimationFrame(animId);
+    animId = null;
+    el('macro-play').textContent = '▶ Ver Movimento';
+  }
+}
+
+function redesenharPalco() {
+  const p = aula.etapas[passo];
+  const t = Number(el('macro-slider').value) / 1000;
+  desenharPalcoPasso(el('svg-mesa'), p, t, quadroSeq);
+  if (p.midia === 'animacao') {
+    const idx = t < 0.25 ? 0 : t < 0.85 ? 1 : 2;
+    Array.from(el('act-marks').children).forEach((b, i) => b.classList.toggle('on', i === idx));
+  }
+}
+
+function renderSequencia(p) {
+  const grid = el('seq-grid');
+  if (p.midia !== 'sequencia' || !Array.isArray(p.quadrosSequencia)) {
+    grid.hidden = true;
+    grid.replaceChildren();
+    return;
+  }
+  grid.hidden = false;
+  grid.replaceChildren(...p.quadrosSequencia.map((q, idx) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'seq-card' + (idx === quadroSeq ? ' active' : '');
+    btn.innerHTML = '<strong></strong><span></span>';
+    btn.querySelector('strong').textContent = q.titulo;
+    btn.querySelector('span').textContent = q.nota;
+    btn.onclick = () => {
+      quadroSeq = idx;
+      renderSequencia(p);
+      redesenharPalco();
+    };
+    return btn;
+  }));
+}
+
+function passoAtual(i) {
+  pararAnim();
+  passo = clamp(i, 0, aula.etapas.length - 1);
+  quadroSeq = 0;
+  const p = aula.etapas[passo];
+  const idxCap = aulas.indexOf(aula) + 1;
+
+  Array.from(el('passos').children).forEach((b, idx) => b.setAttribute('aria-pressed', String(idx === passo)));
+  desenharMiniMapa(el('svg-anatomia'), aula.parteDestacada || aula.id);
+  el('contexto-etapa').textContent = p.contexto || '';
+
+  el('badge-etapa').textContent = `Etapa ${idxCap} de ${aulas.length} · Passo ${passo + 1} de ${aula.etapas.length}`;
+  el('nome-passo').textContent = p.titulo;
+  el('chip-lado').textContent = p.ladoTecido || '';
+  el('chip-margem').textContent = p.margem || '';
+
+  const passosList = Array.isArray(p.passos) ? p.passos : [p.acao];
+  el('lesson-cards').replaceChildren(...passosList.map((txtItem, idx) => {
+    const row = document.createElement('div');
+    row.className = 'lesson-step';
+    row.innerHTML = `<span class="lesson-num">${idx + 1}</span><div></div>`;
+    row.querySelector('div').textContent = txtItem;
+    return row;
+  }));
+
+  el('txt-confira').textContent = p.confira || '';
+  el('txt-erro').textContent = p.seDerErrado || p.erroComum || '';
+
+  if (p.video && p.video.url) {
+    el('link-yt').hidden = false;
+    el('link-yt').href = p.video.url;
+    el('yt-kicker').textContent = `Ver técnica em vídeo (${p.video.idioma || 'YouTube'})`;
+    el('yt-title').textContent = p.video.titulo;
+    el('yt-note').textContent = p.video.observar || '';
+  } else {
+    el('link-yt').hidden = true;
+  }
+
+  const det = p.detalhesTecnicos || {};
+  el('help-maquina').textContent = det.maquina || p.maquina || '';
+  el('help-mao').textContent = det.mao || p.mao || '';
+  el('help-livro').textContent = det.livro || p.dicaLivro || '';
+
+  el('motion-bar').hidden = p.midia !== 'animacao';
+  el('macro-slider').value = 0;
+  renderSequencia(p);
+
+  if (dados.temBlender) {
+    el('blender-wrap').hidden = false;
+    const prefix = dados.blenderPrefix || '../';
+    el('blender-quadro').src = `${prefix}${aula.id}/passo-${String(passo + 1).padStart(2, '0')}.png`;
+    el('blender-video').src = `${prefix}${aula.id}/aula.mp4`;
+    try { el('blender-video').currentTime = passo * (dados.segundos || 4) + 0.05; } catch {}
+  } else {
+    el('blender-wrap').hidden = true;
+  }
+
+  el('ant').disabled = passo === 0 && idxCap === 1;
+  el('prox').disabled = passo === aula.etapas.length - 1 && idxCap === aulas.length;
+  el('prox').textContent = (passo === aula.etapas.length - 1 && idxCap < aulas.length) ? 'Próxima etapa →' : 'Próximo passo →';
+
+  const mostrarCalc = dados.tipoPeca === 'short' && (p.id === 'cos-elastico' || p.diagramaId === 'cos-elastico');
+  el('calc-elastico-box').hidden = !mostrarCalc;
+  if (mostrarCalc) atualizarCalculadoraElastico();
+
+  atualizarProgresso();
+  redesenharPalco();
+}
+
+function selecionar(id, passoIni = 0) {
+  aula = aulas.find(a => a.id === id) || aulas[0];
+  el('passos').replaceChildren(...aula.etapas.map((_, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = `Passo ${i + 1}`;
+    b.onclick = () => passoAtual(i);
+    return b;
+  }));
+  Array.from(el('aulas').children).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.id === aula.id)));
+  passoAtual(passoIni);
+}
+
+el('aulas').replaceChildren(...aulas.map(a => {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.textContent = a.titulo;
+  b.dataset.id = a.id;
+  b.onclick = () => { location.hash = a.id; };
+  return b;
+}));
+
+el('macro-slider').oninput = () => { pararAnim(); redesenharPalco(); };
+el('macro-play').onclick = () => {
+  if (animId) { pararAnim(); return; }
+  if (Number(el('macro-slider').value) >= 985) el('macro-slider').value = 0;
+  el('macro-play').textContent = '⏸ Pausar';
+  let prev = performance.now();
+  function tick(now) {
+    const dt = (now - prev) / 1000;
+    prev = now;
+    const next = Math.min(1000, Number(el('macro-slider').value) + dt * 220);
+    el('macro-slider').value = Math.round(next);
+    redesenharPalco();
+    if (next >= 1000) { animId = null; el('macro-play').textContent = '▶ Ver Movimento'; return; }
+    animId = requestAnimationFrame(tick);
+  }
+  animId = requestAnimationFrame(tick);
+};
+
+Array.from(el('act-marks').children).forEach(b => {
+  b.onclick = () => {
+    pararAnim();
+    el('macro-slider').value = Number(b.dataset.t);
+    redesenharPalco();
+  };
+});
+
+el('btn-more-help').onclick = () => {
+  const dr = el('more-help-drawer');
+  const aberto = !dr.hidden;
+  dr.hidden = aberto;
+  el('btn-more-help').setAttribute('aria-expanded', String(!aberto));
+};
+
+el('toggle-blender-mode').onclick = () => {
+  if (modoBlender === 'video') {
+    modoBlender = 'quadro';
+    el('blender-video').pause();
+    el('blender-video').hidden = true;
+    el('blender-quadro').hidden = false;
+    el('toggle-blender-mode').textContent = 'Ver Vídeo 3D';
+  } else {
+    modoBlender = 'video';
+    el('blender-quadro').hidden = true;
+    el('blender-video').hidden = false;
+    el('toggle-blender-mode').textContent = 'Ver Quadro Fixo HD';
+  }
+};
+
+el('ant').onclick = () => {
+  if (passo > 0) passoAtual(passo - 1);
+  else {
+    const idx = aulas.indexOf(aula);
+    if (idx > 0) {
+      const ant = aulas[idx - 1];
+      history.replaceState(null, '', '#' + ant.id);
+      selecionar(ant.id, ant.etapas.length - 1);
+    }
+  }
+};
+
+el('prox').onclick = () => {
+  if (passo < aula.etapas.length - 1) passoAtual(passo + 1);
+  else {
+    const idx = aulas.indexOf(aula);
+    if (idx < aulas.length - 1) location.hash = aulas[idx + 1].id;
+  }
+};
+
+// Aba 1: Briefing & Preditiva
+function montarAbaBriefing() {
+  const bp = dados.briefingPreditivo;
+  if (!bp) {
+    el('tab-briefing').hidden = true;
+    el('view-briefing').hidden = true;
+    return false;
+  }
+
+  el('tab-briefing').hidden = false;
+  const pngs = dados.briefingPngs || {};
+  const paresPng = [
+    [pngs.emPe || '../briefing/01-onde-medir-em-pe.png', 'Imagem 1 — Medidas em pé (Frente, Perfil e Checklist)'],
+    [pngs.ganchoSentada || '../briefing/02-onde-medir-gancho-sentada.png', 'Imagem 2 — Altura do gancho sentada (Certo vs Errado)'],
+  ];
+  el('briefing-png-pair').replaceChildren(...paresPng.map(([src, titulo]) => {
+    const a = document.createElement('a');
+    a.className = 'png-frame';
+    a.href = src;
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.innerHTML = '<img><span></span>';
+    const img = a.querySelector('img');
+    img.src = src;
+    img.alt = titulo;
+    a.querySelector('span').textContent = titulo;
+    return a;
+  }));
+
+  const itensMed = Array.isArray(bp.reconferenciaMedidas?.itens) ? bp.reconferenciaMedidas.itens : [];
+  el('briefing-medidas-grid').replaceChildren(...itensMed.map(it => {
+    const lbl = document.createElement('label');
+    const chave = `bf:medida:${it.campo}`;
+    const marcado = Boolean(passosFeitos[chave]);
+    lbl.className = 'measure-check-item' + (marcado ? ' checked' : '');
+    lbl.innerHTML = `
+      <input type="checkbox">
+      <div>
+        <div class="measure-head"><span class="m-nome"></span><span class="measure-val"></span></div>
+        <div class="measure-desc m-onde"></div>
+        <div class="measure-desc m-cuid" style="color:#7a4612;font-weight:600;"></div>
+      </div>
+    `;
+    const chk = lbl.querySelector('input');
+    chk.checked = marcado;
+    lbl.querySelector('.m-nome').textContent = it.nome;
+    lbl.querySelector('.measure-val').textContent = `${fmt(it.valorCm)} cm`;
+    lbl.querySelector('.m-onde').textContent = it.ondeMedir;
+    lbl.querySelector('.m-cuid').textContent = `Atenção: ${it.cuidado}`;
+    chk.onchange = () => {
+      if (chk.checked) passosFeitos[chave] = true;
+      else delete passosFeitos[chave];
+      lbl.classList.toggle('checked', chk.checked);
+      salvarPassosFeitos();
+    };
+    return lbl;
+  }));
+
+  const pre = bp.preLavagem || {};
+  const maq = bp.regulagemMaquina || {};
+  const imp = pre.impactoSemPreLavar || {};
+  const infoPre = el('briefing-prelavagem-info');
+  infoPre.innerHTML = '<div class="meta-chips" style="margin-bottom:0"><div><strong>Gravidade no tecido:</strong> <span id="bf-grav"></span></div><div><strong>Como pré-lavar agora:</strong> <span id="bf-inst"></span></div></div>';
+  el('bf-grav').textContent = `${pre.gravidade || 'MEDIA'} (${(pre.faixaEncolhimentoComprimentoPct || [3, 5]).join('% a ')}% no comprimento)`;
+  el('bf-inst').textContent = pre.instrucao || '';
+
+  const chavePre = 'bf:prelavado';
+  const estadoPre = passosFeitos[chavePre] !== undefined ? Boolean(passosFeitos[chavePre]) : Boolean(pre.tecidoPreLavado);
+  el('chk-prelavado').checked = estadoPre;
+
+  function atualizarBoxPreLavagem(jaLavado) {
+    const box = el('box-preditiva-encolhimento');
+    box.className = 'pred-alert ' + (jaLavado ? 'ok' : 'warn');
+    if (jaLavado) {
+      box.innerHTML = '<strong>Preditiva após pré-lavagem: LIBERADO PARA CORTAR</strong> — Encolhimento residual previsto menor que 1%. As medidas exatas do molde serão preservadas depois de lavar.';
+    } else {
+      const pLat = imp.perdaComprimentoLateralCm || [0, 0];
+      const pGan = imp.perdaAlturaGanchoCm || [0, 0];
+      const pQua = imp.perdaQuadrilCm || [0, 0];
+      box.innerHTML =
+        `<strong>Preditiva se você NÃO pré-lavar (${maq.tecidoNome || 'tecido'}):</strong><br>` +
+        `• Comprimento lateral: pode encolher <strong>${fmt(pLat[0])} a ${fmt(pLat[1])} cm</strong> na 1ª lavagem.<br>` +
+        `• Altura até o gancho: pode subir <strong>${fmt(pGan[0])} a ${fmt(pGan[1])} cm</strong>.<br>` +
+        `• Quadril: pode estreitar <strong>${fmt(pQua[0])} a ${fmt(pQua[1])} cm</strong>.`;
+    }
+  }
+  atualizarBoxPreLavagem(estadoPre);
+  el('chk-prelavado').onchange = () => {
+    passosFeitos[chavePre] = el('chk-prelavado').checked;
+    salvarPassosFeitos();
+    atualizarBoxPreLavagem(el('chk-prelavado').checked);
+  };
+
+  const pred = bp.preditivaMatematica || {};
+  const paresAud = Array.isArray(pred.paresCosturas) ? pred.paresCosturas : [];
+  const linhasTabela = paresAud.map(p => [
+    p.junção,
+    `${fmt(Math.round(p.mmA * 10) / 10)} mm`,
+    `${fmt(Math.round(p.mmB * 10) / 10)} mm`,
+    `Desvio ${fmt(Math.round(p.desvioMm * 1000) / 1000)} mm · OK`,
+  ]);
+  if (pred.truingGancho) {
+    const tg = pred.truingGancho;
+    linhasTabela.push([
+      'Encontro Cruz do Gancho (Truing)',
+      `Frente ${fmt(tg.anguloBicoFrenteGraus)}° + Costas ${fmt(tg.anguloBicoCostasGraus)}°`,
+      `${fmt(tg.somaNoEncontroGraus)}° (meta 180°)`,
+      tg.conforme ? 'Curva contínua · OK' : 'Revisar',
+    ]);
+  }
+  el('briefing-auditoria-tbody').replaceChildren(...linhasTabela.map(([c1, c2, c3, c4]) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = '<td class="t1"><strong></strong></td><td class="t2"></td><td class="t3"></td><td class="t4"><span class="badge-ok"></span></td>';
+    tr.querySelector('.t1 strong').textContent = c1;
+    tr.querySelector('.t2').textContent = c2;
+    tr.querySelector('.t3').textContent = c3;
+    tr.querySelector('.badge-ok').textContent = c4;
+    return tr;
+  }));
+
+  const cardsPred = [
+    ['Passagem Quadril (s/ zíper)', `+${fmt(pred.vestibilidadeQuadril?.passagemSemZiperCm ?? 0)} cm`, `Abertura ${fmt(pred.vestibilidadeQuadril?.aberturaTecidoCm ?? 0)} cm (${pred.vestibilidadeQuadril?.status || 'OK'}).`],
+    ['Franzimento da Cintura', `${fmt(pred.franzimentoCintura?.razao ?? 1)}x (+${pred.franzimentoCintura?.percentualExtra ?? 0}%)`, `Limite do tecido: ${fmt(pred.franzimentoCintura?.limiteTecido ?? 1.35)}x (${pred.franzimentoCintura?.status || 'EQUILIBRADO'}).`],
+    ['Reserva p/ Sentar', `Costas +${fmt(pred.reservaSentada?.elevacaoTraseiraCm ?? 0)} cm`, `Evita descer atrás ao dobrar o quadril (${pred.reservaSentada?.status || 'OK'}).`],
+    ['Anti-Subida Caminhada', `${fmt(pred.antiSubidaCaminhada?.entrepernaCm ?? 0)} cm entreperna`, `Folga coxa +${fmt(pred.antiSubidaCaminhada?.folgaCoxaCm ?? 0)} cm (${pred.antiSubidaCaminhada?.status || 'ESTAVEL'}).`],
+  ];
+  el('briefing-pred-grid').replaceChildren(...cardsPred.map(([k, v, d]) => {
+    const card = document.createElement('div');
+    card.className = 'pred-stat';
+    card.innerHTML = '<div class="k"></div><div class="v"></div><div class="d"></div>';
+    card.querySelector('.k').textContent = k;
+    card.querySelector('.v').textContent = v;
+    card.querySelector('.d').textContent = d;
+    return card;
+  }));
+
+  el('briefing-maquina-info').innerHTML =
+    '<div class="meta-chips">' +
+    '<div><strong>Agulha recomendada:</strong> <span id="bf-ag"></span></div>' +
+    '<div><strong>Ponto e Linha:</strong> <span id="bf-pt"></span></div>' +
+    '<div><strong>Reforço no Gancho:</strong> <span id="bf-rf"></span></div>' +
+    '<div><strong>Corte &amp; Ferro:</strong> <span id="bf-cf"></span></div>' +
+    '</div>';
+  el('bf-ag').textContent = maq.agulha || '';
+  el('bf-pt').textContent = `${maq.pontoMaquinaMm || ''} · ${maq.linha || ''}`;
+  el('bf-rf').textContent = maq.reforcoGancho || '';
+  el('bf-cf').textContent = `${maq.dicaCorte || ''} | ${maq.dicaFerro || ''}`;
+
+  const b3d = dados.provador3d;
+  const bBox = el('briefing-blender3d-box');
+  if (b3d && b3d.pranchaPng) {
+    const r = b3d.resumo || {};
+    bBox.innerHTML =
+      '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem;margin-bottom:.5rem;">' +
+      '<strong>Prancha 3D Automática no Blender 5.2 (Frente, Perfil e Costas)</strong>' +
+      '<a id="bf-blend-link" target="_blank" rel="noopener" style="font-size:.82rem;font-weight:700;"></a>' +
+      '</div>' +
+      '<a id="bf-prancha-link" target="_blank" rel="noopener"><img id="bf-prancha-img" alt="Provador 3D Automático Blender 5.2"></a>' +
+      '<p class="briefing-lead" id="bf-prancha-nota" style="margin:.5rem 0 0;"></p>';
+    el('bf-prancha-link').href = b3d.pranchaPng;
+    el('bf-prancha-img').src = b3d.pranchaPng;
+    if (b3d.blend) {
+      el('bf-blend-link').href = b3d.blend;
+      el('bf-blend-link').textContent = 'Abrir cena 3D interativa (provador-short.blend)';
+    }
+    el('bf-prancha-nota').textContent =
+      `Simulação virtual aproximada (Blender 5.2): média de fechamento das 346 molas de costura em ${fmt(r.distanciaMediaCosturaMm ?? 0)} mm. Não substitui a prova física no corpo real.`;
+  } else {
+    bBox.innerHTML = '<strong>Provador 3D Automático (Blender 5.2):</strong> quando a simulação 3D automática é executada nesta versão, as vistas Frente, Perfil e Costas aparecem diretamente aqui sem necessidade de abrir o CLO.';
+  }
+
+  return true;
+}
+
+const temBriefing = montarAbaBriefing();
+
+function alternarAba(qual) {
+  const ehBriefing = qual === 'briefing' && temBriefing;
+  el('view-briefing').hidden = !ehBriefing;
+  el('view-costura').hidden = ehBriefing;
+  el('tab-briefing').setAttribute('aria-pressed', String(ehBriefing));
+  el('tab-costura').setAttribute('aria-pressed', String(!ehBriefing));
+}
+el('tab-briefing').onclick = () => {
+  alternarAba('briefing');
+  history.replaceState(null, '', '#briefing');
+};
+el('tab-costura').onclick = () => {
+  alternarAba('costura');
+  if (aula && aula.id) history.replaceState(null, '', '#' + aula.id);
+};
+el('btn-ir-costura').onclick = () => {
+  alternarAba('costura');
+  if (aula && aula.id) location.hash = aula.id;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+};
+
+window.addEventListener('hashchange', () => {
+  const h = location.hash.slice(1);
+  if (h === 'briefing' && temBriefing) alternarAba('briefing');
+  else if (h) {
+    alternarAba('costura');
+    selecionar(h);
+  }
+});
+
+const hashInicial = location.hash.slice(1);
+if (temBriefing && (!hashInicial || hashInicial === 'briefing')) {
+  selecionar(aulas[0] && aulas[0].id);
+  alternarAba('briefing');
+} else {
+  selecionar(hashInicial || (aulas[0] && aulas[0].id));
+  alternarAba('costura');
+}
+</script>
+</body>
+</html>

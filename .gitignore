@@ -1,0 +1,17 @@
+node_modules/
+dist/
+privado/
+tmp/
+output/*
+!output/demonstracao/
+output/demonstracao/*
+!output/demonstracao/A/
+!output/demonstracao/B/
+!output/demonstracao/comparacao.svg
+!output/demonstracao/comparacao.md
+!output/demonstracao/kit.pdf
+!output/demonstracao/croqui-medidas.png
+!output/demonstracao/validacao.md
+.agents/
+referencias/livros/
+demo-35cm

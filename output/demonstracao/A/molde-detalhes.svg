@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="561mm" height="196mm" viewBox="0 0 561 196" font-family="Arial, sans-serif" role="img"><title>Detalhes · gola e revel · A</title><rect width="100%" height="100%" fill="#fff"/><text x="12" y="9" font-size="4.5" fill="#a23444" font-weight="bold">DEMONSTRAÇÃO — NÃO USAR PARA CORTAR  |  Detalhes · gola e revel · A</text><g transform="translate(0 12)"><path id="gola-corte" d="M 15,30 L 463.32,30 L 463.32,146 L 15,146 z" fill="none" stroke="#18242a" stroke-width="0.55"/>
+<path id="gola-costuras" d="M 25,40 L 25,136 L 453.32,136 L 453.32,40" fill="none" stroke="#325a65" stroke-width="0.32" stroke-dasharray="3 1.5"/>
+<path id="gola-borda-interna" d="M 25,40 L 453.32,40" fill="none" stroke="#325a65" stroke-width="0.32" stroke-dasharray="3 1.5"/>
+<path id="gola-dobra" d="M 25,88 L 453.32,88" fill="none" stroke="#865d28" stroke-width="0.4" stroke-dasharray="5 1.5 1 1.5"/>
+<path id="fio-gola" d="M 45,88 L 110,88" fill="none" stroke="#325a65" stroke-width="0.46"/>
+<path  d="M 47.7,89.3 L 45,88 L 47.7,86.7" fill="none" stroke="#325a65" stroke-width="0.46"/>
+<path  d="M 107.3,86.7 L 110,88 L 107.3,89.3" fill="none" stroke="#325a65" stroke-width="0.46"/>
+<path id="gola-pique-1" d="M 140.46,136 L 140.46,146" fill="none" stroke="#18242a" stroke-width="0.52"/>
+<path id="gola-pique-interno-1" d="M 140.46,40 L 140.46,30" fill="none" stroke="#18242a" stroke-width="0.52"/>
+<path id="gola-pique-2" d="M 239.16,136 L 239.16,146" fill="none" stroke="#18242a" stroke-width="0.52"/>
+<path id="gola-pique-interno-2" d="M 239.16,40 L 239.16,30" fill="none" stroke="#18242a" stroke-width="0.52"/>
+<path id="gola-pique-3" d="M 337.86,136 L 337.86,146" fill="none" stroke="#18242a" stroke-width="0.52"/>
+<path id="gola-pique-interno-3" d="M 337.86,40 L 337.86,30" fill="none" stroke="#18242a" stroke-width="0.52"/>
+<text x="15" y="25" font-size="4" fill="#18242a" font-weight="bold">02 · Gola alta · Cortar 1 inteira</text>
+<text x="31" y="62.08" font-size="4" fill="#18242a" font-weight="normal">CF</text>
+<text x="437.3193302954886" y="62.08" font-size="4" fill="#18242a" font-weight="normal">CF</text>
+<path id="revel-corte" d="M 485.32,30 L 492.08,31.89 L 515.32,33.75 L 538.56,31.89 L 545.32,30 L 545.32,168.75 L 485.32,168.75 z" fill="none" stroke="#18242a" stroke-width="0.55"/>
+<path id="revel-corte" d="M 515.32,33.75 L 515.32,148.75" fill="none" stroke="#963f4c" stroke-width="0.45" stroke-dasharray="2 1.2"/>
+<path id="revel-costura-dir" d="M 517.32,33.59 L 517.32,53.78 L 515.32,148.75" fill="none" stroke="#325a65" stroke-width="0.32" stroke-dasharray="3 1.5"/>
+<path id="revel-costura-esq" d="M 513.32,33.59 L 513.32,53.78 L 515.32,148.75" fill="none" stroke="#325a65" stroke-width="0.32" stroke-dasharray="3 1.5"/>
+<path id="fio-revel" d="M 532.32,48.75 L 532.32,136.75" fill="none" stroke="#325a65" stroke-width="0.46"/>
+<path  d="M 531.01,51.45 L 532.32,48.75 L 533.62,51.45" fill="none" stroke="#325a65" stroke-width="0.46"/>
+<path  d="M 533.62,134.05 L 532.32,136.75 L 531.01,134.05" fill="none" stroke="#325a65" stroke-width="0.46"/>
+<text x="485.3193302954886" y="25" font-size="4" fill="#18242a" font-weight="bold">03 · Revel da fenda · Cortar 1 inteiro</text></g></svg>

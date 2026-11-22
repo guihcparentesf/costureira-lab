@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="710mm" height="997mm" viewBox="0 0 710 997" font-family="Arial, sans-serif" role="img"><title>Corpo · frente e costas · B</title><rect width="100%" height="100%" fill="#fff"/><text x="12" y="9" font-size="4.5" fill="#a23444" font-weight="bold">DEMONSTRAÇÃO — NÃO USAR PARA CORTAR  |  Corpo · frente e costas · B</text><g transform="translate(0 12)"><path id="corpo-corte" d="M 15,970 L 318.56,970 L 307.04,854.75 L 316.33,696.72 L 453.97,693.25 L 675,737.24 L 695,733.25 L 695,495 L 695,256.75 L 675,252.76 L 453.97,296.75 L 316.33,293.28 L 307.04,135.25 L 318.56,20 L 15,20 L 15,476.01 L 44.04,476.97 L 67.2,480.68 L 85.13,488.36 L 93.83,497.69 L 90,511.1 L 78.51,524.23 L 61.01,534.73 L 38.24,541.11 L 15,542.97 z" fill="none" stroke="#18242a" stroke-width="0.55"/>
+<path id="lateral-frente" d="M 305,685 L 295,855 L 305,955" fill="none" stroke="#325a65" stroke-width="0.32" stroke-dasharray="3 1.5"/>
+<path id="lateral-costas" d="M 305,305 L 295,135 L 305,35" fill="none" stroke="#325a65" stroke-width="0.32" stroke-dasharray="3 1.5"/>
+<path id="sob-braco-frente" d="M 675,725 L 455,681.22 L 305,685" fill="none" stroke="#325a65" stroke-width="0.32" stroke-dasharray="3 1.5"/>
+<path id="sob-braco-costas" d="M 675,265 L 455,308.78 L 305,305" fill="none" stroke="#325a65" stroke-width="0.32" stroke-dasharray="3 1.5"/>
+<path id="decote-frente" d="M 17,552.84 L 40,551 L 65,544 L 85,532 L 99,516 L 105,495" fill="none" stroke="#325a65" stroke-width="0.32" stroke-dasharray="3 1.5"/>
+<path id="decote-costas" d="M 15,466 L 45,467 L 70,471 L 91,480 L 105,495" fill="none" stroke="#325a65" stroke-width="0.32" stroke-dasharray="3 1.5"/>
+<path id="barra-manga" d="M 675,725 L 675,495 L 675,265" fill="none" stroke="#325a65" stroke-width="0.32" stroke-dasharray="5 1.5"/>
+<path id="barra-prova-frente" d="M 15,955 L 305,955" fill="none" stroke="#325a65" stroke-width="0.32" stroke-dasharray="5 1.5"/>
+<path id="barra-prova-costas" d="M 15,35 L 305,35" fill="none" stroke="#325a65" stroke-width="0.32" stroke-dasharray="5 1.5"/>
+<path id="ombros" d="M 91.32,495 L 695,495" fill="none" stroke="#865d28" stroke-width="0.4" stroke-dasharray="5 1.5 1 1.5"/>
+<path id="dobra-frente" d="M 15,542.97 L 15,970" fill="none" stroke="#865d28" stroke-width="0.4" stroke-dasharray="5 1.5 1 1.5"/>
+<path id="dobra-costas" d="M 15,20 L 15,476.01" fill="none" stroke="#865d28" stroke-width="0.4" stroke-dasharray="5 1.5 1 1.5"/>
+<path id="corte-fenda" d="M 15,542.97 L 15,657.97" fill="none" stroke="#963f4c" stroke-width="0.45" stroke-dasharray="2 1.2"/>
+<path id="costura-fenda" d="M 17,542.81 L 17,563 L 15,657.97" fill="none" stroke="#325a65" stroke-width="0.32" stroke-dasharray="3 1.5"/>
+<path id="pique-ombro-decote" d="M 105,495 L 91.32,495" fill="none" stroke="#18242a" stroke-width="0.52"/>
+<path id="pique-faixa-frente" d="M 296,865 L 307.94,863.81" fill="none" stroke="#18242a" stroke-width="0.52"/>
+<path id="pique-faixa-costas" d="M 296,125 L 307.94,126.19" fill="none" stroke="#18242a" stroke-width="0.52"/>
+<path id="pique-manga-frente" d="M 565,703.11 L 562.66,714.88" fill="none" stroke="#18242a" stroke-width="0.52"/>
+<path id="pique-manga-costas" d="M 565,286.89 L 562.66,275.12" fill="none" stroke="#18242a" stroke-width="0.52"/>
+<path id="altura-faixa" d="M 15,865 L 296,865" fill="none" stroke="#68787c" stroke-width="0.28" stroke-dasharray="1 1.5"/>
+<path id="fio-corpo" d="M 100,655 L 100,845" fill="none" stroke="#325a65" stroke-width="0.46"/>
+<path  d="M 98.7,657.7 L 100,655 L 101.3,657.7" fill="none" stroke="#325a65" stroke-width="0.46"/>
+<path  d="M 101.3,842.3 L 100,845 L 98.7,842.3" fill="none" stroke="#325a65" stroke-width="0.46"/>
+<text x="15" y="15" font-size="4" fill="#18242a" font-weight="bold">01 · Corpo inteiriço · Cortar 1 na dobra central</text>
+<text x="120" y="695" font-size="4" fill="#18242a" font-weight="normal">FRENTE</text>
+<text x="120" y="700" font-size="4" fill="#18242a" font-weight="normal">Centro frente na dobra</text>
+<text x="120" y="705" font-size="4" fill="#18242a" font-weight="normal">Fenda: transferir antes de costurar</text>
+<text x="120" y="315" font-size="4" fill="#18242a" font-weight="normal">COSTAS</text>
+<text x="120" y="320" font-size="4" fill="#18242a" font-weight="normal">Centro costas na dobra</text></g></svg>

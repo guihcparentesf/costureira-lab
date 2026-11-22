@@ -1,0 +1,15 @@
+{
+  "bustoCm": 96,
+  "cinturaCm": 84,
+  "quadrilCm": 106,
+  "pescocoCm": 37,
+  "cabecaCm": 56,
+  "larguraNominalCm": 148,
+  "larguraUtilCm": 143,
+  "referencias": {
+    "faixaCm": 37,
+    "barraCm": 111,
+    "mangaCm": 43,
+    "origemManga": "Do ponto fictício do ombro anatômico, a 23 cm do centro, até a barra, pela dobra superior."
+  }
+}
