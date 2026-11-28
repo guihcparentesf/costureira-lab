@@ -1,6 +1,7 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { videoPorTecnica } from './catalogo-videos.mjs';
+import { MACETES_ALFINETE_E_CONDUCAO, MAQUINA_ATELIE } from './maquina.mjs';
 import { obterPerfilNivel } from './niveis.mjs';
 import { QUADROS_POR_SEGUNDO as QUADROS_BLUSINHA, roteiroBlusinha3d, SEGUNDOS_POR_PASSO as SEGUNDOS_BLUSINHA } from './roteiro-blusinha-3d.mjs';
 import { QUADROS_POR_SEGUNDO_SHORT, roteiroShort, SEGUNDOS_POR_PASSO_SHORT } from './roteiro-short-3d.mjs';
@@ -42,6 +43,8 @@ export function construirProgramaSiteShort({
     nivelRotulo: perfil.rotuloCompleto,
     resumoMargens,
     perfilTecido: modelo.perfilTecido ?? null,
+    maquinaAtelie: MAQUINA_ATELIE,
+    macetesAlfinete: MACETES_ALFINETE_E_CONDUCAO,
     briefingPreditivo: modelo.briefingPreditivo ?? null,
     auditoria: modelo.auditoria ?? null,
     separacaoMedidas: modelo.separacaoMedidas ?? null,
@@ -179,11 +182,11 @@ export function construirProgramaSiteBlusinha({ id, modelo, pacoteClo, temBlende
         video,
         detalhesTecnicos: {
           maquina: nivelId === 'avancado'
-            ? 'Ponto de 2,2 mm com acabamento em Costura Francesa nas retas (1,5 cm) e margem reforçada nas cavas (1,5 cm).'
+            ? 'HD6805C Menu 1 · Tecla 1 (Sapatilha T, 2,2 mm) com Costura Francesa nas retas (1,5 cm) e margem reforçada nas cavas (1,5 cm); Tecla 0 (Sapatilha D) nas casas de botão.'
             : nivelId === 'intermediario'
-              ? 'Ponto de 2,2–2,5 mm com Costura Francesa (0,5 + 1,0 cm) nos ombros, laterais e embaixo da manga.'
-              : 'Ponto reto de 2,2–2,5 mm com margem uniforme de 1 cm e zigue-zague/chuleado nas bordas.',
-          mao: 'Ponto atrás curto (2 mm) nos ombros/laterais e ponto de casear nas aberturas dos botões.',
+              ? 'HD6805C Menu 1 · Tecla 1 (Sapatilha T, 2,2–2,5 mm) com Costura Francesa (0,5 + 1,0 cm) nos ombros/laterais e Tecla 0 (Sapatilha D) nas casas de botão.'
+              : 'HD6805C Menu 1 · Tecla 1 (Sapatilha T, comp. 2,2–2,5 mm, tensão 4) a 1 cm + Tecla 6 (Zigue-Zague 3 Pontinhos, larg. 4,0–4,5 mm / comp. 1,0 mm) nas bordas + Tecla 0 (Sapatilha D) nas casas de botão.',
+          mao: '',
           livro: `Páginas ${(cap.paginas || []).join(', ')} do PDF molde-a4.pdf.`,
         },
       };
@@ -200,6 +203,8 @@ export function construirProgramaSiteBlusinha({ id, modelo, pacoteClo, temBlende
     nivelRotulo: perfil.rotuloCompleto,
     resumoMargens,
     perfilTecido: modelo.perfilTecido ?? null,
+    maquinaAtelie: MAQUINA_ATELIE,
+    macetesAlfinete: MACETES_ALFINETE_E_CONDUCAO,
     segundos: SEGUNDOS_BLUSINHA,
     fps: QUADROS_BLUSINHA,
     temBlender,
@@ -277,7 +282,7 @@ export function construirProgramaSiteVestido({ id, modelo, pacoteClo, arquivosRe
           video: null,
           detalhesTecnicos: {
             maquina: 'Marque os piques de ombro, cava e altura da cintura com giz antes de tirar o papel.',
-            mao: 'Alinhave a linha central da fenda para guiá-la pelo lado direito.',
+            mao: '',
             livro: 'Veja a miniatura e paginação completa em molde-a4.pdf.',
           },
         },
@@ -305,7 +310,7 @@ export function construirProgramaSiteVestido({ id, modelo, pacoteClo, arquivosRe
           video: null,
           detalhesTecnicos: {
             maquina: 'Ponto curto de 1,8 a 2,0 mm ao contornar a ponta da fenda.',
-            mao: 'Ponto atrás bem apertado no vértice inferior.',
+            mao: '',
             livro: 'Confira revel / fenda em checagem.md.',
           },
         },
@@ -343,7 +348,7 @@ export function construirProgramaSiteVestido({ id, modelo, pacoteClo, arquivosRe
           video: videoPorTecnica(nivelId === 'iniciante' ? 'pernas_simples' : 'costura_francesa_1', nivelId),
           detalhesTecnicos: {
             maquina: `Margem exata de ${fmt(modelo.margemLateralCm ?? 1.2)} cm.`,
-            mao: 'Ponto atrás firme na curva da axila.',
+            mao: '',
             livro: 'Consulte o resumo de encaixes em checagem.md.',
           },
         },
@@ -389,6 +394,8 @@ export function construirProgramaSiteVestido({ id, modelo, pacoteClo, arquivosRe
     nivelRotulo: perfil.rotuloCompleto,
     resumoMargens,
     perfilTecido: modelo.perfilTecido ?? null,
+    maquinaAtelie: MAQUINA_ATELIE,
+    macetesAlfinete: MACETES_ALFINETE_E_CONDUCAO,
     segundos: 4,
     fps: 12,
     temBlender: false,

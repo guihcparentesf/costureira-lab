@@ -320,6 +320,60 @@
     .swatch { display: inline-flex; align-items: center; gap: .38rem; }
     .swatch i { width: 12px; height: 12px; border-radius: 3px; border: 1px solid rgba(0, 0, 0, .18); display: inline-block; }
 
+    .stitch-zoom-box {
+      padding: .75rem 1rem .9rem;
+      background: #f9f6ef;
+      border-top: 1px solid var(--hair);
+    }
+    .stitch-zoom-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: .6rem;
+      flex-wrap: wrap;
+      margin-bottom: .5rem;
+    }
+    .stitch-zoom-title {
+      font-size: .82rem;
+      font-weight: 800;
+      color: var(--sage);
+      letter-spacing: .01em;
+    }
+    .stitch-zoom-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .3rem;
+    }
+    .stitch-zoom-tab {
+      border: 1px solid var(--hair);
+      background: #fff;
+      color: var(--muted);
+      border-radius: 999px;
+      padding: .22rem .62rem;
+      font-size: .74rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .stitch-zoom-tab.active {
+      background: var(--sage);
+      color: #fff;
+      border-color: var(--sage);
+    }
+    .stitch-zoom-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #fffefb;
+      border: 1px solid var(--hair);
+      border-radius: 9px;
+    }
+    .stitch-zoom-note {
+      margin: .42rem 0 0;
+      font-size: .78rem;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
     .blender-wrap {
       margin-top: .65rem;
       border: 1px solid var(--hair);
@@ -950,6 +1004,18 @@
           <span class="swatch"><i style="background:#164c44"></i>Costura já pronta</span>
           <span class="swatch"><i style="background:#ebd9b9"></i>Elástico / Viés</span>
         </div>
+
+        <div class="stitch-zoom-box" id="stitch-zoom-box" hidden>
+          <div class="stitch-zoom-head">
+            <span class="stitch-zoom-title" id="stitch-zoom-title">Zoom 5× deste passo</span>
+          </div>
+          <svg id="svg-zoom-ponto" class="stitch-zoom-svg" viewBox="0 0 760 220" aria-label="Zoom ampliado do ponto de costura"></svg>
+          <p class="stitch-zoom-note" id="stitch-zoom-note"></p>
+          <details id="zoom-hd6805-details" style="margin-top:.45rem;" hidden>
+            <summary style="cursor:pointer;font-size:.78rem;font-weight:700;color:var(--sage);">Ver tabela rápida da Singer HD6805C (Menu 1) e macetes de alfinete</summary>
+            <div id="zoom-hd6805-quick" style="margin-top:.45rem;font-size:.78rem;line-height:1.45;color:var(--ink);"></div>
+          </details>
+        </div>
       </section>
 
       <aside class="card editorial" aria-labelledby="nome-passo">
@@ -1001,11 +1067,11 @@
         <div>
           <button type="button" class="more-help-btn" id="btn-more-help" aria-expanded="false">
             <span class="q-circle">?</span>
-            <span id="btn-more-help-txt">Ver detalhes técnicos (Máquina, À Mão e Livros)</span>
+            <span id="btn-more-help-txt">Ver detalhes técnicos (Singer HD6805C e Livros)</span>
           </button>
           <div class="more-help-drawer" id="more-help-drawer" hidden>
-            <div><strong>Na máquina:</strong> <span id="help-maquina"></span></div>
-            <div><strong>À mão:</strong> <span id="help-mao"></span></div>
+            <div><strong>Na máquina (HD6805C):</strong> <span id="help-maquina"></span></div>
+            <div id="help-mao-row" hidden><strong>À mão (quando necessário):</strong> <span id="help-mao"></span></div>
             <div><strong>Referência nos livros:</strong> <span id="help-livro"></span></div>
           </div>
         </div>
@@ -1620,6 +1686,238 @@ function desenharPalcoPasso(svg, passoObj, t, quadroIdx) {
   }
 }
 
+function zoomConfigParaPasso(passoObj) {
+  const id = passoObj?.diagramaId || passoObj?.id || '';
+  if (!id || id === 'corte-pecas' || id === 'corte-espelho' || id === 'tubos-perna' || id === 'gancho-tubos' || id === 'prova-final') {
+    return null;
+  }
+  if (id === 'corte-piques' || id === 'padrao-empilhar' || id === 'corte-1' || id === 'corpo-1' || id === 'revel-1' || id === 'manga-1') {
+    return { tipo: 'alfinete-guia', titulo: 'Zoom 5× deste passo · Alfinetar, Piques a giz & Guia 1 cm (HD6805C)' };
+  }
+  if (id === 'gancho-cruz' || id === 'gancho-reforco-desvirar') {
+    return { tipo: 'gancho-duplo', titulo: 'Zoom 5× deste passo · Gancho em U · HD6805C Menu 1 · Tecla 1 (+2 mm) + Tecla 6' };
+  }
+  if (id === 'cos-3camadas') {
+    return { tipo: 'cos-3camadas', titulo: 'Zoom 5× deste passo · Cós 3 Camadas + Vão 8 cm · HD6805C Tecla 1 + Tecla 6' };
+  }
+  if (id === 'cos-elastico' || id.startsWith('elastico-')) {
+    return { tipo: 'elastico-x', titulo: 'Zoom 5× deste passo · Fechar Elástico (Quadrado + X) · HD6805C Tecla 1 curta / Tecla 5' };
+  }
+  if (id === 'barra-prova' || id === 'barra-dupla' || id.startsWith('barra-')) {
+    return { tipo: 'barra-dobra', titulo: 'Zoom 5× deste passo · Barra Dupla (0,5 + 1,5 cm) · HD6805C Tecla 1 (Braço Livre)' };
+  }
+  return { tipo: 'reta-zigue', titulo: 'Zoom 5× deste passo · HD6805C Menu 1 · Tecla 1 (Reta) + Tecla 6 (3 Pontinhos)' };
+}
+
+function desenharZoomPonto(svg, tipo) {
+  svg.replaceChildren();
+  const g = S('g');
+  svg.append(g);
+  for (let x = 25; x < 475; x += 25) g.append(S('line', { x1: x, y1: 10, x2: x, y2: 185, stroke: '#f3efe6', 'stroke-width': 1 }));
+  for (let y = 25; y < 185; y += 25) g.append(S('line', { x1: 20, y1: y, x2: 475, y2: y, stroke: '#f3efe6', 'stroke-width': 1 }));
+
+  // Painel explicativo fixo na direita
+  g.append(S('rect', { x: 486, y: 12, width: 256, height: 173, rx: 10, fill: '#ffffff', stroke: '#e1dad0', 'stroke-width': 1.5 }));
+
+  const notas = {
+    'alfinete-guia': 'Alfinetes atravessados (cabeça fora) + pique com pique a giz + fita crepe a 1,0 cm na chapa da HD6805C + 15–20 cm de linha para trás.',
+    'reta-zigue': 'HD6805C Menu 1: Tecla 1 (Ponto Reto, sapatilha T, 1 cm) + Tecla 6 (Zigue-Zague 3 Pontinhos, 4,0–4,5 × 1,0 mm — deixa a viscose plana!) ou Tecla 5.',
+    'gancho-duplo': 'HD6805C Menu 1: Tecla 1 (comp. 2,0 mm) + 2ª passada a 2 mm (ou Tecla 3 Triplo) + Tecla 6/5 juntando as abas; use a trava da Sapatilha T na cruz.',
+    'cos-3camadas': 'HD6805C Menu 1 (Braço Livre): Tecla 1 a 1 cm com Reverse firme nas pontas do vão de 8 cm + Tecla 6/5 na borda interna fora do vão.',
+    'elastico-x': 'HD6805C Menu 1: sobreponha 2,5 cm do elástico e feche um quadrado com X em Tecla 1 curta (1,8 mm) ou Tecla 5 denso após testar no corpo.',
+    'barra-dobra': 'HD6805C (Braço Livre): dobra dupla (0,5 + 1,5 cm) tranca a borda crua dentro; feche com Menu 1 · Tecla 1 (2,5 mm) a 1,3 cm a partir da entreperna.',
+  };
+
+  if (tipo === 'alfinete-guia') {
+    // Chapa + Fita crepe guia a 1,0 cm (x=395..452)
+    g.append(S('rect', { x: 395, y: 24, width: 54, height: 160, rx: 4, fill: '#f3ecd2', stroke: '#b59d60', 'stroke-width': 1.6, 'stroke-dasharray': '5 3' }));
+    rotulo(g, 422, 42, 'FITA GUIA', '#7a6328', 'middle', 9.5, true);
+    rotulo(g, 422, 54, '(a 1,0 cm)', '#7a6328', 'middle', 9.5, true);
+
+    // 2 camadas de tecido encostando na borda da fita (x=395)
+    g.append(S('rect', { x: 34, y: 40, width: 361, height: 136, rx: 4, fill: '#d8e7e2', stroke: '#182724', 'stroke-width': 2 }));
+    g.append(S('rect', { x: 34, y: 40, width: 251, height: 136, rx: 3, fill: '#c4dbd4', opacity: '0.55' }));
+
+    // Sapatilha T + linha da agulha (x=285, 1,0 cm da borda 395)
+    g.append(S('rect', { x: 258, y: 22, width: 54, height: 34, rx: 5, fill: '#eef5f3', stroke: '#164c44', 'stroke-width': 2 }));
+    rotulo(g, 285, 39, 'Pé T', '#164c44', 'middle', 10.5, true);
+    g.append(S('line', { x1: 285, y1: 42, x2: 285, y2: 174, stroke: '#d91c5c', 'stroke-width': 3, 'stroke-dasharray': '7 4' }));
+    g.append(S('path', { d: 'M 285,40 C 266,22 252,18 220,16', fill: 'none', stroke: '#9e1f3c', 'stroke-width': 1.8 }));
+    rotulo(g, 140, 22, '15–20 cm de linha p/ trás!', '#9e1f3c', 'middle', 10.2, true);
+
+    // Alfinetes perpendiculares com cabeca para fora (x=426 -> ponta x=316)
+    for (const [py, corCab] of [[78, '#d91c5c'], [142, '#164c44']]) {
+      g.append(S('line', { x1: 316, y1: py, x2: 424, y2: py, stroke: '#4a5a58', 'stroke-width': 2.6 }));
+      g.append(S('circle', { cx: 428, cy: py, r: 6.5, fill: corCab, stroke: '#182724', 'stroke-width': 1.4 }));
+    }
+    rotulo(g, 355, 68, 'Alfinete perpendicular', '#182724', 'middle', 10.2, true);
+    rotulo(g, 434, 96, '← Cabeça fora!', '#d91c5c', 'middle', 10, true);
+
+    // Marcacao de pique a giz (1 ou 2 piques alinhados)
+    g.append(S('line', { x1: 374, y1: 112, x2: 395, y2: 112, stroke: '#c86836', 'stroke-width': 3.5 }));
+    g.append(S('line', { x1: 374, y1: 118, x2: 395, y2: 118, stroke: '#c86836', 'stroke-width': 3.5 }));
+    rotulo(g, 200, 118, 'Pique c/ Pique a giz na borda →', '#c86836', 'middle', 10.5, true);
+
+    rotulo(g, 502, 36, 'HD6805C · Alfinete & Guia', '#164c44', 'start', 12.2, true);
+    rotulo(g, 502, 61, '• Alfinete atravessado (cabeça fora)', '#1a2825', 'start', 11);
+    rotulo(g, 502, 80, '• Puxe 1 cm antes da agulha chegar', '#d91c5c', 'start', 11, true);
+    rotulo(g, 502, 100, '• Trave pontas + Pique com Pique', '#1a2825', 'start', 11);
+    rotulo(g, 502, 120, '• Viscose: risque a giz (não corte)', '#c86836', 'start', 11, true);
+    rotulo(g, 502, 140, '• Puxe 15–20 cm de linha p/ trás', '#1a2825', 'start', 11);
+    rotulo(g, 502, 160, '• Fita crepe 1,0 cm + Agulha Embaixo', '#164c44', 'start', 11, true);
+    badgeSvg(g, 380, 203, 'Botão 11 (Agulha Embaixo) + Velocidade lenta · NUNCA passe com a agulha em cima do alfinete!', '#9e1f3c', '#fff', 710, 22, 10.8);
+  } else if (tipo === 'reta-zigue') {
+    // 2 camadas de tecido
+    g.append(S('rect', { x: 34, y: 40, width: 416, height: 136, rx: 4, fill: '#d8e7e2', stroke: '#182724', 'stroke-width': 2 }));
+    g.append(S('rect', { x: 34, y: 40, width: 286, height: 136, rx: 3, fill: '#c4dbd4', opacity: '0.55' }));
+    // Borda crua + fiapos visiveis
+    g.append(S('line', { x1: 450, y1: 40, x2: 450, y2: 176, stroke: '#8c7552', 'stroke-width': 2.2 }));
+    for (let y = 48; y <= 170; y += 13) {
+      g.append(S('path', { d: `M 450,${y} Q 457,${y - 2} 463,${y + 2}`, fill: 'none', stroke: '#b09164', 'stroke-width': 1.2 }));
+    }
+    // Cota 1,0 cm
+    g.append(S('line', { x1: 320, y1: 24, x2: 450, y2: 24, stroke: '#164c44', 'stroke-width': 1.8 }));
+    g.append(S('line', { x1: 320, y1: 18, x2: 320, y2: 30, stroke: '#164c44', 'stroke-width': 1.8 }));
+    g.append(S('line', { x1: 450, y1: 18, x2: 450, y2: 30, stroke: '#164c44', 'stroke-width': 1.8 }));
+    rotulo(g, 385, 20, 'Margem = 1,0 cm', '#164c44', 'middle', 11.5, true);
+
+    // Costura reta Tecla 1 a 1,0 cm com retrocesso
+    g.append(S('line', { x1: 320, y1: 43, x2: 320, y2: 173, stroke: '#d91c5c', 'stroke-width': 3.2, 'stroke-dasharray': '8 4' }));
+    g.append(S('line', { x1: 315, y1: 44, x2: 315, y2: 60, stroke: '#d91c5c', 'stroke-width': 2.4 }));
+    g.append(S('line', { x1: 315, y1: 156, x2: 315, y2: 172, stroke: '#d91c5c', 'stroke-width': 2.4 }));
+    rotulo(g, 174, 92, 'Menu 1 · Tecla 1 (1,0 cm)', '#d91c5c', 'middle', 11.5, true);
+    rotulo(g, 174, 110, 'Compr. 2,2–2,5 mm + Reverse', '#566864', 'middle', 10.5);
+    g.append(S('line', { x1: 266, y1: 92, x2: 312, y2: 92, stroke: '#d91c5c', 'stroke-width': 1.6 }));
+
+    // Zigue-zague 3 Pontinhos (Tecla 6) abracando a beiradinha com pontinhos intermediarios
+    const ptsZ = [];
+    for (let y = 44; y <= 164; y += 24) {
+      ptsZ.push(`406,${y}`, `430,${y + 6}`, `454,${y + 12}`, `430,${y + 18}`);
+    }
+    ptsZ.push('406,168');
+    g.append(S('polyline', { points: ptsZ.join(' '), fill: 'none', stroke: '#164c44', 'stroke-width': 2.5, 'stroke-linejoin': 'round' }));
+    g.append(S('circle', { cx: 454, cy: 104, r: 11, fill: 'none', stroke: '#c86836', 'stroke-width': 2.2 }));
+    rotulo(g, 386, 162, 'Tecla 6 (3 pont.)', '#164c44', 'end', 10.8, true);
+
+    rotulo(g, 502, 36, 'HD6805C · Tecla 1 + Tecla 6', '#164c44', 'start', 12.2, true);
+    rotulo(g, 502, 60, '• Tecla 1 (Sapatilha T): reta 2,2–2,5 mm', '#1a2825', 'start', 10.8);
+    rotulo(g, 502, 80, '• Tensão 4 (faixa 3–5) · Pressão 2', '#1a2825', 'start', 10.8);
+    rotulo(g, 502, 102, '• Tecla 6 (3 Pontinhos): larg. 4,0–4,5', '#164c44', 'start', 10.8, true);
+    rotulo(g, 502, 119, '  comp. 1,0 mm → não enrola a viscose!', '#164c44', 'start', 10.8, true);
+    rotulo(g, 502, 144, '• Ou Tecla 5 (3,5×2 mm): ponta direita', '#c86836', 'start', 10.6, true);
+    rotulo(g, 502, 161, '  caindo 1 mm fora da borda crua.', '#c86836', 'start', 10.6, true);
+    badgeSvg(g, 380, 203, 'Na HD6805C, a Tecla 6 (Zigue-Zague 3 Pontinhos) mantém a margem da viscose plana sem franzir!', '#164c44', '#fff', 710, 22, 10.8);
+  } else if (tipo === 'gancho-duplo') {
+    g.append(S('path', { d: 'M 60,40 Q 250,185 445,40 L 445,108 Q 250,220 60,108 Z', fill: '#d8e7e2', stroke: '#182724', 'stroke-width': 2 }));
+    // 1a costura a 1,0 cm
+    g.append(S('path', { d: 'M 68,52 Q 250,174 438,52', fill: 'none', stroke: '#d91c5c', 'stroke-width': 3.2, 'stroke-dasharray': '8 4' }));
+    // 2a costura paralela (+2 mm dentro da margem) nos 12 cm centrais
+    g.append(S('path', { d: 'M 142,101 Q 250,168 362,101', fill: 'none', stroke: '#c86836', 'stroke-width': 2.8, 'stroke-dasharray': '5 3' }));
+    // Zigue-zague na borda externa abaixo
+    const ptsZg = [];
+    for (let i = 0; i <= 28; i++) {
+      const u = i / 28;
+      const x = 66 + u * 372;
+      const yBase = 104 + 54 * Math.sin(Math.PI * u);
+      ptsZg.push(`${x.toFixed(1)},${(yBase + (i % 2 === 0 ? -9 : 5)).toFixed(1)}`);
+    }
+    g.append(S('polyline', { points: ptsZg.join(' '), fill: 'none', stroke: '#164c44', 'stroke-width': 2.3, 'stroke-linejoin': 'round' }));
+    rotulo(g, 250, 44, '1ª costura: Menu 1 · Tecla 1 (comp. 2,0 mm)', '#d91c5c', 'middle', 11, true);
+    rotulo(g, 250, 74, '2ª costura reforço (+2 mm) ou Tecla 3 Triplo', '#c86836', 'middle', 10.8, true);
+    rotulo(g, 250, 177, 'Tecla 6 / Tecla 5 juntando as 2 abas (sem piques!)', '#164c44', 'middle', 10.5, true);
+
+    rotulo(g, 502, 36, 'HD6805C · Gancho em U', '#164c44', 'start', 12.2, true);
+    rotulo(g, 502, 60, '• Tecla 1 (comp. 2,0 mm) a 1,0 cm', '#1a2825', 'start', 10.8);
+    rotulo(g, 502, 80, '• Reforço: +2 mm dentro nos 12 cm', '#c86836', 'start', 10.8, true);
+    rotulo(g, 502, 98, '  do U (ou Tecla 3 Reto Triplo, p.25)', '#1a2825', 'start', 10.8);
+    rotulo(g, 502, 120, '• Acabamento: Tecla 6 (4,0×1,0 mm)', '#164c44', 'start', 10.8);
+    rotulo(g, 502, 138, '• Na cruz entrepernas: use a trava', '#1a2825', 'start', 10.8);
+    rotulo(g, 502, 155, '  horizontal do Pé T para não empinar.', '#1a2825', 'start', 10.8);
+    badgeSvg(g, 380, 203, 'Velocidade lenta + Botão 11 na curva · NUNCA dê piques no fundo do gancho!', '#9e1f3c', '#fff', 710, 22, 10.8);
+  } else if (tipo === 'cos-3camadas') {
+    // 3 camadas no topo da cintura + vao de 8 cm
+    g.append(S('rect', { x: 36, y: 42, width: 414, height: 122, rx: 5, fill: '#c86836', opacity: '0.25', stroke: '#182724', 'stroke-width': 1.8 }));
+    g.append(S('rect', { x: 36, y: 42, width: 414, height: 52, rx: 4, fill: '#ebd9b9', stroke: '#8c7552', 'stroke-width': 1.8 }));
+    rotulo(g, 165, 62, '3 CAMADAS: 2 do cós dobrado + 1 do short', '#5d4727', 'middle', 10.8, true);
+    // Zigue-zague na borda superior fora do vao
+    const ptsC = [];
+    for (let x = 42, i = 0; x <= 296; x += 9, i++) ptsC.push(`${x},${i % 2 === 0 ? 38 : 54}`);
+    g.append(S('polyline', { points: ptsC.join(' '), fill: 'none', stroke: '#164c44', 'stroke-width': 2.3 }));
+    // Costura a 1 cm ate x=300 e depois de x=428
+    g.append(S('line', { x1: 42, y1: 80, x2: 300, y2: 80, stroke: '#d91c5c', 'stroke-width': 3.2, 'stroke-dasharray': '8 4' }));
+    g.append(S('line', { x1: 428, y1: 80, x2: 448, y2: 80, stroke: '#d91c5c', 'stroke-width': 3.2, 'stroke-dasharray': '8 4' }));
+    // Retrocesso nas duas pontas do vao
+    g.append(S('line', { x1: 286, y1: 75, x2: 302, y2: 75, stroke: '#d91c5c', 'stroke-width': 2.5 }));
+    g.append(S('line', { x1: 426, y1: 75, x2: 442, y2: 75, stroke: '#d91c5c', 'stroke-width': 2.5 }));
+    // Vao aberto de 8 cm
+    g.append(S('rect', { x: 302, y: 70, width: 124, height: 22, rx: 4, fill: '#fff3e6', stroke: '#d91c5c', 'stroke-width': 1.8, 'stroke-dasharray': '4 3' }));
+    rotulo(g, 364, 85, 'VÃO 8 cm', '#d91c5c', 'middle', 11, true);
+    rotulo(g, 364, 120, '↑ Passar elástico aqui atrás', '#164c44', 'middle', 11, true);
+    rotulo(g, 170, 146, 'Tecla 1 (1,0 cm) · Segure Reverse nas pontas do vão', '#164c44', 'middle', 10.5, true);
+
+    rotulo(g, 502, 36, 'HD6805C · Cós em Braço Livre', '#164c44', 'start', 12.2, true);
+    rotulo(g, 502, 60, '• Puxe a caixa para usar Braço Livre', '#1a2825', 'start', 10.8);
+    rotulo(g, 502, 80, '• Menu 1 · Tecla 1 (2,5 mm) a 1,0 cm', '#1a2825', 'start', 10.8);
+    rotulo(g, 502, 100, '• Pare 4 cm antes do centro costas e', '#d91c5c', 'start', 10.8, true);
+    rotulo(g, 502, 117, '  recomece 4 cm depois (= vão 8 cm)', '#d91c5c', 'start', 10.8, true);
+    rotulo(g, 502, 140, '• Borda fora do vão: Tecla 6 ou 5', '#164c44', 'start', 10.8);
+    rotulo(g, 502, 158, '  (use trava do Pé T nas emendas).', '#1a2825', 'start', 10.8);
+    badgeSvg(g, 380, 203, 'Deixe o vão de 8 cm atrás; feche com Tecla 1 somente após aprovar o elástico no corpo.', '#164c44', '#fff', 710, 22, 10.8);
+  } else if (tipo === 'elastico-x') {
+    g.append(S('rect', { x: 46, y: 66, width: 254, height: 84, rx: 4, fill: '#ebd9b9', stroke: '#8c7552', 'stroke-width': 2 }));
+    g.append(S('rect', { x: 200, y: 74, width: 244, height: 84, rx: 4, fill: '#f3e7cf', stroke: '#8c7552', 'stroke-width': 2, opacity: '0.94' }));
+    g.append(S('line', { x1: 200, y1: 44, x2: 300, y2: 44, stroke: '#164c44', 'stroke-width': 1.8 }));
+    g.append(S('line', { x1: 200, y1: 38, x2: 200, y2: 50, stroke: '#164c44', 'stroke-width': 1.8 }));
+    g.append(S('line', { x1: 300, y1: 38, x2: 300, y2: 50, stroke: '#164c44', 'stroke-width': 1.8 }));
+    rotulo(g, 250, 36, 'Sobreposição: 2,5 cm', '#164c44', 'middle', 11.5, true);
+    // Quadrado + X
+    g.append(S('rect', { x: 212, y: 83, width: 76, height: 66, fill: 'none', stroke: '#d91c5c', 'stroke-width': 3.2 }));
+    g.append(S('line', { x1: 212, y1: 83, x2: 288, y2: 149, stroke: '#d91c5c', 'stroke-width': 3 }));
+    g.append(S('line', { x1: 288, y1: 83, x2: 212, y2: 149, stroke: '#d91c5c', 'stroke-width': 3 }));
+    rotulo(g, 250, 177, 'Tecla 1 curta (1,8 mm) ou Tecla 5 denso no X', '#d91c5c', 'middle', 11, true);
+
+    rotulo(g, 502, 36, 'HD6805C · União do Elástico', '#164c44', 'start', 12.2, true);
+    rotulo(g, 502, 62, '• NÃO dê nó no elástico (faz volume)', '#1a2825', 'start', 10.8);
+    rotulo(g, 502, 82, '• Sobreponha 2,5 cm liso sobre liso', '#1a2825', 'start', 10.8);
+    rotulo(g, 502, 102, '• Menu 1 · Tecla 1 curta (1,8 mm)', '#d91c5c', 'start', 10.8, true);
+    rotulo(g, 502, 120, '  ou Tecla 5 denso no retângulo + X', '#1a2825', 'start', 10.8);
+    rotulo(g, 502, 144, '• Trave os 4 pontos esticando plano', '#164c44', 'start', 10.8);
+    badgeSvg(g, 380, 203, 'Teste o elástico no corpo e no quadril ANTES de costurar o quadrado com X definitivo!', '#9e1f3c', '#fff', 710, 22, 10.8);
+  } else if (tipo === 'barra-dobra') {
+    // Corte lateral ampliado: borda escondida dentro
+    g.append(S('rect', { x: 46, y: 126, width: 394, height: 22, rx: 3, fill: '#bed8d0', stroke: '#182724', 'stroke-width': 2 }));
+    rotulo(g, 118, 141, 'Perna (avesso p/ cima)', '#164c44', 'middle', 10.5, true);
+    g.append(S('rect', { x: 290, y: 102, width: 150, height: 22, rx: 3, fill: '#c86836', stroke: '#182724', 'stroke-width': 1.8 }));
+    rotulo(g, 365, 117, '1ª dobra: 0,5 cm', '#fff', 'middle', 10.2, true);
+    g.append(S('rect', { x: 205, y: 76, width: 235, height: 24, rx: 3, fill: '#bed8d0', stroke: '#182724', 'stroke-width': 2 }));
+    rotulo(g, 322, 92, '2ª dobra: 1,5 cm (borda trancada)', '#164c44', 'middle', 10.2, true);
+    g.append(S('line', { x1: 228, y1: 42, x2: 228, y2: 162, stroke: '#d91c5c', 'stroke-width': 3.4, 'stroke-dasharray': '7 4' }));
+    rotulo(g, 228, 34, 'Menu 1 · Tecla 1 a 1,3 cm da base', '#d91c5c', 'middle', 11.2, true);
+    rotulo(g, 388, 60, '← Borda crua escondida!', '#c86836', 'middle', 10.5, true);
+
+    rotulo(g, 502, 36, 'HD6805C · Barra Dobra Dupla', '#164c44', 'start', 12.2, true);
+    rotulo(g, 502, 62, '• Use o Braço Livre para girar fácil', '#1a2825', 'start', 10.8);
+    rotulo(g, 502, 82, '• 1ª dobra 0,5 cm + 2ª dobra 1,5 cm', '#1a2825', 'start', 10.8);
+    rotulo(g, 502, 102, '• A borda cortada fica 100% presa', '#164c44', 'start', 10.8, true);
+    rotulo(g, 502, 119, '  lá dentro: não desfia ao lavar.', '#164c44', 'start', 10.8, true);
+    rotulo(g, 502, 143, '• Menu 1 · Tecla 1 (2,5 mm) a partir', '#566864', 'start', 10.6);
+    rotulo(g, 502, 160, '  da entreperna (ou Tecla 9 Pé F).', '#566864', 'start', 10.6);
+    badgeSvg(g, 380, 203, 'Se preferir dobra única de 2,0 cm, sele a borda com Tecla 6 (3 Pontinhos) antes de dobrar.', '#164c44', '#fff', 710, 22, 10.8);
+  }
+  el('stitch-zoom-note').textContent = notas[tipo] || '';
+}
+
+function atualizarZoomPonto(passoObj) {
+  const box = el('stitch-zoom-box');
+  if (!box) return;
+  const nivelIni = (dados.nivel || 'iniciante') === 'iniciante';
+  const cfg = nivelIni ? zoomConfigParaPasso(passoObj) : null;
+  box.hidden = !cfg;
+  if (!cfg) return;
+  el('stitch-zoom-title').textContent = cfg.titulo;
+  desenharZoomPonto(el('svg-zoom-ponto'), cfg.tipo);
+}
+
 // Estado inicial
 const aulas = dados.aulas || [];
 let aula = aulas[0];
@@ -1627,6 +1925,22 @@ let passo = 0;
 let quadroSeq = 0;
 let animId = null;
 let modoBlender = 'video';
+if (el('zoom-hd6805-details') && dados.maquinaAtelie) {
+  el('zoom-hd6805-details').hidden = false;
+  const q = el('zoom-hd6805-quick');
+  const linhasPontos = (dados.maquinaAtelie.pontosMenu1 || [])
+    .slice(0, 6)
+    .map(p => `• Tecla ${p.tecla} (${p.nome} · Sapatilha ${p.sapatilha}): ${p.regulagem}`);
+  const linhasMac = (dados.macetesAlfinete || [])
+    .map(m => `• ${m.titulo}: ${m.regra}`);
+  q.replaceChildren(
+    ...[...linhasPontos, ...linhasMac].map(txt => {
+      const div = document.createElement('div');
+      div.textContent = txt;
+      return div;
+    }),
+  );
+}
 
 el('page-title').textContent = `${dados.pecaNome || 'Guia da Peça'} · ${dados.id}`;
 el('level-pill').textContent = dados.nivelRotulo || 'Nível 1 · Iniciante';
@@ -1830,7 +2144,9 @@ function passoAtual(i) {
 
   const det = p.detalhesTecnicos || {};
   el('help-maquina').textContent = det.maquina || p.maquina || '';
-  el('help-mao').textContent = det.mao || p.mao || '';
+  const txtMao = String(det.mao || p.mao || '').trim();
+  el('help-mao').textContent = txtMao;
+  if (el('help-mao-row')) el('help-mao-row').hidden = !txtMao;
   el('help-livro').textContent = det.livro || p.dicaLivro || '';
 
   el('motion-bar').hidden = p.midia !== 'animacao';
@@ -1857,6 +2173,7 @@ function passoAtual(i) {
 
   atualizarProgresso();
   redesenharPalco();
+  atualizarZoomPonto(p);
 }
 
 function selecionar(id, passoIni = 0) {
@@ -2085,17 +2402,75 @@ function montarAbaBriefing() {
     return card;
   }));
 
+function renderizarPainelHD6805(destino, maqAtelie, macetes) {
+  if (!destino || !maqAtelie) return;
+  destino.replaceChildren();
+  const pontosWrap = document.createElement('div');
+  pontosWrap.style.marginTop = '.75rem';
+  const titPontos = document.createElement('strong');
+  titPontos.textContent = `${maqAtelie.nome} · ${maqAtelie.menuPadrao}`;
+  titPontos.style.display = 'block';
+  titPontos.style.marginBottom = '.35rem';
+  titPontos.style.color = 'var(--sage)';
+  const tbl = document.createElement('table');
+  tbl.className = 'audit-table';
+  tbl.innerHTML = '<thead><tr><th>Tecla</th><th>Ponto</th><th>Sapatilha</th><th>Regulagem &amp; Uso</th></tr></thead><tbody></tbody>';
+  const tbody = tbl.querySelector('tbody');
+  for (const pt of maqAtelie.pontosMenu1 || []) {
+    const tr = document.createElement('tr');
+    tr.innerHTML = '<td class="c1"><strong></strong></td><td class="c2"></td><td class="c3"></td><td class="c4"></td>';
+    tr.querySelector('.c1 strong').textContent = `Tecla ${pt.tecla}`;
+    tr.querySelector('.c2').textContent = pt.nome;
+    tr.querySelector('.c3').textContent = pt.sapatilha;
+    tr.querySelector('.c4').textContent = `${pt.regulagem} — ${pt.usoRecomendado}`;
+    tbody.append(tr);
+  }
+  pontosWrap.append(titPontos, tbl);
+
+  const macWrap = document.createElement('div');
+  macWrap.className = 'pred-alert ok';
+  macWrap.style.marginTop = '.65rem';
+  const macTit = document.createElement('strong');
+  macTit.textContent = 'Macetes de Alfinete, Piques & Condução (Manual HD6805C + Viscose)';
+  macTit.style.display = 'block';
+  macTit.style.marginBottom = '.35rem';
+  const ul = document.createElement('ul');
+  ul.style.margin = '0';
+  ul.style.paddingLeft = '1.15rem';
+  for (const mItem of macetes || []) {
+    const li = document.createElement('li');
+    const st = document.createElement('strong');
+    st.textContent = mItem.titulo + ': ';
+    li.append(st, document.createTextNode(`${mItem.regra} (${mItem.porque})`));
+    ul.append(li);
+  }
+  for (const ctrl of maqAtelie.controlesChave || []) {
+    const li = document.createElement('li');
+    li.textContent = ctrl;
+    ul.append(li);
+  }
+  macWrap.append(macTit, ul);
+  destino.append(pontosWrap, macWrap);
+}
+
   el('briefing-maquina-info').innerHTML =
     '<div class="meta-chips">' +
+    '<div><strong>Máquina:</strong> <span id="bf-mod"></span></div>' +
     '<div><strong>Agulha recomendada:</strong> <span id="bf-ag"></span></div>' +
     '<div><strong>Ponto e Linha:</strong> <span id="bf-pt"></span></div>' +
+    '<div><strong>Tensão &amp; Pressão (HD6805C):</strong> <span id="bf-tp"></span></div>' +
     '<div><strong>Reforço no Gancho:</strong> <span id="bf-rf"></span></div>' +
     '<div><strong>Corte &amp; Ferro:</strong> <span id="bf-cf"></span></div>' +
-    '</div>';
+    '</div><div id="bf-hd6805-extra"></div>';
+  const maqAtelie = dados.maquinaAtelie || null;
+  const macetes = dados.macetesAlfinete || maq.macetesAlfinete || [];
+  el('bf-mod').textContent = maq.modeloMaquina || maqAtelie?.nome || 'Singer Heavy Duty HD6805 / HD6805C';
   el('bf-ag').textContent = maq.agulha || '';
   el('bf-pt').textContent = `${maq.pontoMaquinaMm || ''} · ${maq.linha || ''}`;
+  el('bf-tp').textContent = `Tensão ${maq.tensao || maqAtelie?.tensaoPadrao || '3–5'} · Pressão ${maq.pressaoCalcador || maqAtelie?.pressaoCalcadorPadrao || '2'}`;
   el('bf-rf').textContent = maq.reforcoGancho || '';
   el('bf-cf').textContent = `${maq.dicaCorte || ''} | ${maq.dicaFerro || ''}`;
+  renderizarPainelHD6805(el('bf-hd6805-extra'), maqAtelie, macetes);
 
   const b3d = dados.provador3d;
   const bBox = el('briefing-blender3d-box');

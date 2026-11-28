@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { FONTES_TECNICAS_SHORT } from './fontes-tecnicas.mjs';
 import { bezierCubica, caixa, comprimento, contorno, deslocar, distancia, meio, validarPoligono } from './geometria.mjs';
+import { MACETES_ALFINETE_E_CONDUCAO, MAQUINA_ATELIE } from './maquina.mjs';
 import { NIVEIS, NIVEL_PADRAO, margensPorPapeis, normalizarNivel, obterPerfilNivel } from './niveis.mjs';
 import { identificarPerfilTecido } from './tecidos.mjs';
 
@@ -668,14 +669,20 @@ function construirBriefingPreditivo(m, medidas, perfilTecido, auditoria, separac
       consumoMinimoCm: encaixeTecido.consumoMinimoComMargemCm,
     },
     regulagemMaquina: {
+      modeloMaquina: MAQUINA_ATELIE.nome,
       tecidoNome: perfilTecido.nome,
-      agulha: perfilTecido.agulha,
+      agulha: `${perfilTecido.agulha} · ${MAQUINA_ATELIE.sistemaAgulha}`,
       pontoMaquinaMm: perfilTecido.pontoMaquinaMm,
       linha: perfilTecido.linha,
+      tensao: MAQUINA_ATELIE.tensaoPadrao,
+      pressaoCalcador: MAQUINA_ATELIE.pressaoCalcadorPadrao,
       dicaCorte: perfilTecido.dicaCorte,
       dicaFerro: perfilTecido.dicaFerro,
       cuidadoPrincipal: perfilTecido.cuidadoPrincipal,
-      reforcoGancho: 'Faça uma 2ª costura paralela a 2 mm dentro da margem apenas no fundo da curva em U do gancho (onde senta e agacha).',
+      reforcoGancho: 'Faça uma 2ª costura paralela a 2 mm dentro da margem apenas no fundo da curva em U do gancho (onde senta e agacha) — na HD6805C use Menu 1 · Tecla 1 (comp. 2,0 mm) + 2ª passada ou Tecla 3 (Ponto Reto Triplo).',
+      pontosMenu1: MAQUINA_ATELIE.pontosMenu1,
+      controlesChave: MAQUINA_ATELIE.controlesChave,
+      macetesAlfinete: MACETES_ALFINETE_E_CONDUCAO,
     },
   };
 }

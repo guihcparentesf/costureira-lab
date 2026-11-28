@@ -19,7 +19,7 @@ description: Use para modelar, revisar, simular, exportar para CLO 6 e ensinar a
 
 3. **Quatro entregas completas a partir de uma única fonte da verdade (`gerar_short`)**:
    - **Molde adequado ao nível**: `01-molde-short-a4.pdf` (página 1 com quadrado `5 × 5 cm` a 100% + folhas com margens exatas do nível), `02-guia-ilustrado-short.pdf` (8 páginas adaptadas ao nível e apenas com vídeos do nível), SVGs (`03`, `04`, `05`) e `kit-de-prova.md`.
-   - **Site HTML da peça**: `site/index.html` (offline, travado no nível do molde, diagramas baseados no molde real, animações apenas nas manobras espaciais indispensáveis, vídeos filtrados por técnica/nível e aba completa de CLO 3D).
+   - **Site HTML da peça**: `site/index.html` (offline, travado no nível do molde, diagramas baseados no molde real, animações apenas nas manobras espaciais indispensáveis, zoom 5× de pontos e macetes de alfinete, ficha da máquina padrão **Singer HD6805 / HD6805C** via `src/maquina.mjs` e vídeos filtrados por técnica/nível).
    - **Pacote CLO Standalone 6.0**: pasta `clo/` com `avatar-corpo-mm.obj` (avatar paramétrico fechado em mm), `avatar-conferencia.json`, `molde-short-aama.dxf` (camadas AAMA em mm), `costuras-clo.json`, `mapa-costuras-clo.svg`, `simular_no_clo6.py` e `TUTORIAL-CLO6.md`.
    - **Tutorial de costura + CLO**: presente tanto no PDF (`02-guia-ilustrado-short.pdf`), no `site/index.html` quanto em `clo/TUTORIAL-CLO6.md`.
 

@@ -1,0 +1,130 @@
+/**
+ * Especificacoes canônicas da maquina padrao do atelie (Singer Heavy Duty HD6805 / HD6805C),
+ * extraidas do manual oficial (HD6800C_EN.pdf), e macetes praticos de alfinete e conducao.
+ */
+
+export const MAQUINA_ATELIE = Object.freeze({
+  nome: 'Singer Heavy Duty HD6805 / HD6805C',
+  menuPadrao: 'Menu 1 (selecao direta ao ligar a maquina)',
+  sistemaAgulha: 'Sistema 130/705H (lado chato voltado para tras)',
+  tensaoPadrao: '3 a 5 no seletor superior (comecar em 4 e testar em retalho)',
+  pressaoCalcadorPadrao: 'Pre-ajustada em 2 (em tecidos leves/escorregadios como viscose, girar levemente no sentido anti-horario para aliviar)',
+  sapatilhas: Object.freeze({
+    T: 'Uso Geral (ja vem acoplada; tem botao de trava horizontal para subir emendas grossas sem empinar)',
+    F: 'Bainha Invisivel (com guia ajustavel)',
+    I: 'Ziper (encaixe esquerdo ou direito)',
+    D: 'Casa de Botao em 1 passo',
+    A: 'Ponto Acetinado / Decorativo',
+    H: 'Pregar Botao (com dentes impelentes abaixados)',
+  }),
+  pontosMenu1: Object.freeze([
+    Object.freeze({
+      tecla: '1',
+      menu: 'Menu 1',
+      nome: 'Ponto Reto (Posicao Central)',
+      sapatilha: 'T (Uso Geral)',
+      regulagem: 'Compr. 2,0–4,0 mm (padrao 2,5 mm; agulha 3,5 centro) · Tensao 3–5',
+      retrocesso: 'Segurar o botao Reverse costura continuamente para tras',
+      usoRecomendado: 'Costuras principais (laterais, entrepernas, gancho, cos, ombros e barra)',
+    }),
+    Object.freeze({
+      tecla: '2',
+      menu: 'Menu 1',
+      nome: 'Ponto Reto (Posicao Esquerda)',
+      sapatilha: 'T (Uso Geral)',
+      regulagem: 'Compr. 2,5 mm · Posicao esquerda · Tensao 3–5',
+      retrocesso: 'Segurar o botao Reverse costura continuamente para tras',
+      usoRecomendado: 'Pespontos rentes a borda ou costura mais proxima da guia',
+    }),
+    Object.freeze({
+      tecla: '3',
+      menu: 'Menu 1',
+      nome: 'Ponto Reto Triplo Reforcado (Straight Stretch)',
+      sapatilha: 'T (Uso Geral)',
+      regulagem: 'Compr. 2,5 mm · Agulha 3,5 · Tensao 3–5 (avanca e volta travando 3x)',
+      retrocesso: 'Segurar o botao Reverse costura continuamente para tras',
+      usoRecomendado: 'Reforco de alta resistencia em curvas de esforco como o fundo do gancho (opcional a 2ª passada paralela)',
+    }),
+    Object.freeze({
+      tecla: '5',
+      menu: 'Menu 1',
+      nome: 'Zigue-Zague Padrao',
+      sapatilha: 'T (Uso Geral)',
+      regulagem: 'Larg. 3,5 mm / Compr. 2,0 mm (acabamento) ou denso no elastico · Tensao 3–5',
+      retrocesso: 'Segurar o botao Reverse costura continuamente para tras',
+      usoRecomendado: 'Acabamento classico na borda crua e travamento em caixa + X na emenda do elastico',
+    }),
+    Object.freeze({
+      tecla: '6',
+      menu: 'Menu 1',
+      nome: 'Zigue-Zague 3 Pontinhos (Multi-Step Zigzag)',
+      sapatilha: 'T (Uso Geral)',
+      regulagem: 'Larg. 3,0–5,0 mm (usar 4,0–4,5 mm na viscose) / Compr. 1,0 mm · Tensao 3–5',
+      retrocesso: 'Toque em Reverse faz 3 pontos de arremate e para automaticamente',
+      usoRecomendado: 'RECOMENDADO P/ VISCOSE E TECIDOS FINOS: mantem a margem plana sem embolar nem enrolar ao acabar a borda crua',
+    }),
+    Object.freeze({
+      tecla: '8',
+      menu: 'Menu 1',
+      nome: 'Ponto Overloque (Overlock)',
+      sapatilha: 'T (Uso Geral)',
+      regulagem: 'Larg. 5,0 mm / Compr. 2,5 mm · Tensao 3–5',
+      retrocesso: 'Toque em Reverse faz 3 pontos de arremate e para automaticamente',
+      usoRecomendado: 'Costura + acabamento em tecidos encorpados ou com elasticidade',
+    }),
+    Object.freeze({
+      tecla: '9',
+      menu: 'Menu 1',
+      nome: 'Bainha Invisivel (Tecido Plano)',
+      sapatilha: 'F (Bainha Invisivel)',
+      regulagem: 'Larg. 3,5 mm / Compr. 1,5–2,0 mm · Tensao 3–5',
+      retrocesso: 'Toque em Reverse faz 3 pontos de arremate e para automaticamente',
+      usoRecomendado: 'Bainhas quase invisiveis pelo lado direito em pecas sociais de tecido plano',
+    }),
+    Object.freeze({
+      tecla: '0',
+      menu: 'Menu 1',
+      nome: 'Casa de Botao 1 Passo',
+      sapatilha: 'D (Casa de Botao)',
+      regulagem: 'Medir o botao no encaixe traseiro da sapatilha D · Tensao 3–5',
+      retrocesso: 'Automatico pela alavanca de casa de botao',
+      usoRecomendado: 'Abertura automatica de casas de botao no tamanho exato do botao (blusinha)',
+    }),
+  ]),
+  controlesChave: Object.freeze([
+    'Menu 1 + Tecla 1 ja vem ativos ao ligar a maquina; para outros pontos, use Menu 1 (direto) ou puxe a tabela inferior.',
+    'Alavanca de Velocidade: deslize para a esquerda nas curvas (gancho, decote e cavas) para costurar devagar com precisao.',
+    'Botao 11 (Parada da Agulha Embaixo): ative antes de girar o tecido nos cantos; a agulha fica cravada e o tecido nao sai do lugar.',
+    'Botao de trava da Sapatilha T: ao chegar em emendas grossas (cruz do gancho/cintura), pare com a agulha embaixo, erga e aperte a trava horizontal antes de baixar.',
+    'Braco Livre: deslize a caixa de acessorios para fora ao costurar a barra das pernas, punhos e o canal do cos em tubo.',
+    'Inicio sem embolar: passe a linha superior por baixo da sapatilha T deixando 15 a 20 cm livres para tras nos 2 primeiros pontos.',
+  ]),
+});
+
+export const MACETES_ALFINETE_E_CONDUCAO = Object.freeze([
+  Object.freeze({
+    titulo: 'Alfinete perpendicular a borda (cabeca para fora)',
+    regra: 'Espete o alfinete atravessado na borda com a cabeca colorida apontando para fora (a direita).',
+    porque: 'Fica facil puxar 1 cm antes da agulha chegar sem entortar a borda e sem risco de quebrar a agulha em cima do metal.',
+  }),
+  Object.freeze({
+    titulo: 'Travar pontas e piques primeiro (Pique com Pique)',
+    regra: 'Alfinete primeiro as duas extremidades e depois alinhe exatamente pique com pique no meio (1 pique lateral, 2 piques entreperna e os 4 quadrantes do cos).',
+    porque: 'Na viscose os dentes da maquina puxam a camada de baixo mais rapido; travando os piques voce distribui qualquer folguinha por igual e as barras chegam certinhas.',
+  }),
+  Object.freeze({
+    titulo: 'Na viscose: marque piques a giz e use alfinete fino na margem',
+    regra: 'Evite picote fundo com tesoura: faca risquinho de giz/caneta termica na borda e espete alfinetes finos apenas dentro da faixa de 1 cm.',
+    porque: 'Tecido plano fluido abre ou desfia se levar corte na borda, e furo de alfinete grosso dentro da peca pode puxar fio.',
+  }),
+  Object.freeze({
+    titulo: 'Deixe 15 a 20 cm de linha para tras ao comecar (Manual HD6805C)',
+    regra: 'Passe a linha da agulha por baixo do vao da sapatilha T, puxe 15–20 cm para tras e segure levemente nos 2 primeiros pontos.',
+    porque: 'Impede que a ponta da viscose seja engolida para dentro do furo da chapa de agulha no arranque.',
+  }),
+  Object.freeze({
+    titulo: 'Fita crepe a 1,0 cm na chapa + Agulha Embaixo (Botao 11)',
+    regra: 'Cole uma tira de fita crepe na chapa metalica a exatos 10 mm a direita da agulha, deslize a velocidade para a esquerda e ative a Parada Embaixo.',
+    porque: 'A fita vira um muro fisico para o tecido deslizar reto em 1 cm constante, sem voce precisar ficar olhando a ponta da agulha.',
+  }),
+]);

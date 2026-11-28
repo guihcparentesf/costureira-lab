@@ -92,6 +92,9 @@ test('A blusinha publica um PDF com miniatura e não substitui uma versão exist
   assert.doesNotThrow(() => new Function(scriptMatch[1]));
   assert.match(siteHtml, /"tipoPeca":"blusinha"/);
   assert.match(siteHtml, /molde-blusinha-clo-simulacao\.dxf/);
+  assert.match(siteHtml, /Singer Heavy Duty HD6805/);
+  assert.match(siteHtml, /Zigue-Zague 3 Pontinhos/);
+  assert.match(siteHtml, /alfinete-guia/);
 
   const obj = await readFile(saida.clo.avatarObj, 'utf8');
   assert.match(obj, /^vn /m);

@@ -126,7 +126,7 @@ export function videoPorTecnica(tecnicaId, nivel) {
   return { id, etapa, titulo, url, idioma, duracao, observar };
 }
 
-export function listarVideosDoNivel(nivel, { incluirOpcionaisMao = true } = {}) {
+export function listarVideosDoNivel(nivel, { incluirOpcionaisMao = false } = {}) {
   const { id: nivelNorm } = obterPerfilNivel(nivel);
   const vistos = new Set();
   const lista = [];

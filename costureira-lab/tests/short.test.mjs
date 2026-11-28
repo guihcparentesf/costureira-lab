@@ -216,6 +216,25 @@ test('Isolamento estrito de nível (iniciante sem contaminação ou medidas vaza
   const kitMd = await readFile(value.kitDeProva, 'utf8');
   const kitCorpo = kitMd.split('## 6. Referências')[0];
   const siteHtml = await readFile(value.siteHtml, 'utf8');
+  assert.match(siteHtml, /id="stitch-zoom-box"/);
+  assert.match(siteHtml, /id="stitch-zoom-title"/);
+  assert.match(siteHtml, /id="svg-zoom-ponto"/);
+  assert.match(siteHtml, /id="help-mao-row"/);
+  assert.doesNotMatch(siteHtml, /id="stitch-zoom-tabs"/);
+  assert.doesNotMatch(siteHtml, /id="stitch-zoom-modo"/);
+  assert.doesNotMatch(siteHtml, /mao-chuleado/);
+  assert.match(siteHtml, /function zoomConfigParaPasso/);
+  assert.match(siteHtml, /function desenharZoomPonto/);
+  assert.match(siteHtml, /alfinete-guia/);
+  assert.match(siteHtml, /Singer Heavy Duty HD6805/);
+  assert.match(siteHtml, /Zigue-Zague 3 Pontinhos/);
+  assert.match(siteHtml, /macetesAlfinete/);
+  const scriptsSite = [...siteHtml.matchAll(/<script(?:[^>]*)>([\s\S]*?)<\/script>/g)]
+    .filter(m => !/id="programa"/.test(m[0]))
+    .map(m => m[1])
+    .join('\n');
+  assert.ok(scriptsSite.includes('desenharZoomPonto'));
+  assert.doesNotThrow(() => new Function(scriptsSite), 'Script do site/index.html deve compilar sem erros de sintaxe');
   const programaMatch = siteHtml.match(/<script id="programa" type="application\/json">([\s\S]*?)<\/script>/);
   assert.ok(programaMatch, 'Programa JSON embutido em site/index.html');
   const programaSiteJson = programaMatch[1];
@@ -234,7 +253,7 @@ test('Isolamento estrito de nível (iniciante sem contaminação ou medidas vaza
     'Briefing deve ordenar Reconferência -> Pré-Lavagem -> Análise Preditiva -> Auditoria');
   assert.match(kitMd, /briefing\/01-onde-medir-em-pe\.png/);
   assert.match(kitMd, /briefing\/02-onde-medir-gancho-sentada\.png/);
-  assert.doesNotMatch(kitMd, /TUTORIAL-CLO6\.md|CLO Standalone 6\.0/);
+  assert.doesNotMatch(kitMd, /TUTORIAL-CLO6\.md|CLO Standalone 6\.0|se estiver sem máquina/i);
 
   assert.doesNotMatch(siteHtml, /id="lvl-alta_costura"/);
   assert.match(siteHtml, /Briefing &amp; Preditiva/);
