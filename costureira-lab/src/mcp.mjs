@@ -23,6 +23,15 @@ import {
 } from './prova-short.mjs';
 import { simularShortAB } from './simulacao-short.mjs';
 import { diagnosticarProvaUnificado } from './v2/pedagogy/diagnostico-diferencial.mjs';
+import { medidasKimono, modelarKimono } from './kimono.mjs';
+import {
+  auditarPecaKimono,
+  gerarKimono,
+  pedidoKimono,
+  registrarProvaKimono,
+  registroProvaKimonoSchema,
+  validarBriefingKimono,
+} from './prova-kimono.mjs';
 import { medidasShort } from './short.mjs';
 import manifesto from '../plugin.json' with { type: 'json' };
 
@@ -64,12 +73,14 @@ ferramenta('estado_local', 'Informa a versão v2, maturidade por família e cami
   versaoMotorVestido: VERSAO,
   maturidade: {
     shortTecidoPlano: 'M3 (bloco Aldrich + benchmark FreeSewing Titan/Paco + portões G0–G7; aguarda nova prova física G7)',
-    blusinhaTecidoPlano: 'M2 (migração completa P5 pendente)',
-    vestidoMidi: 'M2 (migração completa P5 pendente)',
+    blusinhaTecidoPlano: 'M3 (contrato v2 + reservas + benchmark FreeSewing Bella/Breanna + portões G0–G7)',
+    vestidoMidi: 'M3 (contrato v2 + reservas + portões G0–G7)',
+    kimonoTecidoPlano: 'M3 (Aldrich + Joseph-Armstrong + Reader\'s Digest + Shaeffer + FreeSewing Breanna + portões G0–G7)',
   },
   projeto: raiz,
   demonstracao: path.join(raiz, 'output', 'demonstracao'),
   shorts: path.join(raiz, 'output', 'shorts'),
+  kimonos: path.join(raiz, 'output', 'kimonos'),
   simulacaoVirtual: path.join(raiz, 'output', 'simulacao-virtual'),
   instrucoes: path.join(raiz, 'README.md'),
   medidas: path.join(raiz, 'MEDIDAS.md'),
@@ -87,11 +98,12 @@ ferramenta('validar_briefing_short', 'Valida medidas, conflitos com peça de ref
   medidas: medidasShort.optional(),
 }, true, args => validarBriefingShort(raiz, args));
 ferramenta('gerar_short', 'Gera o protótipo v2 completo do short de tecido plano (fail-closed pelos portões G0–G5): molde A4 1:1 com reservas de segurança, guia 8 páginas, SVGs 03–07 (incluindo 07-benchmark-formas-reais.svg vs FreeSewing/Aldrich), site HTML offline e kit-de-prova.md.', pedidoShort.shape, false, args => gerarShort(raiz, args));
-ferramenta('auditar_peca', 'Executa auditoria geométrica e anatômica independente, benchmark FreeSewing/Aldrich, FMEA e simulação de iniciante virtual sobre qualquer peça gerada (short, blusinha ou vestido).', {
+ferramenta('auditar_peca', 'Executa auditoria geométrica e anatômica independente, benchmark FreeSewing/Aldrich, FMEA e simulação de iniciante virtual sobre qualquer peça gerada (short, blusinha, vestido ou kimono).', {
   id: idVersao,
-  tipoPeca: z.enum(['short', 'blusinha', 'vestido']).default('short'),
+  tipoPeca: z.enum(['short', 'blusinha', 'vestido', 'kimono']).default('short'),
 }, true, async ({ id, tipoPeca }) => {
   if (tipoPeca === 'short') return auditarPecaShort(raiz, { id });
+  if (tipoPeca === 'kimono') return auditarPecaKimono(raiz, { id });
   if (tipoPeca === 'blusinha') {
     const reg = JSON.parse((await readFile(path.join(raiz, 'output', 'blusinhas', 'v-' + id.toLowerCase(), 'registro.json'), 'utf8')).replace(/^\uFEFF/, ''));
     const modelo = modelarBlusinha(reg.entradas);
@@ -126,11 +138,16 @@ ferramenta('auditar_peca', 'Executa auditoria geométrica e anatômica independe
 });
 ferramenta('revisar_short', 'Cria nova revisão versionada do short preservando a versão anterior, aplicando ajustes semânticos (barra preservando gancho, folga de quadril/coxa, troca de cós ou acabamento) e gerando comparação A/B.', revisaoShortSchema.shape, false, args => revisarShort(raiz, args));
 ferramenta('diagnosticar_prova_short', 'Investiga sintomas relatados na prova costurada do short (ex.: "repuxa quando sento", "apertado na coxa/bumbum", "parei aqui") antes de alterar o molde.', diagnosticoShortSchema.shape, true, args => diagnosticarProvaShort(raiz, args));
-ferramenta('diagnosticar_prova', 'Biblioteca de diagnóstico diferencial (Anexo A.6) para qualquer peça (short, blusinha ou vestido): lista causas alternativas, teste reversível para confirmar e contraindicações antes de cortar.', {
-  tipoPeca: z.enum(['short', 'blusinha', 'vestido']),
+ferramenta('diagnosticar_prova', 'Biblioteca de diagnóstico diferencial (Anexo A.6) para qualquer peça (short, blusinha, vestido ou kimono): lista causas alternativas, teste reversível para confirmar e contraindicações antes de cortar.', {
+  tipoPeca: z.enum(['short', 'blusinha', 'vestido', 'kimono']),
   relato: z.string().trim().min(1).max(2000),
   etapaAtual: z.string().trim().max(200).optional(),
 }, true, ({ tipoPeca, relato, etapaAtual }) => diagnosticarProvaUnificado({ tipoPeca, relato, etapaAtual: etapaAtual ?? null }));
+ferramenta('validar_briefing_kimono', 'Valida medidas, reservas de iniciante, plano de corte, tabela da chapa HD6805C e portões G0–G5 para o Kimono Drop-Shoulder antes de gerar arquivos.', {
+  medidas: medidasKimono.optional(),
+}, true, args => validarBriefingKimono(raiz, args));
+ferramenta('gerar_kimono', 'Gera o protótipo v2 completo do Kimono Drop-Shoulder (fail-closed G0–G5): briefing visual c/ imagens, molde A4 1:1 com croqui vestido + 3 linhas + reservas, guia ilustrado 6 págs, SVGs 03–07, site HTML e kit-de-prova.md.', pedidoKimono.shape, false, args => gerarKimono(raiz, args));
+ferramenta('registrar_prova_kimono', 'Registra a prova física real do kimono no corpo e atualiza G7 / maturidade M5.', registroProvaKimonoSchema.shape, false, args => registrarProvaKimono(raiz, args));
 ferramenta('registrar_prova_short', 'Registra o relato físico real de prova do short e atualiza o portão G7 / maturidade M5 apenas após validação real no corpo.', registroProvaShortSchema.shape, false, args => registrarProvaShort(raiz, args));
 ferramenta('gerar_aulas_short', 'Gera vídeos MP4 e quadros HD opcionais no Blender 5.2 para demonstrar manobras espaciais (espelhamento e encaixe em U).', { id: idVersao }, false, ({ id }) => gerarAulasShort(raiz, id));
 ferramenta('simular_short_ab', 'Roda simulação visual A/B no Blender apenas como apoio didático (não certifica caimento real).', { idA: idVersao, idB: idVersao }, false, args => simularShortAB(raiz, args));

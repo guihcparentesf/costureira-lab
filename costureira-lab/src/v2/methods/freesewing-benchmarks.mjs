@@ -272,3 +272,66 @@ export function gerarBenchmarkFreeSewingBlusinha({
     },
   };
 }
+
+/**
+ * Benchmark independente real para corpo feminino solto usado como base anatômica do Kimono Drop-Shoulder (@freesewing/breanna v4.10.2 MIT).
+ */
+export function gerarBenchmarkFreeSewingKimono({
+  bustoCm,
+  cinturaCm,
+  quadrilCm,
+  pescocoCm = 36,
+  ombroCm = 12.5,
+  bracoCm = 29,
+  comprimentoCm = 78,
+}) {
+  const chest = Math.round(bustoCm * 10);
+  const highBust = Math.round(chest * 0.945);
+  const waist = Math.round(cinturaCm * 10);
+  const hips = Math.round(quadrilCm * 10);
+  const neck = Math.max(320, Math.round(pescocoCm * 10));
+  const ombroMm = Math.round(ombroCm * 10);
+  const comprimentoTroncoMm = Math.min(460, Math.max(380, Math.round(comprimentoCm * 5.2)));
+
+  const measurements = {
+    chest,
+    highBust,
+    highBustFront: Math.round(highBust * 0.515),
+    bustFront: Math.round(chest * 0.53),
+    underbust: Math.max(waist + 20, Math.round(chest * 0.85)),
+    bustSpan: Math.round(chest * 0.2),
+    waist,
+    waistBack: Math.round(waist * 0.485),
+    hips,
+    neck,
+    shoulderToShoulder: Math.round(ombroMm * 2 + neck * 0.42),
+    shoulderSlope: 13,
+    hpsToBust: Math.round(comprimentoTroncoMm * 0.62),
+    hpsToWaistBack: comprimentoTroncoMm,
+    hpsToWaistFront: comprimentoTroncoMm + 20,
+    waistToArmpit: Math.max(150, Math.round(comprimentoTroncoMm * 0.46)),
+    waistToHips: 200,
+    biceps: Math.round(bracoCm * 10),
+    shoulderToWrist: 560,
+    wrist: 200,
+  };
+
+  const breanna = new Breanna({ measurements }).draft();
+  const breannaFrente = normalizarPecaCorpinho(breanna.parts[0]['breanna.front'], { originPointKey: 'cfNeck', flipX: false });
+  const breannaCostas = normalizarPecaCorpinho(breanna.parts[0]['breanna.back'], { originPointKey: 'cbNeck', flipX: false });
+
+  return {
+    origem: '@freesewing/breanna@4.10.2 (MIT)',
+    medidasUsadasMm: measurements,
+    breanna: {
+      frente: breannaFrente,
+      costas: breannaCostas,
+    },
+    resumoComparativo: {
+      breannaLarguraFrenteMm: breannaFrente.larguraTotalMm,
+      breannaLarguraCostasMm: breannaCostas.larguraTotalMm,
+      breannaProfundidadeCavaFrenteMm: breannaFrente.profundidadeCavaMm,
+      breannaOmbroFrenteMm: breannaFrente.ombroMm,
+    },
+  };
+}

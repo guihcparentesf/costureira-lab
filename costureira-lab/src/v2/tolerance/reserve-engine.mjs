@@ -6,6 +6,7 @@ import { ReservePolicySchema } from '../domain/contracts.mjs';
  */
 
 export const RESERVA_COS_INICIANTE_MM = 70; // +7,0 cm extras na tira reta do cós para medir/ajustar no short montado
+export const RESERVA_FAIXA_KIMONO_INICIANTE_MM = 80; // +8,0 cm totais (+4,0 cm por ponta inferior) na faixa frontal contínua do kimono
 
 /**
  * Calcula o orçamento de tolerância acumulada para um perímetro formado por n uniões simples.
@@ -261,6 +262,98 @@ export function construirPoliticasReservaVestido({
       justificativa: seg
         ? `Tira da gola cortada com +${(2 * resGolaCadaPontaMm) / 10} cm extras (+${resGolaCadaPontaMm} mm por ponta CF) para absorver erro acumulado do decote em curva antes de fechar as pontas.`
         : 'Margem padrão de 10 mm nas pontas da gola.',
+    }),
+  };
+}
+
+/**
+ * Política transversal de margem técnica + reserva de segurança para Kimono-Cardigã Drop-Shoulder (Norma §9).
+ */
+export function construirPoliticasReservaKimono({ experienciaPerfil, mCfg }) {
+  const seg = Boolean(experienciaPerfil?.modoSegurancaObrigatorio);
+  const resLateralMm = seg ? 10 : 0;
+  const resSobMangaMm = seg ? 10 : 0;
+  const resOmbroMm = seg ? 5 : 0;
+  const resBarraMm = seg ? 15 : 0;
+  const resFaixaComprimentoMm = seg ? RESERVA_FAIXA_KIMONO_INICIANTE_MM : 30;
+  return {
+    lateral: ReservePolicySchema.parse({
+      regiao: 'lateral',
+      margemTecnicaMm: mCfg.reta,
+      reservaAjusteMm: resLateralMm,
+      reservaCorteMm: 0,
+      toleranciaCosturaMm: 2.5,
+      distanciaTotalCorteMm: mCfg.reta + resLateralMm,
+      momentoDeAparar: resLateralMm > 0 ? 'apos_prova_g7' : 'nao_aplicavel_justificado',
+      justificativa: resLateralMm > 0
+        ? `Margem técnica ${mCfg.reta} mm + ${resLateralMm} mm de reserva lateral permitem soltar ou ajustar o caimento em até +${(resLateralMm * 2) / 10} cm na volta antes do acabamento definitivo.`
+        : 'Corte direto na margem técnica lateral.',
+    }),
+    sob_manga: ReservePolicySchema.parse({
+      regiao: 'sob_manga',
+      margemTecnicaMm: mCfg.reta,
+      reservaAjusteMm: resSobMangaMm,
+      reservaCorteMm: 0,
+      toleranciaCosturaMm: 2.0,
+      distanciaTotalCorteMm: mCfg.reta + resSobMangaMm,
+      momentoDeAparar: resSobMangaMm > 0 ? 'apos_prova_g7' : 'nao_aplicavel_justificado',
+      justificativa: resSobMangaMm > 0
+        ? `Acompanha a lateral (+${resSobMangaMm} mm) na costura contínua debaixo do braço para regular a folga da manga drop-shoulder na prova.`
+        : 'Margem direta sob a manga.',
+    }),
+    ombro: ReservePolicySchema.parse({
+      regiao: 'ombro',
+      margemTecnicaMm: mCfg.reta,
+      reservaAjusteMm: resOmbroMm,
+      reservaCorteMm: 0,
+      toleranciaCosturaMm: 2.0,
+      distanciaTotalCorteMm: mCfg.reta + resOmbroMm,
+      momentoDeAparar: resOmbroMm > 0 ? 'apos_prova_g7' : 'nao_aplicavel_justificado',
+      justificativa: resOmbroMm > 0
+        ? `Margem ${mCfg.reta} mm + ${resOmbroMm} mm de reserva no ombro caído para acertar queda e equilíbrio frente/costas na prova.`
+        : 'Margem direta no ombro.',
+    }),
+    cava_drop: ReservePolicySchema.parse({
+      regiao: 'cava_drop',
+      margemTecnicaMm: mCfg.cava,
+      reservaAjusteMm: 0,
+      reservaCorteMm: 0,
+      toleranciaCosturaMm: 1.5,
+      distanciaTotalCorteMm: mCfg.cava,
+      momentoDeAparar: 'nao_aplicavel_justificado',
+      justificativa: 'A cava reta rebaixada (drop-shoulder) mantém margem precisa de 10 mm para assentar a cabeça plana da manga sem bolhas antes de encontrar o degrau da reserva lateral.',
+    }),
+    decote_frente: ReservePolicySchema.parse({
+      regiao: 'decote_frente',
+      margemTecnicaMm: mCfg.faixa,
+      reservaAjusteMm: 0,
+      reservaCorteMm: 0,
+      toleranciaCosturaMm: 2.0,
+      distanciaTotalCorteMm: mCfg.faixa,
+      momentoDeAparar: 'nao_aplicavel_justificado',
+      justificativa: 'A linha de união do decote com a borda frontal mantém 10 mm limpos; toda variação acumulada na montagem e dobra é absorvida pela reserva de comprimento da faixa frontal.',
+    }),
+    barra_e_punho: ReservePolicySchema.parse({
+      regiao: 'barra_e_punho',
+      margemTecnicaMm: mCfg.barra,
+      reservaAjusteMm: resBarraMm,
+      reservaCorteMm: 0,
+      toleranciaCosturaMm: 2.5,
+      distanciaTotalCorteMm: mCfg.barra + resBarraMm,
+      momentoDeAparar: resBarraMm > 0 ? 'apos_prova_g7' : 'nao_aplicavel_justificado',
+      justificativa: resBarraMm > 0
+        ? `Barra e boca da manga com ${mCfg.barra} mm + ${resBarraMm} mm de reserva permitem experimentar o comprimento no espelho com alinhavo largo antes de dobrar definitivamente.`
+        : 'Barra padrão de 20 mm.',
+    }),
+    faixa_frontal_comprimento: ReservePolicySchema.parse({
+      regiao: 'faixa_frontal_comprimento',
+      margemTecnicaMm: mCfg.faixa,
+      reservaAjusteMm: 0,
+      reservaCorteMm: resFaixaComprimentoMm,
+      toleranciaCosturaMm: 3.0,
+      distanciaTotalCorteMm: mCfg.faixa + resFaixaComprimentoMm,
+      momentoDeAparar: 'apos_medir_corpo_montado',
+      justificativa: `A faixa frontal contínua (2 metades c/ emenda CB) inclui +${resFaixaComprimentoMm / 10} cm totais (+${(resFaixaComprimentoMm / 2) / 10} cm por ponta inferior) para conferir na barra real do kimono montado antes de aparar a sobra.`,
     }),
   };
 }

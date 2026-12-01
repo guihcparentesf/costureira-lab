@@ -5,6 +5,7 @@ import { MACETES_ALFINETE_E_CONDUCAO, MAQUINA_ATELIE, QUANDO_ALINHAVAR } from '.
 import { conferir } from './modelo.mjs';
 import { obterPerfilNivel } from './niveis.mjs';
 import { QUADROS_POR_SEGUNDO as QUADROS_BLUSINHA, roteiroBlusinha3d, SEGUNDOS_POR_PASSO as SEGUNDOS_BLUSINHA } from './roteiro-blusinha-3d.mjs';
+import { QUADROS_POR_SEGUNDO_KIMONO, roteiroKimono, SEGUNDOS_POR_PASSO_KIMONO } from './roteiro-kimono.mjs';
 import { QUADROS_POR_SEGUNDO_SHORT, roteiroShort, SEGUNDOS_POR_PASSO_SHORT } from './roteiro-short-3d.mjs';
 
 const templateUrl = new URL('../assets/tutorial/index.html', import.meta.url);
@@ -481,6 +482,56 @@ export function construirProgramaSiteVestido({ id, modelo, pacoteClo, arquivosRe
     medidas: m,
     entradas: modelo.valores,
     aulas,
+    clo: null,
+  };
+}
+
+export function construirProgramaSiteKimono({ id, modelo, arquivosRelativos = null, briefingVisual = null }) {
+  const m = modelo.medidas;
+  const e = modelo.entradas;
+  const perfil = obterPerfilNivel(e.nivel ?? m.nivel);
+  const arquivos = arquivosRelativos ?? [
+    { label: 'Briefing Visual c/ Imagens (MD)', href: '../briefing-visual.md' },
+    { label: 'Molde A4 (PDF)', href: '../01-molde-kimono-a4.pdf' },
+    { label: 'Guia Ilustrado (PDF)', href: '../02-guia-ilustrado-kimono.pdf' },
+    { label: 'Desenho Técnico (SVG)', href: '../03-desenho-tecnico-kimono.svg' },
+    { label: 'Onde Medir (SVG)', href: '../05-onde-medir-kimono.svg' },
+    { label: 'Plano de Corte (SVG)', href: '../06-plano-de-corte-kimono.svg' },
+    { label: 'Benchmark Formas Reais (SVG)', href: '../07-benchmark-kimono.svg' },
+    { label: 'Briefing & Kit de Prova (MD)', href: '../kit-de-prova.md' },
+  ];
+  const resumoMargens = `Corte c/ reserva: Lat/Manga ${fmt(m.margemLateralCorteCm)} cm (${fmt(m.margemEstruturalCm)} + ${fmt(m.reservaLateralCm)}) · Ombro ${fmt(m.margemOmbroCorteCm)} cm · Cava ${fmt(m.margemCavaCm)} cm · Barra ${fmt(m.margemBarraCorteCm)} cm · Faixa +${fmt(m.reservaFaixaCm)} cm`;
+
+  return {
+    id,
+    schemaVersion: '2.0.0',
+    tipoPeca: 'kimono',
+    pecaNome: 'Kimono-Cardigã Drop-Shoulder c/ Faixa Frontal Contínua',
+    statusMolde: modelo.statusMolde,
+    demo: Boolean(e.demo),
+    nivel: perfil.id,
+    nivelRotulo: perfil.rotuloCompleto,
+    experiencia: modelo.experienciaPerfil?.id ?? 'iniciante',
+    resumoMargens,
+    perfilTecido: modelo.perfilTecido ?? null,
+    maquinaAtelie: MAQUINA_ATELIE,
+    macetesAlfinete: MACETES_ALFINETE_E_CONDUCAO,
+    guiaAlinhavo: QUANDO_ALINHAVAR,
+    notaTransparenciaVideos: NOTA_TRANSPARENCIA_VIDEOS,
+    briefingVisual,
+    benchmarkSvg: '../07-benchmark-kimono.svg',
+    politicasReserva: modelo.politicasReserva ?? null,
+    guiaAgulhaPorRegiao: modelo.guiaAgulhaPorRegiao ?? null,
+    planoValidacaoProgressiva: modelo.planoValidacaoProgressiva ?? null,
+    qualidade: modelo.qualidade ?? null,
+    segundos: SEGUNDOS_POR_PASSO_KIMONO,
+    fps: QUADROS_POR_SEGUNDO_KIMONO,
+    temBlender: false,
+    arquivos,
+    pecas: modelo.pecas,
+    medidas: m,
+    entradas: e,
+    aulas: roteiroKimono(modelo),
     clo: null,
   };
 }

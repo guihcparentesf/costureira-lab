@@ -98,7 +98,7 @@ test('Contrato real stdio do servidor MCP costureira-local (initialize, tools/li
 
   const lista = await mcp.call('tools/list', {}, 2);
   const nomes = lista.tools.map(tool => tool.name);
-  for (const esperada of ['estado_local', 'validar_briefing_short', 'gerar_short', 'auditar_peca', 'revisar_short', 'gerar_blusinha']) {
+  for (const esperada of ['estado_local', 'validar_briefing_short', 'gerar_short', 'auditar_peca', 'revisar_short', 'gerar_blusinha', 'validar_briefing_kimono', 'gerar_kimono', 'registrar_prova_kimono']) {
     assert.ok(nomes.includes(esperada), `Ferramenta MCP ausente: ${esperada}`);
   }
   assert.equal(nomes.includes('exportar_clo_short'), false, 'exportar_clo_short deve estar removida na v2');
@@ -160,6 +160,32 @@ test('Contrato real stdio do servidor MCP costureira-local (initialize, tools/li
   assert.notEqual(resDiagUnificado.isError, true, resDiagUnificado.content?.[0]?.text);
   const dadosDiag = JSON.parse(resDiagUnificado.content.find(c => c.type === 'text').text);
   assert.ok(dadosDiag.diagnosticoDiferencial.length >= 1);
+
+  const resBriefKim = await mcp.call('tools/call', {
+    name: 'validar_briefing_kimono',
+    arguments: { medidas: { bustoCm: 92, quadrilCm: 100, demo: true } },
+  }, 10);
+  assert.notEqual(resBriefKim.isError, true, resBriefKim.content?.[0]?.text);
+  const dadosBriefKim = JSON.parse(resBriefKim.content.find(c => c.type === 'text').text);
+  assert.equal(dadosBriefKim.qualidade.gatesTecnicosOk, true);
+
+  const resKim = await mcp.call('tools/call', {
+    name: 'gerar_kimono',
+    arguments: { id: 'mcp-kim', medidas: { bustoCm: 92, quadrilCm: 100, demo: true } },
+  }, 11);
+  assert.notEqual(resKim.isError, true, resKim.content?.[0]?.text);
+  const dadosKim = JSON.parse(resKim.content.find(c => c.type === 'text').text);
+  assert.equal((await stat(dadosKim.pdfMolde)).isFile(), true);
+  assert.equal((await stat(dadosKim.briefingVisualMd)).isFile(), true);
+  assert.equal((await stat(dadosKim.siteHtml)).isFile(), true);
+
+  const resAuditKim = await mcp.call('tools/call', {
+    name: 'auditar_peca',
+    arguments: { id: 'mcp-kim', tipoPeca: 'kimono' },
+  }, 12);
+  assert.notEqual(resAuditKim.isError, true, resAuditKim.content?.[0]?.text);
+  const dadosAuditKim = JSON.parse(resAuditKim.content.find(c => c.type === 'text').text);
+  assert.equal(dadosAuditKim.qualidade.gatesTecnicosOk, true);
 
   mcp.child.stdin.end();
 });

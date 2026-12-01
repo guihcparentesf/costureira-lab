@@ -4,6 +4,7 @@ import { caixa, meio } from './geometria.mjs';
 import { ESTILO, FOLHA, paginar, posicionar, seta, tabuleiro } from './layout.mjs';
 import { box, criarPdf, janelaImpressa, pagina, paragrafo, traco, txt } from './pdf.mjs';
 import { QUANDO_ALINHAVAR } from './maquina.mjs';
+import { desenharCroquiModeloVestido } from './v2/pedagogy/croqui-vestido-pdf.mjs';
 import { desenharDiagramaReservasEAlinhavo } from './v2/pedagogy/diagramas-pdf.mjs';
 import { AVISO_DEMO_SHORT } from './short.mjs';
 
@@ -219,8 +220,18 @@ export async function imprimirMoldeShort(arquivo, id, modelo) {
       demo, m.nivelRotulo);
     doc.save().lineWidth(0.32).strokeColor(TEXTO).rect(143, 51, 50, 50).stroke().restore();
     txt(doc, '5 × 5 cm', 157, 72, { tamanho: 5, negrito: true });
-    paragrafo(doc, 'Imprima primeiro SÓ esta página em A4, a 100% (Tamanho real). Desative "ajustar à página". Meça os dois lados do quadrado pelo centro dos traços antes de imprimir o restante.', 15, 53, 117);
-    paragrafo(doc, 'Monte um grupo de cada vez. Apare as bordas tracejadas vermelhas (ESQ/TOPO), alinhe as letras das cruzes (A+A, B+B) sobre a faixa verde de 5 mm do vizinho e cole com fita.', 15, 88, 117);
+    doc.fillColor(TEXTO).font('Helvetica').fontSize(2.95).text(
+      '1. Imprima SÓ esta página em A4 a 100% (desative "ajustar à página") e meça 5×5 cm no quadrado ao lado. 2. Monte um grupo por vez: apare as bordas tracejadas vermelhas (ESQ/TOPO), alinhe os círculos (A+A) sobre a faixa verde de 5 mm e cole com fita.',
+      15, 40, { width: 123, lineGap: 0.65 },
+    );
+    desenharCroquiModeloVestido(doc, {
+      tipoPeca: 'short',
+      x: 15,
+      y: 66,
+      w: 123,
+      h: 47,
+      modelo,
+    });
     txt(doc, 'Mapa de montagem das folhas (faixas verdes = cola · bordas vermelhas = aparar)', 15, 118, { cor: VERDE, tamanho: 3.85, negrito: true });
     mapa(doc, grupos[0], 15, 2, 56);
     mapa(doc, grupos[1], 77, 2 + grupos[0].paginas.length, 56);

@@ -204,6 +204,77 @@ export const CATALOGO_DEFEITOS_CAIMENTO = Object.freeze([
     contraindicacoes: 'Nunca dê corte transversal antes de garantir que a costura fechou firme o bico.',
     naoAlterarAinda: 'Passe o revel primeiro com ferro pelo avesso após o corte rente.',
   }),
+
+  // KIMONO
+  Object.freeze({
+    id: 'kimono-escorrega-ombros',
+    categoria: 'kimono',
+    padraoRegex: /escorreg|cai.*ombro|puxa.*trás|desliza/i,
+    sintoma: 'Kimono escorrega para trás ou cai dos ombros ao caminhar',
+    causasAlternativas: [
+      'Decote das Costas largo/fundo demais ou peso excessivo da barra traseira sem estabilização da faixa.',
+      'Tecido muito fluido (viscose) abrindo sem o peso estruturado da Faixa Frontal ainda pregada.',
+    ],
+    testeReversivelParaConfirmar: 'Alinhave a Faixa Frontal dupla na borda do decote e frentes (mesmo em alinhavo largo à mão) e teste andar com o peso real da faixa; confira se +0,5 cm de ajuste na caída do ombro estabiliza.',
+    correcaoCandidata: 'Manter a Faixa Frontal dupla entretelada leve se o tecido for muito mole ou usar a reserva de +0,5 cm no ombro na prova G7.',
+    contraindicacoes: 'Não aperte apenas a barra nem corte o decote mais fundo sem testar a faixa antes.',
+    naoAlterarAinda: 'Prove sempre com a Faixa Frontal alinhavada antes de julgar o ombro.',
+  }),
+  Object.freeze({
+    id: 'kimono-faixa-repuxa-decote',
+    categoria: 'kimono',
+    padraoRegex: /faixa|decote|repux|ondul|bico.*frente|ponta.*diferente/i,
+    sintoma: 'Faixa frontal repuxa a frente, cria ondas ou termina com pontas desiguais na barra',
+    causasAlternativas: [
+      'A borda curva do decote dianteiro foi esticada ao alfinetar na faixa.',
+      'A faixa foi fechada sem casar os piques CB e Ombro e sem medir no kimono com a barra já pronta.',
+    ],
+    testeReversivelParaConfirmar: 'Solte apenas o alinhavo da faixa do ombro até a barra, deite a peça plana na mesa e confira se o decote não esticou; reposicione sem puxar aproveitando a reserva (+4 cm/ponta).',
+    correcaoCandidata: 'Estabilizar a curva do decote/frente com costura de segurança a 6 mm dentro da margem antes de pregar a faixa sanduíche.',
+    contraindicacoes: 'Nunca corte a sobra da faixa antes de verificar o alinhamento das duas pontas na barra.',
+    naoAlterarAinda: 'Deixe o alinhavo à mão na faixa até as duas frentes caírem simétricas no espelho.',
+  }),
+  Object.freeze({
+    id: 'kimono-manga-prende-axila',
+    categoria: 'kimono',
+    padraoRegex: /axila|braço|manga|cava|degrau|erguer/i,
+    sintoma: 'Axila prende ao levantar o braço ou forma degrau na costura sob o braço',
+    causasAlternativas: [
+      'Na prova, a cava foi costurada na borda de 2,0 cm em vez de 1,0 cm ou a cruz da axila escorregou.',
+      'Profundidade da cava drop-shoulder ficou justa para a espessura real do braço + camada de baixo.',
+    ],
+    testeReversivelParaConfirmar: 'Com o ponto longo 4,0 mm, solte 1 cm sob o braço aproveitando a reserva (+1,0 cm na sob-manga/lateral = +2 cm na volta) e confira a cruz da axila.',
+    correcaoCandidata: 'Alinhavar à mão (5 mm) a cruz da axila e aumentar folga da abertura da cava em nova versão.',
+    contraindicacoes: 'Em manga drop-shoulder não dê piques profundos na curva antes de confirmar a medida; verifique primeiro se o ponto seguiu os 10 mm da cava.',
+    naoAlterarAinda: 'Aproveite a reserva +1,0 cm sob a manga durante a prova G7.',
+  }),
+  Object.freeze({
+    id: 'kimono-frente-abre-demais',
+    categoria: 'kimono',
+    padraoRegex: /abre.*frente|vão|estreit|peito|quadril.*abre/i,
+    sintoma: 'As duas frentes ficam muito separadas sobre o busto/quadril ou apertam ao fechar',
+    causasAlternativas: [
+      'Medida de quadril ou busto mais larga usando pouca folga de sobrepeça para kimono.',
+      'Reservas laterais (+1,0 cm por borda) ainda não liberadas na prova reversível.',
+    ],
+    testeReversivelParaConfirmar: 'Solte até 1,0 cm em cada borda lateral usando a reserva de prova (+4,0 cm totais na volta do corpo) e veja se a caída frontal fecha como deseja.',
+    correcaoCandidata: 'Aumentar folgaCorpoCm (+4 a +8 cm) ou optar por estilo robe_transpassado na próxima versão.',
+    contraindicacoes: 'Não puxe as pontas frontais com ferro tentando ganhar largura.',
+    naoAlterarAinda: 'Teste soltar as reservas laterais antes de qualquer novo corte.',
+  }),
+  Object.freeze({
+    id: 'kimono-barra-torta-viscose',
+    categoria: 'kimono',
+    padraoRegex: /barra.*torta|barra.*ondul|punho.*desigual|viscose.*escorreg/i,
+    sintoma: 'Barra inferior ou boca da manga ondulando ou cedendo nas pontas em viscose',
+    causasAlternativas: [
+      'Tecido plano fluido não foi pré-lavado ou esticou durante a dobra sem passar e alinhavar à mão.',
+    ],
+    testeReversivelParaConfirmar: 'Pendure o kimono no cabide por 12–24 h antes da dobra final (se for viscose muito mole), re-nivele com alinhavo à mão de 10 mm e confira no espelho antes de aparar.',
+    correcaoCandidata: 'Treinar a dobra dupla (0,5–1 cm + 1,5 cm) no retalho 15×15 cm com vapor leve sem esticar o fio.',
+    contraindicacoes: 'Não puxe a barra embaixo da sapatilha tentando "compensar" sobras.',
+    naoAlterarAinda: 'Aproveite os +1,5 cm extras da reserva da barra antes do recorte final.',
+  }),
 ]);
 
 export function diagnosticarProvaUnificado({ tipoPeca = 'short', relato, etapaAtual = null, contextoModelo = null }) {

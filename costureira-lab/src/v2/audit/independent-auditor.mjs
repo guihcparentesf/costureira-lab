@@ -1,5 +1,5 @@
 import { comprimento, distancia, meio, validarPoligono } from '../../geometria.mjs';
-import { SHORTS_WOVEN_BENCHMARK_ENVELOPE } from '../methods/catalog.mjs';
+import { KIMONO_WOVEN_BENCHMARK_ENVELOPE, SHORTS_WOVEN_BENCHMARK_ENVELOPE } from '../methods/catalog.mjs';
 import { calcularOrcamentoToleranciaCircunferencia } from '../tolerance/reserve-engine.mjs';
 
 /**
@@ -532,6 +532,222 @@ export function auditarVestidoIndependente({
       reservaGolaMm,
     },
     orcamentoToleranciaGola: orcamentoGola,
+    achados,
+  };
+}
+
+/**
+ * Auditor geométrico e anatômico independente para Kimono-Cardigã Drop-Shoulder (Norma §8 e Anexo A.4).
+ * Extrai TODAS as dimensões diretamente dos polígonos finais (C, F, M, FX) sem confiar nas metas do gerador.
+ */
+export function auditarKimonoIndependente({
+  pecas,
+  entradas,
+  medidas,
+  politicasReserva,
+  benchmarkFreeSewing = null,
+  experiencia = 'iniciante',
+}) {
+  const env = KIMONO_WOVEN_BENCHMARK_ENVELOPE;
+  const achados = [];
+  const addFinding = (codigo, severidade, gate, titulo, observado, esperado) => {
+    achados.push({ codigo, severidade, gate, titulo, observado, esperado });
+  };
+
+  for (const peca of pecas) {
+    try {
+      validarPoligono(peca.linha ?? peca.contorno, `${peca.id} (nominal)`);
+      if (Array.isArray(peca.margemTecnica) && peca.margemTecnica.length >= 3) {
+        validarPoligono(peca.margemTecnica, `${peca.id} (margemTecnica)`);
+      }
+      validarPoligono(peca.corte, `${peca.id} (corte)`);
+    } catch (err) {
+      addFinding('POLIGONO_KIMONO_INVALIDO', 'CRITICA', 'G2_GEOMETRIA_CONFERIDA',
+        `Polígono inválido na peça ${peca.id}`, err.message, 'Contorno fechado sem cruzamentos');
+    }
+  }
+
+  const costas = pecas.find(p => p.id === 'costas');
+  const frente = pecas.find(p => p.id === 'frente');
+  const manga = pecas.find(p => p.id === 'manga');
+  const faixa = pecas.find(p => p.id === 'faixa');
+
+  const compOmbroCostasMm = Math.round(comprimento(costas.bordas.ombro) * 10) / 10;
+  const compOmbroFrenteMm = Math.round(comprimento(frente.bordas.ombro) * 10) / 10;
+  const desvioOmbroMm = Math.round(Math.abs(compOmbroCostasMm - compOmbroFrenteMm) * 10) / 10;
+
+  const compLateralCostasMm = Math.round(comprimento(costas.bordas.lateral) * 10) / 10;
+  const compLateralFrenteMm = Math.round(comprimento(frente.bordas.lateral) * 10) / 10;
+  const desvioLateralMm = Math.round(Math.abs(compLateralCostasMm - compLateralFrenteMm) * 10) / 10;
+
+  const compCavaCostasMm = Math.round(comprimento(costas.bordas.cava) * 10) / 10;
+  const compCavaFrenteMm = Math.round(comprimento(frente.bordas.cava) * 10) / 10;
+  const compCabecaCostasMm = Math.round(comprimento(manga.bordas.cabecaCostas) * 10) / 10;
+  const compCabecaFrenteMm = Math.round(comprimento(manga.bordas.cabecaFrente) * 10) / 10;
+  const desvioCavaCostasMm = Math.round(Math.abs(compCavaCostasMm - compCabecaCostasMm) * 10) / 10;
+  const desvioCavaFrenteMm = Math.round(Math.abs(compCavaFrenteMm - compCabecaFrenteMm) * 10) / 10;
+
+  const compSobMangaFrenteMm = Math.round(comprimento(manga.bordas.sobMangaFrente) * 10) / 10;
+  const compSobMangaCostasMm = Math.round(comprimento(manga.bordas.sobMangaCostas) * 10) / 10;
+  const desvioSobMangaMm = Math.round(Math.abs(compSobMangaFrenteMm - compSobMangaCostasMm) * 10) / 10;
+
+  for (const [cod, desc, desvio] of [
+    ['OMBRO_KIMONO_DIVERGENTE', 'Ombros Frente/Costas não casam', desvioOmbroMm],
+    ['LATERAL_KIMONO_DIVERGENTE', 'Laterais Frente/Costas não casam', desvioLateralMm],
+    ['CAVA_COSTAS_MANGA_DIVERGENTE', 'Cava Costas vs cabeça da manga drop não casam', desvioCavaCostasMm],
+    ['CAVA_FRENTE_MANGA_DIVERGENTE', 'Cava Frente vs cabeça da manga drop não casam', desvioCavaFrenteMm],
+    ['SOB_MANGA_KIMONO_DIVERGENTE', 'Laterais internas da manga não casam', desvioSobMangaMm],
+  ]) {
+    if (desvio > env.toleranciaCasamentoCosturaMm) {
+      addFinding(cod, 'CRITICA', 'G2_GEOMETRIA_CONFERIDA', desc, `${desvio} mm`, `<= ${env.toleranciaCasamentoCosturaMm} mm`);
+    }
+  }
+
+  // Medições anatômicas independentes nos contornos nominais
+  const yAxilaCostas = costas.bordas.cava.at(-1)[1];
+  const minXCostas = Math.min(...costas.linha.map(([x]) => x));
+  const maxXCostas = Math.max(...costas.linha.map(([x]) => x));
+  const meiaLarguraCostasMm = Math.round((maxXCostas - minXCostas) * 10) / 10;
+
+  const maxXFrente = Math.max(...frente.linha.map(([x]) => x));
+  const xCentroFrenteBarra = frente.bordas.frente[0][0];
+  const meiaLarguraFrenteMm = Math.round((maxXFrente - xCentroFrenteBarra) * 10) / 10;
+  const larguraFaixaAcabadaMm = Math.round((comprimento(faixa.bordas.cb) / 2) * 10) / 10;
+
+  const voltaTotalComFaixaMm = Math.round((2 * meiaLarguraCostasMm + 2 * meiaLarguraFrenteMm + 2 * larguraFaixaAcabadaMm) * 10) / 10;
+  const baseCorporalMm = Math.max((entradas.bustoCm ?? 92) * 10, (entradas.quadrilCm ?? 100) * 10);
+  const folgaCorpoMedidaMm = Math.round((voltaTotalComFaixaMm - baseCorporalMm) * 10) / 10;
+
+  const minYManga = Math.min(...manga.linha.map(([, y]) => y));
+  const yPontaCavaManga = manga.bordas.cabecaFrente[0][1];
+  const alturaCabecaMangaMm = Math.round((yPontaCavaManga - minYManga) * 10) / 10;
+  const aberturaCavaPlanaTotalMm = Math.round((compCavaCostasMm + compCavaFrenteMm) * 10) / 10;
+  const bracoCorpoMm = (medidas.bracoEstimadoCm ?? entradas.bracoCm ?? 29) * 10;
+  const folgaBicepsMedidaMm = Math.round((aberturaCavaPlanaTotalMm - bracoCorpoMm) * 10) / 10;
+
+  const ombroIni = costas.bordas.ombro[0];
+  const ombroFim = costas.bordas.ombro.at(-1);
+  const quedaOmbroGraus = Math.round((Math.atan2(ombroFim[1] - ombroIni[1], ombroFim[0] - ombroIni[0]) * 180 / Math.PI) * 10) / 10;
+  const profDecoteCostasMm = Math.round(costas.bordas.decote[0][1] * 10) / 10;
+  const larguraDecoteCostasMm = Math.round(costas.bordas.decote.at(-1)[0] * 10) / 10;
+  const pescocoMm = (medidas.pescocoCm ?? 36) * 10;
+
+  if (folgaCorpoMedidaMm < env.folgaCorpoMinimaMm || folgaCorpoMedidaMm > env.folgaCorpoMaximaMm) {
+    addFinding('FOLGA_CORPO_KIMONO_FORA_ENVELOPE', 'CRITICA', 'G3_ANATOMIA_REVISADA',
+      'Folga total de vestibilidade do kimono fora do envelope para tecido plano',
+      `+${folgaCorpoMedidaMm} mm`, `+${env.folgaCorpoMinimaMm} a +${env.folgaCorpoMaximaMm} mm`);
+  }
+  if (folgaBicepsMedidaMm < env.folgaBicepsMinimaMm) {
+    addFinding('FOLGA_BICEPS_KIMONO_INSUFICIENTE', 'CRITICA', 'G3_ANATOMIA_REVISADA',
+      'Cava drop-shoulder estreita demais para mobilidade do braço sem repuxar',
+      `+${folgaBicepsMedidaMm} mm`, `>= +${env.folgaBicepsMinimaMm} mm`);
+  }
+  if (quedaOmbroGraus < env.quedaOmbroGraus[0] || quedaOmbroGraus > env.quedaOmbroGraus[1]) {
+    addFinding('QUEDA_OMBRO_FORA_ENVELOPE', 'CRITICA', 'G3_ANATOMIA_REVISADA',
+      'Inclinação do ombro estendido fora do padrão Aldrich/Armstrong',
+      `${quedaOmbroGraus}°`, `${env.quedaOmbroGraus[0]}° a ${env.quedaOmbroGraus[1]}°`);
+  }
+  if (profDecoteCostasMm < env.profundidadeDecoteCostasMm[0] || profDecoteCostasMm > env.profundidadeDecoteCostasMm[1]) {
+    addFinding('DECOTE_COSTAS_KIMONO_INVALIDO', 'CRITICA', 'G3_ANATOMIA_REVISADA',
+      'Profundidade do decote das Costas fora da faixa segura para não escorregar',
+      `${profDecoteCostasMm} mm`, `${env.profundidadeDecoteCostasMm[0]} a ${env.profundidadeDecoteCostasMm[1]} mm`);
+  }
+  if (larguraDecoteCostasMm < pescocoMm * env.larguraDecoteMinRazaoPescoco) {
+    addFinding('LARGURA_DECOTE_ESTREITA', 'CRITICA', 'G3_ANATOMIA_REVISADA',
+      'Largura do decote estreita demais para acomodar o pescoço confortavelmente',
+      `${larguraDecoteCostasMm} mm`, `>= ${Math.round(pescocoMm * env.larguraDecoteMinRazaoPescoco)} mm`);
+  }
+  if (alturaCabecaMangaMm < env.alturaCabecaMangaDropMm[0] || alturaCabecaMangaMm > env.alturaCabecaMangaDropMm[1]) {
+    addFinding('CABECA_MANGA_DROP_FORA_FAIXA', 'ALTA', 'G3_ANATOMIA_REVISADA',
+      'Altura da cabeça da manga drop-shoulder fora da faixa plana sem pregas',
+      `${alturaCabecaMangaMm} mm`, `${env.alturaCabecaMangaDropMm[0]} a ${env.alturaCabecaMangaDropMm[1]} mm`);
+  }
+
+  // Checagem independente de reservas nos polígonos finais (G4)
+  const yMeioLateralCostas = yAxilaCostas + Math.min(80, compLateralCostasMm * 0.4);
+  const xCorteLateralCostas = xEmYNaBorda(costas.corte.slice(costas.corte.findIndex(p => p[1] >= yAxilaCostas - 1)), yMeioLateralCostas);
+  const xNomLateralCostas = xEmYNaBorda(costas.bordas.lateral, yMeioLateralCostas);
+  const margemLateralCorteMedidaMm = (xCorteLateralCostas != null && xNomLateralCostas != null)
+    ? Math.round((xCorteLateralCostas - xNomLateralCostas) * 10) / 10
+    : 0;
+
+  const yBarraNomCostas = Math.max(...costas.linha.map(([, y]) => y));
+  const yBarraCorteCostas = Math.max(...costas.corte.map(([, y]) => y));
+  const margemBarraCorteMedidaMm = Math.round((yBarraCorteCostas - yBarraNomCostas) * 10) / 10;
+
+  const compDecoteEFrontTotalMm = Math.round(
+    (2 * comprimento(costas.bordas.decote) + 2 * (comprimento(frente.bordas.decoteFrente) + comprimento(frente.bordas.frente))) * 10,
+  ) / 10;
+  const maxYFaixaNom = Math.max(...faixa.linha.map(([, y]) => y));
+  const maxYFaixaCorte = Math.max(...faixa.corte.map(([, y]) => y));
+  const minYFaixaNom = Math.min(...faixa.linha.map(([, y]) => y));
+  const minYFaixaCorte = Math.min(...faixa.corte.map(([, y]) => y));
+  const margemCbPorMetadeMm = Math.round((minYFaixaNom - minYFaixaCorte) * 10) / 10;
+  const sobraInferiorPorMetadeMm = Math.round((maxYFaixaCorte - maxYFaixaNom - 10) * 10) / 10;
+  const reservaFaixaDisponivelMm = Math.round(2 * sobraInferiorPorMetadeMm * 10) / 10;
+
+  const orcamentoFaixa = calcularOrcamentoToleranciaCircunferencia({
+    numUnioes: 3, // emenda CB + 2 encontros de ombro
+    erroAgulhaPorBordaMm: 2.0,
+    alongamentoTecidoPct: 1.5,
+    perimetroNominalMm: compDecoteEFrontTotalMm,
+    reservaDisponivelMm: Math.max(0, reservaFaixaDisponivelMm),
+  });
+
+  if (experiencia === 'iniciante') {
+    if (margemLateralCorteMedidaMm < 19.5) {
+      addFinding('RESERVA_LATERAL_KIMONO_INSUFICIENTE', 'CRITICA', 'G4_CONFECCAO_REVISADA',
+        'Reserva lateral obrigatória para iniciante ausente no contorno cortado das Costas',
+        `${margemLateralCorteMedidaMm} mm`, '>= 20 mm (10 mm técnica + 10 mm reserva)');
+    }
+    if (margemBarraCorteMedidaMm < 34.5) {
+      addFinding('RESERVA_BARRA_KIMONO_INSUFICIENTE', 'CRITICA', 'G4_CONFECCAO_REVISADA',
+        'Reserva de barra obrigatória para iniciante ausente no contorno de corte',
+        `${margemBarraCorteMedidaMm} mm`, '>= 35 mm (20 mm técnica + 15 mm reserva)');
+    }
+    if (!orcamentoFaixa.conforme || reservaFaixaDisponivelMm < env.reservaMinimaFaixaInicianteMm) {
+      addFinding('RESERVA_FAIXA_KIMONO_INSUFICIENTE', 'CRITICA', 'G4_CONFECCAO_REVISADA',
+        'Faixa frontal contínua sem reserva suficiente contra estiramento/erro acumulado',
+        `+${reservaFaixaDisponivelMm} mm`, `>= +${Math.max(env.reservaMinimaFaixaInicianteMm, orcamentoFaixa.minimoRecomendadoMm)} mm`);
+    }
+  }
+
+  const criticas = achados.filter(a => a.severidade === 'CRITICA' || a.severidade === 'ALTA');
+  return {
+    auditor: 'independent-kimono-auditor-v2',
+    aprovadoTecnicamente: criticas.length === 0,
+    comparacaoFreeSewing: benchmarkFreeSewing?.resumoComparativo ?? null,
+    orcamentoToleranciaFaixa: orcamentoFaixa,
+    dimensoesObservadasMm: {
+      meiaLarguraCostasMm,
+      meiaLarguraFrenteMm,
+      voltaTotalComFaixaMm,
+      folgaCorpoMedidaMm,
+      aberturaCavaPlanaTotalMm,
+      folgaBicepsMedidaMm,
+      quedaOmbroGraus,
+      profDecoteCostasMm,
+      larguraDecoteCostasMm,
+      alturaCabecaMangaMm,
+      compOmbroCostasMm,
+      compOmbroFrenteMm,
+      desvioOmbroMm,
+      compLateralCostasMm,
+      compLateralFrenteMm,
+      desvioLateralMm,
+      compCavaCostasMm,
+      compCavaFrenteMm,
+      compCabecaCostasMm,
+      compCabecaFrenteMm,
+      desvioCavaCostasMm,
+      desvioCavaFrenteMm,
+      desvioSobMangaMm,
+      compDecoteEFrontTotalMm,
+      margemLateralCorteMedidaMm,
+      margemBarraCorteMedidaMm,
+      margemCbPorMetadeMm,
+      reservaFaixaDisponivelMm,
+    },
     achados,
   };
 }

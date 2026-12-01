@@ -2,6 +2,7 @@ import { caixa, meio } from './geometria.mjs';
 import { FOLHA, paginar, posicionar, tabuleiro } from './layout.mjs';
 import { box, criarPdf, janelaImpressa, pagina, paragrafo, traco, txt } from './pdf.mjs';
 import { costurarBlusinha, detalharBlusinha, prepararBlusinha } from './didatica-blusinha.mjs';
+import { desenharCroquiModeloVestido } from './v2/pedagogy/croqui-vestido-pdf.mjs';
 import { desenharDiagramaReservasEAlinhavo } from './v2/pedagogy/diagramas-pdf.mjs';
 
 export const PAGINAS_GUIA_BLUSINHA = 16;
@@ -132,15 +133,30 @@ function calibracao(doc, id, modelo, grupos, total, temAulas) {
 
   const m = modelo.entradas;
   const med = modelo.medidas;
-  bloco(doc, 'Medidas do corpo em centímetros',
-    `Busto ${cm(m.bustoCm)}, cintura ${cm(m.cinturaCm)}, quadril ${cm(m.quadrilCm)}, ombro ${cm(m.ombroCm)}, braço ${cm(m.bracoCm)} e volta no elástico ${cm(m.punhoCm)}.`, 166);
+  txt(doc, 'Medidas do corpo em centímetros', 15, 166, { tamanho: 4.3, cor: VERDE, negrito: true });
+  doc.fillColor('#18242a').font('Helvetica').fontSize(3.15).text(
+    `Busto ${cm(m.bustoCm)}, cintura ${cm(m.cinturaCm)}, quadril ${cm(m.quadrilCm)}, ombro ${cm(m.ombroCm)}, braço ${cm(m.bracoCm)} e volta no elástico ${cm(m.punhoCm)}.`,
+    15, 173, { width: 86, lineGap: 0.7 },
+  );
   const base = modelo.estimativas;
-  const barra = base.contornoDaBarra === 'quadril' ? 'A largura da barra usa a volta do quadril como referência.' :
-    'A largura da barra usa a volta medida na altura escolhida.';
-  const cava = base.profundidadeCava === 'informada' ? 'A profundidade da cava veio da medida informada.' :
-    'A profundidade da cava foi estimada pela volta do braço.';
-  bloco(doc, 'Por onde começar',
-    `Págs 13–14 papel/marcas · Págs 2 e 4–11 corte e montagem · Pág 3 miniatura · Pág 12 conferência · Págs 15–16 manga/prova. ${barra} ${cava}`, 190);
+  const barra = base.contornoDaBarra === 'quadril' ? 'A largura da barra usa o quadril como ref.' :
+    'A largura da barra usa a volta na altura.';
+  const cava = base.profundidadeCava === 'informada' ? 'Cava informada.' :
+    'Cava estimada pelo braço.';
+  txt(doc, 'Por onde começar', 15, 189, { tamanho: 4.3, cor: VERDE, negrito: true });
+  doc.fillColor('#18242a').font('Helvetica').fontSize(3.0).text(
+    `Págs 13–14 papel · Págs 2 e 4–11 montagem · Pág 3 miniatura · Pág 12 conferência · Págs 15–16 manga/prova. ${barra} ${cava}`,
+    15, 196, { width: 86, lineGap: 0.65 },
+  );
+
+  desenharCroquiModeloVestido(doc, {
+    tipoPeca: 'blusinha',
+    x: 105,
+    y: 165,
+    w: 90,
+    h: 52,
+    modelo,
+  });
 
   desenharDiagramaReservasEAlinhavo(doc, {
     x: 15,

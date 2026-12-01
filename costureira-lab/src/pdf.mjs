@@ -4,6 +4,7 @@ import PDFDocument from 'pdfkit/js/pdfkit.standalone.js';
 import { d } from './geometria.mjs';
 import { ESTILO, FOLHA, paginar, seta } from './layout.mjs';
 import { AVISO_DEMO } from './modelo.mjs';
+import { desenharCroquiModeloVestido } from './v2/pedagogy/croqui-vestido-pdf.mjs';
 import { desenharDiagramaReservasEAlinhavo } from './v2/pedagogy/diagramas-pdf.mjs';
 
 export const PT = 72 / 25.4;
@@ -96,6 +97,13 @@ function calibracao(doc, pedido, pranchas, total) {
   paragrafo(doc, 'Monte pela ordem do mapa. Nas folhas com vizinha à esquerda ou acima, apare a borda indicada pela linha cinza. Sobreponha até casar as cruzes e o traçado.', 84, 105, 109);
   const y = mapa(doc, pranchas[0], 136);
   const yFim = mapa(doc, pranchas[1], y + 2);
+  desenharCroquiModeloVestido(doc, {
+    tipoPeca: 'vestido',
+    x: 96,
+    y: 136,
+    w: 102,
+    h: 78,
+  });
   const yDiag = Math.max(yFim + 3, 220);
   if (yDiag + 44 <= 279) {
     desenharDiagramaReservasEAlinhavo(doc, {

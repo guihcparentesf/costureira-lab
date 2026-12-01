@@ -239,11 +239,12 @@ test('Distância real da agulha na chapa, sequência Borboleta (ganchos_primeiro
   assert.ok(CATALOGO_VIDEOS.every(v => v.statusVerificacao === 'minutagem_registrada' || v.statusVerificacao === 'referencia_catalogada_nao_inspecionada_integralmente'));
 });
 
-test('Biblioteca de Diagnóstico Diferencial (Anexo A.6) cobre short, blusinha e vestido', () => {
+test('Biblioteca de Diagnóstico Diferencial (Anexo A.6) cobre short, blusinha, vestido e kimono', () => {
   for (const [tipoPeca, relato] of [
     ['short', 'Repuxa na virilha ao sentar'],
     ['blusinha', 'Está abrindo vãos entre os botões do busto'],
     ['vestido', 'A cabeça passa apertada na gola e fenda'],
+    ['kimono', 'A faixa frontal repuxa o decote e as pontas não batem'],
   ]) {
     const diag = diagnosticarProvaUnificado({ tipoPeca, relato });
     assert.ok(diag.diagnosticoDiferencial.length >= 1, `${tipoPeca} precisa retornar diagnóstico`);
