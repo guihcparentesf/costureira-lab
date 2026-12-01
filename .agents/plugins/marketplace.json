@@ -1,0 +1,23 @@
+{
+  "name": "costureira-lab-v2",
+  "interface": {
+    "displayName": "Costureira Lab 2.0"
+  },
+  "plugins": [
+    {
+      "name": "costureira-lab",
+      "source": {
+        "source": "local",
+        "path": "./costureira-lab"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity",
+      "interface": {
+        "displayName": "Costureira Lab 2.0"
+      }
+    }
+  ]
+}

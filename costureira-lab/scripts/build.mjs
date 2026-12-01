@@ -46,6 +46,16 @@ await build({
   legalComments: 'linked',
 });
 
+const codexManifest = {
+  name: manifest.name,
+  version: manifest.version,
+  description: manifest.description,
+  interface: manifest.extensions['com.openai'].interface,
+  skills: './skills',
+  mcpServers: './.mcp.json',
+  requires_local_executor: true,
+};
+
 await Promise.all([
   ...['skills', 'exemplos', 'assets', 'rules', 'plugin.json'].map(f =>
     cp(path.join(plugin, f), path.join(dist, f), { recursive: true })),
@@ -54,15 +64,13 @@ await Promise.all([
   gravar(dist, 'mcp_config.json', gerarMcpConfig(dist)),
   gravar(dist, 'local.json', { raiz }),
   gravar(dist, '.mcp.json', { mcpServers: mcp.mcpServers }),
-  gravar(dist, '.codex-plugin/plugin.json', {
-    name: manifest.name,
-    version: manifest.version,
-    description: manifest.description,
-    interface: manifest.extensions['com.openai'].interface,
-    skills: './skills',
-    mcpServers: './.mcp.json',
-    requires_local_executor: true,
-  }),
+  gravar(dist, '.codex-plugin/plugin.json', codexManifest),
+  // Artefatos portáteis sem caminhos absolutos para instalação direta do Codex via GitHub / pasta local
+  mkdir(path.join(plugin, 'server'), { recursive: true }).then(() =>
+    cp(path.join(dist, 'server'), path.join(plugin, 'server'), { recursive: true })),
+  mkdir(path.join(plugin, '.codex-plugin'), { recursive: true }).then(() =>
+    gravar(plugin, '.codex-plugin/plugin.json', codexManifest)),
+  gravar(plugin, '.mcp.json', { mcpServers: mcp.mcpServers }),
 ]);
 
 // Sincroniza de forma limpa para .agents/plugins/costureira-lab e para o plugin global do usuário

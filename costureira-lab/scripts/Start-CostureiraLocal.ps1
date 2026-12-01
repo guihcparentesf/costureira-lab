@@ -23,6 +23,29 @@ function Resolver-Node {
   throw 'Node.js >= 22 nao encontrado. Instale o Node.js ou defina COSTUREIRA_NODE.'
 }
 
+function Resolver-RaizDados {
+  if ($env:COSTUREIRA_RAIZ -and $env:COSTUREIRA_RAIZ.Trim().Length -gt 0) {
+    $alvo = $env:COSTUREIRA_RAIZ.Trim()
+    if (-not (Test-Path $alvo)) {
+      New-Item -ItemType Directory -Force -Path $alvo | Out-Null
+    }
+    return $alvo
+  }
+  if (Test-Path $LocalJson) {
+    return $LocalJson
+  }
+  $RepoPai = Split-Path -Parent $PluginRoot
+  if ($RepoPai -and (Test-Path (Join-Path $RepoPai 'costureira-lab\package.json'))) {
+    return $RepoPai
+  }
+  $PadraoPortatil = Join-Path $env:USERPROFILE 'Documents\Costureira Lab v2'
+  if (-not (Test-Path $PadraoPortatil)) {
+    New-Item -ItemType Directory -Force -Path $PadraoPortatil | Out-Null
+  }
+  return $PadraoPortatil
+}
+
 $NodeExe = Resolver-Node
-& $NodeExe $ServerJs $LocalJson
+$RaizArg = Resolver-RaizDados
+& $NodeExe $ServerJs $RaizArg
 exit $LASTEXITCODE

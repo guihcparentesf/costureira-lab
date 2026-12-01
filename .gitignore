@@ -12,6 +12,11 @@ output/demonstracao/*
 !output/demonstracao/kit.pdf
 !output/demonstracao/croqui-medidas.png
 !output/demonstracao/validacao.md
-.agents/
+.agents/*
+!.agents/plugins/
+.agents/plugins/*
+!.agents/plugins/marketplace.json
+costureira-lab/local.json
+costureira-lab/mcp_config.json
 referencias/livros/
 demo-35cm
