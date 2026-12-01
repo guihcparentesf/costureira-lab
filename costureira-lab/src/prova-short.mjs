@@ -8,6 +8,7 @@ import { z } from 'zod';
 import { listarVideosDoNivel } from './catalogo-videos.mjs';
 import { FONTES_TECNICAS_SHORT } from './fontes-tecnicas.mjs';
 import { idVersao, publicar } from './laboratorio.mjs';
+import { MACETES_ALFINETE_E_CONDUCAO, MAQUINA_ATELIE, QUANDO_ALINHAVAR } from './maquina.mjs';
 import { NIVEIS, normalizarNivel } from './niveis.mjs';
 import { imprimirGuiaShort, imprimirMoldeShort } from './pdf-short.mjs';
 import { AVISO_DEMO_SHORT, CONSTRUCOES_COS, medidasShort, modelarShort, STATUS_CONFERIDO_SHORT } from './short.mjs';
@@ -188,6 +189,18 @@ function construirKitProvaMd(id, modelo) {
     '- **Macetes de Alfinete & Condução:** espete alfinetes **perpendiculares** com a cabeça para fora (tire 1 cm antes da agulha); trave pontas e **piques com piques** primeiro (marcando a giz na viscose); deixe **15–20 cm de linha para trás** ao iniciar; cole **fita crepe a 1,0 cm na chapa** como guia e use o **Botão 11 (Agulha Embaixo)** nas curvas.',
     `- **Corte & Ferro:** ${maq.dicaCorte} | ${maq.dicaFerro}`,
     '',
+    '### Quando Alinhavar (Máquina 4,0 mm vs. Mão)',
+    `> ${QUANDO_ALINHAVAR.resumoRegraDeOuro}`,
+    '',
+    `- **${QUANDO_ALINHAVAR.modos.maquina.titulo}:** ${QUANDO_ALINHAVAR.modos.maquina.regulagem} (${QUANDO_ALINHAVAR.modos.maquina.comoDesmanchar})`,
+    `- **${QUANDO_ALINHAVAR.modos.mao.titulo}:** ${QUANDO_ALINHAVAR.modos.mao.regulagem} (${QUANDO_ALINHAVAR.modos.mao.comoDesmanchar})`,
+    '',
+    '| Ocasião | Modo | Como fazer na prática | Por que evita retrabalho |',
+    '|---|---|---|---|',
+    ...QUANDO_ALINHAVAR.ocasioes.map(
+      o => `| **${o.ocasiao}** | ${o.modo === 'maquina' ? 'Máquina (4,0 mm)' : 'À mão'} | ${o.regulagem} | ${o.porQueImporta} |`,
+    ),
+    '',
     '## 4. Arquivos, Separação de Medidas e Encaixe no Tecido',
     '- `briefing/01-onde-medir-em-pe.png` e `briefing/02-onde-medir-gancho-sentada.png`: imagens de conferência das medidas no corpo.',
     '- `01-molde-short-a4.pdf`: molde A4 1:1 com calibração `5 × 5 cm` na página 1 e margens do nível escolhido.',
@@ -219,8 +232,8 @@ function construirKitProvaMd(id, modelo) {
     '',
     '## 5. Roteiro da Prova Física no Corpo e Vídeos de Apoio',
     '1. Imprima só a página 1 de `01-molde-short-a4.pdf` em A4 (100%) e meça o quadrado de 5 × 5 cm nos dois eixos.',
-    '2. Monte as folhas, corte o tecido pré-lavado, feche as pernas, una o gancho em U (com reforço de 2 mm no fundo da curva) e costure o canal do cós deixando **8 cm abertos**.',
-    '3. Passe o elástico com alfinete de segurança, sobreponha 2,5 cm provisoriamente e dobre a barra 2 cm com alinhavo.',
+    '2. **Montagem reversível de prova (Estágio 2):** corte o tecido pré-lavado pela linha externa (com reservas intactas), feche laterais, entrepernas e gancho em U na **linha nominal riscada a giz** usando **alinhavo à máquina (Tecla 1 · 4,0 mm · SEM retrocesso)** — e alinhe a cruz do gancho com alinhavo à mão antes. NÃO apare reservas nem faça acabamento definitivo antes de provar!',
+    `3. **Cós provisório & barra:** ${cosResumoLinha} — dobre a barra na marca de prova (${fmt(m.barraCm)} cm) com alinhavo à mão largo (10 mm) e passe o elástico provisório com alfinete de segurança.`,
     '4. **Teste no corpo nesta ordem**:',
     `   - O cós passa pelo quadril (${fmt(e.quadrilCm)} cm) sem forçar a costura?`,
     '   - O elástico fica firme e confortável em pé e ao respirar fundo?',

@@ -3,37 +3,97 @@ import path from 'node:path';
 import { z } from 'zod';
 import { medidasBlusinha, modelarBlusinha } from './blusinha.mjs';
 import { idVersao, publicar } from './laboratorio.mjs';
+import { MACETES_ALFINETE_E_CONDUCAO, MAQUINA_ATELIE, QUANDO_ALINHAVAR } from './maquina.mjs';
 import { imprimirBlusinha, PAGINAS_GUIA_BLUSINHA } from './pdf-blusinha.mjs';
 import { construirProgramaSiteBlusinha, escreverSitePeca } from './site-peca.mjs';
+import { benchmarkFormasReaisBlusinhaSvg } from './v2/garments/blusinha/benchmark-svg.mjs';
 
 export const pedidoBlusinha = z.object({ id: idVersao, medidas: medidasBlusinha }).strict();
+
+const fmt = v => Number(v).toLocaleString('pt-BR', { maximumFractionDigits: 2 });
+
+function construirKitProvaBlusinhaMd(id, modelo) {
+  const m = modelo.medidas;
+  const e = modelo.entradas;
+  const bench = modelo.benchmarkFreeSewing?.resumoComparativo ?? {};
+  const gatesLinhas = (modelo.qualidade?.gates ?? []).map(g => `| \`${g.id}\` | **${g.status}** | ${g.resumo} |`);
+  const reservasLinhas = Object.values(modelo.politicasReserva ?? {}).map(
+    p => `| ${p.regiao} | ${fmt(p.margemTecnicaMm / 10)} cm | +${fmt((p.reservaAjusteMm + p.reservaCorteMm) / 10)} cm | **${fmt(p.distanciaTotalCorteMm / 10)} cm** | ${p.momentoDeAparar} |`,
+  );
+
+  return [
+    `# Briefing & Kit de Prova · Blusinha \`${id}\``,
+    '',
+    `Estado atual: **${modelo.statusMolde}**`,
+    `Nível: **${m.nivelRotulo}** · Experiência: **${m.experiencia}** · Maturidade: **${modelo.qualidade?.maturidade?.nivel ?? 'M3'}**`,
+    `Tecido previsto: ${e.tecido}`,
+    '',
+    '## 1. Portões Fail-Closed (G0–G7)',
+    '| Portão | Status | Resumo |',
+    '|---|---|---|',
+    ...gatesLinhas,
+    '',
+    '## 2. Reservas de Segurança do Iniciante (Linha Nominal Preservada)',
+    '| Região | Margem Técnica | Reserva Extra | Corte Total | Quando Aparar |',
+    '|---|---:|---:|---:|---|',
+    ...reservasLinhas,
+    '',
+    '## 3. Benchmark Real (FreeSewing Bella & Breanna v4.10.2 MIT)',
+    `- Prancha comparativa: \`07-benchmark-blusinha.svg\` (${modelo.benchmarkFreeSewing?.origem ?? 'FreeSewing MIT'})`,
+    `- Busto acabado Lab v2: **${fmt(m.bustoCm)} cm** · Cava **${fmt(m.profundidadeCavaCm)} cm** · Embebimento manga **+${fmt(modelo.encaixesMm.embebimentoTotal / 2)} mm/face**`,
+    `- FreeSewing Bella: 1/4 Frente ${fmt((bench.bellaLarguraFrenteMm ?? 0) / 10)} cm | 1/4 Costas ${fmt((bench.bellaLarguraCostasMm ?? 0) / 10)} cm | Ombro ${fmt((bench.bellaOmbroFrenteMm ?? 0) / 10)} cm`,
+    '',
+    '## 4. Singer HD6805C & Quando Alinhavar',
+    `- **Máquina:** ${MAQUINA_ATELIE.nome} (${MAQUINA_ATELIE.menuPadrao}) · ${MAQUINA_ATELIE.tensaoPadrao}`,
+    `- **Alinhavo à Máquina:** ${QUANDO_ALINHAVAR.modos.maquina.regulagem}`,
+    `- **Alinhavo à Mão:** ${QUANDO_ALINHAVAR.modos.mao.regulagem}`,
+    ...MACETES_ALFINETE_E_CONDUCAO.slice(0, 3).map(mc => `- **${mc.titulo}:** ${mc.regra}`),
+    '',
+    '### Roteiro de Prova Reversível (Estágio 2 -> Checkpoint G7)',
+    '1. Pré-lave e passe o tecido; confira o quadrado 5×5 cm na página 1 de `molde-a4.pdf`.',
+    '2. Una ombros, laterais e sob-manga na linha nominal riscada a giz com ponto longo `4,0 mm` (sem retrocesso) e alinhave a cabeça da manga à mão na cava (`5 mm`) antes de abrir casas de botão ou aparar reservas.',
+    '3. Vista, levante os braços, confira folga no busto e comprimento antes de partir para o acabamento definitivo e casas de botão (`Tecla 0 · Sapatilha D`).',
+    '',
+  ].join('\n');
+}
 
 export async function gerarBlusinha(raiz, pedido) {
   const { id, medidas } = pedidoBlusinha.parse(pedido);
   const modelo = modelarBlusinha(medidas);
+  if (!modelo.qualidade?.gatesTecnicosOk) {
+    const falhas = (modelo.qualidade?.gates ?? [])
+      .filter(g => g.status === 'FAIL')
+      .map(g => `${g.id}: ${g.bloqueios.join('; ') || g.resumo}`)
+      .join(' | ');
+    throw new Error(`Blusinha bloqueada pelos portões de engenharia v2: ${falhas}`);
+  }
   const destino = path.join(raiz, 'output', 'blusinhas', 'v-' + id.toLowerCase());
   const arquivo = 'molde-a4.pdf';
   return publicar(destino, async pasta => {
     const folhas = await imprimirBlusinha(path.join(pasta, arquivo), id, modelo);
     const programaSite = construirProgramaSiteBlusinha({ id, modelo, pacoteClo: null });
     await escreverSitePeca(path.join(pasta, 'site'), programaSite);
+    await writeFile(path.join(pasta, '07-benchmark-blusinha.svg'), benchmarkFormasReaisBlusinhaSvg(modelo), 'utf8');
+    await writeFile(path.join(pasta, 'kit-de-prova.md'), construirKitProvaBlusinhaMd(id, modelo), 'utf8');
     const registro = {
-      schemaVersion: '2.0.0-alpha.1',
+      schemaVersion: '2.0.0',
       id,
       modelo: 'blusinha-decote-redondo',
       nivel: modelo.medidas.nivel,
+      experiencia: modelo.medidas.experiencia,
       provaFisica: 'pendente',
-      statusMolde: 'PROTÓTIPO PARA PROVA FÍSICA (MIGRAÇÃO V2 P5 PENDENTE)',
-      maturidadeV2: {
-        nivel: 'M2',
-        aviso: 'Blusinha ainda no motor v1 (migração completa P5 pendente). Faça toile/prova alinhavada com reserva lateral antes de cortar definitivo.',
-      },
+      statusMolde: modelo.statusMolde,
+      maturidadeV2: modelo.qualidade.maturidade,
+      qualidade: modelo.qualidade,
+      politicasReserva: modelo.politicasReserva,
       entradas: modelo.entradas,
       perfilTecido: modelo.perfilTecido,
       estimativas: modelo.estimativas,
       medidas: modelo.medidas,
       encaixesMm: modelo.encaixesMm,
       auditoria: modelo.auditoria,
+      auditoriaIndependente: modelo.auditoriaIndependente,
+      auditoriaDidatica: modelo.auditoriaDidatica,
       folhas,
       paginaMiniatura: 3,
       primeiraPaginaMolde: PAGINAS_GUIA_BLUSINHA + 1,
@@ -43,10 +103,14 @@ export async function gerarBlusinha(raiz, pedido) {
       id,
       nivel: modelo.medidas.nivel,
       nivelRotulo: modelo.medidas.nivelRotulo,
+      experiencia: modelo.medidas.experiencia,
       statusMolde: registro.statusMolde,
       maturidadeV2: registro.maturidadeV2,
+      qualidade: modelo.qualidade,
       perfilTecido: modelo.perfilTecido,
       pdf: path.join(destino, arquivo),
+      benchmarkSvg: path.join(destino, '07-benchmark-blusinha.svg'),
+      kitProvaMd: path.join(destino, 'kit-de-prova.md'),
       siteHtml: path.join(destino, 'site', 'index.html'),
       registro: path.join(destino, 'registro.json'),
       clo: null,

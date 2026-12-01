@@ -943,6 +943,7 @@ export function modelarShortV2(entradas, opcoes = {}) {
     politicasReserva,
     perfilTecido,
     auditoria,
+    auditoriaIndependente: auditoria.independente,
     medidas,
     separacaoMedidas,
     mapaCosturas: montagem.seamGraph,

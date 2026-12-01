@@ -3,6 +3,7 @@ import { FONTES_TECNICAS_SHORT } from './fontes-tecnicas.mjs';
 import { caixa, meio } from './geometria.mjs';
 import { ESTILO, FOLHA, paginar, posicionar, seta, tabuleiro } from './layout.mjs';
 import { box, criarPdf, janelaImpressa, pagina, paragrafo, traco, txt } from './pdf.mjs';
+import { QUANDO_ALINHAVAR } from './maquina.mjs';
 import { AVISO_DEMO_SHORT } from './short.mjs';
 
 const FOLHA_SHORT = { ...FOLHA, x: 11, y: 28, recorteW: 191, recorteH: 247, sobreposicao: 5, rotulosNoCabecalho: true, montagemFacilitada: true };
@@ -588,10 +589,15 @@ function paginaBarraEProva(doc, id, modelo, total) {
   y = blocoCompacto(doc, 20, y, 170, '4. Comprimento lateral e abertura da perna',
     `Confira no espelho a lateral pronta (${fmt(m.lateralProntaCm)} cm) e a boca da perna (${fmt(m.bocaPernaCm)} cm no total). Veja se a largura na coxa está confortável.`) ;
 
-  y += 14;
-  blocoCompacto(doc, 15, y, 180, 'Como pedir ajuda ou correção localizada depois da prova',
+  y += 10;
+  y = blocoCompacto(doc, 15, y, 180, 'Como pedir ajuda ou correção localizada depois da prova',
     '• Travou na montagem? Mande uma foto na mesa dizendo "parei aqui" (mostrando as peças abertas e as marcas visíveis) e eu digo o próximo passo exato.\n' +
-    '• Quer ajustar algo? Peça objetivamente, por exemplo: "mais dois centímetros no comprimento, sem mudar o cós" ou "repuxa quando sento". O sistema preserva esta versão e gera uma nova revisão versionada.');
+    '• Quer ajustar algo? Peça objetivamente, por exemplo: "mais dois centímetros no comprimento, sem mudar o cós" ou "repuxa quando sento". O sistema preserva esta versão e gera uma nova revisão versionada.') + 3.5;
+
+  box(doc, 15, y, 180, Math.min(48, 281 - y), PAPEL);
+  blocoCompacto(doc, 19, y + 2.8, 172, 'QUANDO ALINHAVAR (MAQUINA 4,0 mm vs. MAO) — GUIA RAPIDO',
+    `• Máquina (${QUANDO_ALINHAVAR.modos.maquina.regulagem}): use na PROVA REVERSÍVEL (laterais, entrepernas, gancho na linha nominal) para poder testar sentado e soltar sem estragar o tecido.\n` +
+    '• À mão (5–10 mm em linha contrastante): (1) Cruz do gancho (3 cm centrais para não escorregar); (2) Viscose fluida em curvas fechadas; (3) Dobra interna do canal do cós antes de pespontar; (4) Barra provisória no espelho sem se furar com alfinetes.', VERDE);
   rodape(doc, 'Página 7 · Etapa 5: Barra e Prova Costurada', 7, total);
 }
 

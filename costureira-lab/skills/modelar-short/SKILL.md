@@ -22,6 +22,6 @@ description: Use para validar briefing, modelar, auditar (G0–G7 + FreeSewing/A
    - Chame `gerar_short`: bloqueia automaticamente se qualquer portão `G0–G5` falhar e entrega `01-molde-short-a4.pdf` (calibração `5×5 cm` + 3 linhas: corte c/ reserva, margem pós-prova e costura nominal), `02-guia-ilustrado-short.pdf` (8 págs.), SVGs `03` a **`07-benchmark-formas-reais.svg`** (sobreposição contra FreeSewing Titan & Paco v4.10.2 MIT), `site/index.html` e `kit-de-prova.md`.
    - Toda entrega sem `G7` é **`PROTÓTIPO PARA PROVA FÍSICA`** (sem CLO 3D; `gerar_aulas_short` no Blender 5.2 é opcional apenas para didática espacial).
 
-4. **Montagem Reversível Pré-Prova, Diagnóstico e Revisão**:
-   - Oriente o Estágio 2 primeiro: costurar em ponto longo (`3,8–4,0 mm`, **Tecla 1** da Singer HD6805C) na linha nominal, **sem** aparar reservas e **sem** fazer Costura Francesa antes de provar em pé, andando e sentada.
+4. **Montagem Reversível Pré-Prova, Guia de Alinhavo, Diagnóstico e Revisão**:
+   - Oriente o Estágio 2 primeiro: costurar em ponto longo (`4,0 mm` sem retrocesso, **Tecla 1** da Singer HD6805C) na linha nominal, com alinhavo à mão (`5–10 mm`) na cruz do gancho, dobras internas e barra provisória — **sem** aparar reservas e **sem** fazer Costura Francesa antes de provar em pé, andando e sentada.
    - Para relatos de prova, chame `diagnosticar_prova_short` antes de alterar o molde; para ajustes localizados (ex.: barra preservando gancho/cós), chame `revisar_short`; só marque `aprovado: true` em `registrar_prova_short` após prova física real no corpo (`G7` / `M5`).

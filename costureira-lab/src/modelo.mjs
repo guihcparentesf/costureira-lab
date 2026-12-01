@@ -5,6 +5,12 @@ import {
 } from './geometria.mjs';
 import { NIVEIS, NIVEL_PADRAO, normalizarNivel, obterPerfilNivel } from './niveis.mjs';
 import { identificarPerfilTecido } from './tecidos.mjs';
+import { auditarVestidoIndependente } from './v2/audit/independent-auditor.mjs';
+import { construirGrafoOperacoesVestido } from './v2/construction/vestido-operations.mjs';
+import { EXPERIENCIAS, EXPERIENCIA_PADRAO, FmeaEntrySchema, resolverPerfilExperiencia } from './v2/domain/contracts.mjs';
+import { avaliarPortoesPecaGenerico } from './v2/garments/base-adapter.mjs';
+import { auditarInicianteVirtual } from './v2/pedagogy/virtual-beginner.mjs';
+import { construirPoliticasReservaVestido } from './v2/tolerance/reserve-engine.mjs';
 
 export const AVISO_DEMO = 'DEMONSTRAÇÃO — NÃO USAR PARA CORTAR';
 export const MODELO = 'vestido-midi-dobra-ombro';
@@ -40,6 +46,8 @@ const estilo = z.object({
   aberturaExtraMangaCm: z.number().finite().min(0).max(30),
   acrescimoFendaCm: z.number().finite().min(-20).max(20),
   nivel: nivelOpcionalSchema,
+  experiencia: z.enum(EXPERIENCIAS).optional(),
+  preLavado: z.boolean().optional(),
   tecido: z.string().trim().min(1).max(200).optional(),
 }).strict();
 export const entrada = z.object({
@@ -72,12 +80,22 @@ function larguraNaAltura(pontos, y) {
   return meio(a, b, (y - a[1]) / (b[1] - a[1]))[0];
 }
 
-export function modelar(dados) {
+export function modelar(dados, opcoes = {}) {
   const valores = entrada.parse(dados);
   const { perfil: p, corte: c, estilo: e } = valores;
   const perfilNivel = obterPerfilNivel(e.nivel ?? NIVEL_PADRAO);
+  const experienciaPerfil = resolverPerfilExperiencia(e.experiencia ?? EXPERIENCIA_PADRAO);
   const perfilTecido = identificarPerfilTecido(e.tecido ?? 'Tecido plano leve a médio');
   const margemLateral = perfilNivel.id === 'iniciante' ? margem.lateral : 15;
+  const politicasReserva = construirPoliticasReservaVestido({
+    experienciaPerfil,
+    margemLateralTecnicaMm: margemLateral,
+    margemProvaMm: margem.prova,
+    margemGolaMm: margem.gola,
+  });
+  const margemLateralCorte = politicasReserva.lateral.distanciaTotalCorteMm;
+  const margemSobBracoCorte = politicasReserva.sob_braco.distanciaTotalCorteMm;
+  const margemPontaGolaCorte = margem.gola + Math.round((politicasReserva.gola_comprimento.reservaCorteMm ?? 0) / 2);
   const frente = escala(c.decoteFrenteCm);
   const costas = escala(c.decoteCostasCm);
   const topo = c.mangaTopoCm.map(mm);
@@ -116,18 +134,21 @@ export function modelar(dados) {
   const frenteSaia = [...lateral.slice().reverse(), ...sob.slice(0, -1).reverse()];
   const vertices = [];
   const margens = [];
-  function adicionarBorda(pontos, valor) {
+  const margensTecnicas = [];
+  function adicionarBorda(pontos, valorCorte, valorTecnica = valorCorte) {
     for (const ponto of pontos.slice(0, -1)) {
       vertices.push(ponto);
-      margens.push(valor);
+      margens.push(valorCorte);
+      margensTecnicas.push(valorTecnica);
     }
   }
   adicionarBorda([cf, frenteSaia[0]], margem.prova);
-  adicionarBorda(frenteSaia, margemLateral);
+  adicionarBorda(lateral.slice().reverse(), margemLateralCorte, margemLateral);
+  adicionarBorda(sob.slice(0, -1).reverse(), margemSobBracoCorte, margemLateral);
   const barraRebatida = { indice: vertices.length, x: topo[0], margem: margem.manga };
   adicionarBorda([fim, topo, espelhar(fim)], margem.manga);
-  adicionarBorda(sob.map(espelhar), margemLateral);
-  adicionarBorda([espelhar(axila), ...lateral.slice(1).map(espelhar)], margemLateral);
+  adicionarBorda(sob.map(espelhar), margemSobBracoCorte, margemLateral);
+  adicionarBorda([espelhar(axila), ...lateral.slice(1).map(espelhar)], margemLateralCorte, margemLateral);
   adicionarBorda([espelhar(barra), cb], margem.prova);
   adicionarBorda([cb, espelhar(costas[0])], 0);
   const indiceCostas = vertices.length;
@@ -139,6 +160,7 @@ export function modelar(dados) {
 
   const recorte = contorno(vertices, margens, 'corpo');
   const corteCorpo = rebaterBarraVertical(recorte, barraRebatida);
+  const margemTecnicaCorpo = rebaterBarraVertical(contorno(vertices, margensTecnicas, 'corpo-tecnica'), barraRebatida);
   if (recorte.some(([x]) => x < -1e-6)) fail('A margem do corpo ultrapassa a dobra central.');
   const larguraCorte = 2 * caixa(recorte).direita;
   if (larguraCorte > mm(p.larguraUtilCm) + 1e-6) {
@@ -171,7 +193,10 @@ export function modelar(dados) {
   const marcasGola = [meiaFrente, compGola / 2, compGola - meiaFrente];
   const linhaGola = [0, ...marcasGola, compGola].map(x => [x, golaH]);
   const gola = retangulo(compGola, golaH);
-  const golaCorte = contorno(gola, Array(4).fill(margem.gola), 'gola');
+  const margensGolaCorte = [margem.gola, margemPontaGolaCorte, margem.gola, margemPontaGolaCorte];
+  const margensGolaTec = Array(4).fill(margem.gola);
+  const golaCorte = contorno(gola, margensGolaCorte, 'gola');
+  const golaMargemTecnica = contorno(gola, margensGolaTec, 'gola-tecnica');
 
   const topoRevel = cortarInicio(decoteCorteFrente, 0).filter(([x]) => x < 30);
   topoRevel.push([30, alturaEmX(decoteCorteFrente, 30)]);
@@ -184,9 +209,9 @@ export function modelar(dados) {
   const indiceLateral = lateral.findIndex(([, y]) => y >= cinturaY);
   const [l1, l2] = lateral.slice(indiceLateral - 1, indiceLateral + 1);
   const pontoFaixa = [lateralFrente, cinturaY];
-  const picoFaixa = [pontoFaixa, adicionar(pontoFaixa, deslocar(l2, l1, margemLateral, -1))];
+  const picoFaixa = [pontoFaixa, adicionar(pontoFaixa, deslocar(l2, l1, margemLateralCorte, -1))];
   const picoManga = [meio(sob[0], sob[1]), adicionar(meio(sob[0], sob[1]),
-    deslocar(sob[1], sob[0], margemLateral, -1))];
+    deslocar(sob[1], sob[0], margemSobBracoCorte, -1))];
   const linhasLaterais = [
     fita('costura', lateral, 'lateral-frente'), fita('costura', lateral.map(espelhar), 'lateral-costas'),
     fita('costura', sob, 'sob-braco-frente'), fita('costura', sob.map(espelhar), 'sob-braco-costas'),
@@ -194,8 +219,8 @@ export function modelar(dados) {
   const pecas = [
     {
       id: 'corpo', nome: '01 · Corpo inteiriço', quantidade: 'Cortar 1 na dobra central',
-      detalhe: `Decote 1 | laterais ${margemLateral / 10} | manga 2 | barra de prova 1,5 cm`,
-      corte: corteCorpo, contorno: vertices, margens, barraRebatida,
+      detalhe: `Decote 1 | laterais ${(margemLateralCorte / 10).toFixed(1)} (inclui reserva) | manga 2 | barra de prova 1,5 cm`,
+      corte: corteCorpo, margemTecnica: margemTecnicaCorpo, contorno: vertices, margens, barraRebatida,
       marcas: [
         ...linhasLaterais,
         fita('costura', frenteEfetiva, 'decote-frente'),
@@ -221,8 +246,8 @@ export function modelar(dados) {
     },
     {
       id: 'gola', nome: '02 · Gola alta', quantidade: 'Cortar 1 inteira',
-      detalhe: 'Margens de 1 cm incluídas | bordas longas no sentido do fio',
-      corte: golaCorte, contorno: gola, margens: Array(4).fill(margem.gola),
+      detalhe: `Margens 1 cm + reserva +${((politicasReserva.gola_comprimento.reservaCorteMm ?? 0) / 10).toFixed(1)} cm nas pontas | fio longitudinal`,
+      corte: golaCorte, margemTecnica: golaMargemTecnica, contorno: gola, margens: margensGolaCorte,
       marcas: [
         fita('costura', [[0, 0], [0, golaH], [compGola, golaH], [compGola, 0]], 'gola-costuras'),
         fita('costura', [[0, 0], [compGola, 0]], 'gola-borda-interna'),
@@ -270,6 +295,65 @@ export function modelar(dados) {
     fendaMm: profundidade,
   };
   const envelope = { frente, costas, topo, fim, axila, sob, lateral, cinturaY, inicioFenda, pontaFenda, indiceCostas };
+  const bordasConferidas = conferir({ pecas, pares, marcasGola });
+  const auditoriaIndependente = auditarVestidoIndependente({
+    pecas, bordas: bordasConferidas, valores, medidas, experiencia: experienciaPerfil.id,
+  });
+  const grafo = construirGrafoOperacoesVestido({
+    medidas, nivel: perfilNivel.id, politicasReserva, experiencia: experienciaPerfil.id,
+  });
+  const auditoriaDidatica = auditarInicianteVirtual({
+    operationGraph: grafo.operationGraph, construcaoCos: 'nao_aplicavel', experiencia: experienciaPerfil.id,
+  });
+  const fmea = [
+    FmeaEntrySchema.parse({
+      failureId: 'FMEA-VESTIDO-01',
+      category: 'vestido-midi-tecido-plano',
+      operationId: 'op-2-fenda-e-laterais-prova-vestido',
+      failureMode: 'Fenda cortada ou gola fechada antes de testar passagem da cabeça e folga lateral',
+      causeHypotheses: ['Corte prematuro da fenda ou tira de gola sem reserva de ponta CF'],
+      effect: 'Cabeça não passa no decote alto ou lateral aperta sem reserva de recuperação',
+      severity: 'CRITICA',
+      occurrenceEstimate: 'Alta sem checkpoint prévio',
+      detectability: 'ALTA',
+      evidenceIds: ['aldrich-6ed-easy-trouser-2015'],
+      prevention: `Reserva lateral +${politicasReserva.lateral.reservaAjusteMm / 10} cm e +${(politicasReserva.gola_comprimento.reservaCorteMm ?? 0) / 10} cm na tira da gola com checkpoint G6->G7.`,
+      detection: 'Auditor independente (abertura cabeça + orçamento gola) e iniciante virtual G4/G5.',
+      recovery: 'Soltar ponto longo 4,0 mm nas laterais e reajustar pontas da gola antes de aparar.',
+      irreversible: true,
+      gate: 'G4_CONFECCAO_REVISADA',
+      owner: 'vestido-v2',
+      verificationTest: 'tests/fluxo.test.mjs & v2-engenharia-e-regressao.test.mjs',
+      status: 'MITIGADO',
+    }),
+  ];
+  const qualidade = avaliarPortoesPecaGenerico({
+    categoria: 'vestido-midi-inteirico-gola-alta',
+    construcao: `${perfilNivel.id} / exp=${experienciaPerfil.id}`,
+    demo: valores.tipo === 'demonstracao',
+    preLavado: Boolean(e.preLavado),
+    fontesG0: 'Bloco inteiriço simétrico sem costura de ombro com controle de passagem de cabeça (decote + 2× fenda), reserva na gola e prova física obrigatória.',
+    evidenciasG0: ['contrato-vestido-inteirico-v2'],
+    auditoriaIndependente,
+    auditoriaDidatica,
+    provaFisicaRegistro: opcoes.provaFisicaRegistro ?? null,
+    itensComprovados: [
+      '7 casamentos conferidos nos contornos finais (desvio <= 0,1 mm) e simetria D/E verificada.',
+      `Passagem de cabeça verificada: decote + 2× fenda = ${(auditoriaIndependente.dimensoesObservadasMm.aberturaTotalCabecaMm / 10).toFixed(1)} cm.`,
+      `Reservas de iniciante aplicadas: +${(politicasReserva.lateral.reservaAjusteMm / 10).toFixed(1)} cm lateral e +${((politicasReserva.gola_comprimento.reservaCorteMm ?? 0) / 10).toFixed(1)} cm na tira da gola.`,
+    ],
+    itensEstimados: [
+      'Altura/queda final da saia completa depende da prova de comprimento após validar parte superior.',
+    ],
+    itensAssumidos: [
+      valores.tipo === 'demonstracao'
+        ? 'Entradas fictícias de demonstração — NÃO cortar sem medir a peça pessoal aberta.'
+        : `Medidas extraídas de peça aberta: ${c.fonte}`,
+    ],
+    acoesProva: ['Imprimir pág. 1 e medir quadrado 5×5 cm', 'Pré-lavar tecido', 'Testar passagem da cabeça e altura dos braços antes de cortar a fenda ou aparar laterais'],
+    comandoRegistrarProva: 'registrar_prova',
+  });
+
   return {
     valores,
     pecas,
@@ -278,8 +362,17 @@ export function modelar(dados) {
     envelope,
     marcasGola,
     perfilNivel,
+    experienciaPerfil,
     perfilTecido,
+    politicasReserva,
     margemLateralCm: margemLateral / 10,
+    margemLateralCorteCm: margemLateralCorte / 10,
+    auditoriaIndependente,
+    auditoriaDidatica,
+    operationGraph: grafo.operationGraph,
+    fmea,
+    qualidade,
+    statusMolde: valores.tipo === 'demonstracao' ? AVISO_DEMO : qualidade.truthReport.statusLiberacao,
   };
 }
 

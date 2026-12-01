@@ -84,16 +84,25 @@ test('A blusinha publica um PDF com miniatura e não substitui uma versão exist
   const blusinhaHtml = await readFile(new URL('../assets/aulas-3d/blusinha.html', import.meta.url), 'utf8');
   assert.doesNotMatch(blusinhaHtml, /Shorts/i);
 
-  // Verifica pacote v2 alpha: nível padrão iniciante, site/index.html e ausência de CLO obrigatório
+  // Verifica pacote v2 completo: nível padrão iniciante, reservas estruturais, M3, benchmark e site/index.html sem CLO
   assert.equal(saida.nivel, 'iniciante');
   assert.equal(saida.clo, null);
-  assert.equal(saida.maturidadeV2.nivel, 'M2');
+  assert.equal(saida.maturidadeV2.nivel, 'M3');
+  assert.equal(saida.medidas.reservaLateralCm, 1);
+  assert.equal(saida.medidas.reservaOmbroCm, 0.5);
+  const benchSvg = await readFile(saida.benchmarkSvg, 'utf8');
+  assert.match(benchSvg, /FreeSewing Bella/);
+  const kitMd = await readFile(saida.kitProvaMd, 'utf8');
+  assert.match(kitMd, /G0_EVIDENCIA_TECNICA/);
   const siteHtml = await readFile(saida.siteHtml, 'utf8');
   const scriptMatch = siteHtml.match(/<script>([\s\S]*)<\/script>/);
   assert.ok(scriptMatch);
   assert.doesNotThrow(() => new Function(scriptMatch[1]));
   assert.match(siteHtml, /"tipoPeca":"blusinha"/);
   assert.match(siteHtml, /"clo":null/);
+  assert.match(siteHtml, /G0_EVIDENCIA_TECNICA/);
+  assert.match(siteHtml, /prova-reversivel/);
+  assert.doesNotMatch(siteHtml, /abrir o CLO/i);
   assert.match(siteHtml, /Singer Heavy Duty HD6805/);
   assert.match(siteHtml, /Zigue-Zague 3 Pontinhos/);
   assert.match(siteHtml, /alfinete-guia/);

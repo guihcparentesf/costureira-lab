@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 const pastaProjeto = fileURLToPath(new URL('..', import.meta.url));
 const servidorPath = path.join(pastaProjeto, 'src', 'mcp.mjs');
 const exemploShort = JSON.parse(await readFile(new URL('../exemplos/short.json', import.meta.url), 'utf8'));
+const exemploBlusinha = JSON.parse(await readFile(new URL('../exemplos/blusinha.json', import.meta.url), 'utf8'));
 
 function abrirClienteStdio(t, raizTemp) {
   const child = spawn(process.execPath, [servidorPath, raizTemp], {
@@ -130,11 +131,27 @@ test('Contrato real stdio do servidor MCP costureira-local (initialize, tools/li
 
   const resAudit = await mcp.call('tools/call', {
     name: 'auditar_peca',
-    arguments: { id: 'mcp-v1' },
+    arguments: { id: 'mcp-v1', tipoPeca: 'short' },
   }, 6);
   assert.notEqual(resAudit.isError, true, resAudit.content?.[0]?.text);
   const dadosAudit = JSON.parse(resAudit.content.find(c => c.type === 'text').text);
   assert.equal(dadosAudit.auditoriaIndependente.aprovadoTecnicamente, true);
+
+  const resBlus = await mcp.call('tools/call', {
+    name: 'gerar_blusinha',
+    arguments: { id: 'mcp-blus', medidas: exemploBlusinha },
+  }, 7);
+  assert.notEqual(resBlus.isError, true, resBlus.content?.[0]?.text);
+  const dadosBlus = JSON.parse(resBlus.content.find(c => c.type === 'text').text);
+  assert.equal(dadosBlus.maturidadeV2.nivel, 'M3');
+
+  const resAuditBlus = await mcp.call('tools/call', {
+    name: 'auditar_peca',
+    arguments: { id: 'mcp-blus', tipoPeca: 'blusinha' },
+  }, 8);
+  assert.notEqual(resAuditBlus.isError, true, resAuditBlus.content?.[0]?.text);
+  const dadosAuditBlus = JSON.parse(resAuditBlus.content.find(c => c.type === 'text').text);
+  assert.equal(dadosAuditBlus.qualidade.gatesTecnicosOk, true);
 
   mcp.child.stdin.end();
 });

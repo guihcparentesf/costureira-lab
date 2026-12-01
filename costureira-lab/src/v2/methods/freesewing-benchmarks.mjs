@@ -1,3 +1,5 @@
+import { Bella } from '@freesewing/bella';
+import { Breanna } from '@freesewing/breanna';
 import { Paco } from '@freesewing/paco';
 import { Titan } from '@freesewing/titan';
 
@@ -155,6 +157,118 @@ export function gerarBenchmarkFreeSewingShorts({
       titanDesnivelCinturaCostasMm: titanBack.desnivelCinturaMm,
       pacoSaidaGanchoFrenteMm: pacoFront.saidaGanchoMm,
       pacoSaidaGanchoCostasMm: pacoBack.saidaGanchoMm,
+    },
+  };
+}
+
+function normalizarPecaCorpinho(part, { originPointKey = 'cfNeck', flipX = false } = {}) {
+  const seamPts = amostrarPathParaPoligono(part?.paths?.seam)
+    .filter(([x, y]) => Number.isFinite(x) && Number.isFinite(y));
+  if (!seamPts.length) {
+    return {
+      contornoSeamMm: [],
+      larguraTotalMm: 0,
+      alturaTotalMm: 0,
+      profundidadeCavaMm: null,
+      ombroMm: null,
+    };
+  }
+  const p = part.points || {};
+  const minX = Math.min(...seamPts.map(([x]) => x));
+  const maxX = Math.max(...seamPts.map(([x]) => x));
+  const minY = Math.min(...seamPts.map(([, y]) => y));
+  const maxY = Math.max(...seamPts.map(([, y]) => y));
+  const xRef = p[originPointKey] && Number.isFinite(p[originPointKey].x) ? p[originPointKey].x : (flipX ? maxX : minX);
+  const norm = ([x, y]) => [flipX ? (xRef - x) : (x - xRef), y - minY];
+  const normPts = seamPts.map(norm);
+  const hps = p.hps ? norm([p.hps.x, p.hps.y]) : null;
+  const shoulder = p.shoulder ? norm([p.shoulder.x, p.shoulder.y]) : null;
+  const armhole = p.armhole ? norm([p.armhole.x, p.armhole.y]) : null;
+
+  return {
+    contornoSeamMm: normPts,
+    larguraTotalMm: Math.round((maxX - minX) * 10) / 10,
+    alturaTotalMm: Math.round((maxY - minY) * 10) / 10,
+    profundidadeCavaMm: (hps && armhole) ? Math.round((armhole[1] - hps[1]) * 10) / 10 : null,
+    ombroMm: (hps && shoulder) ? Math.round(Math.hypot(shoulder[0] - hps[0], shoulder[1] - hps[1]) * 10) / 10 : null,
+  };
+}
+
+/**
+ * Benchmark independente real para corpinho + manga feminina usando @freesewing/bella & @freesewing/breanna (MIT).
+ */
+export function gerarBenchmarkFreeSewingBlusinha({
+  bustoCm,
+  cinturaCm,
+  quadrilCm,
+  ombroCm,
+  bracoCm,
+  punhoCm,
+  ombroAteCinturaCm,
+  mangaDesdePescocoCm,
+  profundidadeCavaCm,
+}) {
+  const chest = Math.round(bustoCm * 10);
+  const highBust = Math.round(chest * 0.945);
+  const waist = Math.round(cinturaCm * 10);
+  const hips = Math.round(quadrilCm * 10);
+  const neck = Math.max(330, Math.round(chest * 0.38));
+  const ombroMm = Math.round(ombroCm * 10);
+  const ombroCinturaMm = Math.round(ombroAteCinturaCm * 10);
+  const cavaMm = profundidadeCavaCm ? Math.round(profundidadeCavaCm * 10) : Math.round(219 * Math.sqrt(bracoCm / 27));
+  const sleeveLenMm = Math.max(450, Math.round((mangaDesdePescocoCm - ombroCm) * 10));
+
+  const measurements = {
+    chest,
+    highBust,
+    highBustFront: Math.round(highBust * 0.515),
+    bustFront: Math.round(chest * 0.53),
+    underbust: Math.max(waist + 20, Math.round(chest * 0.85)),
+    bustSpan: Math.round(chest * 0.2),
+    waist,
+    waistBack: Math.round(waist * 0.485),
+    hips,
+    neck,
+    shoulderToShoulder: Math.round(ombroMm * 2 + neck * 0.42),
+    shoulderSlope: 13,
+    hpsToBust: Math.round(ombroCinturaMm * 0.64),
+    hpsToWaistBack: ombroCinturaMm,
+    hpsToWaistFront: ombroCinturaMm + 20,
+    waistToArmpit: Math.max(150, ombroCinturaMm - cavaMm),
+    waistToHips: 200,
+    biceps: Math.round(bracoCm * 10),
+    shoulderToWrist: sleeveLenMm,
+    wrist: Math.round(punhoCm * 10),
+  };
+
+  const bella = new Bella({ measurements }).draft();
+  const breanna = new Breanna({ measurements }).draft();
+
+  const bellaFrente = normalizarPecaCorpinho(bella.parts[0]['bella.frontSideDart'], { originPointKey: 'cfNeck', flipX: false });
+  const bellaCostas = normalizarPecaCorpinho(bella.parts[0]['bella.back'], { originPointKey: 'cbNeck', flipX: false });
+  const breannaFrente = normalizarPecaCorpinho(breanna.parts[0]['breanna.front'], { originPointKey: 'cfNeck', flipX: false });
+  const breannaCostas = normalizarPecaCorpinho(breanna.parts[0]['breanna.back'], { originPointKey: 'cbNeck', flipX: false });
+
+  return {
+    origem: '@freesewing/bella@4.10.2 & @freesewing/breanna@4.10.2 (MIT)',
+    medidasUsadasMm: measurements,
+    bella: {
+      frente: bellaFrente,
+      costas: bellaCostas,
+    },
+    breanna: {
+      frente: breannaFrente,
+      costas: breannaCostas,
+    },
+    resumoComparativo: {
+      bellaLarguraFrenteMm: bellaFrente.larguraTotalMm,
+      bellaLarguraCostasMm: bellaCostas.larguraTotalMm,
+      bellaProfundidadeCavaFrenteMm: bellaFrente.profundidadeCavaMm,
+      bellaOmbroFrenteMm: bellaFrente.ombroMm,
+      breannaLarguraFrenteMm: breannaFrente.larguraTotalMm,
+      breannaLarguraCostasMm: breannaCostas.larguraTotalMm,
+      breannaProfundidadeCavaFrenteMm: breannaFrente.profundidadeCavaMm,
+      breannaOmbroFrenteMm: breannaFrente.ombroMm,
     },
   };
 }

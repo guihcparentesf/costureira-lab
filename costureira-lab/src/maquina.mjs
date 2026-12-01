@@ -128,3 +128,77 @@ export const MACETES_ALFINETE_E_CONDUCAO = Object.freeze([
     porque: 'A fita vira um muro fisico para o tecido deslizar reto em 1 cm constante, sem voce precisar ficar olhando a ponta da agulha.',
   }),
 ]);
+
+export const QUANDO_ALINHAVAR = Object.freeze({
+  resumoRegraDeOuro: 'Alfinete perpendicular basta em costuras retas estáveis; alinhavar (à máquina em ponto longo 4,0 mm ou à mão em linha contrastante) evita desmanchar costura apertada e impede tecidos fluidos de escorregarem em curvas, encontros e provas.',
+  modos: Object.freeze({
+    maquina: Object.freeze({
+      id: 'maquina',
+      titulo: 'Alinhavo à Máquina (HD6805C)',
+      regulagem: 'Menu 1 · Tecla 1 (Ponto Reto Central) · Sapatilha T · Comprimento 4,0 mm · Tensão 3–4 · SEM retrocesso nas pontas.',
+      comoDesmanchar: 'Puxe primeiro a linha da bobina (lado de baixo) em trechos curtos; ela corre inteira sem puxar fios do tecido.',
+    }),
+    mao: Object.freeze({
+      id: 'mao',
+      titulo: 'Alinhavo à Mão (Ponto Largo Temporário)',
+      regulagem: 'Agulha fina de mão + fio simples em cor contrastante · Pontos retos de 5–6 mm (curvas/encontros) ou 10 mm (barra) · SEM nó apertado.',
+      comoDesmanchar: 'Corte o nozinho inicial e puxe o fio contrastante inteiro com os dedos após aprovar a costura definitiva.',
+    }),
+  }),
+  ocasioes: Object.freeze([
+    Object.freeze({
+      id: 'prova-reversivel',
+      ocasiao: 'Prova física reversível com reservas (Estágio 2 — antes de aparar)',
+      modo: 'maquina',
+      regulagem: 'HD6805C Menu 1 · Tecla 1 · Comprimento 4,0 mm · SEM retrocesso na linha nominal',
+      pecasAplicaveis: 'Todas as peças (shorts, blusinha, vestido)',
+      porQueImporta: 'Permite vestir, sentar e testar folgas mantendo as reservas intactas; se precisar soltar, desmancha em 1 minuto sem furar o tecido.',
+      quandoDispensavel: 'Apenas se você já aprovou exatamente esta mesma modelagem no mesmo tecido em prova anterior (G7).',
+    }),
+    Object.freeze({
+      id: 'cruz-gancho-encontros',
+      ocasiao: 'Cruz do gancho, encontro de 4 costuras ou cantos de decote/revel',
+      modo: 'mao',
+      regulagem: 'Alinhavo à mão (pontos de 5 mm) nos 3 cm centrais ao redor da junção',
+      pecasAplicaveis: 'Shorts (cruz do gancho), blusinha (ombros/cava), vestido (ponta da fenda)',
+      porQueImporta: 'Camadas espessas deslocam milímetros quando a sapatilha sobe na emenda; o alinhavo trava o encontro exato antes de ir para a máquina.',
+      quandoDispensavel: 'Não pular em tecidos escorregadios como viscose ou cetim.',
+    }),
+    Object.freeze({
+      id: 'viscose-curvas',
+      ocasiao: 'Tecidos fluidos/escorregadios (viscose, crepe) em curvas fechadas ou barras curvas',
+      modo: 'mao',
+      regulagem: 'Alinhavo à mão (pontos de 6–8 mm) ou linha guia à máquina a 3,5 mm na dobra curva',
+      pecasAplicaveis: 'Gancho, decote, cavas, barra curva da blusinha e barra do shorts',
+      porQueImporta: 'Os dentes da máquina puxam a camada de baixo mais rápido e curvam no viés; alinhavar mantém frente e avesso no mesmo comprimento.',
+      quandoDispensavel: 'Em tricoline ou sarja encorpada bem estruturada onde só os piques com alfinetes segurem firme.',
+    }),
+    Object.freeze({
+      id: 'cabeca-manga',
+      ocasiao: 'Embebimento e encaixe da cabeça da manga na cava',
+      modo: 'maquina',
+      regulagem: '2 carreiras paralelas à máquina (4,0 mm sem retrocesso) para embeber + alinhavo à mão (5 mm) na cava',
+      pecasAplicaveis: 'Blusinha e peças com manga anatômica embutida',
+      porQueImporta: 'Distribui os 4 mm extras da cabeça da manga entre os piques da cava sem formar nenhuma preguinha visível.',
+      quandoDispensavel: 'Nunca pule na primeira montagem de manga em tecido plano.',
+    }),
+    Object.freeze({
+      id: 'acabamento-vala-revel',
+      ocasiao: 'Dobra interna do canal do cós, gola alta dobrada, revel de fenda ou zíper',
+      modo: 'mao',
+      regulagem: 'Alinhavo à mão (pontos de 5–6 mm) prendendo a dobra interna pelo avesso antes de pespontar',
+      pecasAplicaveis: 'Canal do cós do shorts, gola/fenda do vestido, revel da blusinha',
+      porQueImporta: 'Quando você costura pelo direito, não enxerga se a dobra de trás escapou; o alinhavo garante pegar 100% do avesso.',
+      quandoDispensavel: 'Quando a borda é rebatida com largura ampla (> 1 cm) usando costura única pelo direito já alfinetada.',
+    }),
+    Object.freeze({
+      id: 'barra-espelho',
+      ocasiao: 'Marcação de barra provisória para testar comprimento no espelho',
+      modo: 'mao',
+      regulagem: 'Vincar no ferro na reserva de prova e alinhavar à mão (pontos largos de 10 mm)',
+      pecasAplicaveis: 'Shorts, vestido midi, barra reta ou curva da blusinha',
+      porQueImporta: 'Permite caminhar, sentar e olhar a altura no espelho com o caimento real da dobra sem se espetar com alfinetes.',
+      quandoDispensavel: 'Apenas se quiser testar rapidamente parado em frente ao espelho com 4 alfinetes horizontais (sem sentar).',
+    }),
+  ]),
+});

@@ -134,3 +134,133 @@ export function construirPoliticasReservaShort({
 
   return politicas;
 }
+
+/**
+ * Política transversal de margem técnica + reserva de segurança para Blusinha de Tecido Plano.
+ */
+export function construirPoliticasReservaBlusinha({ experienciaPerfil, mCfg }) {
+  const seg = Boolean(experienciaPerfil?.modoSegurancaObrigatorio);
+  const resLateralMm = seg ? 10 : 0;
+  const resOmbroMm = seg ? 5 : 0;
+  return {
+    lateral: ReservePolicySchema.parse({
+      regiao: 'lateral_busto_cintura',
+      margemTecnicaMm: mCfg.reta,
+      reservaAjusteMm: resLateralMm,
+      reservaCorteMm: 0,
+      toleranciaCosturaMm: 2.5,
+      distanciaTotalCorteMm: mCfg.reta + resLateralMm,
+      momentoDeAparar: resLateralMm > 0 ? 'apos_prova_g7' : 'nao_aplicavel_justificado',
+      justificativa: resLateralMm > 0
+        ? `Margem técnica ${mCfg.reta} mm + ${resLateralMm} mm de reserva lateral permitem soltar até +${(resLateralMm * 4) / 10} cm no busto/cintura na prova antes de fechar definitivo.`
+        : 'Corte direto na margem estrutural padrão.',
+    }),
+    ombro: ReservePolicySchema.parse({
+      regiao: 'ombro',
+      margemTecnicaMm: mCfg.reta,
+      reservaAjusteMm: resOmbroMm,
+      reservaCorteMm: 0,
+      toleranciaCosturaMm: 2.0,
+      distanciaTotalCorteMm: mCfg.reta + resOmbroMm,
+      momentoDeAparar: resOmbroMm > 0 ? 'apos_prova_g7' : 'nao_aplicavel_justificado',
+      justificativa: resOmbroMm > 0
+        ? `Margem ${mCfg.reta} mm + ${resOmbroMm} mm de reserva no ombro permitem ajustar queda ou altura do decote/cava na prova.`
+        : 'Margem direta no ombro.',
+    }),
+    cava: ReservePolicySchema.parse({
+      regiao: 'cava_e_cabeca_manga',
+      margemTecnicaMm: mCfg.curva,
+      reservaAjusteMm: 0,
+      reservaCorteMm: 0,
+      toleranciaCosturaMm: 1.5,
+      distanciaTotalCorteMm: mCfg.curva,
+      momentoDeAparar: 'nao_aplicavel_justificado',
+      justificativa: 'Curva fechada da cava e cabeça da manga NÃO recebem excesso de largura porque margem > 15 mm impede o encaixe suave e gera pregas na axila.',
+    }),
+    sob_manga: ReservePolicySchema.parse({
+      regiao: 'costura_sob_manga',
+      margemTecnicaMm: mCfg.reta,
+      reservaAjusteMm: resLateralMm,
+      reservaCorteMm: 0,
+      toleranciaCosturaMm: 2.0,
+      distanciaTotalCorteMm: mCfg.reta + resLateralMm,
+      momentoDeAparar: resLateralMm > 0 ? 'apos_prova_g7' : 'nao_aplicavel_justificado',
+      justificativa: resLateralMm > 0
+        ? `Acompanha a reserva lateral (+${resLateralMm} mm) para soltar o contorno do braço/axila junto com a lateral do corpo se necessário.`
+        : 'Margem direta sob a manga.',
+    }),
+    barra: ReservePolicySchema.parse({
+      regiao: 'barra_blusinha',
+      margemTecnicaMm: mCfg.borda,
+      reservaAjusteMm: 0,
+      reservaCorteMm: 0,
+      toleranciaCosturaMm: 2.0,
+      distanciaTotalCorteMm: mCfg.borda,
+      momentoDeAparar: 'nao_aplicavel_justificado',
+      justificativa: 'Bainha curva estreita (0,5 + 0,5 cm) tangente à vista frontal de botões mantém 10 mm para dobrar sem pregas nem alargar o transpasse; ajuste o comprimento pelo parâmetro comprimentoCm antes de cortar e use as reservas estruturais (+1,0 cm lateral, +0,5 cm ombro e +1,0 cm sob-manga) na prova reversível.',
+    }),
+  };
+}
+
+/**
+ * Política transversal de margem técnica + reserva de segurança para Vestido Midi Inteiriço.
+ */
+export function construirPoliticasReservaVestido({
+  experienciaPerfil,
+  margemLateralTecnicaMm,
+  margemProvaMm = 15,
+  margemGolaMm = 10,
+}) {
+  const seg = Boolean(experienciaPerfil?.modoSegurancaObrigatorio);
+  const resLateralMm = seg ? 10 : 0;
+  const resSobBracoMm = seg ? 5 : 0;
+  const resGolaCadaPontaMm = seg ? 20 : 0;
+  return {
+    lateral: ReservePolicySchema.parse({
+      regiao: 'lateral_vestido',
+      margemTecnicaMm: margemLateralTecnicaMm,
+      reservaAjusteMm: resLateralMm,
+      reservaCorteMm: 0,
+      toleranciaCosturaMm: 2.5,
+      distanciaTotalCorteMm: margemLateralTecnicaMm + resLateralMm,
+      momentoDeAparar: resLateralMm > 0 ? 'apos_prova_g7' : 'nao_aplicavel_justificado',
+      justificativa: resLateralMm > 0
+        ? `Margem técnica ${margemLateralTecnicaMm} mm + ${resLateralMm} mm de reserva lateral permitem soltar até +${(resLateralMm * 4) / 10} cm no busto/cintura durante a prova.`
+        : 'Corte direto na margem técnica lateral.',
+    }),
+    sob_braco: ReservePolicySchema.parse({
+      regiao: 'curva_sob_braco',
+      margemTecnicaMm: margemLateralTecnicaMm,
+      reservaAjusteMm: resSobBracoMm,
+      reservaCorteMm: 0,
+      toleranciaCosturaMm: 2.0,
+      distanciaTotalCorteMm: margemLateralTecnicaMm + resSobBracoMm,
+      momentoDeAparar: resSobBracoMm > 0 ? 'apos_prova_g7' : 'nao_aplicavel_justificado',
+      justificativa: resSobBracoMm > 0
+        ? `Margem técnica ${margemLateralTecnicaMm} mm + ${resSobBracoMm} mm sob o braço acompanham eventual soltura da lateral mantendo conforto na axila.`
+        : 'Margem direta sob o braço.',
+    }),
+    barra_prova: ReservePolicySchema.parse({
+      regiao: 'barra_prova',
+      margemTecnicaMm: margemProvaMm,
+      reservaAjusteMm: 0,
+      reservaCorteMm: 0,
+      toleranciaCosturaMm: 2.5,
+      distanciaTotalCorteMm: margemProvaMm,
+      momentoDeAparar: 'apos_prova_g7',
+      justificativa: `Margem dedicada de prova de comprimento (${margemProvaMm} mm) antes de acoplar o comprimento final da saia.`,
+    }),
+    gola_comprimento: ReservePolicySchema.parse({
+      regiao: 'tira_gola_comprimento',
+      margemTecnicaMm: margemGolaMm,
+      reservaAjusteMm: 0,
+      reservaCorteMm: 2 * resGolaCadaPontaMm,
+      toleranciaCosturaMm: 2.5,
+      distanciaTotalCorteMm: margemGolaMm + 2 * resGolaCadaPontaMm,
+      momentoDeAparar: seg ? 'apos_medir_corpo_montado' : 'nao_aplicavel_justificado',
+      justificativa: seg
+        ? `Tira da gola cortada com +${(2 * resGolaCadaPontaMm) / 10} cm extras (+${resGolaCadaPontaMm} mm por ponta CF) para absorver erro acumulado do decote em curva antes de fechar as pontas.`
+        : 'Margem padrão de 10 mm nas pontas da gola.',
+    }),
+  };
+}

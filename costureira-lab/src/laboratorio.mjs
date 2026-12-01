@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { z } from 'zod';
 import { AVISO_DEMO, MODELO, VERSAO, conferir, modelar } from './modelo.mjs';
+import { QUANDO_ALINHAVAR } from './maquina.mjs';
 import { imprimirGuia } from './guia.mjs';
 import { pranchas } from './layout.mjs';
 import { imprimirMolde } from './pdf.mjs';
@@ -85,9 +86,24 @@ function relatorio(r) {
     ...r.bordas.map(b => '| ' + [b.id, fmt(b.mmA), fmt(b.mmB), fmt(b.sobraIntencionalMm)].join(' | ') + ' |'),
     '', 'Contornos fechados, cruzamentos, margens, simetria e piques conferidos pelo motor. Tolerância de 0,1 mm nos pares.', '',
     '## Antes de provar', '',
+    ...(r.qualidade?.gates
+      ? [
+          '### Portões Fail-Closed (G0–G7) & Reservas v2',
+          `- **Maturidade:** **${r.qualidade.maturidade?.nivel ?? 'M3'}** — ${r.qualidade.maturidade?.descricao ?? ''}`,
+          '',
+          '| Portão | Status | Resumo |',
+          '|---|---|---|',
+          ...r.qualidade.gates.map(g => `| \`${g.id}\` | **${g.status}** | ${g.resumo} |`),
+          '',
+          '### Quando Alinhavar (Máquina 4,0 mm vs. Mão)',
+          `- **${QUANDO_ALINHAVAR.modos.maquina.titulo}:** ${QUANDO_ALINHAVAR.modos.maquina.regulagem}`,
+          `- **${QUANDO_ALINHAVAR.modos.mao.titulo}:** ${QUANDO_ALINHAVAR.modos.mao.regulagem}`,
+          '',
+        ]
+      : []),
     r.demo ? 'As entradas são fictícias. O corte existente, a largura útil e a origem da manga pessoal precisam de confirmação.'
       : 'As dimensões vêm do registro fornecido. Verifique as margens contra o traçado original antes de cortar a prova.',
-    'Teste a passagem da cabeça, o fechamento da gola, a abertura da fenda, o braço levantado e a exposição do avesso no tecido.',
+    'Teste a passagem da cabeça, o fechamento da gola, a abertura da fenda, o braço levantado e a exposição do avesso no tecido (montagem reversível em ponto longo 4,0 mm antes de aparar reservas ou cortar a fenda).',
     'Queda, largura da saia e barra dependem do registro do corpo inteiro e da prova em comprimento completo.', '',
     'Escala digital em A4. Imprima a página 1 separadamente e meça o quadrado em ambos os eixos.', '',
   ];
@@ -95,14 +111,24 @@ function relatorio(r) {
 }
 
 async function exportar(pasta, modelo, id, pedido, anterior = null, provaAnterior = null, raiz = null, destinoFinal = pasta) {
+  if (modelo.qualidade && !modelo.qualidade.gatesTecnicosOk) {
+    const falhas = (modelo.qualidade.gates ?? []).filter(g => g.status === 'FAIL').map(g => `${g.id}: ${g.resumo}`).join(' | ');
+    throw new Error(`Vestido bloqueado pelos portões de engenharia v2: ${falhas}`);
+  }
   const bordas = conferir(modelo);
   const demo = modelo.valores.tipo === 'demonstracao';
   const nivel = modelo.perfilNivel?.id ?? 'iniciante';
+  const experiencia = modelo.experienciaPerfil?.id ?? 'iniciante';
   const registro = {
-    versaoMotor: VERSAO, id, anterior, pedido, demo, nivel, dados: modelo.valores,
+    schemaVersion: '2.0.0',
+    versaoMotor: VERSAO, id, anterior, pedido, demo, nivel, experiencia, dados: modelo.valores,
     exportadoEm: new Date().toISOString(),
     provaFisica: 'pendente', provaAnterior,
     medidas: modelo.medidas, bordas,
+    qualidade: modelo.qualidade ?? null,
+    politicasReserva: modelo.politicasReserva ?? null,
+    auditoriaIndependente: modelo.auditoriaIndependente ?? null,
+    auditoriaDidatica: modelo.auditoriaDidatica ?? null,
     geometriaSha256: hash(modelo.pecas),
   };
   const pr = pranchas(modelo);
@@ -112,7 +138,7 @@ async function exportar(pasta, modelo, id, pedido, anterior = null, provaAnterio
   const arquivos = {
     'registro.json': json({
       ...registro,
-      maturidadeV2: { nivel: 'M2', aviso: 'Vestido ainda no motor v1 (migração P5 pendente).' },
+      maturidadeV2: modelo.qualidade?.maturidade ?? { nivel: 'M3' },
       paginas,
     }),
     'geometria.json': json({ unidade: 'mm', pecas: modelo.pecas }),

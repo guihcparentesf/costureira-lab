@@ -4,7 +4,8 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { z } from 'zod';
 import { comparar, ficha, idVersao, piloto, provaPessoal, registrarProva, revisao, revisar } from './laboratorio.mjs';
-import { VERSAO } from './modelo.mjs';
+import { modelar, VERSAO } from './modelo.mjs';
+import { modelarBlusinha } from './blusinha.mjs';
 import { gerarBlusinha, pedidoBlusinha } from './prova-blusinha.mjs';
 import { gerarAulasBlusinha } from './aula-blusinha.mjs';
 import { gerarAulasShort } from './aula-short.mjs';
@@ -85,7 +86,43 @@ ferramenta('validar_briefing_short', 'Valida medidas, conflitos com peça de ref
   medidas: medidasShort.optional(),
 }, true, args => validarBriefingShort(raiz, args));
 ferramenta('gerar_short', 'Gera o protótipo v2 completo do short de tecido plano (fail-closed pelos portões G0–G5): molde A4 1:1 com reservas de segurança, guia 8 páginas, SVGs 03–07 (incluindo 07-benchmark-formas-reais.svg vs FreeSewing/Aldrich), site HTML offline e kit-de-prova.md.', pedidoShort.shape, false, args => gerarShort(raiz, args));
-ferramenta('auditar_peca', 'Executa auditoria geométrica e anatômica independente, confronto com FreeSewing/Aldrich, FMEA e simulação de iniciante virtual sobre uma versão do short.', { id: idVersao }, true, args => auditarPecaShort(raiz, args));
+ferramenta('auditar_peca', 'Executa auditoria geométrica e anatômica independente, benchmark FreeSewing/Aldrich, FMEA e simulação de iniciante virtual sobre qualquer peça gerada (short, blusinha ou vestido).', {
+  id: idVersao,
+  tipoPeca: z.enum(['short', 'blusinha', 'vestido']).default('short'),
+}, true, async ({ id, tipoPeca }) => {
+  if (tipoPeca === 'short') return auditarPecaShort(raiz, { id });
+  if (tipoPeca === 'blusinha') {
+    const reg = JSON.parse((await readFile(path.join(raiz, 'output', 'blusinhas', 'v-' + id.toLowerCase(), 'registro.json'), 'utf8')).replace(/^\uFEFF/, ''));
+    const modelo = modelarBlusinha(reg.entradas);
+    return {
+      id,
+      tipoPeca: 'blusinha',
+      schemaVersion: '2.0.0',
+      statusMolde: modelo.statusMolde,
+      politicasReserva: modelo.politicasReserva,
+      auditoriaIndependente: modelo.auditoriaIndependente,
+      auditoriaDidatica: modelo.auditoriaDidatica,
+      qualidade: modelo.qualidade,
+      fmea: modelo.fmea,
+    };
+  }
+  const pastaVestido = id === 'A' || id === 'B'
+    ? path.join(raiz, 'output', 'demonstracao', id)
+    : path.join(raiz, 'output', 'revisoes', 'v-' + id);
+  const reg = JSON.parse((await readFile(path.join(pastaVestido, 'registro.json'), 'utf8')).replace(/^\uFEFF/, ''));
+  const modelo = modelar(reg.dados);
+  return {
+    id,
+    tipoPeca: 'vestido',
+    schemaVersion: '2.0.0',
+    statusMolde: modelo.statusMolde,
+    politicasReserva: modelo.politicasReserva,
+    auditoriaIndependente: modelo.auditoriaIndependente,
+    auditoriaDidatica: modelo.auditoriaDidatica,
+    qualidade: modelo.qualidade,
+    fmea: modelo.fmea,
+  };
+});
 ferramenta('revisar_short', 'Cria nova revisão versionada do short preservando a versão anterior, aplicando ajustes semânticos (barra preservando gancho, folga de quadril/coxa, troca de cós ou acabamento) e gerando comparação A/B.', revisaoShortSchema.shape, false, args => revisarShort(raiz, args));
 ferramenta('diagnosticar_prova_short', 'Investiga sintomas relatados na prova costurada do short (ex.: "repuxa quando sento", "apertado na coxa/bumbum", "parei aqui") antes de alterar o molde.', diagnosticoShortSchema.shape, true, args => diagnosticarProvaShort(raiz, args));
 ferramenta('registrar_prova_short', 'Registra o relato físico real de prova do short e atualiza o portão G7 / maturidade M5 apenas após validação real no corpo.', registroProvaShortSchema.shape, false, args => registrarProvaShort(raiz, args));

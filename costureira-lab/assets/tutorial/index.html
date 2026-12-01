@@ -905,6 +905,80 @@
     }
     .glossario-item strong { display: block; color: var(--sage); margin-bottom: .15rem; }
 
+    /* Painéis v2: Portões G0-G7, Reservas, Alinhavo, Benchmark & Estágios */
+    .badge-pass, .badge-pend, .badge-fail {
+      display: inline-block;
+      padding: .14rem .55rem;
+      border-radius: 999px;
+      font-size: .74rem;
+      font-weight: 800;
+      letter-spacing: .02em;
+    }
+    .badge-pass { background: var(--sage-soft); color: var(--sage); border: 1px solid #b7d7cf; }
+    .badge-pend { background: var(--amber-soft); color: var(--amber-ink); border: 1px solid #e4c699; }
+    .badge-fail { background: #fbe9ec; color: #9e1f3c; border: 1px solid #e5b7c2; }
+    .stage-pill {
+      display: inline-block;
+      margin-bottom: .35rem;
+      padding: .2rem .68rem;
+      border-radius: 999px;
+      font-size: .72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+    }
+    .stage-pill.s1 { background: #eef3f1; color: var(--sage); border: 1px solid #c9dcd7; }
+    .stage-pill.s2 { background: var(--amber-soft); color: var(--amber-ink); border: 1px solid #e4c699; }
+    .stage-pill.s3 { background: #e8f5ef; color: #164c44; border: 1px solid #9fd2c3; }
+    .truth-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: .65rem;
+      margin-top: .75rem;
+    }
+    .truth-col {
+      background: #faf8f3;
+      border: 1px solid var(--hair);
+      border-radius: 9px;
+      padding: .62rem .75rem;
+      font-size: .8rem;
+    }
+    .truth-col strong { display: block; color: var(--sage); margin-bottom: .25rem; font-size: .76rem; text-transform: uppercase; }
+    .truth-col ul { margin: 0; padding-left: 1.05rem; line-height: 1.42; }
+    .cos-compare-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: .75rem;
+      margin-top: .75rem;
+    }
+    .cos-option-card {
+      background: #faf8f3;
+      border: 1.5px solid var(--hair);
+      border-radius: 10px;
+      padding: .75rem .9rem;
+      font-size: .83rem;
+    }
+    .cos-option-card.ativa {
+      background: var(--sage-soft);
+      border-color: var(--sage);
+    }
+    .cos-option-card strong { color: var(--sage); }
+    .benchmark-img-box {
+      margin-top: .85rem;
+      padding: .75rem;
+      background: #faf8f3;
+      border: 1px solid var(--hair);
+      border-radius: 10px;
+    }
+    .benchmark-img-box img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 8px;
+      border: 1px solid var(--hair);
+      background: #fff;
+    }
+
     @media (max-width: 1050px) {
       .workspace, .png-pair, .measure-check-grid { grid-template-columns: 1fr; }
       .pred-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1002,6 +1076,7 @@
           <span class="swatch"><i style="background:#bed8d0"></i>Avesso (lado interno)</span>
           <span class="swatch"><i style="background:#d91c5c"></i>Costura desta etapa</span>
           <span class="swatch"><i style="background:#164c44"></i>Costura já pronta</span>
+          <span class="swatch" id="swatch-margem-tecnica" hidden><i style="background:transparent;border:2px dashed #8c5a18"></i>Margem técnica pós-prova</span>
           <span class="swatch"><i style="background:#ebd9b9"></i>Elástico / Viés</span>
         </div>
 
@@ -1019,6 +1094,7 @@
       </section>
 
       <aside class="card editorial" aria-labelledby="nome-passo">
+        <span class="stage-pill s1" id="stage-pill" hidden></span>
         <div class="eyebrow" id="badge-etapa"></div>
         <h2 id="nome-passo" aria-live="polite"></h2>
         <button type="button" class="step-done-toggle" id="btn-step-done" aria-pressed="false">
@@ -1084,18 +1160,35 @@
     </div>
   </div>
 
-  <!-- ABA 1: BRIEFING & PREDITIVA (ZERO CLO) -->
+  <!-- ABA 1: BRIEFING & PREDITIVA -->
   <div id="view-briefing" hidden>
     <div class="briefing-stack">
-      <section class="card briefing-card">
+      <section class="card briefing-card" id="card-qualidade-v2" hidden>
+        <div class="eyebrow">Engenharia &amp; Portões de Liberação (G0–G7)</div>
+        <h2>Relatório de Verdade, Maturidade &amp; Segurança para Corte</h2>
+        <div id="briefing-status-v2" class="pred-alert warn" style="margin-bottom:.75rem;"></div>
+        <table class="audit-table">
+          <thead>
+            <tr>
+              <th>Portão</th>
+              <th>Status</th>
+              <th>Evidência / Critério</th>
+            </tr>
+          </thead>
+          <tbody id="briefing-gates-tbody"></tbody>
+        </table>
+        <div class="truth-grid" id="briefing-truth-grid"></div>
+      </section>
+
+      <section class="card briefing-card" id="card-medidas-briefing">
         <div class="eyebrow">Passo 1 do Briefing</div>
         <h2>Reconferência das Medidas no Corpo (veja onde passar a fita)</h2>
-        <p class="briefing-lead">Antes de mexer no tecido, pegue a fita métrica e confira estes 4 pontos nas imagens abaixo (clique em qualquer imagem para abrir em tamanho grande).</p>
+        <p class="briefing-lead">Antes de mexer no tecido, pegue a fita métrica e confira estes pontos exatos (clique em qualquer imagem para abrir em tamanho grande).</p>
         <div class="png-pair" id="briefing-png-pair"></div>
         <div class="measure-check-grid" id="briefing-medidas-grid"></div>
       </section>
 
-      <section class="card briefing-card">
+      <section class="card briefing-card" id="card-prelavagem-briefing">
         <div class="eyebrow">Passo 2 do Briefing</div>
         <h2>Pré-Lavagem Obrigatória &amp; Preditiva de Encolhimento</h2>
         <div class="prewash-row">
@@ -1108,9 +1201,29 @@
         </div>
       </section>
 
-      <section class="card briefing-card">
+      <section class="card briefing-card" id="card-reservas-v2" hidden>
+        <div class="eyebrow">Passo 2B · Margens &amp; Construção Reversível</div>
+        <h2>Reservas de Segurança do Iniciante (Linha Nominal Preservada)</h2>
+        <p class="briefing-lead" id="briefing-reservas-lead"></p>
+        <table class="audit-table">
+          <thead>
+            <tr>
+              <th>Região</th>
+              <th>Margem Técnica</th>
+              <th>Reserva Extra</th>
+              <th>Corte Total</th>
+              <th>Quando Aparar</th>
+              <th>Por quê</th>
+            </tr>
+          </thead>
+          <tbody id="briefing-reservas-tbody"></tbody>
+        </table>
+        <div class="cos-compare-grid" id="briefing-cos-compare"></div>
+      </section>
+
+      <section class="card briefing-card" id="card-auditoria-briefing">
         <div class="eyebrow">Passo 3 do Briefing</div>
-        <h2>Auditoria Matemática (0,00 mm) &amp; Preditiva de Caimento</h2>
+        <h2>Auditoria Geométrica Independente &amp; Benchmark de Formas Reais</h2>
         <table class="audit-table">
           <thead>
             <tr>
@@ -1123,12 +1236,14 @@
           <tbody id="briefing-auditoria-tbody"></tbody>
         </table>
         <div class="pred-grid" id="briefing-pred-grid"></div>
+        <div class="benchmark-img-box" id="briefing-benchmark-box" hidden></div>
       </section>
 
       <section class="card briefing-card">
         <div class="eyebrow">Passo 4 do Briefing</div>
-        <h2>Regulagem da Máquina &amp; Provador 3D Automático (Blender 5.2)</h2>
+        <h2>Regulagem da Máquina, Guia de Alinhavo &amp; Apoio 3D Opcional</h2>
         <div id="briefing-maquina-info"></div>
+        <div id="briefing-alinhavo-box" style="margin-top:.8rem;"></div>
         <div class="blender3d-box" id="briefing-blender3d-box"></div>
         <div class="briefing-cta">
           <button type="button" class="btn-nav primary" id="btn-ir-costura">Ir para 2. Costura Passo a Passo →</button>
@@ -1272,6 +1387,13 @@ function desenharPecaReal(g, peca, cx, y0, sc, espelhar, direito, opacidade = 1,
     fill: direito ? 'url(#pat-dir)' : 'url(#pat-av)',
     stroke: '#182724', 'stroke-width': 2, 'stroke-linejoin': 'round',
   }));
+  if (Array.isArray(peca.margemTecnica) && peca.margemTecnica.length > 2) {
+    grp.append(S('path', {
+      d: polyD(tr(peca.margemTecnica), true),
+      fill: 'none', stroke: '#8c5a18',
+      'stroke-width': 1.25, 'stroke-dasharray': '2.5 3.5',
+    }));
+  }
   grp.append(S('path', {
     d: polyD(tr(peca.linha), true),
     fill: 'none', stroke: direito ? 'rgba(255,255,255,.78)' : '#164c44',
@@ -1933,13 +2055,23 @@ if (el('zoom-hd6805-details') && dados.maquinaAtelie) {
     .map(p => `• Tecla ${p.tecla} (${p.nome} · Sapatilha ${p.sapatilha}): ${p.regulagem}`);
   const linhasMac = (dados.macetesAlfinete || [])
     .map(m => `• ${m.titulo}: ${m.regra}`);
+  const linhasAlin = dados.guiaAlinhavo?.modos
+    ? [
+        `• ${dados.guiaAlinhavo.modos.maquina.titulo}: ${dados.guiaAlinhavo.modos.maquina.regulagem}`,
+        `• ${dados.guiaAlinhavo.modos.mao.titulo}: ${dados.guiaAlinhavo.modos.mao.regulagem}`,
+      ]
+    : [];
   q.replaceChildren(
-    ...[...linhasPontos, ...linhasMac].map(txt => {
+    ...[...linhasPontos, ...linhasMac, ...linhasAlin].map(txt => {
       const div = document.createElement('div');
       div.textContent = txt;
       return div;
     }),
   );
+}
+
+if (el('swatch-margem-tecnica')) {
+  el('swatch-margem-tecnica').hidden = !(dados.pecas || []).some(p => Array.isArray(p.margemTecnica) && p.margemTecnica.length > 2);
 }
 
 el('page-title').textContent = `${dados.pecaNome || 'Guia da Peça'} · ${dados.id}`;
@@ -2116,6 +2248,25 @@ function passoAtual(i) {
   el('contexto-etapa').textContent = p.contexto || '';
 
   el('badge-etapa').textContent = `Etapa ${idxCap} de ${aulas.length} · Passo ${passo + 1} de ${aula.etapas.length}`;
+  const pill = el('stage-pill');
+  if (pill) {
+    const est = p.estagio || aula.estagio || '';
+    if (est === 'estagio_1_corte' || aula.id === 'corte') {
+      pill.className = 'stage-pill s1';
+      pill.textContent = 'Estágio 1 · Corte com Reservas de Segurança';
+      pill.hidden = false;
+    } else if (est === 'estagio_2_prova_reversivel' || /prova|revers[ií]vel|ponto longo|alinhav/i.test(`${aula.titulo} ${p.titulo}`)) {
+      pill.className = 'stage-pill s2';
+      pill.textContent = 'Estágio 2 · Prova Reversível (NÃO aparar reservas)';
+      pill.hidden = false;
+    } else if (est === 'estagio_3_acabamento_definitivo' || /barra|definitiv|bot[oõ]|elastico|gola|revel/i.test(`${aula.id} ${p.titulo}`)) {
+      pill.className = 'stage-pill s3';
+      pill.textContent = 'Estágio 3 · Acabamento Definitivo Pós-Prova (G7)';
+      pill.hidden = false;
+    } else {
+      pill.hidden = true;
+    }
+  }
   el('nome-passo').textContent = p.titulo;
   el('chip-lado').textContent = p.ladoTecido || '';
   el('chip-margem').textContent = p.margem || '';
@@ -2266,36 +2417,209 @@ el('prox').onclick = () => {
   }
 };
 
-// Aba 1: Briefing & Preditiva
+// Aba 1: Briefing & Preditiva (Universal para qualquer peça)
+function renderizarQualidadeV2() {
+  const qual = dados.qualidade;
+  const card = el('card-qualidade-v2');
+  if (!card) return;
+  if (!qual) {
+    card.hidden = true;
+    return;
+  }
+  card.hidden = false;
+  const statusBox = el('briefing-status-v2');
+  const mat = qual.maturidade || {};
+  const tr = qual.truthReport || {};
+  const liberadoOk = tr.statusLiberacao === 'APROVADO_EM_PROVA_FISICA';
+  statusBox.className = 'pred-alert ' + (liberadoOk ? 'ok' : 'warn');
+  statusBox.innerHTML =
+    `<strong>Status: ${tr.statusLiberacao || dados.statusMolde || 'PROTÓTIPO PARA PROVA FÍSICA'} · Maturidade ${mat.nivel || 'M3'}</strong><br>` +
+    `<span>${mat.descricao || ''}</span>`;
+
+  el('briefing-gates-tbody').replaceChildren(...(qual.gates || []).map(g => {
+    const trEl = document.createElement('tr');
+    trEl.innerHTML = '<td class="g1"><code></code></td><td class="g2"><span></span></td><td class="g3"></td>';
+    trEl.querySelector('.g1 code').textContent = g.id;
+    const sp = trEl.querySelector('.g2 span');
+    sp.className = g.status === 'PASS' ? 'badge-pass' : (g.status === 'FAIL' ? 'badge-fail' : 'badge-pend');
+    sp.textContent = g.status;
+    trEl.querySelector('.g3').textContent = g.resumo;
+    return trEl;
+  }));
+
+  const cols = [
+    ['Comprovado nos Polígonos', tr.comprovado || []],
+    ['Estimado (provisório)', tr.estimado || []],
+    ['Assumido', tr.assumido || []],
+    ['Pendente de Prova Física (G7)', tr.pendente || []],
+  ];
+  if (Array.isArray(tr.refutado) && tr.refutado.length > 0) {
+    cols.push(['Alertas / Refutado', tr.refutado]);
+  }
+  el('briefing-truth-grid').replaceChildren(...cols.map(([titulo, itens]) => {
+    const div = document.createElement('div');
+    div.className = 'truth-col';
+    const st = document.createElement('strong');
+    st.textContent = titulo;
+    const ul = document.createElement('ul');
+    for (const txtItem of itens) {
+      const li = document.createElement('li');
+      li.textContent = txtItem;
+      ul.append(li);
+    }
+    if (!itens.length) {
+      const li = document.createElement('li');
+      li.textContent = 'Nenhum item pendente.';
+      ul.append(li);
+    }
+    div.append(st, ul);
+    return div;
+  }));
+}
+
+function renderizarReservasV2() {
+  const pols = dados.politicasReserva;
+  const compCos = dados.comparativoConstrucaoCos;
+  const card = el('card-reservas-v2');
+  if (!card) return;
+  if (!pols && !compCos) {
+    card.hidden = true;
+    return;
+  }
+  card.hidden = false;
+  el('briefing-reservas-lead').textContent =
+    `Perfil de experiência: ${dados.experiencia || 'iniciante'} · Acabamento: ${dados.nivelRotulo || dados.nivel || 'iniciante'}. A linha nominal de costura é preservada intacta dentro do molde.`;
+
+  const linhas = Object.values(pols || {}).map(p => [
+    p.regiao,
+    `${fmt((p.margemTecnicaMm || 0) / 10)} cm`,
+    `+${fmt(((p.reservaAjusteMm || 0) + (p.reservaCorteMm || 0)) / 10)} cm`,
+    `${fmt((p.distanciaTotalCorteMm || 0) / 10)} cm`,
+    p.momentoDeAparar === 'apos_prova_g7'
+      ? 'Só após prova G7'
+      : (p.momentoDeAparar === 'apos_medir_corpo_montado' ? 'Após medir na peça provada' : 'Não aparar / precisão'),
+    p.justificativa || '',
+  ]);
+  el('briefing-reservas-tbody').replaceChildren(...linhas.map(([r, mTec, rEx, tot, qd, pq]) => {
+    const trEl = document.createElement('tr');
+    trEl.innerHTML = '<td class="c1"><strong></strong></td><td class="c2"></td><td class="c3"><span class="badge-pass"></span></td><td class="c4"><strong></strong></td><td class="c5"></td><td class="c6"></td>';
+    trEl.querySelector('.c1 strong').textContent = r;
+    trEl.querySelector('.c2').textContent = mTec;
+    trEl.querySelector('.c3 span').textContent = rEx;
+    trEl.querySelector('.c4 strong').textContent = tot;
+    trEl.querySelector('.c5').textContent = qd;
+    trEl.querySelector('.c6').textContent = pq;
+    return trEl;
+  }));
+
+  const cosGrid = el('briefing-cos-compare');
+  if (compCos && Array.isArray(compCos.opcoes)) {
+    cosGrid.hidden = false;
+    cosGrid.replaceChildren(...compCos.opcoes.map(op => {
+      const box = document.createElement('div');
+      const ativa = op.id === (compCos.construcaoSelecionada || dados.construcaoCos);
+      box.className = 'cos-option-card' + (ativa ? ' ativa' : '');
+      const header = document.createElement('div');
+      header.innerHTML = `<strong></strong> ${ativa ? '<span class="badge-pass">ATIVA NESTE MOLDE</span>' : ''}`;
+      header.querySelector('strong').textContent = op.nome + ' ';
+      const desc = document.createElement('p');
+      desc.style.margin = '.35rem 0';
+      desc.textContent = `${op.cinturaCompativel} · ${op.toleranciaAcumulada}`;
+      const det = document.createElement('div');
+      det.style.color = 'var(--muted)';
+      det.textContent = `Indicado: ${op.indicadoPara} · Segurança: ${op.segurancaIniciante}`;
+      box.append(header, desc, det);
+      return box;
+    }));
+  } else {
+    cosGrid.hidden = true;
+    cosGrid.replaceChildren();
+  }
+}
+
+function renderizarPainelAlinhavo(destino, guia) {
+  if (!destino) return;
+  if (!guia || !Array.isArray(guia.ocasioes)) {
+    destino.hidden = true;
+    return;
+  }
+  destino.hidden = false;
+  destino.replaceChildren();
+  const boxModos = document.createElement('div');
+  boxModos.className = 'pred-alert ok';
+  const tit = document.createElement('strong');
+  tit.textContent = 'Quando Alinhavar (Alinhavo à Máquina 4,0 mm vs. Alinhavo à Mão)';
+  const p = document.createElement('p');
+  p.style.margin = '.3rem 0 .45rem';
+  p.textContent = guia.resumoRegraDeOuro || '';
+  const ul = document.createElement('ul');
+  ul.style.margin = '0';
+  ul.style.paddingLeft = '1.15rem';
+  for (const mObj of [guia.modos?.maquina, guia.modos?.mao].filter(Boolean)) {
+    const li = document.createElement('li');
+    const st = document.createElement('strong');
+    st.textContent = mObj.titulo + ': ';
+    li.append(st, document.createTextNode(`${mObj.regulagem} Como soltar: ${mObj.comoDesmanchar}`));
+    ul.append(li);
+  }
+  boxModos.append(tit, p, ul);
+
+  const tbl = document.createElement('table');
+  tbl.className = 'audit-table';
+  tbl.innerHTML = '<thead><tr><th>Ocasião</th><th>Modo</th><th>Como fazer</th><th>Por que evita erro</th></tr></thead><tbody></tbody>';
+  const tb = tbl.querySelector('tbody');
+  for (const oc of guia.ocasioes) {
+    const trEl = document.createElement('tr');
+    trEl.innerHTML = '<td class="a1"><strong></strong></td><td class="a2"><span class="badge-ok"></span></td><td class="a3"></td><td class="a4"></td>';
+    trEl.querySelector('.a1 strong').textContent = oc.ocasiao;
+    trEl.querySelector('.a2 span').textContent = oc.modo === 'maquina' ? 'Máquina (4,0 mm)' : 'À mão';
+    trEl.querySelector('.a3').textContent = oc.regulagem;
+    trEl.querySelector('.a4').textContent = oc.porQueImporta;
+    tb.append(trEl);
+  }
+  destino.append(boxModos, tbl);
+}
+
 function montarAbaBriefing() {
   const bp = dados.briefingPreditivo;
-  if (!bp) {
+  if (!bp && !dados.qualidade && !dados.politicasReserva && !dados.guiaAlinhavo) {
     el('tab-briefing').hidden = true;
     el('view-briefing').hidden = true;
     return false;
   }
 
   el('tab-briefing').hidden = false;
-  const pngs = dados.briefingPngs || {};
-  const paresPng = [
-    [pngs.emPe || '../briefing/01-onde-medir-em-pe.png', 'Imagem 1 — Medidas em pé (Frente, Perfil e Checklist)'],
-    [pngs.ganchoSentada || '../briefing/02-onde-medir-gancho-sentada.png', 'Imagem 2 — Altura do gancho sentada (Certo vs Errado)'],
-  ];
-  el('briefing-png-pair').replaceChildren(...paresPng.map(([src, titulo]) => {
-    const a = document.createElement('a');
-    a.className = 'png-frame';
-    a.href = src;
-    a.target = '_blank';
-    a.rel = 'noopener';
-    a.innerHTML = '<img><span></span>';
-    const img = a.querySelector('img');
-    img.src = src;
-    img.alt = titulo;
-    a.querySelector('span').textContent = titulo;
-    return a;
-  }));
+  renderizarQualidadeV2();
 
-  const itensMed = Array.isArray(bp.reconferenciaMedidas?.itens) ? bp.reconferenciaMedidas.itens : [];
+  const itensMed = Array.isArray(bp?.reconferenciaMedidas?.itens) ? bp.reconferenciaMedidas.itens : [];
+  const cardMedidas = el('card-medidas-briefing');
+  if (cardMedidas) cardMedidas.hidden = itensMed.length === 0 && !dados.briefingPngs;
+  const pngs = dados.briefingPngs;
+  const pairEl = el('briefing-png-pair');
+  if (pngs && (pngs.emPe || pngs.ganchoSentada)) {
+    pairEl.hidden = false;
+    const paresPng = [
+      [pngs.emPe || '../briefing/01-onde-medir-em-pe.png', 'Imagem 1 — Medidas em pé (Frente, Perfil e Checklist)'],
+      [pngs.ganchoSentada || '../briefing/02-onde-medir-gancho-sentada.png', 'Imagem 2 — Altura do gancho sentada (Certo vs Errado)'],
+    ];
+    pairEl.replaceChildren(...paresPng.map(([src, titulo]) => {
+      const a = document.createElement('a');
+      a.className = 'png-frame';
+      a.href = src;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      a.innerHTML = '<img><span></span>';
+      const img = a.querySelector('img');
+      img.src = src;
+      img.alt = titulo;
+      a.querySelector('span').textContent = titulo;
+      return a;
+    }));
+  } else {
+    pairEl.hidden = true;
+    pairEl.replaceChildren();
+  }
+
   el('briefing-medidas-grid').replaceChildren(...itensMed.map(it => {
     const lbl = document.createElement('label');
     const chave = `bf:medida:${it.campo}`;
@@ -2324,8 +2648,24 @@ function montarAbaBriefing() {
     return lbl;
   }));
 
-  const pre = bp.preLavagem || {};
-  const maq = bp.regulagemMaquina || {};
+  const pt = dados.perfilTecido || {};
+  const pre = bp?.preLavagem || {
+    gravidade: pt.riscoEncolhimento || 'MEDIA',
+    faixaEncolhimentoComprimentoPct: [3, 5],
+    instrucao: pt.preEncolhimento || 'Lave, seque à sombra e passe no avesso antes de riscar o molde.',
+    tecidoPreLavado: Boolean(dados.entradas?.preLavado),
+    impactoSemPreLavar: { perdaComprimentoLateralCm: [1.5, 2.5], perdaAlturaGanchoCm: [1, 2], perdaQuadrilCm: [3, 5] },
+  };
+  const maq = bp?.regulagemMaquina || {
+    tecidoNome: pt.nome || dados.entradas?.tecido || 'Tecido plano',
+    modeloMaquina: dados.maquinaAtelie?.nome || 'Singer Heavy Duty HD6805 / HD6805C',
+    agulha: pt.agulha || 'Universal 70/10 ou 80/12 (ponta fina)',
+    pontoMaquinaMm: pt.pontoMaquinaMm || '2,2–2,5 mm (prova em 4,0 mm sem retrocesso)',
+    linha: 'Poliéster 120 de boa qualidade',
+    reforcoGancho: dados.tipoPeca === 'short' ? '2ª costura no fundo do gancho só após aprovar a prova física' : 'Reforço pontual só após aprovar a prova física',
+    dicaCorte: pt.dicaCorte || 'Cortar pela linha contínua externa preservando reservas e piques a giz.',
+    dicaFerro: pt.dicaFerro || 'Passar pelo avesso sem esticar curvas.',
+  };
   const imp = pre.impactoSemPreLavar || {};
   const infoPre = el('briefing-prelavagem-info');
   infoPre.innerHTML = '<div class="meta-chips" style="margin-bottom:0"><div><strong>Gravidade no tecido:</strong> <span id="bf-grav"></span></div><div><strong>Como pré-lavar agora:</strong> <span id="bf-inst"></span></div></div>';
@@ -2342,14 +2682,14 @@ function montarAbaBriefing() {
     if (jaLavado) {
       box.innerHTML = '<strong>Preditiva após pré-lavagem: LIBERADO PARA CORTAR</strong> — Encolhimento residual previsto menor que 1%. As medidas exatas do molde serão preservadas depois de lavar.';
     } else {
-      const pLat = imp.perdaComprimentoLateralCm || [0, 0];
-      const pGan = imp.perdaAlturaGanchoCm || [0, 0];
-      const pQua = imp.perdaQuadrilCm || [0, 0];
+      const pLat = imp.perdaComprimentoLateralCm || [1.5, 2.5];
+      const pGan = imp.perdaAlturaGanchoCm || [1, 2];
+      const pQua = imp.perdaQuadrilCm || [3, 5];
       box.innerHTML =
         `<strong>Preditiva se você NÃO pré-lavar (${maq.tecidoNome || 'tecido'}):</strong><br>` +
-        `• Comprimento lateral: pode encolher <strong>${fmt(pLat[0])} a ${fmt(pLat[1])} cm</strong> na 1ª lavagem.<br>` +
-        `• Altura até o gancho: pode subir <strong>${fmt(pGan[0])} a ${fmt(pGan[1])} cm</strong>.<br>` +
-        `• Quadril: pode estreitar <strong>${fmt(pQua[0])} a ${fmt(pQua[1])} cm</strong>.`;
+        `• Comprimento: pode encolher <strong>${fmt(pLat[0])} a ${fmt(pLat[1])} cm</strong> na 1ª lavagem.<br>` +
+        `• Verticais/Gancho/Cava: pode retrair <strong>${fmt(pGan[0])} a ${fmt(pGan[1])} cm</strong>.<br>` +
+        `• Contorno (Quadril/Busto): pode estreitar <strong>${fmt(pQua[0])} a ${fmt(pQua[1])} cm</strong>.`;
     }
   }
   atualizarBoxPreLavagem(estadoPre);
@@ -2359,8 +2699,16 @@ function montarAbaBriefing() {
     atualizarBoxPreLavagem(el('chk-prelavado').checked);
   };
 
-  const pred = bp.preditivaMatematica || {};
-  const paresAud = Array.isArray(pred.paresCosturas) ? pred.paresCosturas : [];
+  renderizarReservasV2();
+
+  const pred = bp?.preditivaMatematica || {};
+  const paresAud = Array.isArray(pred.paresCosturas)
+    ? pred.paresCosturas
+    : (Array.isArray(dados.auditoria?.pares)
+        ? dados.auditoria.pares.map(p => ({ junção: p.nome, mmA: p.mmA, mmB: p.mmB, desvioMm: Math.abs((p.mmB - p.mmA) - (p.sobraMm || 0)) }))
+        : (Array.isArray(dados.bordas)
+            ? dados.bordas.map(b => ({ junção: b.id, mmA: b.mmA, mmB: b.mmB, desvioMm: Math.abs((b.mmA - b.mmB) - (b.sobraIntencionalMm || 0)) }))
+            : []));
   const linhasTabela = paresAud.map(p => [
     p.junção,
     `${fmt(Math.round(p.mmA * 10) / 10)} mm`,
@@ -2386,12 +2734,21 @@ function montarAbaBriefing() {
     return tr;
   }));
 
-  const cardsPred = [
-    ['Passagem Quadril (s/ zíper)', `+${fmt(pred.vestibilidadeQuadril?.passagemSemZiperCm ?? 0)} cm`, `Abertura ${fmt(pred.vestibilidadeQuadril?.aberturaTecidoCm ?? 0)} cm (${pred.vestibilidadeQuadril?.status || 'OK'}).`],
-    ['Franzimento da Cintura', `${fmt(pred.franzimentoCintura?.razao ?? 1)}x (+${pred.franzimentoCintura?.percentualExtra ?? 0}%)`, `Limite do tecido: ${fmt(pred.franzimentoCintura?.limiteTecido ?? 1.35)}x (${pred.franzimentoCintura?.status || 'EQUILIBRADO'}).`],
-    ['Reserva p/ Sentar', `Costas +${fmt(pred.reservaSentada?.elevacaoTraseiraCm ?? 0)} cm`, `Evita descer atrás ao dobrar o quadril (${pred.reservaSentada?.status || 'OK'}).`],
-    ['Anti-Subida Caminhada', `${fmt(pred.antiSubidaCaminhada?.entrepernaCm ?? 0)} cm entreperna`, `Folga coxa +${fmt(pred.antiSubidaCaminhada?.folgaCoxaCm ?? 0)} cm (${pred.antiSubidaCaminhada?.status || 'ESTAVEL'}).`],
-  ];
+  const cardsPred = pred.vestibilidadeQuadril
+    ? [
+        ['Passagem Quadril (s/ zíper)', `+${fmt(pred.vestibilidadeQuadril?.passagemSemZiperCm ?? 0)} cm`, `Abertura ${fmt(pred.vestibilidadeQuadril?.aberturaTecidoCm ?? 0)} cm (${pred.vestibilidadeQuadril?.status || 'OK'}).`],
+        ['Franzimento da Cintura', `${fmt(pred.franzimentoCintura?.razao ?? 1)}x (+${pred.franzimentoCintura?.percentualExtra ?? 0}%)`, `Limite do tecido: ${fmt(pred.franzimentoCintura?.limiteTecido ?? 1.35)}x (${pred.franzimentoCintura?.status || 'EQUILIBRADO'}).`],
+        ['Reserva p/ Sentar', `Costas +${fmt(pred.reservaSentada?.elevacaoTraseiraCm ?? 0)} cm`, `Evita descer atrás ao dobrar o quadril (${pred.reservaSentada?.status || 'OK'}).`],
+        ['Anti-Subida Caminhada', `${fmt(pred.antiSubidaCaminhada?.entrepernaCm ?? 0)} cm entreperna`, `Folga coxa +${fmt(pred.antiSubidaCaminhada?.folgaCoxaCm ?? 0)} cm (${pred.antiSubidaCaminhada?.status || 'ESTAVEL'}).`],
+      ]
+    : (dados.tipoPeca === 'blusinha'
+        ? [
+            ['Busto c/ Folga', `${fmt(dados.medidas?.bustoCm ?? 0)} cm`, 'Bloco tecido plano + reserva lateral +1,0 cm.'],
+            ['Ombro a Ombro', `${fmt(dados.medidas?.larguraOmbroAOmbroCm ?? 0)} cm`, 'Reserva +0,5 cm no ombro para prova.'],
+            ['Cabeça da Manga', `${fmt(dados.medidas?.voltaMangaNaCavaCm ?? 0)} cm`, 'Embebimento controlado de 4 mm/face.'],
+            ['Reservas Estruturais', `+${fmt(dados.medidas?.reservaLateralCm ?? 1)} / +${fmt(dados.medidas?.reservaOmbroCm ?? 0.5)} cm`, 'Lateral (+1 cm), sob-manga (+1 cm) e ombro (+0,5 cm) antes da barra curva de 1 cm.'],
+          ]
+        : []);
   el('briefing-pred-grid').replaceChildren(...cardsPred.map(([k, v, d]) => {
     const card = document.createElement('div');
     card.className = 'pred-stat';
@@ -2401,6 +2758,26 @@ function montarAbaBriefing() {
     card.querySelector('.d').textContent = d;
     return card;
   }));
+
+  const benchBox = el('briefing-benchmark-box');
+  if (benchBox) {
+    if (dados.benchmarkSvg) {
+      benchBox.hidden = false;
+      benchBox.innerHTML =
+        '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem;margin-bottom:.45rem;">' +
+        '<strong>Benchmark Visual de Formas Reais (FreeSewing v4.10.2 MIT &amp; Livros)</strong>' +
+        '<a id="bf-bench-link" target="_blank" rel="noopener" style="font-size:.82rem;font-weight:700;">Abrir SVG em tela cheia</a>' +
+        '</div>' +
+        '<a id="bf-bench-img-link" target="_blank" rel="noopener"><img id="bf-bench-img" alt="Comparativo com formas reais FreeSewing"></a>' +
+        '<p class="briefing-lead" style="margin:.45rem 0 0;">Confronto geométrico independente dos contornos desta modelagem contra blocos reais de referência.</p>';
+      el('bf-bench-link').href = dados.benchmarkSvg;
+      el('bf-bench-img-link').href = dados.benchmarkSvg;
+      el('bf-bench-img').src = dados.benchmarkSvg;
+    } else {
+      benchBox.hidden = true;
+      benchBox.replaceChildren();
+    }
+  }
 
 function renderizarPainelHD6805(destino, maqAtelie, macetes) {
   if (!destino || !maqAtelie) return;
@@ -2471,6 +2848,7 @@ function renderizarPainelHD6805(destino, maqAtelie, macetes) {
   el('bf-rf').textContent = maq.reforcoGancho || '';
   el('bf-cf').textContent = `${maq.dicaCorte || ''} | ${maq.dicaFerro || ''}`;
   renderizarPainelHD6805(el('bf-hd6805-extra'), maqAtelie, macetes);
+  renderizarPainelAlinhavo(el('briefing-alinhavo-box'), dados.guiaAlinhavo);
 
   const b3d = dados.provador3d;
   const bBox = el('briefing-blender3d-box');
@@ -2492,7 +2870,7 @@ function renderizarPainelHD6805(destino, maqAtelie, macetes) {
     el('bf-prancha-nota').textContent =
       `Simulação virtual aproximada (Blender 5.2): média de fechamento das 346 molas de costura em ${fmt(r.distanciaMediaCosturaMm ?? 0)} mm. Não substitui a prova física no corpo real.`;
   } else {
-    bBox.innerHTML = '<strong>Provador 3D Automático (Blender 5.2):</strong> quando a simulação 3D automática é executada nesta versão, as vistas Frente, Perfil e Costas aparecem diretamente aqui sem necessidade de abrir o CLO.';
+    bBox.innerHTML = '<strong>Apoio 3D Opcional (Blender 5.2):</strong> quando executado opcionalmente, as vistas Frente, Perfil e Costas aparecem aqui apenas como apoio didático visual; nunca substituem a prova física real no corpo (G7).';
   }
 
   return true;

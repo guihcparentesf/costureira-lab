@@ -329,3 +329,209 @@ export function auditarShortIndependente({
     achados,
   };
 }
+
+function xEmYNoPoligonoDireito(pontos, yAlvo) {
+  let maxX = null;
+  for (let i = 0; i < pontos.length; i++) {
+    const a = pontos[i];
+    const b = pontos[(i + 1) % pontos.length];
+    if ((a[1] <= yAlvo && b[1] >= yAlvo) || (a[1] >= yAlvo && b[1] <= yAlvo)) {
+      if (Math.abs(b[1] - a[1]) < 1e-6) {
+        const xm = Math.max(a[0], b[0]);
+        if (maxX === null || xm > maxX) maxX = xm;
+      } else {
+        const x = meio(a, b, (yAlvo - a[1]) / (b[1] - a[1]))[0];
+        if (maxX === null || x > maxX) maxX = x;
+      }
+    }
+  }
+  return maxX ?? Math.max(...pontos.map(p => p[0]));
+}
+
+/**
+ * Auditor geométrico e anatômico independente para Blusinha de Tecido Plano v2.
+ */
+export function auditarBlusinhaIndependente({
+  pecas,
+  entradas,
+  medidas,
+  auditoriaExistente,
+  experiencia = 'iniciante',
+  benchmarkFreeSewing = null,
+}) {
+  const achados = [];
+  const addFinding = (codigo, severidade, gate, titulo, observado, esperado) => {
+    achados.push({ codigo, severidade, gate, titulo, observado, esperado });
+  };
+
+  for (const p of pecas) {
+    validarPoligono(p.linha, `${p.nome} / linha nominal`);
+    validarPoligono(p.corte, `${p.nome} / corte`);
+  }
+
+  for (const par of auditoriaExistente?.pares ?? []) {
+    const desvio = Math.abs((par.mmB - par.mmA) - (par.sobraMm || 0));
+    if (desvio > 0.1) {
+      addFinding('PAR_BLUSINHA_DIVERGENTE', 'CRITICA', 'G2_GEOMETRIA_CONFERIDA',
+        `Par de costura divergente: ${par.nome}`, `${desvio.toFixed(2)} mm`, '<= 0,1 mm');
+    }
+  }
+
+  const folgaBustoMm = Math.round((medidas.bustoCm - entradas.bustoCm) * 10);
+  if (folgaBustoMm < 60) {
+    addFinding('FOLGA_BUSTO_INSUFICIENTE', 'CRITICA', 'G3_ANATOMIA_REVISADA',
+      'Folga no busto abaixo do mínimo para tecido plano sem elastano',
+      `+${folgaBustoMm} mm`, '>= +60 mm');
+  }
+
+  const embebimentoF = Math.round((auditoriaExistente?.pares?.find(p => p.nome.includes('Cava da frente'))?.sobraMm ?? 0) * 10) / 10;
+  const embebimentoC = Math.round((auditoriaExistente?.pares?.find(p => p.nome.includes('Cava das costas'))?.sobraMm ?? 0) * 10) / 10;
+  if (embebimentoF < 0 || embebimentoC < 0 || embebimentoF > 14 || embebimentoC > 14) {
+    addFinding('EMBEBIMENTO_MANGA_FORA_ENVELOPE', 'CRITICA', 'G3_ANATOMIA_REVISADA',
+      'Embebimento na cabeça da manga negativo ou excessivo para tecido plano',
+      `F=${embebimentoF} mm, C=${embebimentoC} mm`, '0 a 14 mm por face');
+  }
+
+  const f = pecas[0];
+  const c = pecas[1];
+  const mangaPeca = pecas[2];
+  const yCint = 10 * entradas.ombroAteCinturaCm;
+  const reservaLatF = Math.round((xEmYNoPoligonoDireito(f.corte, yCint) - xEmYNoPoligonoDireito(f.linha, yCint)) * 10) / 10;
+  const reservaLatC = Math.round((xEmYNoPoligonoDireito(c.corte, yCint) - xEmYNoPoligonoDireito(c.linha, yCint)) * 10) / 10;
+  const maxXMangaCorte = Math.max(...mangaPeca.corte.map(p => p[0]));
+  const maxXMangaLinha = Math.max(...mangaPeca.linha.map(p => p[0]));
+  const reservaSobMangaObsMm = Math.round((maxXMangaCorte - maxXMangaLinha) * 10) / 10;
+  const maxYC = Math.max(...c.corte.map(p => p[1]));
+  const maxYL = Math.max(...c.linha.map(p => p[1]));
+  const margemBarraObsMm = Math.round((maxYC - maxYL) * 10) / 10;
+
+  if (experiencia === 'iniciante') {
+    if (reservaLatF < 18 || reservaLatC < 18) {
+      addFinding('RESERVA_LATERAL_BLUSINHA_INSUFICIENTE', 'CRITICA', 'G4_CONFECCAO_REVISADA',
+        'Iniciante sem reserva lateral total >= 18 mm na blusinha',
+        `F=${reservaLatF} mm, C=${reservaLatC} mm`, '>= 20 mm (10 mm técnica + 10 mm reserva)');
+    }
+    if (reservaSobMangaObsMm < 18) {
+      addFinding('RESERVA_MANGA_BLUSINHA_INSUFICIENTE', 'CRITICA', 'G4_CONFECCAO_REVISADA',
+        'Iniciante sem reserva sob a manga >= 18 mm na blusinha',
+        `${reservaSobMangaObsMm} mm`, '>= 20 mm (10 mm técnica + 10 mm reserva)');
+    }
+    if (margemBarraObsMm < 9.5) {
+      addFinding('RESERVA_BARRA_BLUSINHA_INSUFICIENTE', 'ALTA', 'G4_CONFECCAO_REVISADA',
+        'Margem da bainha curva abaixo de 10 mm na blusinha',
+        `${margemBarraObsMm} mm`, '>= 10 mm (bainha dupla estreita 0,5 + 0,5 cm)');
+    }
+  }
+
+  const criticas = achados.filter(a => a.severidade === 'CRITICA' || a.severidade === 'ALTA');
+  return {
+    auditor: 'independent-blusinha-auditor-v2',
+    aprovadoTecnicamente: criticas.length === 0,
+    dimensoesObservadasMm: {
+      folgaBustoMm,
+      embebimentoFrenteMm: embebimentoF,
+      embebimentoCostasMm: embebimentoC,
+      reservaLateralFrenteObservadaMm: reservaLatF,
+      reservaLateralCostasObservadaMm: reservaLatC,
+      reservaSobMangaObservadaMm: reservaSobMangaObsMm,
+      margemBarraObservadaMm: margemBarraObsMm,
+    },
+    comparacaoFreeSewing: benchmarkFreeSewing
+      ? {
+          origem: benchmarkFreeSewing.origem,
+          ...benchmarkFreeSewing.resumoComparativo,
+        }
+      : null,
+    achados,
+  };
+}
+
+/**
+ * Auditor geométrico e anatômico independente para Vestido Midi Inteiriço v2.
+ */
+export function auditarVestidoIndependente({
+  pecas,
+  bordas,
+  valores,
+  medidas,
+  experiencia = 'iniciante',
+}) {
+  const achados = [];
+  const addFinding = (codigo, severidade, gate, titulo, observado, esperado) => {
+    achados.push({ codigo, severidade, gate, titulo, observado, esperado });
+  };
+
+  for (const p of pecas) {
+    validarPoligono(p.contorno, `${p.nome} / contorno nominal`);
+    validarPoligono(p.corte, `${p.nome} / corte`);
+  }
+
+  for (const b of bordas ?? []) {
+    const desvio = Math.abs(b.mmA - b.mmB);
+    if (desvio > 0.1) {
+      addFinding('PAR_VESTIDO_DIVERGENTE', 'CRITICA', 'G2_GEOMETRIA_CONFERIDA',
+        `Par de costura divergente: ${b.id}`, `${desvio.toFixed(2)} mm`, '<= 0,1 mm');
+    }
+  }
+
+  const cabecaMm = valores.perfil.cabecaCm * 10;
+  const aberturaTotalCabecaMm = Math.round((medidas.decoteCosturaMm + 2 * medidas.fendaMm) * 10) / 10;
+  if (aberturaTotalCabecaMm < cabecaMm + 20) {
+    addFinding('PASSAGEM_CABECA_INSUFICIENTE', 'CRITICA', 'G3_ANATOMIA_REVISADA',
+      'Decote + 2× fenda insuficientes para passar pela cabeça sem esticar tecido plano',
+      `${aberturaTotalCabecaMm} mm`, `>= ${cabecaMm + 20} mm (cabeça ${cabecaMm} mm + 20 mm)`);
+  }
+
+  if (medidas.folgaNaFaixaMm < 30) {
+    addFinding('FOLGA_FAIXA_VESTIDO_INSUFICIENTE', 'CRITICA', 'G3_ANATOMIA_REVISADA',
+      'Folga na altura da faixa abaixo do mínimo para vestido soltinho em tecido plano',
+      `+${medidas.folgaNaFaixaMm} mm`, '>= +30 mm');
+  }
+
+  const corpo = pecas[0];
+  const gola = pecas[1];
+  const faixaY = valores.perfil.referencias.faixaCm * 10;
+  const minXCorteCorpoFaixa = xEmYNoPoligonoDireito(corpo.corte, faixaY);
+  const minXNomCorpoFaixa = xEmYNoPoligonoDireito(corpo.contorno, faixaY);
+  const margemLateralFaixaObsMm = Math.round((minXCorteCorpoFaixa - minXNomCorpoFaixa) * 10) / 10;
+
+  const largGolaCorteMm = Math.max(...gola.corte.map(p => p[0])) - Math.min(...gola.corte.map(p => p[0]));
+  const largGolaNomMm = Math.max(...gola.contorno.map(p => p[0])) - Math.min(...gola.contorno.map(p => p[0]));
+  const margemTotalPontasGolaMm = Math.round((largGolaCorteMm - largGolaNomMm) * 10) / 10;
+  const reservaGolaMm = Math.max(0, margemTotalPontasGolaMm - 20);
+  const orcamentoGola = calcularOrcamentoToleranciaCircunferencia({
+    numUnioes: 2,
+    erroAgulhaPorBordaMm: 2.0,
+    alongamentoTecidoPct: 1.5,
+    perimetroNominalMm: medidas.decoteCosturaMm,
+    reservaDisponivelMm: reservaGolaMm,
+  });
+
+  if (experiencia === 'iniciante') {
+    if (margemLateralFaixaObsMm < 20) {
+      addFinding('RESERVA_LATERAL_VESTIDO_INSUFICIENTE', 'CRITICA', 'G4_CONFECCAO_REVISADA',
+        'Iniciante sem reserva lateral >= 20 mm na altura da faixa do vestido',
+        `${margemLateralFaixaObsMm} mm`, '>= 22 mm (12 mm técnica + 10 mm reserva)');
+    }
+    if (!orcamentoGola.conforme) {
+      addFinding('RESERVA_GOLA_VESTIDO_INSUFICIENTE', 'ALTA', 'G4_CONFECCAO_REVISADA',
+        'Tira da gola sem reserva suficiente para erro acumulado na curva do decote',
+        `+${reservaGolaMm} mm`, `>= +${orcamentoGola.minimoRecomendadoMm} mm`);
+    }
+  }
+
+  const criticas = achados.filter(a => a.severidade === 'CRITICA' || a.severidade === 'ALTA');
+  return {
+    auditor: 'independent-vestido-auditor-v2',
+    aprovadoTecnicamente: criticas.length === 0,
+    dimensoesObservadasMm: {
+      aberturaTotalCabecaMm,
+      folgaNaFaixaMm: medidas.folgaNaFaixaMm,
+      margemLateralFaixaObsMm,
+      margemTotalPontasGolaMm,
+      reservaGolaMm,
+    },
+    orcamentoToleranciaGola: orcamentoGola,
+    achados,
+  };
+}
