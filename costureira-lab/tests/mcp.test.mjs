@@ -153,5 +153,13 @@ test('Contrato real stdio do servidor MCP costureira-local (initialize, tools/li
   const dadosAuditBlus = JSON.parse(resAuditBlus.content.find(c => c.type === 'text').text);
   assert.equal(dadosAuditBlus.qualidade.gatesTecnicosOk, true);
 
+  const resDiagUnificado = await mcp.call('tools/call', {
+    name: 'diagnosticar_prova',
+    arguments: { tipoPeca: 'vestido', relato: 'A cabeça passa apertada na gola' },
+  }, 9);
+  assert.notEqual(resDiagUnificado.isError, true, resDiagUnificado.content?.[0]?.text);
+  const dadosDiag = JSON.parse(resDiagUnificado.content.find(c => c.type === 'text').text);
+  assert.ok(dadosDiag.diagnosticoDiferencial.length >= 1);
+
   mcp.child.stdin.end();
 });

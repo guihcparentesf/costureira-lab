@@ -10,7 +10,8 @@ import { construirGrafoOperacoesVestido } from './v2/construction/vestido-operat
 import { EXPERIENCIAS, EXPERIENCIA_PADRAO, FmeaEntrySchema, resolverPerfilExperiencia } from './v2/domain/contracts.mjs';
 import { avaliarPortoesPecaGenerico } from './v2/garments/base-adapter.mjs';
 import { auditarInicianteVirtual } from './v2/pedagogy/virtual-beginner.mjs';
-import { construirPoliticasReservaVestido } from './v2/tolerance/reserve-engine.mjs';
+import { construirPlanoValidacaoProgressiva, RISCOS_TECIDO } from './v2/pedagogy/validacao-progressiva.mjs';
+import { calcularGuiaAgulhaPorRegiao, construirPoliticasReservaVestido } from './v2/tolerance/reserve-engine.mjs';
 
 export const AVISO_DEMO = 'DEMONSTRAÇÃO — NÃO USAR PARA CORTAR';
 export const MODELO = 'vestido-midi-dobra-ombro';
@@ -47,6 +48,7 @@ const estilo = z.object({
   acrescimoFendaCm: z.number().finite().min(-20).max(20),
   nivel: nivelOpcionalSchema,
   experiencia: z.enum(EXPERIENCIAS).optional(),
+  riscoTecido: z.enum(RISCOS_TECIDO).optional(),
   preLavado: z.boolean().optional(),
   tecido: z.string().trim().min(1).max(200).optional(),
 }).strict();
@@ -365,6 +367,15 @@ export function modelar(dados, opcoes = {}) {
     experienciaPerfil,
     perfilTecido,
     politicasReserva,
+    guiaAgulhaPorRegiao: calcularGuiaAgulhaPorRegiao(politicasReserva),
+    planoValidacaoProgressiva: construirPlanoValidacaoProgressiva({
+      categoria: 'vestido',
+      tecidoNome: perfilTecido.nome,
+      perfilTecido,
+      riscoTecido: e.riscoTecido ?? 'medio',
+      experiencia: experienciaPerfil.id,
+      nivel: perfilNivel.id,
+    }),
     margemLateralCm: margemLateral / 10,
     margemLateralCorteCm: margemLateralCorte / 10,
     auditoriaIndependente,

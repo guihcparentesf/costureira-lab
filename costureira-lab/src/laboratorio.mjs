@@ -99,6 +99,14 @@ function relatorio(r) {
           `- **${QUANDO_ALINHAVAR.modos.maquina.titulo}:** ${QUANDO_ALINHAVAR.modos.maquina.regulagem}`,
           `- **${QUANDO_ALINHAVAR.modos.mao.titulo}:** ${QUANDO_ALINHAVAR.modos.mao.regulagem}`,
           '',
+          '### Distância Real da Agulha à Borda na Chapa (HD6805C)',
+          '| Região | Prova c/ Reserva | Pós-Aparo G7 | Orientação na Chapa |',
+          '|---|---:|---:|---|',
+          ...(r.guiaAgulhaPorRegiao ?? []).map(g => `| **${g.regiao}** | **${fmt(g.distanciaBordaNaProvaCm * 10)} cm** | ${fmt(g.distanciaBordaPosAparoCm * 10)} cm | ${g.notaChapa} |`),
+          '',
+          '### Treino em Retalho (15 × 15 cm)',
+          ...(r.planoValidacaoProgressiva?.checklistRetalho ?? []).map(c => `- [ ] **${c.titulo}:** ${c.comoFazer}`),
+          '',
         ]
       : []),
     r.demo ? 'As entradas são fictícias. O corte existente, a largura útil e a origem da manga pessoal precisam de confirmação.'
@@ -127,6 +135,8 @@ async function exportar(pasta, modelo, id, pedido, anterior = null, provaAnterio
     medidas: modelo.medidas, bordas,
     qualidade: modelo.qualidade ?? null,
     politicasReserva: modelo.politicasReserva ?? null,
+    guiaAgulhaPorRegiao: modelo.guiaAgulhaPorRegiao ?? null,
+    planoValidacaoProgressiva: modelo.planoValidacaoProgressiva ?? null,
     auditoriaIndependente: modelo.auditoriaIndependente ?? null,
     auditoriaDidatica: modelo.auditoriaDidatica ?? null,
     geometriaSha256: hash(modelo.pecas),

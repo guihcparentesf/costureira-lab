@@ -1,6 +1,6 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { videoPorTecnica } from './catalogo-videos.mjs';
+import { videoPorTecnica, NOTA_TRANSPARENCIA_VIDEOS } from './catalogo-videos.mjs';
 import { MACETES_ALFINETE_E_CONDUCAO, MAQUINA_ATELIE, QUANDO_ALINHAVAR } from './maquina.mjs';
 import { conferir } from './modelo.mjs';
 import { obterPerfilNivel } from './niveis.mjs';
@@ -53,12 +53,17 @@ export function construirProgramaSiteShort({
     maquinaAtelie: MAQUINA_ATELIE,
     macetesAlfinete: MACETES_ALFINETE_E_CONDUCAO,
     guiaAlinhavo: QUANDO_ALINHAVAR,
+    notaTransparenciaVideos: NOTA_TRANSPARENCIA_VIDEOS,
     benchmarkSvg: '../07-benchmark-formas-reais.svg',
     briefingPreditivo: modelo.briefingPreditivo ?? null,
     auditoria: modelo.auditoria ?? null,
     separacaoMedidas: modelo.separacaoMedidas ?? null,
     politicasReserva: modelo.politicasReserva ?? null,
+    guiaAgulhaPorRegiao: modelo.guiaAgulhaPorRegiao ?? null,
+    planoValidacaoProgressiva: modelo.planoValidacaoProgressiva ?? null,
     comparativoConstrucaoCos: modelo.comparativoConstrucaoCos ?? null,
+    comparativoSequenciaMontagem: modelo.comparativoSequenciaMontagem ?? null,
+    sequenciaMontagem: e.sequenciaMontagem ?? 'tubos_primeiro',
     qualidade: modelo.qualidade ?? null,
     briefingPngs: briefingPngs ?? {
       emPe: '../briefing/01-onde-medir-em-pe.png',
@@ -245,8 +250,11 @@ export function construirProgramaSiteBlusinha({ id, modelo, pacoteClo, temBlende
     maquinaAtelie: MAQUINA_ATELIE,
     macetesAlfinete: MACETES_ALFINETE_E_CONDUCAO,
     guiaAlinhavo: QUANDO_ALINHAVAR,
+    notaTransparenciaVideos: NOTA_TRANSPARENCIA_VIDEOS,
     benchmarkSvg: '../07-benchmark-blusinha.svg',
     politicasReserva: modelo.politicasReserva ?? null,
+    guiaAgulhaPorRegiao: modelo.guiaAgulhaPorRegiao ?? null,
+    planoValidacaoProgressiva: modelo.planoValidacaoProgressiva ?? null,
     qualidade: modelo.qualidade ?? null,
     auditoria: modelo.auditoria ?? null,
     segundos: SEGUNDOS_BLUSINHA,
@@ -459,7 +467,10 @@ export function construirProgramaSiteVestido({ id, modelo, pacoteClo, arquivosRe
     maquinaAtelie: MAQUINA_ATELIE,
     macetesAlfinete: MACETES_ALFINETE_E_CONDUCAO,
     guiaAlinhavo: QUANDO_ALINHAVAR,
+    notaTransparenciaVideos: NOTA_TRANSPARENCIA_VIDEOS,
     politicasReserva: modelo.politicasReserva ?? null,
+    guiaAgulhaPorRegiao: modelo.guiaAgulhaPorRegiao ?? null,
+    planoValidacaoProgressiva: modelo.planoValidacaoProgressiva ?? null,
     qualidade: modelo.qualidade ?? null,
     bordas: conferir(modelo),
     segundos: 4,

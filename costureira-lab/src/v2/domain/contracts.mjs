@@ -108,6 +108,7 @@ export const TruthReportSchema = z.object({
   assumido: z.array(z.string()),
   pendente: z.array(z.string()),
   refutado: z.array(z.string()),
+  desconhecido: z.array(z.string()).default([]),
 }).strict();
 
 /**

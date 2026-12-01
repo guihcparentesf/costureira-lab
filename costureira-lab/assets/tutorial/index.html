@@ -1205,6 +1205,10 @@
         <div class="eyebrow">Passo 2B · Margens &amp; Construção Reversível</div>
         <h2>Reservas de Segurança do Iniciante (Linha Nominal Preservada)</h2>
         <p class="briefing-lead" id="briefing-reservas-lead"></p>
+        <div class="benchmark-img-box" style="margin-top:.2rem;margin-bottom:.75rem;">
+          <strong style="display:block;color:var(--sage);margin-bottom:.35rem;">Diagrama Visual · As 3 Linhas do Molde &amp; Distância Real na Chapa (HD6805C)</strong>
+          <svg id="svg-diagrama-reservas" class="mesa-svg" viewBox="0 0 900 250" aria-label="Diagrama das três linhas e distância na chapa da máquina"></svg>
+        </div>
         <table class="audit-table">
           <thead>
             <tr>
@@ -1218,7 +1222,32 @@
           </thead>
           <tbody id="briefing-reservas-tbody"></tbody>
         </table>
+        <h3 style="margin:.95rem 0 .25rem;font:700 .98rem/1.25 Georgia,serif;color:var(--sage);">Distância Real da Agulha à Borda na Chapa (Prova vs. Pós-Aparo)</h3>
+        <table class="audit-table">
+          <thead>
+            <tr>
+              <th>Região</th>
+              <th>Na Prova c/ Reserva</th>
+              <th>Pós-Aparo (G7)</th>
+              <th>Regulagem &amp; Guia na Chapa</th>
+            </tr>
+          </thead>
+          <tbody id="briefing-agulha-tbody"></tbody>
+        </table>
         <div class="cos-compare-grid" id="briefing-cos-compare"></div>
+        <div id="briefing-sequencia-wrap" hidden style="margin-top:.85rem;">
+          <h3 style="margin:0 0 .35rem;font:700 .98rem/1.25 Georgia,serif;color:var(--sage);">Cós Medido na Peça + Sequência Alternativa (Tubos vs. Ganchos Primeiro)</h3>
+          <svg id="svg-diagrama-sequencia-cos" class="mesa-svg" viewBox="0 0 900 230" aria-label="Cós medido no short e sequências de montagem"></svg>
+          <div class="cos-compare-grid" id="briefing-seq-compare"></div>
+        </div>
+      </section>
+
+      <section class="card briefing-card" id="card-validacao-progressiva" hidden>
+        <div class="eyebrow">Passo 2C · Validação Progressiva (A.8)</div>
+        <h2>Treino Obrigatório em Retalho (15 × 15 cm) &amp; Proteção por Risco do Tecido</h2>
+        <div id="briefing-validacao-alert" class="pred-alert warn" style="margin-bottom:.7rem;"></div>
+        <div id="briefing-dica-tecido-fino" class="pred-alert ok" style="margin-bottom:.7rem;" hidden></div>
+        <div class="measure-check-grid" id="briefing-retalho-grid"></div>
       </section>
 
       <section class="card briefing-card" id="card-auditoria-briefing">
@@ -2286,7 +2315,8 @@ function passoAtual(i) {
   if (p.video && p.video.url) {
     el('link-yt').hidden = false;
     el('link-yt').href = p.video.url;
-    el('yt-kicker').textContent = `Ver técnica em vídeo (${p.video.idioma || 'YouTube'})`;
+    const seloVideo = p.video.statusVerificacao === 'minutagem_registrada' ? 'Minutagem verificada' : 'Referência complementar';
+    el('yt-kicker').textContent = `Ver técnica em vídeo (${p.video.idioma || 'YouTube'} · ${seloVideo})`;
     el('yt-title').textContent = p.video.titulo;
     el('yt-note').textContent = p.video.observar || '';
   } else {
@@ -2452,6 +2482,7 @@ function renderizarQualidadeV2() {
     ['Estimado (provisório)', tr.estimado || []],
     ['Assumido', tr.assumido || []],
     ['Pendente de Prova Física (G7)', tr.pendente || []],
+    ['Desconhecido (Incertezas Reais)', tr.desconhecido || []],
   ];
   if (Array.isArray(tr.refutado) && tr.refutado.length > 0) {
     cols.push(['Alertas / Refutado', tr.refutado]);
@@ -2477,6 +2508,135 @@ function renderizarQualidadeV2() {
   }));
 }
 
+function desenharDiagramaReservasSvg(svg) {
+  if (!svg) return;
+  svg.replaceChildren();
+  criarDefs(svg);
+  const g = S('g');
+  const guia = Array.isArray(dados.guiaAgulhaPorRegiao) ? dados.guiaAgulhaPorRegiao : [];
+  const lat = guia.find(x => /lateral/i.test(x.regiao)) || guia[0] || { distanciaBordaNaProvaCm: 2, distanciaBordaPosAparoCm: 1, reservaExtraCm: 1 };
+  const distProva = lat.distanciaBordaNaProvaCm ?? 2;
+  const margTec = lat.distanciaBordaPosAparoCm ?? 1;
+  const resCm = Math.max(0, Math.round((distProva - margTec) * 10) / 10);
+
+  // Chapa metalica esquerda (Estagio 2: Prova Reversivel)
+  g.append(S('rect', { x: 18, y: 16, width: 422, height: 218, rx: 12, fill: '#f6f8f7', stroke: '#c7d3cf', 'stroke-width': 1.5 }));
+  rotulo(g, 34, 38, 'ESTÁGIO 2 · PROVA REVERSÍVEL (COM RESERVA INTACTA)', '#164c44', 'start', 12, true);
+  // Chapa + tecido
+  g.append(S('rect', { x: 34, y: 54, width: 390, height: 118, rx: 8, fill: '#e9eceb', stroke: '#adb8b5' }));
+  g.append(S('rect', { x: 46, y: 68, width: 220, height: 90, fill: '#c86836', opacity: '0.22' }));
+  g.append(S('rect', { x: 266, y: 68, width: 65, height: 90, fill: '#d6e5e0' }));
+  g.append(S('rect', { x: 331, y: 68, width: 72, height: 90, fill: '#f8ebd6', stroke: '#d89b48', 'stroke-dasharray': '4 3' }));
+  // 3 linhas
+  g.append(S('line', { x1: 266, y1: 60, x2: 266, y2: 166, stroke: '#d91c5c', 'stroke-width': 3.4, 'stroke-dasharray': '8 5' }));
+  g.append(S('line', { x1: 331, y1: 60, x2: 331, y2: 166, stroke: '#5a706c', 'stroke-width': 2.2, 'stroke-dasharray': '3 4' }));
+  g.append(S('line', { x1: 403, y1: 60, x2: 403, y2: 166, stroke: '#18242a', 'stroke-width': 3.5 }));
+  rotulo(g, 266, 52, 'Agulha (4,0 mm s/ retrocesso)', '#d91c5c', 'middle', 10.8, true);
+  rotulo(g, 331, 179, `Pontilhada (${fmt(margTec)} cm)`, '#4d5f5b', 'middle', 10.2, true);
+  rotulo(g, 403, 179, 'Borda cortada', '#18242a', 'middle', 10.5, true);
+  rotulo(g, 367, 114, `+${fmt(resCm)} cm`, '#9c4409', 'middle', 13, true);
+  rotulo(g, 367, 130, 'RESERVA', '#9c4409', 'middle', 10, true);
+  // Cota prova
+  g.append(S('line', { x1: 266, y1: 196, x2: 403, y2: 196, stroke: '#983e47', 'stroke-width': 2.2 }));
+  rotulo(g, 334, 214, `Distância real na chapa = ${fmt(distProva)} cm (NÃO guie em 1,0 cm!)`, '#983e47', 'middle', 11, true);
+
+  // Painel direito (Estagio 3: Pos-Prova G7)
+  g.append(S('rect', { x: 458, y: 16, width: 424, height: 218, rx: 12, fill: '#eef5f2', stroke: '#b7d7cf', 'stroke-width': 1.5 }));
+  rotulo(g, 474, 38, 'ESTÁGIO 3 · APÓS APROVAR NO CORPO (G7)', '#164c44', 'start', 12, true);
+  g.append(S('rect', { x: 474, y: 54, width: 392, height: 118, rx: 8, fill: '#e9eceb', stroke: '#adb8b5' }));
+  g.append(S('rect', { x: 486, y: 68, width: 220, height: 90, fill: '#c86836', opacity: '0.22' }));
+  g.append(S('rect', { x: 706, y: 68, width: 65, height: 90, fill: '#d6e5e0' }));
+  g.append(S('line', { x1: 706, y1: 60, x2: 706, y2: 166, stroke: '#164c44', 'stroke-width': 3.4 }));
+  g.append(S('line', { x1: 771, y1: 60, x2: 771, y2: 166, stroke: '#18242a', 'stroke-width': 3.2 }));
+  // Fita crepe na chapa
+  g.append(S('rect', { x: 771, y: 68, width: 16, height: 90, fill: '#f3ddaa', stroke: '#c79b38' }));
+  rotulo(g, 779, 114, 'Fita', '#7a4b10', 'middle', 9.5, true);
+  rotulo(g, 706, 52, 'Definitivo (2,2–2,5 mm)', '#164c44', 'middle', 10.8, true);
+  rotulo(g, 771, 179, 'Aparou aqui após G7', '#18242a', 'middle', 10.2, true);
+  g.append(S('line', { x1: 706, y1: 196, x2: 771, y2: 196, stroke: '#164c44', 'stroke-width': 2.2 }));
+  rotulo(g, 670, 214, `Só agora guie em ${fmt(margTec)} cm e acabe com Tecla 6 ou 2 passadas`, '#164c44', 'middle', 10.8, true);
+  svg.append(g);
+}
+
+function desenharDiagramaAlinhavoSvg(svg) {
+  if (!svg) return;
+  svg.replaceChildren();
+  const g = S('g');
+  // 1. Maquina
+  g.append(S('rect', { x: 16, y: 14, width: 280, height: 215, rx: 12, fill: '#eef5f2', stroke: '#b7d7cf', 'stroke-width': 1.5 }));
+  rotulo(g, 32, 38, '1. ALINHAVO À MÁQUINA (4,0 mm)', '#164c44', 'start', 12, true);
+  g.append(S('rect', { x: 34, y: 54, width: 244, height: 68, rx: 6, fill: '#fff', stroke: '#cdd8d4' }));
+  g.append(S('line', { x1: 46, y1: 88, x2: 264, y2: 88, stroke: '#d91c5c', 'stroke-width': 3.5, 'stroke-dasharray': '14 8' }));
+  rotulo(g, 156, 74, 'SEM retrocesso nas pontas!', '#9e1f3c', 'middle', 11, true);
+  rotulo(g, 156, 108, '← sobra 15 cm p/ puxar a bobina e soltar →', '#164c44', 'middle', 10.2, true);
+  rotulo(g, 32, 146, '• HD6805C: Menu 1 · Tecla 1 · 4,0 mm', '#182724', 'start', 11);
+  rotulo(g, 32, 166, '• Uso: Prova Reversível (Estágio 2)', '#182724', 'start', 11);
+  rotulo(g, 32, 186, '• Uso: 2 carreiras na cabeça da manga', '#182724', 'start', 11);
+  rotulo(g, 32, 208, '• Nunca apare reservas ainda!', '#9e1f3c', 'start', 11, true);
+
+  // 2. Mao: 3 mini diagramas
+  g.append(S('rect', { x: 312, y: 14, width: 572, height: 215, rx: 12, fill: '#fef9ee', stroke: '#e4c699', 'stroke-width': 1.5 }));
+  rotulo(g, 330, 38, '2. ALINHAVO À MÃO (5–10 mm EM LINHA CONTRASTANTE) — 3 OCASIÕES CHAVE', '#7a4612', 'start', 12, true);
+
+  const cards = [
+    ['A) Cruz do Gancho / Cavas', 330, gCard => {
+      gCard.append(S('line', { x1: 45, y1: 80, x2: 145, y2: 80, stroke: '#566864', 'stroke-width': 2 }));
+      gCard.append(S('line', { x1: 95, y1: 45, x2: 95, y2: 115, stroke: '#566864', 'stroke-width': 2 }));
+      gCard.append(S('line', { x1: 68, y1: 80, x2: 122, y2: 80, stroke: '#1f5ca8', 'stroke-width': 3.2, 'stroke-dasharray': '7 4' }));
+      rotulo(gCard, 95, 134, 'Trava 3 cm centrais (5 mm)', '#462c0d', 'middle', 10.4, true);
+    }],
+    ['B) Dobra Interna (Cós / Gola)', 512, gCard => {
+      gCard.append(S('rect', { x: 35, y: 54, width: 118, height: 34, rx: 4, fill: '#d6e5e0', stroke: '#566864' }));
+      gCard.append(S('rect', { x: 35, y: 88, width: 118, height: 24, rx: 4, fill: '#f0cbb0', stroke: '#566864' }));
+      gCard.append(S('line', { x1: 42, y1: 92, x2: 145, y2: 92, stroke: '#1f5ca8', 'stroke-width': 3.2, 'stroke-dasharray': '8 5' }));
+      rotulo(gCard, 95, 134, 'Segura o avesso p/ não escapar', '#462c0d', 'middle', 10.4, true);
+    }],
+    ['C) Barra no Espelho / Viscose', 694, gCard => {
+      gCard.append(S('rect', { x: 34, y: 56, width: 120, height: 48, rx: 4, fill: '#f3e2c8', stroke: '#566864' }));
+      gCard.append(S('line', { x1: 34, y1: 86, x2: 154, y2: 86, stroke: '#1f5ca8', 'stroke-width': 3.2, 'stroke-dasharray': '12 7' }));
+      rotulo(gCard, 95, 134, 'Pontos 10 mm sem alfinetes', '#462c0d', 'middle', 10.4, true);
+    }],
+  ];
+  for (const [tit, xx, drawFn] of cards) {
+    const gc = S('g', { transform: `translate(${xx},56)` });
+    gc.append(S('rect', { x: 0, y: 0, width: 174, height: 156, rx: 9, fill: '#fff', stroke: '#ead4b3' }));
+    rotulo(gc, 87, 22, tit, '#7a4612', 'middle', 10.8, true);
+    drawFn(gc);
+    g.append(gc);
+  }
+  svg.append(g);
+}
+
+function desenharDiagramaSequenciaECosSvg(svg) {
+  if (!svg) return;
+  svg.replaceChildren();
+  const g = S('g');
+  // Esquerda: Cos +7 cm Lap-and-snip
+  g.append(S('rect', { x: 16, y: 14, width: 424, height: 202, rx: 12, fill: '#eef5f2', stroke: '#b7d7cf', 'stroke-width': 1.5 }));
+  rotulo(g, 32, 38, 'CÓS MEDIDO NA PEÇA (LAP-AND-SNIP · +7,0 cm RESERVA)', '#164c44', 'start', 11.5, true);
+  g.append(S('rect', { x: 38, y: 66, width: 310, height: 42, rx: 4, fill: '#c86836', opacity: '0.26', stroke: '#182724', 'stroke-width': 2 }));
+  g.append(S('rect', { x: 348, y: 66, width: 68, height: 42, rx: 4, fill: '#f8ebd6', stroke: '#9c4409', 'stroke-width': 2, 'stroke-dasharray': '5 3' }));
+  g.append(S('line', { x1: 348, y1: 56, x2: 348, y2: 118, stroke: '#d91c5c', 'stroke-width': 3 }));
+  rotulo(g, 192, 92, 'Perímetro real do short já provado', '#182724', 'middle', 11, true);
+  rotulo(g, 382, 92, '+7 cm', '#9c4409', 'middle', 11.5, true);
+  rotulo(g, 348, 134, '↑ Marcar encontro real -> fechar anel a 1 cm -> SÓ ENTÃO aparar sobra!', '#9e1f3c', 'middle', 10.2, true);
+  rotulo(g, 32, 168, '• Nunca feche o anel no chute antes de medir no corpo provado.', '#243531', 'start', 10.8);
+  rotulo(g, 32, 188, '• Cós Integrado dispensa tira: dobra direto no topo do short.', '#243531', 'start', 10.8);
+
+  // Direita: Tubos vs Borboleta
+  g.append(S('rect', { x: 458, y: 14, width: 426, height: 202, rx: 12, fill: '#faf8f3', stroke: '#d8d0c0', 'stroke-width': 1.5 }));
+  rotulo(g, 474, 38, '2 ORDENS DE MONTAGEM: TUBOS vs. BORBOLETA (GANCHOS 1º)', '#164c44', 'start', 11.5, true);
+  rotulo(g, 474, 66, 'A) Tubos primeiro: fecha laterais + entrepernas -> enfia 1 perna na outra (U).', '#182724', 'start', 10.8, true);
+  rotulo(g, 474, 88, 'B) Ganchos primeiro (Borboleta): fecha F+F e C+C planos -> abre na mesa ->', '#1f5ca8', 'start', 10.8, true);
+  rotulo(g, 492, 106, 'fecha entreperna contínua + laterais (zero manobra de tubo!).', '#1f5ca8', 'start', 10.8);
+  // Borboleta croqui simples
+  g.append(S('path', { d: 'M 540,126 L 610,126 L 615,160 L 650,196 L 560,196 Z', fill: '#d6e5e0', stroke: '#164c44', 'stroke-width': 1.8 }));
+  g.append(S('path', { d: 'M 740,126 L 810,126 L 790,196 L 700,196 L 735,160 Z', fill: '#f3e2c8', stroke: '#164c44', 'stroke-width': 1.8 }));
+  g.append(S('line', { x1: 650, y1: 162, x2: 700, y2: 162, stroke: '#d91c5c', 'stroke-width': 3, 'stroke-dasharray': '5 3' }));
+  rotulo(g, 675, 154, 'F+F / C+C planos', '#d91c5c', 'middle', 9.8, true);
+  svg.append(g);
+}
+
 function renderizarReservasV2() {
   const pols = dados.politicasReserva;
   const compCos = dados.comparativoConstrucaoCos;
@@ -2489,6 +2649,7 @@ function renderizarReservasV2() {
   card.hidden = false;
   el('briefing-reservas-lead').textContent =
     `Perfil de experiência: ${dados.experiencia || 'iniciante'} · Acabamento: ${dados.nivelRotulo || dados.nivel || 'iniciante'}. A linha nominal de costura é preservada intacta dentro do molde.`;
+  desenharDiagramaReservasSvg(el('svg-diagrama-reservas'));
 
   const linhas = Object.values(pols || {}).map(p => [
     p.regiao,
@@ -2512,22 +2673,33 @@ function renderizarReservasV2() {
     return trEl;
   }));
 
+  const guiaAgulha = Array.isArray(dados.guiaAgulhaPorRegiao) ? dados.guiaAgulhaPorRegiao : [];
+  el('briefing-agulha-tbody').replaceChildren(...guiaAgulha.map(gItem => {
+    const trEl = document.createElement('tr');
+    trEl.innerHTML = '<td class="g1"><strong></strong></td><td class="g2"><span class="badge-pend"></span></td><td class="g3"><span class="badge-pass"></span></td><td class="g4"></td>';
+    trEl.querySelector('.g1 strong').textContent = gItem.regiao;
+    trEl.querySelector('.g2 span').textContent = `${fmt(gItem.distanciaBordaNaProvaCm)} cm`;
+    trEl.querySelector('.g3 span').textContent = `${fmt(gItem.distanciaBordaPosAparoCm)} cm`;
+    trEl.querySelector('.g4').textContent = gItem.notaChapa;
+    return trEl;
+  }));
+
   const cosGrid = el('briefing-cos-compare');
   if (compCos && Array.isArray(compCos.opcoes)) {
     cosGrid.hidden = false;
     cosGrid.replaceChildren(...compCos.opcoes.map(op => {
       const box = document.createElement('div');
-      const ativa = op.id === (compCos.construcaoSelecionada || dados.construcaoCos);
+      const ativa = op.id === (compCos.selecionada || compCos.construcaoSelecionada || dados.construcaoCos);
       box.className = 'cos-option-card' + (ativa ? ' ativa' : '');
       const header = document.createElement('div');
       header.innerHTML = `<strong></strong> ${ativa ? '<span class="badge-pass">ATIVA NESTE MOLDE</span>' : ''}`;
-      header.querySelector('strong').textContent = op.nome + ' ';
+      header.querySelector('strong').textContent = (op.titulo || op.nome || op.id) + ' ';
       const desc = document.createElement('p');
       desc.style.margin = '.35rem 0';
-      desc.textContent = `${op.cinturaCompativel} · ${op.toleranciaAcumulada}`;
+      desc.textContent = op.resumo || `${op.cinturaCompativel || ''} · ${op.toleranciaAcumulada || ''}`;
       const det = document.createElement('div');
       det.style.color = 'var(--muted)';
-      det.textContent = `Indicado: ${op.indicadoPara} · Segurança: ${op.segurancaIniciante}`;
+      det.textContent = Array.isArray(op.vantagens) ? op.vantagens.join(' · ') : `Indicado: ${op.indicadoPara || ''}`;
       box.append(header, desc, det);
       return box;
     }));
@@ -2535,6 +2707,75 @@ function renderizarReservasV2() {
     cosGrid.hidden = true;
     cosGrid.replaceChildren();
   }
+
+  const seqWrap = el('briefing-sequencia-wrap');
+  const compSeq = dados.comparativoSequenciaMontagem;
+  if (seqWrap && compSeq && Array.isArray(compSeq.opcoes)) {
+    seqWrap.hidden = false;
+    desenharDiagramaSequenciaECosSvg(el('svg-diagrama-sequencia-cos'));
+    el('briefing-seq-compare').replaceChildren(...compSeq.opcoes.map(op => {
+      const box = document.createElement('div');
+      const ativa = op.id === (compSeq.selecionada || dados.sequenciaMontagem);
+      box.className = 'cos-option-card' + (ativa ? ' ativa' : '');
+      const header = document.createElement('div');
+      header.innerHTML = `<strong></strong> ${ativa ? '<span class="badge-pass">ATIVA NESTE MOLDE</span>' : ''}`;
+      header.querySelector('strong').textContent = op.titulo + ' ';
+      const desc = document.createElement('p');
+      desc.style.margin = '.35rem 0';
+      desc.textContent = op.resumo;
+      const det = document.createElement('div');
+      det.style.color = 'var(--muted)';
+      det.textContent = op.indicadoPara;
+      box.append(header, desc, det);
+      return box;
+    }));
+  } else if (seqWrap) {
+    seqWrap.hidden = true;
+  }
+}
+
+function renderizarValidacaoProgressiva() {
+  const plano = dados.planoValidacaoProgressiva;
+  const card = el('card-validacao-progressiva');
+  if (!card) return;
+  if (!plano) {
+    card.hidden = true;
+    return;
+  }
+  card.hidden = false;
+  const al = el('briefing-validacao-alert');
+  al.className = 'pred-alert ' + (plano.exigeToile ? 'warn' : 'ok');
+  al.innerHTML = plano.exigeToile
+    ? '<strong>ALERTA DE RISCO ALTO DO TECIDO: faça uma *toile* / peça piloto antes de cortar!</strong> — Como o tecido definitivo é caro ou peça única, teste antes em tecido barato semelhante e valide os 5 pontos abaixo no retalho.'
+    : '<strong>Plano Progressivo:</strong> treine estes 5 testes rápidos num retalho 15 × 15 cm do próprio tecido antes de costurar a peça.';
+
+  const dicaBox = el('briefing-dica-tecido-fino');
+  if (plano.dicaAcabamentoTecidoFino) {
+    dicaBox.hidden = false;
+    dicaBox.textContent = 'Recomendação para tecido fluido: ' + plano.dicaAcabamentoTecidoFino;
+  } else {
+    dicaBox.hidden = true;
+  }
+
+  el('briefing-retalho-grid').replaceChildren(...(plano.checklistRetalho || []).map(it => {
+    const lbl = document.createElement('label');
+    const chave = `bf:retalho:${it.id}`;
+    const marcado = Boolean(passosFeitos[chave]);
+    lbl.className = 'measure-check-item' + (marcado ? ' checked' : '');
+    lbl.innerHTML = '<input type="checkbox"><div><div class="measure-head"><span class="m-nome"></span></div><div class="measure-desc m-onde"></div><div class="measure-desc m-cuid" style="color:#164c44;font-weight:600;"></div></div>';
+    const chk = lbl.querySelector('input');
+    chk.checked = marcado;
+    lbl.querySelector('.m-nome').textContent = it.titulo;
+    lbl.querySelector('.m-onde').textContent = it.comoFazer;
+    lbl.querySelector('.m-cuid').textContent = `Critério OK: ${it.criterioOk}`;
+    chk.onchange = () => {
+      if (chk.checked) passosFeitos[chave] = true;
+      else delete passosFeitos[chave];
+      lbl.classList.toggle('checked', chk.checked);
+      salvarPassosFeitos();
+    };
+    return lbl;
+  }));
 }
 
 function renderizarPainelAlinhavo(destino, guia) {
@@ -2564,6 +2805,13 @@ function renderizarPainelAlinhavo(destino, guia) {
   }
   boxModos.append(tit, p, ul);
 
+  const svgWrap = document.createElement('div');
+  svgWrap.className = 'benchmark-img-box';
+  svgWrap.style.marginTop = '.65rem';
+  const svgAlin = S('svg', { id: 'svg-diagrama-alinhavo', class: 'mesa-svg', viewBox: '0 0 900 245', 'aria-label': 'Diagrama visual de alinhavo à máquina 4 mm vs alinhavo à mão' });
+  svgWrap.append(svgAlin);
+  desenharDiagramaAlinhavoSvg(svgAlin);
+
   const tbl = document.createElement('table');
   tbl.className = 'audit-table';
   tbl.innerHTML = '<thead><tr><th>Ocasião</th><th>Modo</th><th>Como fazer</th><th>Por que evita erro</th></tr></thead><tbody></tbody>';
@@ -2577,7 +2825,7 @@ function renderizarPainelAlinhavo(destino, guia) {
     trEl.querySelector('.a4').textContent = oc.porQueImporta;
     tb.append(trEl);
   }
-  destino.append(boxModos, tbl);
+  destino.append(boxModos, svgWrap, tbl);
 }
 
 function montarAbaBriefing() {
@@ -2700,6 +2948,7 @@ function montarAbaBriefing() {
   };
 
   renderizarReservasV2();
+  renderizarValidacaoProgressiva();
 
   const pred = bp?.preditivaMatematica || {};
   const paresAud = Array.isArray(pred.paresCosturas)

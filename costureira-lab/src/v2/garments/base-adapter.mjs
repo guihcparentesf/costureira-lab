@@ -43,6 +43,7 @@ export function avaliarPortoesPecaGenerico({
   itensComprovados = [],
   itensEstimados = [],
   itensAssumidos = [],
+  itensDesconhecidos = [],
   acoesProva = ['Imprimir página 1 e medir quadrado 5×5 cm', 'Pré-lavar tecido', 'Montar em alinhavo/ponto longo 4,0 mm na linha nominal e provar no corpo'],
   comandoRegistrarProva = 'registrar_prova',
 }) {
@@ -198,6 +199,10 @@ export function avaliarPortoesPecaGenerico({
       ? []
       : ['Prova física real no corpo (em pé, levantando braços e sentada) para liberar G7 e acabamentos irreversíveis.'],
     refutado: conflitosEntrada.map(c => c.mensagem).filter(Boolean),
+    desconhecido: itensDesconhecidos.length > 0 ? itensDesconhecidos : [
+      'Encolhimento real do seu lote específico de tecido até executar pré-lavagem e treino em retalho.',
+      'Assimetria esquerda/direita real do corpo e mobilidade dinâmica (avaliadas somente na prova física G7).',
+    ],
   });
 
   return {

@@ -9,7 +9,8 @@ import { EXPERIENCIAS, EXPERIENCIA_PADRAO, FmeaEntrySchema, resolverPerfilExperi
 import { avaliarPortoesPecaGenerico } from './v2/garments/base-adapter.mjs';
 import { gerarBenchmarkFreeSewingBlusinha } from './v2/methods/freesewing-benchmarks.mjs';
 import { auditarInicianteVirtual } from './v2/pedagogy/virtual-beginner.mjs';
-import { construirPoliticasReservaBlusinha } from './v2/tolerance/reserve-engine.mjs';
+import { construirPlanoValidacaoProgressiva, RISCOS_TECIDO } from './v2/pedagogy/validacao-progressiva.mjs';
+import { calcularGuiaAgulhaPorRegiao, construirPoliticasReservaBlusinha } from './v2/tolerance/reserve-engine.mjs';
 
 const entre = (min, max) => z.number().finite().min(min).max(max);
 const nivelOpcionalSchema = z.preprocess(normalizarNivel, z.enum(NIVEIS).optional());
@@ -39,6 +40,7 @@ export const medidasBlusinha = z.object({
     .describe('Alias legado opcional para nivel (padrao -> iniciante, medio -> intermediario, alta_costura -> avancado).'),
   experiencia: experienciaOpcionalSchema
     .describe('Perfil de experiência: iniciante (padrão, com reservas de ajuste) ou experiente.'),
+  riscoTecido: z.enum(RISCOS_TECIDO).optional().describe('Risco/custo do tecido: baixo_teste, medio ou alto_caro_unico.'),
   preLavado: z.boolean().optional().describe('Indica se o tecido plano já foi pré-lavado antes do corte.'),
 }).strict();
 
@@ -389,6 +391,15 @@ export function modelarBlusinha(input, opcoes = {}) {
 
   return {
     pecas, entradas: m, perfilNivel: perfil, experienciaPerfil, perfilTecido, politicasReserva,
+    guiaAgulhaPorRegiao: calcularGuiaAgulhaPorRegiao(politicasReserva),
+    planoValidacaoProgressiva: construirPlanoValidacaoProgressiva({
+      categoria: 'blusinha',
+      tecidoNome: perfilTecido.nome,
+      perfilTecido,
+      riscoTecido: m.riscoTecido ?? 'medio',
+      experiencia: experienciaPerfil.id,
+      nivel: perfil.id,
+    }),
     desenho: { ...b, botoes, altura, largura, capFrente: s.capFrente, capCostas: s.capCostas, sobFrente: s.sobFrente, sobCostas: s.sobCostas },
     auditoria, auditoriaIndependente, auditoriaDidatica, operationGraph: grafo.operationGraph,
     benchmarkFreeSewing, fmea, qualidade,

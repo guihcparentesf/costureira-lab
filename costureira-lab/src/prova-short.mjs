@@ -5,7 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { z } from 'zod';
-import { listarVideosDoNivel } from './catalogo-videos.mjs';
+import { listarVideosDoNivel, NOTA_TRANSPARENCIA_VIDEOS } from './catalogo-videos.mjs';
 import { FONTES_TECNICAS_SHORT } from './fontes-tecnicas.mjs';
 import { idVersao, publicar } from './laboratorio.mjs';
 import { MACETES_ALFINETE_E_CONDUCAO, MAQUINA_ATELIE, QUANDO_ALINHAVAR } from './maquina.mjs';
@@ -13,8 +13,8 @@ import { NIVEIS, normalizarNivel } from './niveis.mjs';
 import { imprimirGuiaShort, imprimirMoldeShort } from './pdf-short.mjs';
 import { AVISO_DEMO_SHORT, CONSTRUCOES_COS, medidasShort, modelarShort, STATUS_CONFERIDO_SHORT } from './short.mjs';
 import { construirProgramaSiteShort, escreverSitePeca } from './site-peca.mjs';
-import {
-  benchmarkFormasReaisShortSvg,
+import { diagnosticarProvaUnificado } from './v2/pedagogy/diagnostico-diferencial.mjs';
+import { benchmarkFormasReaisShortSvg,
   comparacaoShortSvg,
   desenhoTecnicoShortSvg,
   moldeVetorialShortSvg,
@@ -201,6 +201,20 @@ function construirKitProvaMd(id, modelo) {
       o => `| **${o.ocasiao}** | ${o.modo === 'maquina' ? 'Máquina (4,0 mm)' : 'À mão'} | ${o.regulagem} | ${o.porQueImporta} |`,
     ),
     '',
+    '### Distância Real da Agulha à Borda na Chapa (HD6805C — Prova vs. Pós-Aparo)',
+    '| Região | Prova c/ Reserva (Estágio 2) | Pós-Aparo G7 (Estágio 3) | Ponto & Orientação na Chapa |',
+    '|---|---:|---:|---|',
+    ...(modelo.guiaAgulhaPorRegiao ?? []).map(
+      g => `| **${g.regiao}** | **${fmt(g.distanciaBordaNaProvaCm)} cm** | ${fmt(g.distanciaBordaPosAparoCm)} cm | ${g.notaChapa} |`,
+    ),
+    '',
+    '### Validação Progressiva & Checklist de Treino em Retalho (15 × 15 cm)',
+    ...(modelo.planoValidacaoProgressiva?.exigeToile ? ['- **ALERTA DE TECIDO DE RISCO ALTO:** faça primeiro uma *toile* / peça piloto em tecido barato antes de cortar o tecido definitivo!'] : []),
+    ...(modelo.planoValidacaoProgressiva?.dicaAcabamentoTecidoFino ? [`- **Dica para tecido fluido:** ${modelo.planoValidacaoProgressiva.dicaAcabamentoTecidoFino}`] : []),
+    ...(modelo.planoValidacaoProgressiva?.checklistRetalho ?? []).map(
+      c => `- [ ] **${c.titulo}:** ${c.comoFazer} *(Critério OK: ${c.criterioOk})*`,
+    ),
+    '',
     '## 4. Arquivos, Separação de Medidas e Encaixe no Tecido',
     '- `briefing/01-onde-medir-em-pe.png` e `briefing/02-onde-medir-gancho-sentada.png`: imagens de conferência das medidas no corpo.',
     '- `01-molde-short-a4.pdf`: molde A4 1:1 com calibração `5 × 5 cm` na página 1 e margens do nível escolhido.',
@@ -241,7 +255,8 @@ function construirKitProvaMd(id, modelo) {
     `   - O comprimento lateral (${fmt(m.lateralProntaCm)} cm) e a abertura da boca (${fmt(m.bocaPernaCm)} cm) ficaram como você gosta?`,
     '',
     `### Vídeos de apoio adequados ao ${m.nivelRotulo}`,
-    ...videos.map(v => `- **${v.etapa}** (${v.duracao} · ${v.idioma}): [${v.titulo}](${v.url}) — ${v.observar}`),
+    `> ${NOTA_TRANSPARENCIA_VIDEOS}`,
+    ...videos.map(v => `- **${v.etapa}** (${v.duracao} · ${v.idioma} · \`${v.statusVerificacao}\`): [${v.titulo}](${v.url}) — ${v.observar}`),
     '',
     '## 6. Referências bibliográficas verificadas (referencias/livros/)',
     ...(modelo.fontesTecnicas ?? FONTES_TECNICAS_SHORT).map(
@@ -563,12 +578,20 @@ export async function diagnosticarProvaShort(raiz, args) {
     });
   }
 
+  const diferencial = diagnosticarProvaUnificado({
+    tipoPeca: 'short',
+    relato,
+    etapaAtual,
+    contextoModelo: reg,
+  });
+
   return {
     id,
     relato,
     etapaAtual: etapaAtual ?? null,
     statusAtual: reg.statusMolde,
     diagnostico: achados,
+    diagnosticoDiferencial: diferencial.diagnosticoDiferencial,
     fontesConsultadas: [
       'Sarah Veblen — The Complete Photo Guide to Perfect Fitting (2012), Fitting Pants, pp. 196–211 (PDF pp. 757–835: Lowering the Crotch Curve pp. 829–830, Wedge-and-Scoop pp. 831–835, Back Waist Rise p. 828)',
       'Pati Palmer & Marta Alto — Pants for Real People, 2nd Ed., Cap. 6 pp. 28–35 (PDF pp. 30–37: Crotch Depth vs. Length) e Cap. 17 pp. 112–116 (PDF pp. 114–118: Pull-on Pants in Knits or Wovens)',

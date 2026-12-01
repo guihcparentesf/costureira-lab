@@ -38,11 +38,13 @@ export function construirGrafoMontagemShortV2({
   politicasReserva,
   experienciaPerfil,
   finishSelection,
+  sequenciaMontagem = 'tubos_primeiro',
 }) {
   const usaFrancesa = finishSelection.costurasRetas === 'francesa';
   const usaHongKong = finishSelection.curvasFechadas === 'vies_hong_kong';
   const cosIntegrado = finishSelection.cinturaCos === 'cos_integrado';
   const cosEmbutido = finishSelection.cinturaCos === 'cos_embutido_vala';
+  const ganchosPrimeiro = sequenciaMontagem === 'ganchos_primeiro';
 
   const latTotalCm = fmt(politicasReserva.lateral.distanciaTotalCorteMm / 10);
   const latTecCm = fmt(politicasReserva.lateral.margemTecnicaMm / 10);
@@ -187,42 +189,68 @@ export function construirGrafoMontagemShortV2({
     {
       id: 'op-3-prova-fechar-pernas-ponto-longo',
       estagio: 'estagio_2_prova_reversivel',
-      titulo: 'Montagem de Prova (REVERSÍVEL): fechar laterais e entrepernas com ponto longo na linha nominal',
+      titulo: ganchosPrimeiro
+        ? 'Montagem de Prova (REVERSÍVEL · Ganchos Primeiro): fechar ganchos Frente e Costas com ponto longo'
+        : 'Montagem de Prova (REVERSÍVEL · Tubos): fechar laterais e entrepernas com ponto longo na linha nominal',
       preCondicoes: ['op-2-cortar-com-reservas-e-riscar-nominal'],
-      pecasEnvolvidas: ['Frente Esq + Costas Esq', 'Frente Dir + Costas Dir'],
+      pecasEnvolvidas: ganchosPrimeiro
+        ? ['Frente Esq + Frente Dir', 'Costas Esq + Costas Dir']
+        : ['Frente Esq + Costas Esq', 'Frente Dir + Costas Dir'],
       facesContato: usaFrancesa
         ? 'Direito com direito na prova (NÃO faça Costura Francesa nem apare a margem ainda!)'
         : 'Direito com direito na prova (NÃO passe zigue-zague nem apare a reserva ainda!)',
-      camadasLivres: 'Apenas 2 camadas por costura (1 Frente + 1 Costas de cada perna)',
-      linhaCosturaNominal: `Costurar EXATAMENTE sobre o risco a giz da linha nominal (${latTotalCm} cm da borda lateral e ${entTotalCm} cm da borda entreperna)`,
+      camadasLivres: 'Apenas 2 camadas planas por costura',
+      linhaCosturaNominal: ganchosPrimeiro
+        ? `Costurar a ${ganchoTecCm} cm da borda na curva do gancho da Frente (F+F) e das Costas (C+C)`
+        : `Costurar EXATAMENTE sobre o risco a giz da linha nominal (${latTotalCm} cm da borda lateral e ${entTotalCm} cm da borda entreperna)`,
       estadoInicial: '4 peças planas abertas com a linha nominal riscada a giz.',
-      acao: 'Em cada par (Esquerdo e Direito), encoste direito com direito, alinhe os piques (1 pique lateral, 2 piques entreperna) e passe uma costura PROVISÓRIA DE PROVA com ponto reto longo (3,8 a 4,0 mm) exatamente em cima do risco nominal a giz. NÃO faça zigue-zague nem apare a reserva ainda!',
-      direcao: 'Do topo da cintura até a barra na lateral; do bico do gancho até a barra na entreperna',
+      acao: ganchosPrimeiro
+        ? 'Una Frente Esq + Frente Dir direito com direito pela curva do gancho e passe ponto reto longo de prova (3,8–4,0 mm sem retrocesso) sobre o risco nominal. Faça o mesmo com Costas Esq + Costas Dir. NÃO passe zigue-zague nem reforce ainda!'
+        : 'Em cada par (Esquerdo e Direito), encoste direito com direito, alinhe os piques (1 pique lateral, 2 piques entreperna) e passe uma costura PROVISÓRIA DE PROVA com ponto reto longo (3,8 a 4,0 mm) exatamente em cima do risco nominal a giz. NÃO faça zigue-zague nem apare a reserva ainda!',
+      direcao: ganchosPrimeiro
+        ? 'Do topo da cintura descendo até a ponta do bico do gancho (Frente depois Costas)'
+        : 'Do topo da cintura até a barra na lateral; do bico do gancho até a barra na entreperna',
       alfinetes: 'Alfinetes perpendiculares com cabeça para fora, retirando 1 cm antes da agulha',
       maquinaConfig: 'Singer HD6805C · Menu 1 · Tecla 1 (Ponto Reto Central) · Comprimento 3,8–4,0 mm (ponto largo de prova) · Sapatilha T · Tensão 4 · Pressão 2',
-      estadoFinal: 'Dois tubos de perna separados (Esquerda e Direita) com reserva lateral/entreperna intacta pelo avesso.',
-      inspecao: 'Os dois tubos têm exatamente o mesmo comprimento e as bordas das barras coincidem?',
-      eSeDerErrado: 'Como está em ponto longo de 4 mm e com a reserva intacta, basta puxar a linha da bobina para soltar ou alargar facilmente.',
+      estadoFinal: ganchosPrimeiro
+        ? 'Peça Frente aberta e peça Costas aberta em formato plano de "borboleta" sobre a mesa.'
+        : 'Dois tubos de perna separados (Esquerda e Direita) com reserva lateral/entreperna intacta pelo avesso.',
+      inspecao: ganchosPrimeiro
+        ? 'As duas pontas do bico do gancho coincidem na altura das entrepernas?'
+        : 'Os dois tubos têm exatamente o mesmo comprimento e as bordas das barras coincidem?',
+      eSeDerErrado: 'Como está em ponto longo de 4 mm sem retrocesso, basta puxar a linha da bobina para soltar facilmente.',
       irreversivel: false,
       requerCheckpointProvaG7: false,
     },
     {
       id: 'op-4-prova-encaixar-gancho-em-u',
       estagio: 'estagio_2_prova_reversivel',
-      titulo: 'Manobra em U do Gancho (Prova): encaixar uma perna na outra e costurar o U em ponto longo',
+      titulo: ganchosPrimeiro
+        ? 'Manobra Borboleta (Prova): fechar entrepernas contínuas e laterais planas com ponto longo'
+        : 'Manobra em U do Gancho (Prova): encaixar uma perna na outra e costurar o U em ponto longo',
       preCondicoes: ['op-3-prova-fechar-pernas-ponto-longo'],
-      pecasEnvolvidas: ['Tubo Perna Esquerda', 'Tubo Perna Direita'],
-      facesContato: 'Direito com direito ao longo de toda a curva do gancho (Frente -> Cruz -> Costas)',
-      camadasLivres: 'Manter a parte de trás do tubo bem afastada da agulha para NÃO costurar a perna fechada',
-      linhaCosturaNominal: `Seguir o risco nominal a ${ganchoTecCm} cm da borda na curva do gancho`,
-      estadoInicial: 'Duas pernas tubulares separadas.',
-      acao: '1) Deixe a Perna Esquerda do AVESSO. 2) Vire a Perna Direita para o DIREITO (estampa para fora) e enfie ela INTEIRA dentro da Perna Esquerda, alinhando Frente com Frente e Costas com Costas. 3) Na cruz do meio (encontro das entrepernas), tombe uma margem de costura para a esquerda e a outra para a direita para não acumular degrau grosso e trave com 1 alfinete na cruz. 4) Alfinete do topo da frente até a cruz e da cruz até o topo das costas sem esticar o viés da curva. 5) Costure em ponto longo (3,8 mm) no risco nominal, girando suavemente com o Botão 11 (Agulha Embaixo) no fundo do U.',
-      direcao: 'Topo da Frente -> Cruz da Entreperna -> Topo das Costas em passada contínua',
-      alfinetes: '1 alfinete travando a cruz das entrepernas + alfinetes a cada 4 cm na curva (retirar antes da agulha)',
-      maquinaConfig: 'Singer HD6805C · Menu 1 · Tecla 1 · Comprimento 3,5–3,8 mm · Velocidade baixa + Botão 11 (Agulha Embaixo) na curva',
-      estadoFinal: 'Ao puxar a perna interna para fora, você tem o short montado em peça única (sem cós definitivo e sem barra definitiva).',
-      inspecao: 'Desvire e olhe o encontro entre as pernas: as 4 costuras formam uma cruz certinha sem pregas presas?',
-      eSeDerErrado: 'Se capturou uma prega na curva do U ou torceu uma perna, desmanche só o trecho do ponto longo de prova e realinhe.',
+      pecasEnvolvidas: ganchosPrimeiro
+        ? ['Frente aberta (F+F)', 'Costas abertas (C+C)']
+        : ['Tubo Perna Esquerda', 'Tubo Perna Direita'],
+      facesContato: 'Direito com direito na mesa plana; reservas laterais e de entreperna intactas',
+      camadasLivres: ganchosPrimeiro
+        ? 'Todas as camadas visíveis abertas na mesa sem tubo fechado por dentro'
+        : 'Manter a parte de trás do tubo bem afastada da agulha para NÃO costurar a perna fechada',
+      linhaCosturaNominal: ganchosPrimeiro
+        ? `Seguir o risco nominal a ${entTotalCm} cm na entreperna contínua e ${latTotalCm} cm nas duas laterais`
+        : `Seguir o risco nominal a ${ganchoTecCm} cm da borda na curva do gancho`,
+      estadoInicial: ganchosPrimeiro ? 'Frente unida e Costas unida abertas como borboleta.' : 'Duas pernas tubulares separadas.',
+      acao: ganchosPrimeiro
+        ? '1) Coloque Frente aberta sobre Costas abertas Direito com Direito na mesa plana. 2) Alinhe primeiro a cruz central dos ganchos (tombando uma costura para a esquerda e outra para a direita) e prenda com alinhavo à mão nos 3 cm centrais. 3) Costure a entreperna inteira de uma barra à outra passando pela cruz em ponto longo (3,8–4,0 mm). 4) Feche as duas laterais da cintura à barra em ponto longo (4,0 mm) mantendo a reserva intacta. NÃO apare reservas ainda!'
+        : '1) Deixe a Perna Esquerda do AVESSO. 2) Vire a Perna Direita para o DIREITO (estampa para fora) e enfie ela INTEIRA dentro da Perna Esquerda, alinhando Frente com Frente e Costas com Costas. 3) Na cruz do meio (encontro das entrepernas), tombe uma margem de costura para a esquerda e a outra para a direita para não acumular degrau grosso e trave com 1 alfinete na cruz. 4) Alfinete do topo da frente até a cruz e da cruz até o topo das costas sem esticar o viés da curva. 5) Costure em ponto longo (3,8 mm) no risco nominal, girando suavemente com o Botão 11 (Agulha Embaixo) no fundo do U.',
+      direcao: ganchosPrimeiro
+        ? 'Entreperna contínua (barra esq -> cruz -> barra dir) + 2 laterais da cintura à barra'
+        : 'Topo da Frente -> Cruz da Entreperna -> Topo das Costas em passada contínua',
+      alfinetes: '1 alfinete/alinhavo travando a cruz central + piques simples (lateral) e duplos (entreperna)',
+      maquinaConfig: 'Singer HD6805C · Menu 1 · Tecla 1 · Comprimento 3,8–4,0 mm (SEM retrocesso) · Botão 11 na cruz',
+      estadoFinal: 'Short montado em peça única (sem cós definitivo e sem barra definitiva) pronto para vestir e provar.',
+      inspecao: 'Olhando pelo direito entre as pernas: as 4 costuras formam uma cruz certinha sem pregas presas?',
+      eSeDerErrado: 'Se capturou prega ou deu degrau na cruz, solte só os 5 cm centrais do ponto longo e realinhe os piques.',
       irreversivel: false,
       requerCheckpointProvaG7: false,
     },

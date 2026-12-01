@@ -123,9 +123,9 @@ export const MACETES_ALFINETE_E_CONDUCAO = Object.freeze([
     porque: 'Impede que a ponta da viscose seja engolida para dentro do furo da chapa de agulha no arranque.',
   }),
   Object.freeze({
-    titulo: 'Fita crepe a 1,0 cm na chapa + Agulha Embaixo (Botao 11)',
-    regra: 'Cole uma tira de fita crepe na chapa metalica a exatos 10 mm a direita da agulha, deslize a velocidade para a esquerda e ative a Parada Embaixo.',
-    porque: 'A fita vira um muro fisico para o tecido deslizar reto em 1 cm constante, sem voce precisar ficar olhando a ponta da agulha.',
+    titulo: 'Distancia REAL da agulha na chapa + Fita crepe + Agulha Embaixo (Botao 11)',
+    regra: 'Na Prova Reversivel (Estagio 2), a borda cortada fica a Margem Tecnica + Reserva (ex.: 2,0 cm na lateral, 1,5 cm na entreperna/ombro, 1,0 cm no gancho/cava): NUNCA encoste a borda com reserva em fita fixa de 1,0 cm! So apos aprovar no corpo (G7) e aparar na linha pontilhada, cole fita crepe em 1,0 cm (ou 1,5 cm) na chapa e ative a Parada Embaixo.',
+    porque: 'Se voce guiar uma borda que tem +1,0 cm de reserva numa marca de 1,0 cm, vai costurar sobre a reserva em vez da linha nominal e perder a folga.',
   }),
 ]);
 

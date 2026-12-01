@@ -4,6 +4,7 @@ import { caixa, meio } from './geometria.mjs';
 import { ESTILO, FOLHA, paginar, posicionar, seta, tabuleiro } from './layout.mjs';
 import { box, criarPdf, janelaImpressa, pagina, paragrafo, traco, txt } from './pdf.mjs';
 import { QUANDO_ALINHAVAR } from './maquina.mjs';
+import { desenharDiagramaReservasEAlinhavo } from './v2/pedagogy/diagramas-pdf.mjs';
 import { AVISO_DEMO_SHORT } from './short.mjs';
 
 const FOLHA_SHORT = { ...FOLHA, x: 11, y: 28, recorteW: 191, recorteH: 247, sobreposicao: 5, rotulosNoCabecalho: true, montagemFacilitada: true };
@@ -44,20 +45,20 @@ function blocoCompacto(doc, x, y, w, titulo, texto, corTitulo = VERDE) {
 }
 
 function mapa(doc, grupo, x, primeira, larguraCol = 55) {
-  txt(doc, grupo.nome.toUpperCase(), x, 128, { cor: VERDE, negrito: true, tamanho: 3.3 });
+  txt(doc, grupo.nome.toUpperCase(), x, 127, { cor: VERDE, negrito: true, tamanho: 3.3 });
   const cols = grupo.linhasMapa[0].length;
   const lado = cols === 1 ? Math.min(34, larguraCol) : Math.min(26, larguraCol / cols);
-  const gapY = grupo.linhasMapa.length > 3 ? 9.5 : 12;
-  const boxH = grupo.linhasMapa.length > 3 ? 8.2 : 10;
+  const gapY = grupo.linhasMapa.length > 4 ? 7.8 : (grupo.linhasMapa.length > 3 ? 9.5 : 12);
+  const boxH = grupo.linhasMapa.length > 4 ? 6.8 : (grupo.linhasMapa.length > 3 ? 8.2 : 10);
   const paginas = new Map(grupo.paginas.map((p, i) => [p.id, i + primeira]));
   for (const [l, linha] of grupo.linhasMapa.entries()) {
     for (const [c, id] of linha.entries()) {
       if (!id) continue;
       const xx = x + c * lado;
-      const y = 136 + l * gapY;
+      const y = 133.5 + l * gapY;
       box(doc, xx, y, lado - 1.2, boxH, FUNDO);
-      txt(doc, id, xx + 2, y + 0.8, { negrito: true, tamanho: cols === 1 ? 2.85 : 3.1 });
-      txt(doc, 'pág. ' + paginas.get(id), xx + 2, y + (cols === 1 ? 4.3 : 5), { tamanho: cols === 1 ? 2.35 : 2.5 });
+      txt(doc, id, xx + 2, y + 0.6, { negrito: true, tamanho: cols === 1 ? 2.6 : 3.1 });
+      txt(doc, 'pág. ' + paginas.get(id), xx + 2, y + (cols === 1 ? 3.55 : 5), { tamanho: cols === 1 ? 2.15 : 2.5 });
     }
   }
 }
@@ -231,26 +232,38 @@ export async function imprimirMoldeShort(arquivo, id, modelo) {
         .text('Sem tira separada! A extensão do túnel já está incluída no topo das peças Frente e Costas.', 139, 136, { width: 56, lineGap: 0.7 });
     }
 
-    box(doc, 15, 187, 180, 23, '#fef6e6');
-    traco(doc, [[15, 187], [195, 187], [195, 210], [15, 210]], { cor: '#b85d19', largura: 0.35 }, true);
-    txt(doc, 'ALERTA OBRIGATÓRIO · SENTIDO DO FIO E PROVA ANTES DE APARAR', 19, 189.6, { cor: '#9c4409', tamanho: 3.25, negrito: true });
-    doc.fillColor('#5c2d06').font('Helvetica').fontSize(3.05)
-      .text('Alinhe a seta "SENTIDO DO FIO" exatamente paralela à ourela. Corte pela LINHA CONTÍNUA EXTERNA (inclui reservas de segurança) e transfira a giz a LINHA TRACEJADA NOMINAL. Costure em ponto longo (3,8 mm) na linha nominal e PROVE NO CORPO antes de aparar reservas ou fazer acabamento definitivo!', 19, 194.6, { width: 172, lineGap: 0.8 });
+    box(doc, 15, 179, 180, 17, '#fef6e6');
+    traco(doc, [[15, 179], [195, 179], [195, 196], [15, 196]], { cor: '#b85d19', largura: 0.35 }, true);
+    txt(doc, 'ALERTA OBRIGATÓRIO · SENTIDO DO FIO E PROVA ANTES DE APARAR', 19, 181.2, { cor: '#9c4409', tamanho: 3.1, negrito: true });
+    doc.fillColor('#5c2d06').font('Helvetica').fontSize(2.75)
+      .text('Alinhe a seta "SENTIDO DO FIO" paralela à ourela. Corte pela LINHA CONTÍNUA EXTERNA (c/ reservas) e risque a giz a LINHA NOMINAL. Costure em alinhavo à máquina (4,0 mm sem retrocesso) e PROVE NO CORPO antes de aparar reservas!', 19, 185.6, { width: 172, lineGap: 0.55 });
 
     const reservaLatInfo = (m.reservaLateralCm ?? 0) > 0
       ? `Laterais ${fmt(m.margemLateralCm)} cm (${fmt(m.margemTecnicaLateralCm)} cm técnica + ${fmt(m.reservaLateralCm)} cm reserva), Entrepernas ${fmt(m.margemEntrepernaCm)} cm, Gancho ${fmt(m.margemGanchoCm)} cm e Barra ${fmt(m.barraCm)} cm.`
       : `Laterais ${fmt(m.margemLateralCm)} cm, Entrepernas ${fmt(m.margemEntrepernaCm)} cm, Gancho ${fmt(m.margemGanchoCm)} cm e Barra ${fmt(m.barraCm)} cm.`;
     const textoCortePag1 = cosIntegrado
-      ? `${m.nivelRotulo} · Cós Integrado. ${reservaLatInfo} A extensão dobrada do cós já está incorporada no topo de Frente e Costas.`
-      : `${m.nivelRotulo} · Cós Reto Aplicado. ${reservaLatInfo} Tira do cós: ${fmt(m.comprimentoTiraCosCm)} × ${fmt(m.larguraTiraCosCm)} cm (já inclui +${fmt(m.reservaComprimentoTiraCosCm ?? 0)} cm de reserva para medir no short montado antes de fechar o anel!).`;
-    doc.fillColor(TEXTO).font('Helvetica').fontSize(3.35)
-      .text(textoCortePag1, 15, 214, { width: 180, lineGap: 0.95 });
+      ? `${m.nivelRotulo} · Cós Integrado. ${reservaLatInfo} Extensão do cós já incorporada no topo.`
+      : `${m.nivelRotulo} · Cós Reto Aplicado. ${reservaLatInfo} Tira cós: ${fmt(m.comprimentoTiraCosCm)} × ${fmt(m.larguraTiraCosCm)} cm (+${fmt(m.reservaComprimentoTiraCosCm ?? 0)} cm reserva p/ medir no short!).`;
+    doc.fillColor(TEXTO).font('Helvetica').fontSize(2.85)
+      .text(textoCortePag1, 15, 198.5, { width: 180, lineGap: 0.6 });
+
+    desenharDiagramaReservasEAlinhavo(doc, {
+      x: 15,
+      y: 209,
+      w: 180,
+      h: 42,
+      distanciaLateralCm: m.margemLateralCm,
+      margemTecnicaCm: m.margemTecnicaLateralCm ?? 1.0,
+      reservaCm: m.reservaLateralCm ?? 1.0,
+      resumoRegioes: `Lat ${fmt(m.margemLateralCm)} cm | Ent ${fmt(m.margemEntrepernaCm)} cm | Gancho ${fmt(m.margemGanchoCm)} cm | Barra ${fmt(m.barraCm)} cm`,
+    });
+
     if (demo) {
-      box(doc, 15, 236, 180, 12.5, '#fbecee');
-      doc.fillColor(VINHO).font('Helvetica-Bold').fontSize(2.95)
-        .text('AVISO: ' + AVISO_DEMO_SHORT + ' — preencha e confirme as medidas ausentes antes de cortar o tecido.', 18, 238.5, { width: 174 });
+      box(doc, 15, 254, 180, 10.5, '#fbecee');
+      doc.fillColor(VINHO).font('Helvetica-Bold').fontSize(2.8)
+        .text('AVISO: ' + AVISO_DEMO_SHORT + ' — preencha e confirme as medidas ausentes antes de cortar o tecido.', 18, 256.4, { width: 174 });
     }
-    legenda(doc, 254, true);
+    legenda(doc, demo ? 269 : 262, true);
     rodape(doc, `Folha de calibração e montagem · 100% · ${m.nivelRotulo}`, 1, total);
     let numero = 1;
     for (const grupo of grupos) {
@@ -571,33 +584,46 @@ function paginaElastico(doc, id, modelo, total) {
 
 function paginaBarraEProva(doc, id, modelo, total) {
   const m = modelo.medidas;
-  cabecalho(doc, id, 'Etapa 5 · Barra e Kit de Prova Costurada', 'Dobre a barra provisoriamente primeiro, prove no corpo e confira os quatro pontos.', Boolean(modelo.entradas.demo), m.nivelRotulo);
+  cabecalho(doc, id, 'Etapa 5 · Barra e Kit de Prova Costurada', 'Dobre provisório, prove no corpo e confira os 4 pontos.', Boolean(modelo.entradas.demo), m.nivelRotulo);
 
-  let y = 44;
+  let y = 42;
   y = blocoCompacto(doc, 15, y, 180, `Como fazer a barra (inclui reserva até ${fmt(m.barraCm)} cm para prova)`,
-    `• Para a prova: dobre provisoriamente ${fmt(m.barraCm)} cm (ou a altura que você gostar no espelho) com alinhavo largo ou alfinetes.\n` +
-    '• Após aprovar o comprimento com o elástico já no cós: apare o excesso deixando 2,0 cm abaixo da dobra final, passe guia a 0,5 cm se necessário, dobre 0,5 cm + 1,5 cm no ferro e pesponte a 1,3 cm começando pela entreperna.') + 4;
+    `• Para a prova: dobre provisoriamente ${fmt(m.barraCm)} cm com alinhavo à mão largo (10 mm) para testar no espelho.\n` +
+    '• Após aprovar o comprimento com o elástico já no cós: apare o excesso deixando 2,0 cm, dobre 0,5 + 1,5 cm no ferro e pesponte a 1,3 cm.') + 2.5;
 
-  box(doc, 15, y, 180, 102, FUNDO);
-  txt(doc, 'CHECKLIST DO KIT DE PROVA COSTURADA (TESTE NO CORPO)', 20, y + 5, { cor: VERDE, tamanho: 3.5, negrito: true });
-  y = blocoCompacto(doc, 20, y + 13, 170, '1. Passagem pelo quadril e abertura do cós',
-    `Vista o shorts puxando pelo quadril (${fmt(modelo.entradas.quadrilCm)} cm). O tecido (${fmt(m.aberturaAntesDoElasticoCm)} cm) e o elástico esticado precisam passar sem estalar as costuras.`) + 3;
+  const yBox = y;
+  box(doc, 15, yBox, 180, 91, FUNDO);
+  txt(doc, 'CHECKLIST DO KIT DE PROVA COSTURADA (TESTE NO CORPO)', 20, yBox + 4, { cor: VERDE, tamanho: 3.3, negrito: true });
+  y = blocoCompacto(doc, 20, yBox + 11, 170, '1. Passagem pelo quadril e abertura do cós',
+    `Vista puxando pelo quadril (${fmt(modelo.entradas.quadrilCm)} cm). O tecido (${fmt(m.aberturaAntesDoElasticoCm)} cm) e o elástico esticado devem passar sem forçar costuras.`) + 1.8;
   y = blocoCompacto(doc, 20, y, 170, '2. Conforto do elástico e posição do cós',
-    `Confira na frente e atrás se o cós útil (${fmt(m.cosUtilCm)} cm) fica plano, sem enrolar nem apertar quando você respira fundo.`) + 3;
+    `Confira na frente e atrás se o cós útil (${fmt(m.cosUtilCm)} cm) fica plano, sem enrolar nem apertar ao respirar fundo.`) + 1.8;
   y = blocoCompacto(doc, 20, y, 170, '3. Sentar, agachar e andar (gancho e entrepernas)',
-    'Sente em uma cadeira plana e dê alguns passos. Se repuxar no centro quando você senta, não altere só o comprimento: informe o sintoma para investigarmos se faltou gancho traseiro, profundidade ou folga no quadril.') + 3;
-  y = blocoCompacto(doc, 20, y, 170, '4. Comprimento lateral e abertura da perna',
-    `Confira no espelho a lateral pronta (${fmt(m.lateralProntaCm)} cm) e a boca da perna (${fmt(m.bocaPernaCm)} cm no total). Veja se a largura na coxa está confortável.`) ;
+    'Sente em uma cadeira plana e caminhe. Se repuxar ao sentar, informe o sintoma exato antes de aparar reservas ou alterar o molde.') + 1.8;
+  blocoCompacto(doc, 20, y, 170, '4. Comprimento lateral e abertura da perna',
+    `Confira no espelho a lateral pronta (${fmt(m.lateralProntaCm)} cm) e a boca da perna (${fmt(m.bocaPernaCm)} cm no total).`);
 
-  y += 10;
+  y = yBox + 94;
   y = blocoCompacto(doc, 15, y, 180, 'Como pedir ajuda ou correção localizada depois da prova',
-    '• Travou na montagem? Mande uma foto na mesa dizendo "parei aqui" (mostrando as peças abertas e as marcas visíveis) e eu digo o próximo passo exato.\n' +
-    '• Quer ajustar algo? Peça objetivamente, por exemplo: "mais dois centímetros no comprimento, sem mudar o cós" ou "repuxa quando sento". O sistema preserva esta versão e gera uma nova revisão versionada.') + 3.5;
+    '• Travou na montagem? Mande foto dizendo "parei aqui" · Ajuste localizado? Ex.: "mais 2 cm na barra sem mudar o cós" ou "repuxa quando sento".') + 3;
 
-  box(doc, 15, y, 180, Math.min(48, 281 - y), PAPEL);
-  blocoCompacto(doc, 19, y + 2.8, 172, 'QUANDO ALINHAVAR (MAQUINA 4,0 mm vs. MAO) — GUIA RAPIDO',
-    `• Máquina (${QUANDO_ALINHAVAR.modos.maquina.regulagem}): use na PROVA REVERSÍVEL (laterais, entrepernas, gancho na linha nominal) para poder testar sentado e soltar sem estragar o tecido.\n` +
-    '• À mão (5–10 mm em linha contrastante): (1) Cruz do gancho (3 cm centrais para não escorregar); (2) Viscose fluida em curvas fechadas; (3) Dobra interna do canal do cós antes de pespontar; (4) Barra provisória no espelho sem se furar com alfinetes.', VERDE);
+  desenharDiagramaReservasEAlinhavo(doc, {
+    x: 15,
+    y,
+    w: 180,
+    h: 44,
+    distanciaLateralCm: m.margemLateralCm,
+    margemTecnicaCm: m.margemTecnicaLateralCm ?? 1.0,
+    reservaCm: m.reservaLateralCm ?? 1.0,
+    resumoRegioes: `Lat ${fmt(m.margemLateralCm)} cm | Ent ${fmt(m.margemEntrepernaCm)} cm | Gancho ${fmt(m.margemGanchoCm)} cm`,
+  });
+
+  const yQ = y + 46.5;
+  if (yQ + 22 <= 282) {
+    box(doc, 15, yQ, 180, Math.min(26, 282 - yQ), PAPEL);
+    blocoCompacto(doc, 19, yQ + 2.2, 172, 'RESUMO ALINHAVO · HD6805C',
+      `• Máquina (${QUANDO_ALINHAVAR.modos.maquina.regulagem.replace(/\.$/, '')}) na prova reversível · À mão (5–10 mm): cruz do gancho, curvas fluidas, dobra do canal do cós e barra no espelho.`, VERDE);
+  }
   rodape(doc, 'Página 7 · Etapa 5: Barra e Prova Costurada', 7, total);
 }
 

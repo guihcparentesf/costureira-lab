@@ -22,6 +22,7 @@ import {
   validarBriefingShort,
 } from './prova-short.mjs';
 import { simularShortAB } from './simulacao-short.mjs';
+import { diagnosticarProvaUnificado } from './v2/pedagogy/diagnostico-diferencial.mjs';
 import { medidasShort } from './short.mjs';
 import manifesto from '../plugin.json' with { type: 'json' };
 
@@ -125,6 +126,11 @@ ferramenta('auditar_peca', 'Executa auditoria geométrica e anatômica independe
 });
 ferramenta('revisar_short', 'Cria nova revisão versionada do short preservando a versão anterior, aplicando ajustes semânticos (barra preservando gancho, folga de quadril/coxa, troca de cós ou acabamento) e gerando comparação A/B.', revisaoShortSchema.shape, false, args => revisarShort(raiz, args));
 ferramenta('diagnosticar_prova_short', 'Investiga sintomas relatados na prova costurada do short (ex.: "repuxa quando sento", "apertado na coxa/bumbum", "parei aqui") antes de alterar o molde.', diagnosticoShortSchema.shape, true, args => diagnosticarProvaShort(raiz, args));
+ferramenta('diagnosticar_prova', 'Biblioteca de diagnóstico diferencial (Anexo A.6) para qualquer peça (short, blusinha ou vestido): lista causas alternativas, teste reversível para confirmar e contraindicações antes de cortar.', {
+  tipoPeca: z.enum(['short', 'blusinha', 'vestido']),
+  relato: z.string().trim().min(1).max(2000),
+  etapaAtual: z.string().trim().max(200).optional(),
+}, true, ({ tipoPeca, relato, etapaAtual }) => diagnosticarProvaUnificado({ tipoPeca, relato, etapaAtual: etapaAtual ?? null }));
 ferramenta('registrar_prova_short', 'Registra o relato físico real de prova do short e atualiza o portão G7 / maturidade M5 apenas após validação real no corpo.', registroProvaShortSchema.shape, false, args => registrarProvaShort(raiz, args));
 ferramenta('gerar_aulas_short', 'Gera vídeos MP4 e quadros HD opcionais no Blender 5.2 para demonstrar manobras espaciais (espelhamento e encaixe em U).', { id: idVersao }, false, ({ id }) => gerarAulasShort(raiz, id));
 ferramenta('simular_short_ab', 'Roda simulação visual A/B no Blender apenas como apoio didático (não certifica caimento real).', { idA: idVersao, idB: idVersao }, false, args => simularShortAB(raiz, args));

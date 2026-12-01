@@ -2,6 +2,7 @@ import { caixa, meio } from './geometria.mjs';
 import { FOLHA, paginar, posicionar, tabuleiro } from './layout.mjs';
 import { box, criarPdf, janelaImpressa, pagina, paragrafo, traco, txt } from './pdf.mjs';
 import { costurarBlusinha, detalharBlusinha, prepararBlusinha } from './didatica-blusinha.mjs';
+import { desenharDiagramaReservasEAlinhavo } from './v2/pedagogy/diagramas-pdf.mjs';
 
 export const PAGINAS_GUIA_BLUSINHA = 16;
 
@@ -67,6 +68,7 @@ function girar(peca) {
   const rodar = ([x, y]) => [-y, x];
   return {
     ...peca, corte: peca.corte.map(rodar),
+    ...(Array.isArray(peca.margemTecnica) ? { margemTecnica: peca.margemTecnica.map(rodar) } : {}),
     marcas: peca.marcas.map(m => ({ ...m, pontos: m.pontos.map(rodar) })),
     texto: peca.texto.map(t => {
       const [x, y] = rodar([t.x, t.y]);
@@ -113,35 +115,47 @@ function calibracao(doc, id, modelo, grupos, total, temAulas) {
   paragrafo(doc, `Imprima só esta página em A4, em tamanho real (100%). Meça 5 cm nos dois eixos pelo centro dos traços. Use essa configuração nas folhas do molde, a partir da página ${PAGINAS_GUIA_BLUSINHA+1}.`, 78, 62, 117);
   paragrafo(doc, 'A página 13 mostra como aparar o papel e alinhar duas folhas. Use o mapa abaixo para encontrar as vizinhas.', 78, 88, 117);
 
-  txt(doc, 'Mapa das folhas', 15, 131, { tamanho: 4.8, cor: VERDE, negrito: true });
+  txt(doc, 'Mapa das folhas', 15, 118, { tamanho: 4.6, cor: VERDE, negrito: true });
   for (const [i, grupo] of grupos.entries()) {
     const x = 15 + 46*i;
     const passo = Math.min(14, 43/grupo.linhasMapa[0].length);
-    txt(doc, grupo.nome, x, 143, { negrito: true });
+    txt(doc, grupo.nome, x, 128, { negrito: true });
     for (const [l, fila] of grupo.linhasMapa.entries()) {
       for (const [c, folha] of fila.entries()) {
-        const y = 152+8*l;
+        const y = 136+7.5*l;
         if (!folha) continue;
-        box(doc, x+passo*c, y, passo-1.4, 6.5, '#eaf3f2');
-        txt(doc, folha, x+passo*c+1.1, y+1.3, { tamanho: 2.7, cor: VERDE, negrito: true });
+        box(doc, x+passo*c, y, passo-1.4, 6.2, '#eaf3f2');
+        txt(doc, folha, x+passo*c+1.1, y+1.2, { tamanho: 2.6, cor: VERDE, negrito: true });
       }
     }
   }
 
   const m = modelo.entradas;
+  const med = modelo.medidas;
   bloco(doc, 'Medidas do corpo em centímetros',
-    `Busto ${cm(m.bustoCm)}, cintura ${cm(m.cinturaCm)}, quadril ${cm(m.quadrilCm)}, ombro ${cm(m.ombroCm)}, braço ${cm(m.bracoCm)} e volta no elástico ${cm(m.punhoCm)}.`, 188);
+    `Busto ${cm(m.bustoCm)}, cintura ${cm(m.cinturaCm)}, quadril ${cm(m.quadrilCm)}, ombro ${cm(m.ombroCm)}, braço ${cm(m.bracoCm)} e volta no elástico ${cm(m.punhoCm)}.`, 166);
   const base = modelo.estimativas;
   const barra = base.contornoDaBarra === 'quadril' ? 'A largura da barra usa a volta do quadril como referência.' :
     'A largura da barra usa a volta medida na altura escolhida.';
   const cava = base.profundidadeCava === 'informada' ? 'A profundidade da cava veio da medida informada.' :
     'A profundidade da cava foi estimada pela volta do braço.';
   bloco(doc, 'Por onde começar',
-    'Papel e marcações nas páginas 13 e 14. Materiais, corte e montagem nas páginas 2 e 4 a 11. Miniatura na 3. Conferência na 12. Manga e prova nas páginas 15 e 16. A tesoura nas folhas aponta a linha contínua de corte.', 213);
-  paragrafo(doc, `${barra} ${cava}`, 15, 253);
+    `Págs 13–14 papel/marcas · Págs 2 e 4–11 corte e montagem · Pág 3 miniatura · Pág 12 conferência · Págs 15–16 manga/prova. ${barra} ${cava}`, 190);
+
+  desenharDiagramaReservasEAlinhavo(doc, {
+    x: 15,
+    y: 222,
+    w: 180,
+    h: 45,
+    distanciaLateralCm: med.margemLateralCorteCm ?? 2.0,
+    margemTecnicaCm: med.margemEstruturalCm ?? 1.0,
+    reservaCm: med.reservaLateralCm ?? 1.0,
+    resumoRegioes: `Lat ${cm(med.margemLateralCorteCm ?? 2.0)} cm | Ombro ${cm((med.margemEstruturalCm ?? 1) + (med.reservaOmbroCm ?? 0.5))} cm | Cava ${cm(med.margemCavaCm ?? 1.0)} cm`,
+  });
+
   if (temAulas) {
-    txt(doc,'Vídeos e zoom em index.html, na mesma pasta deste manual.',15,272,
-      {tamanho:3.15,cor:VERDE,negrito:true});
+    txt(doc,'Vídeos, reservas e zoom em site/index.html, na mesma pasta deste manual.',15,273,
+      {tamanho:3.05,cor:VERDE,negrito:true});
   }
   rodape(doc, 1, total);
 }
@@ -317,8 +331,8 @@ export async function imprimirBlusinha(arquivo, id, modelo, { linksAulas = {} } 
         janelaImpressa(doc, g, folha, A4);
         corteNaFolha(doc, g, folha);
         rodape(doc, ++n, total);
-        tesoura(doc,124,289.9);
-        txt(doc,'Corte na linha contínua',131,288,{tamanho:2.8,negrito:true});
+        tesoura(doc,100,289.9);
+        txt(doc,'Contínua = Corte c/ reserva · Pontilhada = Pós-prova · Tracejada = Costura',107,288,{tamanho:2.45,negrito:true});
       }
     }
   });

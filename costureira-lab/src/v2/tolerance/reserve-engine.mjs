@@ -264,3 +264,47 @@ export function construirPoliticasReservaVestido({
     }),
   };
 }
+
+/**
+ * Calcula a distância REAL entre a borda cortada e a linha nominal (posição da agulha na chapa HD6805C)
+ * para evitar que a iniciante costure na reserva de teste ao encostar a borda numa fita fixa de 1,0 cm (Norma §9).
+ */
+export function calcularGuiaAgulhaPorRegiao(politicasReserva) {
+  const fmtCm = mmVal => Math.round(mmVal) / 10;
+  return Object.values(politicasReserva || {}).map(p => {
+    const margemTecnicaCm = fmtCm(p.margemTecnicaMm ?? 0);
+    const reservaExtraCm = fmtCm((p.reservaAjusteMm ?? 0) + (p.reservaCorteMm ?? 0));
+    if ((p.reservaCorteMm ?? 0) > 0) {
+      return {
+        regiao: p.regiao,
+        margemTecnicaCm,
+        reservaExtraCm,
+        distanciaBordaNaProvaCm: margemTecnicaCm,
+        distanciaBordaPosAparoCm: margemTecnicaCm,
+        pontoNaProva: 'Medir tira sobre a peça provada antes de fechar o anel',
+        notaChapa: `NÃO feche a tira no chute! Meça ao redor da peça montada, marque a emenda real, feche a ${margemTecnicaCm.toLocaleString('pt-BR')} cm e só então apare a sobra (+${reservaExtraCm.toLocaleString('pt-BR')} cm).`,
+      };
+    }
+    if ((p.reservaAjusteMm ?? 0) > 0) {
+      const distProvaCm = fmtCm(p.distanciaTotalCorteMm ?? 0);
+      return {
+        regiao: p.regiao,
+        margemTecnicaCm,
+        reservaExtraCm,
+        distanciaBordaNaProvaCm: distProvaCm,
+        distanciaBordaPosAparoCm: margemTecnicaCm,
+        pontoNaProva: 'Alinhavo à máquina (Tecla 1 · 4,0 mm · SEM retrocesso)',
+        notaChapa: `Na prova (Estágio 2), encoste a borda cortada em ${distProvaCm.toLocaleString('pt-BR')} cm na chapa (ou siga o risco nominal a giz). Só após aprovar no corpo (G7) apare na linha pontilhada e volte a guiar por ${margemTecnicaCm.toLocaleString('pt-BR')} cm.`,
+      };
+    }
+    return {
+      regiao: p.regiao,
+      margemTecnicaCm,
+      reservaExtraCm: 0,
+      distanciaBordaNaProvaCm: margemTecnicaCm,
+      distanciaBordaPosAparoCm: margemTecnicaCm,
+      pontoNaProva: 'Alinhavo à máquina (4,0 mm s/ retrocesso) ou mão (5 mm) na prova; definitivo 2,0–2,4 mm após G7',
+      notaChapa: `Curva/região de precisão: guiar direto na margem técnica de ${margemTecnicaCm.toLocaleString('pt-BR')} cm (sem reserva extra).`,
+    };
+  });
+}

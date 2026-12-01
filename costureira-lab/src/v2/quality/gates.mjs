@@ -259,6 +259,11 @@ export function avaliarPortoesShort({
       ? []
       : ['Prova física real no corpo (em pé, caminhando e sentada em cadeira dura) para liberar G7 e acabamentos irreversíveis.'],
     refutado: conflitosEntrada.map(c => c.mensagem),
+    desconhecido: [
+      'Encolhimento real do seu lote específico de tecido até executar pré-lavagem e treino em retalho.',
+      'Firmeza e retorno reais do elástico comprado (devem ser testados no corpo antes de cortar).',
+      'Assimetria esquerda/direita real do corpo e postura dinâmica (observáveis apenas na prova G7).',
+    ],
   });
 
   return {

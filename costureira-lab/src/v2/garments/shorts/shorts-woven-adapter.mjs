@@ -10,8 +10,9 @@ import { EXPERIENCIAS, EXPERIENCIA_PADRAO, resolverPerfilExperiencia, resolverSe
 import { CATALOGO_FONTES_V2 } from '../../methods/catalog.mjs';
 import { gerarBenchmarkFreeSewingShorts } from '../../methods/freesewing-benchmarks.mjs';
 import { auditarInicianteVirtual } from '../../pedagogy/virtual-beginner.mjs';
+import { construirPlanoValidacaoProgressiva, RISCOS_TECIDO } from '../../pedagogy/validacao-progressiva.mjs';
 import { avaliarPortoesShort, construirFmeaShort } from '../../quality/gates.mjs';
-import { construirPoliticasReservaShort } from '../../tolerance/reserve-engine.mjs';
+import { calcularGuiaAgulhaPorRegiao, construirPoliticasReservaShort } from '../../tolerance/reserve-engine.mjs';
 
 const entre = (min, max) => z.number().finite().min(min).max(max);
 
@@ -55,6 +56,9 @@ export const medidasShortV2 = z.object({
   modoReferencia: z.enum(['apenas_estilo_comprimento', 'estrito']).default('apenas_estilo_comprimento'),
   demo: z.boolean().default(false).describe('Marca a saída como DEMONSTRAÇÃO — NÃO USAR PARA CORTAR.'),
   tecido: z.string().trim().min(1).max(200).default('Viscose plana sem elasticidade'),
+  riscoTecido: z.enum(RISCOS_TECIDO).default('medio').describe('Risco/custo do tecido: baixo_teste, medio ou alto_caro_unico (exige toile prévio).'),
+  sequenciaMontagem: z.enum(['tubos_primeiro', 'ganchos_primeiro']).default('tubos_primeiro')
+    .describe('Ordem de montagem: tubos_primeiro (perna dentro da perna) ou ganchos_primeiro (borboleta na mesa plana).'),
   preLavado: z.boolean().default(false).describe('Indica se o tecido já foi pré-lavado, seco e passado antes de cortar.'),
   larguraUtilTecidoCm: entre(70, 280).optional().describe('Largura útil confirmada entre ourelas, em cm.'),
   nivel: nivelOpcionalSchema
@@ -484,14 +488,19 @@ function calcularEncaixeTecidoV2(pecas, medidas, larguraUtilInformadaCm) {
 
   let faixasAlturaMm;
   let disposicao;
+  let alertaTecidoEstreito = null;
   if (duasPernasLarguraMm <= larguraUtilMm) {
     faixasAlturaMm = Math.max(fBox.hMm, cBox.hMm) + folgaCorteMm;
     disposicao = 'Todas as 4 peças (2 Frentes + 2 Costas com reservas) lado a lado na mesma faixa de largura.';
   } else if (umParLarguraMm <= larguraUtilMm) {
     faixasAlturaMm = 2 * Math.max(fBox.hMm, cBox.hMm) + 2 * folgaCorteMm;
     disposicao = 'Duas faixas de altura: um par (Frente + Costas com reservas) por faixa.';
+  } else if (Math.max(fBox.wMm, cBox.wMm) <= larguraUtilMm) {
+    faixasAlturaMm = 4 * Math.max(fBox.hMm, cBox.hMm) + 4 * folgaCorteMm;
+    disposicao = 'Quatro faixas empilhadas (1 peça por faixa) mantendo TODAS as reservas de segurança.';
+    alertaTecidoEstreito = `Tecido estreito (${larguraUtilCm} cm < ${cm(umParLarguraMm)} cm para 1 par lado a lado): as reservas de iniciante foram PRESERVADAS integralmente (nunca removidas silenciosamente). Será necessário mais comprimento linear ou tecido mais largo.`;
   } else {
-    throw new Error(`Largura útil de ${larguraUtilCm} cm não comporta uma Frente e uma Costas lado a lado (${cm(umParLarguraMm)} cm).`);
+    throw new Error(`Largura útil de ${larguraUtilCm} cm não comporta nem 1 peça individual com reservas (${cm(Math.max(fBox.wMm, cBox.wMm))} cm).`);
   }
 
   let alturaCosMm = 0;
@@ -510,6 +519,7 @@ function calcularEncaixeTecidoV2(pecas, medidas, larguraUtilInformadaCm) {
       ? 'Calculado sobre a largura útil confirmada entre ourelas (já incluindo reservas de segurança).'
       : 'Largura útil estimada sobre 140 cm úteis padrão (já inclui reservas de segurança e sobra da tira do cós).',
     disposicao,
+    alertaTecidoEstreito,
     cosNaLargura: cosCabeNaLargura,
     consumoMinimoComMargemCm: consumoLinearCm,
   };
@@ -770,6 +780,7 @@ export function modelarShortV2(entradas, opcoes = {}) {
   });
 
   // Grafo de costuras e operações reversíveis + Auditoria do Iniciante Virtual
+  const sequenciaMontagem = m.sequenciaMontagem ?? 'tubos_primeiro';
   const montagem = construirGrafoMontagemShortV2({
     entradas: m,
     medidas,
@@ -777,7 +788,34 @@ export function modelarShortV2(entradas, opcoes = {}) {
     politicasReserva,
     experienciaPerfil,
     finishSelection,
+    sequenciaMontagem,
   });
+  const guiaAgulhaPorRegiao = calcularGuiaAgulhaPorRegiao(politicasReserva);
+  const planoValidacaoProgressiva = construirPlanoValidacaoProgressiva({
+    categoria: 'short',
+    tecidoNome: perfilTecido.nome,
+    perfilTecido,
+    riscoTecido: m.riscoTecido ?? 'medio',
+    experiencia: experienciaPerfil.id,
+    nivel: perfilNivel.id,
+  });
+  const comparativoSequenciaMontagem = {
+    selecionada: sequenciaMontagem,
+    opcoes: [
+      {
+        id: 'tubos_primeiro',
+        titulo: 'Sequência A · Tubos Separados -> Gancho em U (Palmer)',
+        resumo: 'Fecha laterais e entrepernas formando 2 pernas, enfia uma dentro da outra (direito c/ direito) e costura a curva em U contínua.',
+        indicadoPara: 'Ideal quando a lateral tem acabamento duplo fechado ou quando prefere gancho em passada única sem interrupção.',
+      },
+      {
+        id: 'ganchos_primeiro',
+        titulo: 'Sequência B · Ganchos Primeiro (Borboleta na Mesa Plana)',
+        resumo: 'Fecha primeiro o gancho Frente+Frente e o gancho Costas+Costas planos; abre como borboleta na mesa e fecha entreperna contínua e laterais planas.',
+        indicadoPara: 'Excelente para iniciantes que se confundem ao enfiar um tubo dentro do outro (tudo fica plano na mesa!).',
+      },
+    ],
+  };
   const auditoriaDidatica = auditarInicianteVirtual({
     operationGraph: montagem.operationGraph,
     construcaoCos,
@@ -941,6 +979,9 @@ export function modelarShortV2(entradas, opcoes = {}) {
     experienciaPerfil,
     finishSelection,
     politicasReserva,
+    guiaAgulhaPorRegiao,
+    planoValidacaoProgressiva,
+    comparativoSequenciaMontagem,
     perfilTecido,
     auditoria,
     auditoriaIndependente: auditoria.independente,

@@ -15,6 +15,9 @@ import { validarConformidadeAdaptadorV2 } from '../src/v2/garments/base-adapter.
 import { benchmarkFormasReaisBlusinhaSvg } from '../src/v2/garments/blusinha/benchmark-svg.mjs';
 import { auditarInicianteVirtual } from '../src/v2/pedagogy/virtual-beginner.mjs';
 import { calcularOrcamentoToleranciaCircunferencia } from '../src/v2/tolerance/reserve-engine.mjs';
+import { CATALOGO_VIDEOS } from '../src/catalogo-videos.mjs';
+import { diagnosticarProvaUnificado } from '../src/v2/pedagogy/diagnostico-diferencial.mjs';
+import { construirPlanoValidacaoProgressiva } from '../src/v2/pedagogy/validacao-progressiva.mjs';
 
 const fixtureCaso001 = JSON.parse(
   await readFile(new URL('./fixtures/caso-001-short-falha-v1-sintetico.json', import.meta.url), 'utf8'),
@@ -185,5 +188,68 @@ test('Site HTML v2 do short renderiza Portões G0–G7, Reservas, Comparativo de
   assert.match(html, /Alinhavo à Máquina/);
   assert.match(html, /07-benchmark-formas-reais\.svg/);
   assert.match(html, /comparativoConstrucaoCos/);
+  assert.match(html, /svg-diagrama-reservas/);
+  assert.match(html, /svg-diagrama-alinhavo/);
+  assert.match(html, /svg-diagrama-sequencia-cos/);
+  assert.match(html, /card-validacao-progressiva/);
   assert.doesNotMatch(html, /abrir o CLO/i);
+});
+
+test('Distância real da agulha na chapa, sequência Borboleta (ganchos_primeiro), tecido estreito e validação progressiva (Norma v1.0)', async () => {
+  const shortM = modelarShortV2({
+    ...fixtureCaso001.entradas,
+    riscoTecido: 'alto_caro_unico',
+    sequenciaMontagem: 'ganchos_primeiro',
+    larguraUtilTecidoCm: 75,
+  });
+
+  // 1. Guia real da agulha na chapa (lateral 2,0 cm antes do aparo -> 1,0 cm pós-aparo)
+  const gLat = shortM.guiaAgulhaPorRegiao.find(x => x.regiao === 'lateral');
+  assert.equal(gLat.distanciaBordaNaProvaCm, 2);
+  assert.equal(gLat.distanciaBordaPosAparoCm, 1);
+
+  // 2. Blusinha e Vestido também recebem guia real (2,0 cm e 2,2 cm)
+  const blusM = modelarBlusinha(JSON.parse(
+    await readFile(new URL('../exemplos/blusinha.json', import.meta.url), 'utf8'),
+  ));
+  assert.equal(blusM.guiaAgulhaPorRegiao.find(x => /lateral/.test(x.regiao)).distanciaBordaNaProvaCm, 2);
+  const vestM = modelarVestido(await carregar('demonstracao', ''));
+  assert.equal(vestM.guiaAgulhaPorRegiao.find(x => x.regiao === 'lateral_vestido').distanciaBordaNaProvaCm, 2.2);
+
+  // 3. Sequência ganchos_primeiro passa G0-G5 e auditarInicianteVirtual
+  assert.equal(shortM.qualidade.gatesTecnicosOk, true);
+  assert.equal(shortM.auditoriaDidatica.aprovado, true);
+  assert.match(shortM.operationGraph[3].titulo, /Borboleta/i);
+
+  // 4. Tecido estreito (90 cm) preserva reservas em 4 faixas com alerta explícito
+  assert.ok(shortM.encaixeTecido.alertaTecidoEstreito);
+  assert.match(shortM.encaixeTecido.disposicao, /Quatro faixas/);
+  assert.equal(shortM.medidas.reservaLateralCm, 1);
+
+  // 5. Validação progressiva (risco alto exige toile; checklist 5 itens; zero vazamento iniciante)
+  assert.equal(shortM.planoValidacaoProgressiva.exigeToile, true);
+  assert.equal(shortM.planoValidacaoProgressiva.checklistRetalho.length, 5);
+  assert.equal(shortM.qualidade.truthReport.desconhecido.length >= 2, true);
+  const planoIni = construirPlanoValidacaoProgressiva({
+    categoria: 'short', tecidoNome: 'Viscose plana', riscoTecido: 'medio', experiencia: 'iniciante', nivel: 'iniciante',
+  });
+  assert.doesNotMatch(JSON.stringify(planoIni), /Costura Francesa|Hong Kong|Cós Embutido/i);
+
+  // 6. Transparência de vídeos
+  assert.ok(CATALOGO_VIDEOS.every(v => v.statusVerificacao === 'minutagem_registrada' || v.statusVerificacao === 'referencia_catalogada_nao_inspecionada_integralmente'));
+});
+
+test('Biblioteca de Diagnóstico Diferencial (Anexo A.6) cobre short, blusinha e vestido', () => {
+  for (const [tipoPeca, relato] of [
+    ['short', 'Repuxa na virilha ao sentar'],
+    ['blusinha', 'Está abrindo vãos entre os botões do busto'],
+    ['vestido', 'A cabeça passa apertada na gola e fenda'],
+  ]) {
+    const diag = diagnosticarProvaUnificado({ tipoPeca, relato });
+    assert.ok(diag.diagnosticoDiferencial.length >= 1, `${tipoPeca} precisa retornar diagnóstico`);
+    const d = diag.diagnosticoDiferencial[0];
+    assert.ok(d.causasAlternativas.length >= 1);
+    assert.ok(d.testeReversivelParaConfirmar.length > 10);
+    assert.ok(d.contraindicacoes.length > 10);
+  }
 });

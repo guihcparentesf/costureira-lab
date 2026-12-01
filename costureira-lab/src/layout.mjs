@@ -23,6 +23,7 @@ export function posicionar(peca, x, y) {
     pos: [x, y],
     dimensao: [b.direita - b.x, altura],
     corte: peca.corte.map(deslocar),
+    ...(Array.isArray(peca.margemTecnica) ? { margemTecnica: peca.margemTecnica.map(deslocar) } : {}),
     marcas: peca.marcas.map(m => ({ ...m, pontos: m.pontos.map(deslocar) })),
     texto: peca.texto.map(t => {
       const [tx, ty] = deslocar([t.x, t.y]);

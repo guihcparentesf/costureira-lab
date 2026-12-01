@@ -67,7 +67,8 @@ test('Entradas faltantes, variantes incompatíveis e tecido estreito são rejeit
 });
 
 test('Paginação tem sobreposição de 10 mm e vizinhança simétrica', () => {
-  for (const prancha of pranchas(criar()).map(paginar)) {
+  for (const prancha of pranchas(criar()).map(p => paginar(p))) {
+    assert.ok(prancha.paginas.length >= 4, 'Prancha do vestido deve gerar múltiplas folhas A4');
     for (const folha of prancha.paginas) {
       const vizinha = id => prancha.paginas.find(f => f.id === id);
       if (folha.dir) {
@@ -117,6 +118,7 @@ test('Fluxo pessoal com dados sintéticos mantém o relato separado dos arquivos
       writeFile(path.join(privado, k + '.json'), JSON.stringify(v))));
     const a = await provaPessoal(pasta, 'teste1');
     assert.match(a.status, /PRONTA PARA PROVA FÍSICA/);
+    assert.ok(a.folhas > 15, 'PDF do vestido deve conter calibração + folhas paginadas');
     const f = { id: 'teste1', data: '2026-01-01', tecido: 'Dados sintéticos', relato: 'Relato simulado para o teste.' };
     const pdf = path.join(a.pasta, 'molde-a4.pdf');
     const antes = await readFile(pdf);
