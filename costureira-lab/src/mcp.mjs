@@ -8,8 +8,8 @@ import { VERSAO } from './modelo.mjs';
 import { gerarBlusinha, pedidoBlusinha } from './prova-blusinha.mjs';
 import { gerarAulasBlusinha } from './aula-blusinha.mjs';
 import { gerarAulasShort } from './aula-short.mjs';
-import { exportarCloShort } from './clo-short.mjs';
 import {
+  auditarPecaShort,
   diagnosticarProvaShort,
   diagnosticoShortSchema,
   gerarShort,
@@ -18,8 +18,10 @@ import {
   registroProvaShortSchema,
   revisaoShortSchema,
   revisarShort,
+  validarBriefingShort,
 } from './prova-short.mjs';
 import { simularShortAB } from './simulacao-short.mjs';
+import { medidasShort } from './short.mjs';
 import manifesto from '../plugin.json' with { type: 'json' };
 
 async function resolverRaiz() {
@@ -55,9 +57,14 @@ function ferramenta(nome, description, schema, readOnly, executar) {
   });
 }
 
-ferramenta('estado_local', 'Informa a versão e os caminhos do projeto, sem ler medidas pessoais.', {}, true, () => ({
+ferramenta('estado_local', 'Informa a versão v2, maturidade por família e caminhos do projeto local, sem ler medidas pessoais.', {}, true, () => ({
   versao: manifesto.version,
   versaoMotorVestido: VERSAO,
+  maturidade: {
+    shortTecidoPlano: 'M3 (bloco Aldrich + benchmark FreeSewing Titan/Paco + portões G0–G7; aguarda nova prova física G7)',
+    blusinhaTecidoPlano: 'M2 (migração completa P5 pendente)',
+    vestidoMidi: 'M2 (migração completa P5 pendente)',
+  },
   projeto: raiz,
   demonstracao: path.join(raiz, 'output', 'demonstracao'),
   shorts: path.join(raiz, 'output', 'shorts'),
@@ -65,22 +72,25 @@ ferramenta('estado_local', 'Informa a versão e os caminhos do projeto, sem ler 
   instrucoes: path.join(raiz, 'README.md'),
   medidas: path.join(raiz, 'MEDIDAS.md'),
 }));
-ferramenta('gerar_piloto', 'Gera a demonstração A/B fictícia uma vez, em PDF A4 1:1 e SVG. Se já existir, use comparar.', {}, false, () => piloto(raiz));
-ferramenta('comparar', 'Compara dimensões em mm de duas versões exportadas da mesma origem.', {
+ferramenta('gerar_piloto', 'Gera a demonstração A/B fictícia do vestido em PDF A4 1:1 e SVG. Se já existir, use comparar.', {}, false, () => piloto(raiz));
+ferramenta('comparar', 'Compara dimensões em mm de duas versões exportadas do vestido.', {
   anterior: idVersao, nova: idVersao,
 }, true, ({ anterior, nova }) => comparar(raiz, anterior, nova));
-ferramenta('gerar_prova', 'Gera uma versão de prova parcial usando os três arquivos preenchidos na pasta privado do projeto.', {
+ferramenta('gerar_prova', 'Gera uma versão de prova parcial do vestido usando os arquivos da pasta privado.', {
   id: idVersao, pedido: z.string().trim().min(1).max(2000).optional(),
 }, false, ({ id, pedido }) => provaPessoal(raiz, id, pedido));
-ferramenta('gerar_blusinha', 'Gera o pacote completo da blusinha de tecido plano (decote redondo, botões, barra curva e mangas com elástico) no nível escolhido (iniciante padrão, intermediario ou avancado): molde A4 1:1 com guia ilustrado, site HTML da peça (site/index.html) e pacote CLO 3D (clo/ com avatar OBJ em mm, DXF líquido p/ simulação, DXF-AAMA de corte, mapa de costuras e tutorial).', pedidoBlusinha.shape, false, args => gerarBlusinha(raiz, args));
-ferramenta('gerar_aulas_blusinha', 'Gera o simulador de costura em 3D de uma versão existente da blusinha.', { id: idVersao }, false, ({ id }) => gerarAulasBlusinha(raiz, id));
-ferramenta('gerar_short', 'Gera o pacote completo do short no nível escolhido (iniciante padrão, intermediario ou avancado): molde A4 1:1, guia ilustrado em 8 páginas, SVGs, site HTML da peça (site/index.html) e pacote CLO 3D (clo/ com avatar OBJ em mm, DXF-AAMA, mapa de costuras e tutorial). Aceita modelagem direta pelas medidas do corpo ou com peça de referência. Use um ID novo.', pedidoShort.shape, false, args => gerarShort(raiz, args));
-ferramenta('revisar_short', 'Cria uma nova revisão versionada do short preservando a versão anterior, aplicando ajustes localizados (ex.: +2 cm no comprimento alongando a barra sem mexer no gancho ou no cós, ou troca de nível) e gerando comparação A/B.', revisaoShortSchema.shape, false, args => revisarShort(raiz, args));
-ferramenta('diagnosticar_prova_short', 'Investiga sintomas relatados na prova costurada do short (ex.: "repuxa quando sento", "cós não passa no quadril", "parei aqui") antes de alterar o molde.', diagnosticoShortSchema.shape, true, args => diagnosticarProvaShort(raiz, args));
-ferramenta('registrar_prova_short', 'Registra o relato físico de uma prova costurada do short e atualiza o estado para aprovado-em-prova-fisica apenas após validação real.', registroProvaShortSchema.shape, false, args => registrarProvaShort(raiz, args));
-ferramenta('gerar_aulas_short', 'Gera vídeos MP4 e quadros HD opcionais no Blender 5.2 junto com o site HTML integrado e quadros-a4.pdf para uma versão existente do short.', { id: idVersao }, false, ({ id }) => gerarAulasShort(raiz, id));
-ferramenta('simular_short_ab', 'Roda a simulação física 3D automatizada A/B de duas versões do short no mesmo manequim e tecido virtual, exporta especificação GarmentCode e gera prancha comparativa.', { idA: idVersao, idB: idVersao }, false, args => simularShortAB(raiz, args));
-ferramenta('exportar_clo_short', 'Regera ou exporta na pasta clo/ o avatar paramétrico (.obj em mm), DXF-AAMA 1:1, mapa de costuras, script Python e tutorial para o CLO Standalone 6.0.', { id: idVersao }, false, ({ id }) => exportarCloShort(raiz, id));
-ferramenta('revisar', 'Cria uma nova versão do vestido a partir de uma versão existente e aplica um acréscimo em cm à abertura da manga ou à profundidade da fenda.', revisao.shape, false, args => revisar(raiz, args));
-ferramenta('registrar_prova', 'Guarda um relato de prova do vestido fornecido pelo usuário.', ficha.shape, false, args => registrarProva(raiz, args));
+ferramenta('gerar_blusinha', 'Gera protótipo da blusinha de tecido plano (molde A4 1:1 com guia ilustrado e site HTML interativo).', pedidoBlusinha.shape, false, args => gerarBlusinha(raiz, args));
+ferramenta('gerar_aulas_blusinha', 'Gera o simulador didático 3D no Blender para uma versão existente da blusinha.', { id: idVersao }, false, ({ id }) => gerarAulasBlusinha(raiz, id));
+ferramenta('validar_briefing_short', 'Valida medidas, conflitos com peça de referência de malha, reservas do iniciante, portões G0–G5 e compara Cós Aplicado c/ Reserva (+7 cm) vs. Cós Integrado antes de gerar arquivos.', {
+  medidas: medidasShort.optional(),
+}, true, args => validarBriefingShort(raiz, args));
+ferramenta('gerar_short', 'Gera o protótipo v2 completo do short de tecido plano (fail-closed pelos portões G0–G5): molde A4 1:1 com reservas de segurança, guia 8 páginas, SVGs 03–07 (incluindo 07-benchmark-formas-reais.svg vs FreeSewing/Aldrich), site HTML offline e kit-de-prova.md.', pedidoShort.shape, false, args => gerarShort(raiz, args));
+ferramenta('auditar_peca', 'Executa auditoria geométrica e anatômica independente, confronto com FreeSewing/Aldrich, FMEA e simulação de iniciante virtual sobre uma versão do short.', { id: idVersao }, true, args => auditarPecaShort(raiz, args));
+ferramenta('revisar_short', 'Cria nova revisão versionada do short preservando a versão anterior, aplicando ajustes semânticos (barra preservando gancho, folga de quadril/coxa, troca de cós ou acabamento) e gerando comparação A/B.', revisaoShortSchema.shape, false, args => revisarShort(raiz, args));
+ferramenta('diagnosticar_prova_short', 'Investiga sintomas relatados na prova costurada do short (ex.: "repuxa quando sento", "apertado na coxa/bumbum", "parei aqui") antes de alterar o molde.', diagnosticoShortSchema.shape, true, args => diagnosticarProvaShort(raiz, args));
+ferramenta('registrar_prova_short', 'Registra o relato físico real de prova do short e atualiza o portão G7 / maturidade M5 apenas após validação real no corpo.', registroProvaShortSchema.shape, false, args => registrarProvaShort(raiz, args));
+ferramenta('gerar_aulas_short', 'Gera vídeos MP4 e quadros HD opcionais no Blender 5.2 para demonstrar manobras espaciais (espelhamento e encaixe em U).', { id: idVersao }, false, ({ id }) => gerarAulasShort(raiz, id));
+ferramenta('simular_short_ab', 'Roda simulação visual A/B no Blender apenas como apoio didático (não certifica caimento real).', { idA: idVersao, idB: idVersao }, false, args => simularShortAB(raiz, args));
+ferramenta('revisar', 'Cria nova versão do vestido a partir de uma versão existente e aplica acréscimo em cm na manga ou fenda.', revisao.shape, false, args => revisar(raiz, args));
+ferramenta('registrar_prova', 'Guarda um relato de prova física do vestido fornecido pelo usuário.', ficha.shape, false, args => registrarProva(raiz, args));
 await server.connect(new StdioServerTransport());

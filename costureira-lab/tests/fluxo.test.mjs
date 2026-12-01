@@ -127,21 +127,15 @@ test('Fluxo pessoal com dados sintéticos mantém o relato separado dos arquivos
     assert.equal(registro.provaAnterior.relato, f.relato);
     assert.equal(registro.provaFisica, 'pendente');
 
-    // Verifica pacote v1.0.0 do vestido (site/index.html + clo/*)
+    // Verifica pacote v2 alpha do vestido (site/index.html sem CLO obrigatório)
     assert.equal(a.nivel, 'iniciante');
+    assert.equal(a.clo, null);
     const siteHtml = await readFile(a.siteHtml, 'utf8');
     const scriptMatch = siteHtml.match(/<script>([\s\S]*)<\/script>/);
     assert.ok(scriptMatch);
     assert.doesNotThrow(() => new Function(scriptMatch[1]));
     assert.match(siteHtml, /"tipoPeca":"vestido"/);
-    assert.match(siteHtml, /molde-vestido-clo-simulacao\.dxf/);
-    const objTxt = await readFile(a.clo.avatarObj, 'utf8');
-    assert.match(objTxt, /^vn /m);
-    const dxfSim = await readFile(a.clo.dxfSimulacao, 'utf8');
-    assert.match(dxfSim, /CORPO_INTEIRICO/);
-    assert.match(dxfSim, /GOLA_LIQUIDA_/);
-    const dxfAama = await readFile(a.clo.dxfAama, 'utf8');
-    assert.match(dxfAama, /CORPO_METADE/);
+    assert.match(siteHtml, /"clo":null/);
   } finally {
     await rm(pasta, { recursive: true, force: true });
   }

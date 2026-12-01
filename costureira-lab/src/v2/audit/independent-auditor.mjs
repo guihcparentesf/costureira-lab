@@ -1,0 +1,331 @@
+import { comprimento, distancia, meio, validarPoligono } from '../../geometria.mjs';
+import { SHORTS_WOVEN_BENCHMARK_ENVELOPE } from '../methods/catalog.mjs';
+import { calcularOrcamentoToleranciaCircunferencia } from '../tolerance/reserve-engine.mjs';
+
+/**
+ * Auditor geométrico e anatômico 100% independente do solver do short.
+ * Extrai TODAS as medições diretamente dos polígonos finais (bordas, linha, corte)
+ * sem confiar em variáveis de meta/alvo do gerador.
+ */
+
+function anguloEntreVetoresGraus(u, v) {
+  const nu = Math.hypot(u[0], u[1]) || 1;
+  const nv = Math.hypot(v[0], v[1]) || 1;
+  const cos = Math.max(-1, Math.min(1, (u[0] * v[0] + u[1] * v[1]) / (nu * nv)));
+  return Math.round((Math.acos(cos) * 180 / Math.PI) * 10) / 10;
+}
+
+function vetorUnitarioInicial(pontos, minDist = 6) {
+  const p0 = pontos[0];
+  let alvo = pontos[1];
+  for (let i = 1; i < pontos.length; i++) {
+    alvo = pontos[i];
+    if (distancia(p0, alvo) >= minDist) break;
+  }
+  const dx = alvo[0] - p0[0];
+  const dy = alvo[1] - p0[1];
+  const n = Math.hypot(dx, dy) || 1;
+  return [dx / n, dy / n];
+}
+
+function xEmYNaBorda(pontos, yAlvo) {
+  // Procura primeiro segmento que cruza yAlvo
+  for (let i = 0; i < pontos.length - 1; i++) {
+    const a = pontos[i];
+    const b = pontos[i + 1];
+    if ((a[1] <= yAlvo && b[1] >= yAlvo) || (a[1] >= yAlvo && b[1] <= yAlvo)) {
+      if (Math.abs(b[1] - a[1]) < 1e-6) return (a[0] + b[0]) / 2;
+      return meio(a, b, (yAlvo - a[1]) / (b[1] - a[1]))[0];
+    }
+  }
+  // Fallback ao ponto mais próximo em Y
+  let melhor = pontos[0];
+  let melhorDist = Math.abs(pontos[0][1] - yAlvo);
+  for (const p of pontos) {
+    const d = Math.abs(p[1] - yAlvo);
+    if (d < melhorDist) {
+      melhor = p;
+      melhorDist = d;
+    }
+  }
+  return melhor[0];
+}
+
+function medirPecaIndependente(peca) {
+  const b = peca.bordas;
+  validarPoligono(peca.linha, `${peca.nome} / linha nominal`);
+  validarPoligono(peca.corte, `${peca.nome} / corte`);
+
+  const compCinturaMm = comprimento(b.cintura);
+  const compGanchoMm = comprimento(b.gancho);
+  const compLateralMm = comprimento(b.lateral);
+  const compInternaMm = comprimento(b.interna);
+  const compBarraMm = comprimento(b.barra);
+
+  const cinIni = b.cintura[0];
+  const cinFim = b.cintura.at(-1);
+  const pontaGancho = b.gancho.at(-1);
+  const nivelGanchoY = pontaGancho[1];
+  const alturaBarraY = b.lateral.at(-1)[1];
+
+  // Nível anatômico do quadril (~68% da altura do topo lateral até a linha do gancho)
+  const yQuadril = Math.max(20, nivelGanchoY * 0.68);
+  const xLatQuadril = xEmYNaBorda(b.lateral, yQuadril);
+  const xGanQuadril = xEmYNaBorda(b.gancho, yQuadril);
+  const larguraQuadrilPecaMm = xGanQuadril - xLatQuadril;
+
+  // Saída horizontal do gancho (forquilha): distância da linha da curva na altura do quadril até a ponta do bico do gancho
+  const xMinGancho = Math.min(...b.gancho.map(p => p[0]));
+  const saidaGanchoDesdeQuadrilMm = pontaGancho[0] - xGanQuadril;
+  const saidaGanchoDesdeCentroMm = pontaGancho[0] - xMinGancho;
+
+  // Largura da coxa medida a 40 mm abaixo da linha do gancho (ou no meio da entreperna se perna curta)
+  const yCoxa = Math.min(alturaBarraY - 5, nivelGanchoY + Math.min(45, (alturaBarraY - nivelGanchoY) * 0.45));
+  const xLatCoxa = xEmYNaBorda(b.lateral, yCoxa);
+  const xIntCoxa = xEmYNaBorda(b.interna, yCoxa);
+  const larguraCoxaPecaMm = xIntCoxa - xLatCoxa;
+
+  // Desnível e inclinação da cintura
+  const desnivelCinturaMm = cinFim[1] - cinIni[1];
+  const inclinacaoMediaCinturaGraus = Math.round(
+    Math.abs(Math.atan2(desnivelCinturaMm, cinFim[0] - cinIni[0]) * 180 / Math.PI) * 10,
+  ) / 10;
+
+  // Ângulos de chegada (truing) na cintura e no bico do gancho
+  const anguloCinturaLateralGraus = anguloEntreVetoresGraus(
+    vetorUnitarioInicial(b.cintura),
+    vetorUnitarioInicial(b.lateral),
+  );
+  const anguloCinturaCentroGraus = anguloEntreVetoresGraus(
+    vetorUnitarioInicial([...b.cintura].reverse()),
+    vetorUnitarioInicial(b.gancho),
+  );
+  const anguloBicoGanchoGraus = anguloEntreVetoresGraus(
+    vetorUnitarioInicial([...b.gancho].reverse()),
+    vetorUnitarioInicial(b.interna),
+  );
+
+  // Medição independente das margens reais entre linha nominal e polígono de corte
+  const maxXCorte = Math.max(...peca.corte.map(p => p[0]));
+  const minXCorte = Math.min(...peca.corte.map(p => p[0]));
+  const minXNominalLateral = Math.min(...b.lateral.map(p => p[0]));
+  const maxYCorte = Math.max(...peca.corte.map(p => p[1]));
+  const reservaLateralObservadaMm = Math.round((minXNominalLateral - minXCorte) * 10) / 10;
+  const margemBarraObservadaMm = Math.round((maxYCorte - alturaBarraY) * 10) / 10;
+  const folgaPontaGanchoObservadaMm = Math.round((maxXCorte - pontaGancho[0]) * 10) / 10;
+
+  return {
+    nome: peca.nome,
+    compCinturaMm: Math.round(compCinturaMm * 10) / 10,
+    compGanchoMm: Math.round(compGanchoMm * 10) / 10,
+    compLateralMm: Math.round(compLateralMm * 10) / 10,
+    compInternaMm: Math.round(compInternaMm * 10) / 10,
+    compBarraMm: Math.round(compBarraMm * 10) / 10,
+    nivelGanchoYMm: Math.round(nivelGanchoY * 10) / 10,
+    alturaBarraYMm: Math.round(alturaBarraY * 10) / 10,
+    larguraQuadrilPecaMm: Math.round(larguraQuadrilPecaMm * 10) / 10,
+    larguraCoxaPecaMm: Math.round(larguraCoxaPecaMm * 10) / 10,
+    saidaGanchoDesdeQuadrilMm: Math.round(saidaGanchoDesdeQuadrilMm * 10) / 10,
+    saidaGanchoDesdeCentroMm: Math.round(saidaGanchoDesdeCentroMm * 10) / 10,
+    desnivelCinturaMm: Math.round(desnivelCinturaMm * 10) / 10,
+    inclinacaoMediaCinturaGraus,
+    anguloCinturaLateralGraus,
+    anguloCinturaCentroGraus,
+    anguloBicoGanchoGraus,
+    reservaLateralObservadaMm,
+    margemBarraObservadaMm,
+    folgaPontaGanchoObservadaMm,
+  };
+}
+
+/**
+ * Executa auditoria geométrica e anatômica independente sobre qualquer saída do motor (v1 ou v2).
+ */
+export function auditarShortIndependente({
+  pecas,
+  entradas,
+  medidas,
+  construcaoCos = 'cos_aplicado_reto',
+  experiencia = 'iniciante',
+  benchmarkFreeSewing = null,
+}) {
+  const [f, c] = pecas.map(medirPecaIndependente);
+  const env = SHORTS_WOVEN_BENCHMARK_ENVELOPE;
+
+  const cosUtilMm = construcaoCos === 'cos_integrado' ? 0 : Math.round((medidas.cosUtilCm ?? 4.3) * 10);
+  const profundidadeTotalComCosMm = Math.round(((f.nivelGanchoYMm + c.nivelGanchoYMm) / 2 + cosUtilMm) * 10) / 10;
+  const alturaGanchoSentadaMm = (entradas.alturaGanchoSentadaCm ?? 24) * 10;
+  const folgaVerticalSentarMm = Math.round((profundidadeTotalComCosMm - alturaGanchoSentadaMm) * 10) / 10;
+
+  const aberturaCinturaMedidaMm = Math.round(2 * (f.compCinturaMm + c.compCinturaMm) * 10) / 10;
+  const quadrilCorpoMm = (entradas.quadrilCm ?? 100) * 10;
+  const coxaCorpoMm = (entradas.coxaCm ?? 49) * 10;
+  const quadrilMoldeMedidoMm = Math.round(2 * (f.larguraQuadrilPecaMm + c.larguraQuadrilPecaMm) * 10) / 10;
+  const coxaMoldeMedidaMm = Math.round((f.larguraCoxaPecaMm + c.larguraCoxaPecaMm) * 10) / 10;
+  const folgaPassagemQuadrilMedidaMm = Math.round((aberturaCinturaMedidaMm - quadrilCorpoMm) * 10) / 10;
+  const folgaQuadrilMedidaMm = Math.round((quadrilMoldeMedidoMm - quadrilCorpoMm) * 10) / 10;
+  const folgaCoxaMedidaMm = Math.round((coxaMoldeMedidaMm - coxaCorpoMm) * 10) / 10;
+
+  const razaoSaidaFrente = Math.round((f.saidaGanchoDesdeQuadrilMm / Math.max(1, quadrilMoldeMedidoMm)) * 1000) / 1000;
+  const razaoSaidaCostas = Math.round((c.saidaGanchoDesdeQuadrilMm / Math.max(1, quadrilMoldeMedidoMm)) * 1000) / 1000;
+  const razaoCostasFrente = Math.round((c.saidaGanchoDesdeQuadrilMm / Math.max(1, f.saidaGanchoDesdeQuadrilMm)) * 100) / 100;
+
+  const somaBicosGanchoGraus = Math.round((f.anguloBicoGanchoGraus + c.anguloBicoGanchoGraus) * 10) / 10;
+  const desvioTruingGanchoGraus = Math.round(Math.abs(180 - somaBicosGanchoGraus) * 10) / 10;
+
+  const comprimentoTiraCosMm = Math.round((medidas.comprimentoTiraCosCm ?? 0) * 10);
+  const margemEmendaCosMm = Math.round((medidas.margemCinturaCm ?? 1) * 10);
+  const reservaTiraCosMm = construcaoCos === 'cos_integrado'
+    ? 0
+    : Math.round((comprimentoTiraCosMm - aberturaCinturaMedidaMm - 2 * margemEmendaCosMm) * 10) / 10;
+
+  const orcamentoCos = construcaoCos === 'cos_integrado'
+    ? { conforme: true, resumo: 'Cós integrado no próprio corpo não sofre erro acumulado de tira separada.' }
+    : calcularOrcamentoToleranciaCircunferencia({
+        numUnioes: 4,
+        erroAgulhaPorBordaMm: 2.5,
+        alongamentoTecidoPct: 1.2,
+        perimetroNominalMm: aberturaCinturaMedidaMm,
+        reservaDisponivelMm: Math.max(0, reservaTiraCosMm),
+      });
+
+  const achados = [];
+  const addFinding = (codigo, severidade, gate, titulo, observado, esperado) => {
+    achados.push({ codigo, severidade, gate, titulo, observado, esperado });
+  };
+
+  // Casamentos básicos de costura
+  const desvioLaterais = Math.round(Math.abs(f.compLateralMm - c.compLateralMm) * 10) / 10;
+  const desvioEntrepernas = Math.round(Math.abs(f.compInternaMm - c.compInternaMm) * 10) / 10;
+  if (desvioLaterais > env.toleranciaCasamentoCosturaMm) {
+    addFinding('PAR_LATERAL_DIVERGENTE', 'CRITICA', 'G2_GEOMETRIA_CONFERIDA', 'Laterais Frente/Costas não casam', `${desvioLaterais} mm`, `<= ${env.toleranciaCasamentoCosturaMm} mm`);
+  }
+  if (desvioEntrepernas > env.toleranciaCasamentoCosturaMm) {
+    addFinding('PAR_ENTREPERNA_DIVERGENTE', 'CRITICA', 'G2_GEOMETRIA_CONFERIDA', 'Entrepernas Frente/Costas não casam', `${desvioEntrepernas} mm`, `<= ${env.toleranciaCasamentoCosturaMm} mm`);
+  }
+  if (desvioTruingGanchoGraus > 25) {
+    addFinding('TRUING_GANCHO_QUEBRADO', 'CRITICA', 'G2_GEOMETRIA_CONFERIDA', 'Cruz do gancho sem continuidade em U', `${somaBicosGanchoGraus}° (desvio ${desvioTruingGanchoGraus}°)`, '180° ± 25°');
+  }
+
+  // Checagens de cintura e compatibilidade com cós reto
+  if (f.desnivelCinturaMm < env.desnivelCinturaFrenteMm[0] || f.desnivelCinturaMm > env.desnivelCinturaFrenteMm[1]) {
+    addFinding('CINTURA_FRENTE_DEFORMADA', 'CRITICA', 'G2_GEOMETRIA_CONFERIDA',
+      'Topo da cintura da Frente sobe/desce fora do padrão anatômico',
+      `${f.desnivelCinturaMm} mm`, `${env.desnivelCinturaFrenteMm[0]} a ${env.desnivelCinturaFrenteMm[1]} mm`);
+  }
+  if (c.desnivelCinturaMm < env.desnivelCinturaCostasMm[0] || c.desnivelCinturaMm > env.desnivelCinturaCostasMm[1]) {
+    addFinding('CINTURA_COSTAS_RAMPADA_EXTREMA', 'CRITICA', 'G2_GEOMETRIA_CONFERIDA',
+      'Topo da cintura das Costas forma rampa excessiva incompatível com cós reto',
+      `${c.desnivelCinturaMm} mm`, `${env.desnivelCinturaCostasMm[0]} a ${env.desnivelCinturaCostasMm[1]} mm`);
+  }
+  if (construcaoCos === 'cos_aplicado_reto' && c.inclinacaoMediaCinturaGraus > env.inclinacaoMediaCinturaCosRetoGrausMax) {
+    addFinding('CINTURA_INCOMPATIVEL_COS_RETO', 'CRITICA', 'G4_CONFECCAO_REVISADA',
+      'Inclinação excessiva na cintura dificulta união com tira reta e enviesa o tecido plano',
+      `${c.inclinacaoMediaCinturaGraus}°`, `<= ${env.inclinacaoMediaCinturaCosRetoGrausMax}°`);
+  }
+  for (const [label, ang] of [
+    ['Frente Lateral', f.anguloCinturaLateralGraus],
+    ['Frente Centro', f.anguloCinturaCentroGraus],
+    ['Costas Lateral', c.anguloCinturaLateralGraus],
+    ['Costas Centro', c.anguloCinturaCentroGraus],
+  ]) {
+    if (ang < env.anguloChegadaCinturaGraus[0] || ang > env.anguloChegadaCinturaGraus[1]) {
+      addFinding('CINTURA_SEM_ESQUADRO', 'ALTA', 'G2_GEOMETRIA_CONFERIDA',
+        `Chegada da cintura em ${label} fora do esquadro (~90°) gera bico ao fechar`,
+        `${ang}°`, `${env.anguloChegadaCinturaGraus[0]}° a ${env.anguloChegadaCinturaGraus[1]}°`);
+    }
+  }
+
+  // Checagens anatômicas críticas (Caso Histórico 001!)
+  if (folgaVerticalSentarMm < env.folgaVerticalMinimaSentarMm) {
+    addFinding('GANCHO_VERTICAL_CURTO_AO_SENTAR', 'CRITICA', 'G3_ANATOMIA_REVISADA',
+      'Profundidade vertical do gancho insuficiente para sentar em tecido plano',
+      `${profundidadeTotalComCosMm} mm (folga ${folgaVerticalSentarMm} mm sobre ${alturaGanchoSentadaMm} mm sentada)`,
+      `>= ${alturaGanchoSentadaMm + env.folgaVerticalMinimaSentarMm} mm (folga >= +${env.folgaVerticalMinimaSentarMm} mm)`);
+  }
+  if (razaoSaidaFrente < env.razaoSaidaGanchoFrenteSobreQuadril[0] || razaoSaidaFrente > env.razaoSaidaGanchoFrenteSobreQuadril[1]) {
+    addFinding('SAIDA_GANCHO_FRENTE_FORA_ENVELOPE', 'CRITICA', 'G3_ANATOMIA_REVISADA',
+      'Saída horizontal do gancho da Frente incompatível com blocos reais',
+      `${f.saidaGanchoDesdeQuadrilMm} mm (razão ${razaoSaidaFrente})`,
+      `razão ${env.razaoSaidaGanchoFrenteSobreQuadril[0]} a ${env.razaoSaidaGanchoFrenteSobreQuadril[1]}`);
+  }
+  if (razaoSaidaCostas < env.razaoSaidaGanchoCostasSobreQuadril[0] || razaoSaidaCostas > env.razaoSaidaGanchoCostasSobreQuadril[1]) {
+    addFinding('SAIDA_GANCHO_COSTAS_FORA_ENVELOPE', 'CRITICA', 'G3_ANATOMIA_REVISADA',
+      'Saída horizontal do gancho das Costas insuficiente para acomodar glúteos e sentar',
+      `${c.saidaGanchoDesdeQuadrilMm} mm (razão ${razaoSaidaCostas})`,
+      `razão ${env.razaoSaidaGanchoCostasSobreQuadril[0]} a ${env.razaoSaidaGanchoCostasSobreQuadril[1]}`);
+  }
+  if (folgaPassagemQuadrilMedidaMm < env.folgaPassagemQuadrilMinimaMm) {
+    addFinding('PASSAGEM_QUADRIL_INSUFICIENTE', 'CRITICA', 'G3_ANATOMIA_REVISADA',
+      'Abertura do cós sem elástico insuficiente para passar pelo quadril sem zíper',
+      `+${folgaPassagemQuadrilMedidaMm} mm`, `>= +${env.folgaPassagemQuadrilMinimaMm} mm`);
+  }
+  if (folgaCoxaMedidaMm < 40) {
+    addFinding('FOLGA_COXA_INSUFICIENTE', 'CRITICA', 'G3_ANATOMIA_REVISADA',
+      'Folga real medida na coxa insuficiente para tecido plano',
+      `+${folgaCoxaMedidaMm} mm`, '>= +40 mm');
+  }
+
+  // Checagens obrigatórias de Reserva de Segurança para Iniciante (Norma §9 e Anexo A.4)
+  if (experiencia === 'iniciante') {
+    if (f.reservaLateralObservadaMm < 18 || c.reservaLateralObservadaMm < 18) {
+      addFinding('RESERVA_LATERAL_INICIANTE_INSUFICIENTE', 'CRITICA', 'G4_CONFECCAO_REVISADA',
+        'Iniciante sem reserva lateral total >= 18 mm (margem técnica + reserva ajustável)',
+        `F=${f.reservaLateralObservadaMm} mm, C=${c.reservaLateralObservadaMm} mm`,
+        '>= 20 mm (10 mm técnica + 10 mm reserva)');
+    }
+    if (f.margemBarraObservadaMm < 30 || c.margemBarraObservadaMm < 30) {
+      addFinding('RESERVA_BARRA_INICIANTE_INSUFICIENTE', 'ALTA', 'G4_CONFECCAO_REVISADA',
+        'Iniciante sem margem generosa de barra (>= 30 mm) para ajustar comprimento antes de finalizar',
+        `F=${f.margemBarraObservadaMm} mm, C=${c.margemBarraObservadaMm} mm`,
+        '>= 35 mm (20 mm barra + 15 mm reserva)');
+    }
+    if (construcaoCos !== 'cos_integrado' && !orcamentoCos.conforme) {
+      addFinding('RESERVA_TIRA_COS_INSUFICIENTE', 'CRITICA', 'G4_CONFECCAO_REVISADA',
+        'Tira do cós sem reserva de comprimento suficiente para absorver tolerâncias acumuladas de iniciante',
+        `+${reservaTiraCosMm} mm`,
+        `>= +${orcamentoCos.minimoRecomendadoMm} mm (padrão +70 mm)`);
+    }
+  }
+
+  const criticas = achados.filter(a => a.severidade === 'CRITICA' || a.severidade === 'ALTA');
+
+  return {
+    auditor: 'independent-geometric-anatomical-auditor-v2',
+    aprovadoTecnicamente: criticas.length === 0,
+    pecasMedicoes: { frente: f, costas: c },
+    dimensoesGlobaisObservadasMm: {
+      aberturaCinturaMedidaMm,
+      quadrilMoldeMedidoMm,
+      coxaMoldeMedidaMm,
+      profundidadeTotalComCosMm,
+      folgaVerticalSentarMm,
+      folgaPassagemQuadrilMedidaMm,
+      folgaQuadrilMedidaMm,
+      folgaCoxaMedidaMm,
+      desvioLateraisMm: desvioLaterais,
+      desvioEntrepernasMm: desvioEntrepernas,
+      somaBicosGanchoGraus,
+      desvioTruingGanchoGraus,
+      reservaTiraCosMm,
+    },
+    razoesAdimensionais: {
+      saidaGanchoFrenteSobreQuadril: razaoSaidaFrente,
+      saidaGanchoCostasSobreQuadril: razaoSaidaCostas,
+      saidaCostasSobreFrente: razaoCostasFrente,
+    },
+    orcamentoToleranciaCos: orcamentoCos,
+    comparacaoFreeSewing: benchmarkFreeSewing
+      ? {
+          origem: benchmarkFreeSewing.origem,
+          titanSaidaGanchoFrenteMm: benchmarkFreeSewing.resumoComparativo.titanSaidaGanchoFrenteMm,
+          moldeSaidaGanchoFrenteMm: f.saidaGanchoDesdeQuadrilMm,
+          titanSaidaGanchoCostasMm: benchmarkFreeSewing.resumoComparativo.titanSaidaGanchoCostasMm,
+          moldeSaidaGanchoCostasMm: c.saidaGanchoDesdeQuadrilMm,
+          titanProfundidadeGanchoMm: benchmarkFreeSewing.resumoComparativo.titanProfundidadeGanchoMm,
+          moldeProfundidadeTotalMm: profundidadeTotalComCosMm,
+        }
+      : null,
+    achados,
+  };
+}

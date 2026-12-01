@@ -1,0 +1,30 @@
+{
+  "fixtureId": "caso-001-short-falha-v1-sintetico",
+  "descricao": "Fixture sintetica anonimizada que reproduz a classe de falha do Caso Historico 001 (v1): referencia de pijama/malha com ganchos curtos em tecido plano + folga insuficiente de saida do gancho + cintura deformada em S + tira de cos exata sem reserva.",
+  "origem": "sintetica-anonimizada",
+  "entradas": {
+    "cinturaCm": 84,
+    "quadrilCm": 102,
+    "coxaCm": 52,
+    "alturaGanchoSentadaCm": 24.5,
+    "larguraElasticoCm": 4,
+    "lateralPijamaCm": 34,
+    "entrepernaPijamaCm": 12,
+    "ganchoFrentePijamaCm": 28.5,
+    "ganchoCostasPijamaCm": 36.5,
+    "alturaCosPijamaCm": 2,
+    "voltaCosPijamaEmRepousoCm": 74,
+    "acrescimoLateralCm": 2,
+    "tecido": "Viscose plana sem elasticidade",
+    "nivel": "iniciante",
+    "demo": true
+  },
+  "falhasEsperadasNaV1": [
+    "SAIDA_GANCHO_FRENTE_INSUFICIENTE",
+    "SAIDA_GANCHO_COSTAS_INSUFICIENTE",
+    "GANCHO_VERTICAL_MENOR_OU_JUSTO_AO_SENTAR",
+    "CINTURA_CURVA_EXCESSIVA_INCOMPATIVEL_COS_RETO",
+    "RESERVA_TIRA_COS_AUSENTE",
+    "RESERVA_LATERAL_INICIANTE_AUSENTE"
+  ]
+}

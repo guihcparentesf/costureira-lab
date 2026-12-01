@@ -28,19 +28,25 @@ export function construirProgramaSiteShort({
     { label: 'Desenho Técnico (SVG)', href: '../03-desenho-tecnico-short.svg' },
     { label: 'Onde Medir (SVG)', href: '../05-onde-medir-short.svg' },
     { label: 'Plano de Corte (SVG)', href: '../06-plano-de-corte-short.svg' },
+    { label: 'Benchmark Formas Reais (SVG)', href: '../07-benchmark-formas-reais.svg' },
     { label: 'Briefing & Kit de Prova (MD)', href: '../kit-de-prova.md' },
   ];
 
-  const resumoMargens = `Margens: Lat/Ent ${fmt(m.margemLateralCm)} cm · Gancho ${fmt(m.margemGanchoCm)} cm · Cós ${fmt(m.margemCinturaCm)} cm · Barra ${fmt(m.barraCm)} cm`;
+  const resumoMargens = (m.reservaLateralCm ?? 0) > 0
+    ? `Corte c/ reserva: Lat ${fmt(m.margemLateralCm)} cm (${fmt(m.margemTecnicaLateralCm)} + ${fmt(m.reservaLateralCm)}) · Ent ${fmt(m.margemEntrepernaCm)} cm · Gancho ${fmt(m.margemGanchoCm)} cm · Barra ${fmt(m.barraCm)} cm`
+    : `Margens: Lat/Ent ${fmt(m.margemLateralCm)} cm · Gancho ${fmt(m.margemGanchoCm)} cm · Cós ${fmt(m.margemCinturaCm)} cm · Barra ${fmt(m.barraCm)} cm`;
 
   return {
     id,
+    schemaVersion: '2.0.0',
     tipoPeca: 'short',
     pecaNome: 'Shorts de Tecido Plano com Cós de Elástico',
     statusMolde: modelo.statusMolde,
     demo: Boolean(e.demo),
     nivel: perfil.id,
     nivelRotulo: perfil.rotuloCompleto,
+    experiencia: modelo.experienciaPerfil?.id ?? 'iniciante',
+    construcaoCos: m.construcaoCos ?? 'cos_aplicado_reto',
     resumoMargens,
     perfilTecido: modelo.perfilTecido ?? null,
     maquinaAtelie: MAQUINA_ATELIE,
@@ -48,6 +54,9 @@ export function construirProgramaSiteShort({
     briefingPreditivo: modelo.briefingPreditivo ?? null,
     auditoria: modelo.auditoria ?? null,
     separacaoMedidas: modelo.separacaoMedidas ?? null,
+    politicasReserva: modelo.politicasReserva ?? null,
+    comparativoConstrucaoCos: modelo.comparativoConstrucaoCos ?? null,
+    qualidade: modelo.qualidade ?? null,
     briefingPngs: briefingPngs ?? {
       emPe: '../briefing/01-onde-medir-em-pe.png',
       ganchoSentada: '../briefing/02-onde-medir-gancho-sentada.png',
@@ -62,30 +71,7 @@ export function construirProgramaSiteShort({
     medidas: m,
     entradas: e,
     aulas: roteiroShort(modelo),
-    clo: pacoteClo
-      ? {
-          costurasClo: pacoteClo.costurasClo,
-          avatarConferencia: pacoteClo.avatarConferencia,
-          mapaCosturasSvgTexto: pacoteClo.mapaCosturasSvgTexto,
-          arquivos: [
-            ['avatar-corpo-mm.obj', 'Avatar 3D paramétrico em mm (Load as Avatar)'],
-            ['molde-short-clo-simulacao.dxf', 'RECOMENDADO: Molde líquido 1:1 sem margens para simulação fiel'],
-            ['molde-short-aama.dxf', 'Molde completo AAMA 1:1 com margens do nível'],
-            ['mapa-costuras-clo.svg', 'Mapa visual colorido das costuras'],
-            ['costuras-clo.json', 'Lista exata dos 8 pares e parâmetro Elastic'],
-            ['simular_no_clo6.py', 'Script Python p/ re-simular .zpac'],
-            ['TUTORIAL-CLO6.md', 'Manual completo de CLO 6'],
-          ],
-          passosClo: [
-            'Menu File → Import → OBJ → selecione avatar-corpo-mm.obj (Load as Avatar, Scale: mm).',
-            'Menu File → Import → DXF (AAMA) → selecione molde-short-clo-simulacao.dxf (Import Type: Add, Scale: mm).',
-            'Na janela 3D, use Q (Select/Move) e o Gizmo para subir todas as peças até o quadril: FRENTE_DIR/ESQ na frente, COSTAS_DIR/ESQ atrás (giradas 180° pelo anel verde) e TIRA_COS na cintura.',
-            'Na janela 2D, aperte N (Segment Sewing) para costurar os pares 1 a 7 pelas cores do mapa e M (Free Sewing) para o cós (par 8).',
-            `Aperte Z (Edit Pattern), clique na borda superior da TIRA_COS, ative Elastic no Property Editor (Ratio = ${pacoteClo.costurasClo?.elasticoClo?.elasticRatioPct ?? 80}%, Strength = 10).`,
-            `Aperte Space (Simulate) para vestir no avatar e salve como short_${id}.zpac.`,
-          ],
-        }
-      : null,
+    clo: null,
   };
 }
 
@@ -214,30 +200,7 @@ export function construirProgramaSiteBlusinha({ id, modelo, pacoteClo, temBlende
     medidas: m,
     entradas: e,
     aulas,
-    clo: pacoteClo
-      ? {
-          costurasClo: pacoteClo.costurasClo,
-          avatarConferencia: pacoteClo.avatarConferencia,
-          mapaCosturasSvgTexto: pacoteClo.mapaCosturasSvgTexto,
-          arquivos: [
-            ['avatar-corpo-mm.obj', 'Avatar 3D paramétrico em mm (Load as Avatar)'],
-            ['molde-blusinha-clo-simulacao.dxf', 'RECOMENDADO: Molde líquido 1:1 (COSTAS_INTEIRA desdobrada, sem margens)'],
-            ['molde-blusinha-aama.dxf', 'Molde completo AAMA 1:1 com revéis e margens'],
-            ['mapa-costuras-clo.svg', 'Mapa visual colorido das 9 costuras'],
-            ['costuras-clo.json', 'Pares de costura e elástico dos punhos'],
-            ['simular_no_clo6.py', 'Script Python p/ re-simular .zpac'],
-            ['TUTORIAL-CLO6.md', 'Manual completo de CLO 6'],
-          ],
-          passosClo: [
-            'Menu File → Import → OBJ → selecione avatar-corpo-mm.obj, marque "Load as Avatar" e escala em mm (Millimeter).',
-            'Menu File → Import → DXF (AAMA) → selecione molde-blusinha-clo-simulacao.dxf (COSTAS_INTEIRA já desdobrada, sem margens), Import Type: Add e escala em mm.',
-            'Posicione FRENTE_DIR / FRENTE_ESQ na frente, COSTAS_INTEIRA nas costas e MANGA_DIR / MANGA_ESQ ao redor dos braços.',
-            'Conecte os pares 1–6 e 9 com N (Segment Sewing) e as cavas (7–8) com M (Free Sewing).',
-            `Selecione as bocas inferiores das mangas (Z), ative Elastic com Ratio = ${pacoteClo.costurasClo?.elasticoClo?.elasticRatioPct ?? 70}% e Strength = 8.`,
-            `Aperte a Barra de Espaço para simular! Salve como blusinha_${id}.zpac para rodar simular_no_clo6.py.`,
-          ],
-        }
-      : null,
+    clo: null,
   };
 }
 
@@ -404,29 +367,7 @@ export function construirProgramaSiteVestido({ id, modelo, pacoteClo, arquivosRe
     medidas: m,
     entradas: modelo.valores,
     aulas,
-    clo: pacoteClo
-      ? {
-          costurasClo: pacoteClo.costurasClo,
-          avatarConferencia: pacoteClo.avatarConferencia,
-          mapaCosturasSvgTexto: pacoteClo.mapaCosturasSvgTexto,
-          arquivos: [
-            ['avatar-corpo-mm.obj', 'Avatar 3D paramétrico em mm (Load as Avatar)'],
-            ['molde-vestido-clo-simulacao.dxf', 'RECOMENDADO: CORPO_INTEIRICO aberto simétrico sem margens'],
-            ['molde-vestido-aama.dxf', 'Molde completo AAMA 1:1 com margens e revel'],
-            ['mapa-costuras-clo.svg', 'Mapa visual das 6 costuras'],
-            ['costuras-clo.json', 'Pares de costura no CLO 6'],
-            ['simular_no_clo6.py', 'Script Python p/ re-simular .zpac'],
-            ['TUTORIAL-CLO6.md', 'Manual completo de CLO 6'],
-          ],
-          passosClo: [
-            'Menu File → Import → OBJ → avatar-corpo-mm.obj (Load as Avatar, mm).',
-            'Menu File → Import → DXF (AAMA) → molde-vestido-clo-simulacao.dxf (Add, mm).',
-            'Em Edit Pattern (Z), clique com botão direito na curva interna do decote de CORPO_INTEIRICO → Convert to Hole.',
-            'Posicione CORPO_INTEIRICO horizontalmente acima dos ombros do avatar e costure laterais/sob braço e gola conforme o mapa.',
-            `Aplique o preset sugerido (${pacoteClo.costurasClo?.presetTecidoClo ?? 'Cotton_Challis_Balanced'}) e aperte Barra de Espaço para simular.`,
-          ],
-        }
-      : null,
+    clo: null,
   };
 }
 

@@ -2,7 +2,6 @@ import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { z } from 'zod';
 import { medidasBlusinha, modelarBlusinha } from './blusinha.mjs';
-import { escreverPacoteCloBlusinha } from './clo-blusinha.mjs';
 import { idVersao, publicar } from './laboratorio.mjs';
 import { imprimirBlusinha, PAGINAS_GUIA_BLUSINHA } from './pdf-blusinha.mjs';
 import { construirProgramaSiteBlusinha, escreverSitePeca } from './site-peca.mjs';
@@ -16,20 +15,19 @@ export async function gerarBlusinha(raiz, pedido) {
   const arquivo = 'molde-a4.pdf';
   return publicar(destino, async pasta => {
     const folhas = await imprimirBlusinha(path.join(pasta, arquivo), id, modelo);
-    const pacoteClo = await escreverPacoteCloBlusinha(
-      path.join(pasta, 'clo'),
-      id,
-      modelo,
-      raiz,
-      path.join(destino, 'clo'),
-    );
-    const programaSite = construirProgramaSiteBlusinha({ id, modelo, pacoteClo });
+    const programaSite = construirProgramaSiteBlusinha({ id, modelo, pacoteClo: null });
     await escreverSitePeca(path.join(pasta, 'site'), programaSite);
     const registro = {
+      schemaVersion: '2.0.0-alpha.1',
       id,
       modelo: 'blusinha-decote-redondo',
       nivel: modelo.medidas.nivel,
       provaFisica: 'pendente',
+      statusMolde: 'PROTÓTIPO PARA PROVA FÍSICA (MIGRAÇÃO V2 P5 PENDENTE)',
+      maturidadeV2: {
+        nivel: 'M2',
+        aviso: 'Blusinha ainda no motor v1 (migração completa P5 pendente). Faça toile/prova alinhavada com reserva lateral antes de cortar definitivo.',
+      },
       entradas: modelo.entradas,
       perfilTecido: modelo.perfilTecido,
       estimativas: modelo.estimativas,
@@ -45,21 +43,13 @@ export async function gerarBlusinha(raiz, pedido) {
       id,
       nivel: modelo.medidas.nivel,
       nivelRotulo: modelo.medidas.nivelRotulo,
+      statusMolde: registro.statusMolde,
+      maturidadeV2: registro.maturidadeV2,
       perfilTecido: modelo.perfilTecido,
       pdf: path.join(destino, arquivo),
       siteHtml: path.join(destino, 'site', 'index.html'),
       registro: path.join(destino, 'registro.json'),
-      clo: {
-        pasta: path.join(destino, 'clo'),
-        avatarObj: path.join(destino, 'clo', 'avatar-corpo-mm.obj'),
-        avatarConferenciaJson: path.join(destino, 'clo', 'avatar-conferencia.json'),
-        dxfAama: path.join(destino, 'clo', 'molde-blusinha-aama.dxf'),
-        dxfSimulacao: path.join(destino, 'clo', 'molde-blusinha-clo-simulacao.dxf'),
-        costurasJson: path.join(destino, 'clo', 'costuras-clo.json'),
-        mapaCosturasSvg: path.join(destino, 'clo', 'mapa-costuras-clo.svg'),
-        scriptClo6: path.join(destino, 'clo', 'simular_no_clo6.py'),
-        tutorialClo: path.join(destino, 'clo', 'TUTORIAL-CLO6.md'),
-      },
+      clo: null,
       folhas,
       paginaMiniatura: registro.paginaMiniatura,
       primeiraPaginaMolde: registro.primeiraPaginaMolde,

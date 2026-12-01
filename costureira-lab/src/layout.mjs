@@ -4,6 +4,7 @@ export const FOLHA = { w: 210, h: 297, x: 12, y: 44, recorteW: 186, recorteH: 22
 export const PASSO = { x: FOLHA.recorteW - FOLHA.sobreposicao, y: FOLHA.recorteH - FOLHA.sobreposicao };
 export const ESTILO = {
   corte: { cor: '#18242a', largura: 0.55 },
+  margemTecnica: { cor: '#5a706c', largura: 0.25, traco: [1.1, 1.8] },
   costura: { cor: '#325a65', largura: 0.32, traco: [3, 1.5] },
   barra: { cor: '#325a65', largura: 0.32, traco: [5, 1.5] },
   dobra: { cor: '#865d28', largura: 0.4, traco: [5, 1.5, 1, 1.5] },

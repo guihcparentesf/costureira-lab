@@ -62,9 +62,14 @@ function mapa(doc, grupo, x, primeira, larguraCol = 55) {
 }
 
 function legenda(doc, y, completa = false) {
-  for (const [x, tipo, titulo] of [[15, 'corte', 'Corte (contínua)'], [68, 'costura', 'Costura (tracejada)'], [128, 'dobra', 'Dobra / Pique']]) {
-    traco(doc, [[x, y], [x + 11, y]], ESTILO[tipo]);
-    txt(doc, titulo, x + 13.5, y - 1.8, { tamanho: 2.9 });
+  for (const [x, tipo, titulo] of [
+    [15, 'corte', 'Corte (contínua c/ reserva)'],
+    [66, 'margemTecnica', 'Margem pós-prova'],
+    [110, 'costura', 'Costura nominal'],
+    [152, 'dobra', 'Dobra / Pique'],
+  ]) {
+    traco(doc, [[x, y], [x + 9, y]], ESTILO[tipo]);
+    txt(doc, titulo, x + 10.8, y - 1.7, { tamanho: 2.65 });
   }
   if (!completa) return;
   const y2 = y + 4.8;
@@ -139,8 +144,10 @@ function construirPecaCosPdf(modelo) {
   const m = modelo.medidas;
   const largMm = Math.round(m.larguraTiraCosCm * 100) / 10;
   const compMm = Math.round(m.comprimentoTiraCosCm * 100) / 10;
+  const reservaMm = Math.round((m.reservaComprimentoTiraCosCm ?? 0) * 100) / 10;
   const mCintMm = 10;
-  const compUtil = compMm - 2 * mCintMm;
+  const compNominalComMargem = compMm - reservaMm;
+  const compUtil = compNominalComMargem - 2 * mCintMm;
   const xFio = largMm + 8;
   const corte = [[0, 0], [largMm, 0], [largMm, compMm], [0, compMm], [0, 0]];
   const costura = [[mCintMm, mCintMm], [largMm - mCintMm, mCintMm], [largMm - mCintMm, compMm - mCintMm], [mCintMm, compMm - mCintMm], [mCintMm, mCintMm]];
@@ -156,14 +163,27 @@ function construirPecaCosPdf(modelo) {
     { tipo: 'dobra', pontos: [[largMm - 8, q2], [largMm, q2]] },
     { tipo: 'dobra', pontos: [[0, q3], [8, q3]] },
     { tipo: 'dobra', pontos: [[largMm - 8, q3], [largMm, q3]] },
+    ...(reservaMm > 0
+      ? [{ tipo: 'fenda', pontos: [[0, compNominalComMargem - mCintMm], [largMm, compNominalComMargem - mCintMm]] }]
+      : []),
   ];
   const texto = [
-    { x: 14, y: 18, linhas: ['TIRA DO CÓS · Corte 1 tira', `${fmt(m.larguraTiraCosCm)} × ${fmt(m.comprimentoTiraCosCm)} cm (margem 1 cm)`, 'Dobrar ao meio no sentido comprido'] },
-    { x: 14, y: 42, linhas: ['PONTA A · Centro Costas'] },
-    { x: 14, y: q1 - 4, linhas: ['PIQUE 1 · Lateral'] },
+    {
+      x: 14, y: 18,
+      linhas: [
+        'TIRA DO CÓS · Corte 1 tira',
+        `${fmt(m.larguraTiraCosCm)} × ${fmt(m.comprimentoTiraCosCm)} cm`,
+        reservaMm > 0 ? `(inclui +${fmt(reservaMm / 10)} cm de reserva p/ ajustar no short)` : '(margem 1 cm)',
+      ],
+    },
+    { x: 14, y: 46, linhas: ['PONTA A · Centro Costas'] },
+    { x: 14, y: q1 - 4, linhas: ['PIQUE 1 · Lateral (marcar após medir)'] },
     { x: 14, y: q2 - 4, linhas: ['PIQUE 2 · Centro Frente'] },
     { x: 14, y: q3 - 4, linhas: ['PIQUE 3 · Lateral'] },
-    { x: 14, y: compMm - mCintMm - 10, linhas: ['PONTA B · Centro Costas (fechar anel 1 cm)'] },
+    ...(reservaMm > 0
+      ? [{ x: 14, y: compNominalComMargem - 22, linhas: ['LIMITE NOMINAL (medir no short antes de cortar sobra!)'] }]
+      : []),
+    { x: 14, y: compMm - mCintMm - 10, linhas: ['PONTA B · Medir no short montado e aparar sobra'] },
   ];
   for (const yIni of [110, 335, 580, 835]) {
     if (yIni + 85 <= compMm - 10) {
@@ -173,7 +193,7 @@ function construirPecaCosPdf(modelo) {
   }
   return {
     id: 'T',
-    nome: 'Tira do Cós',
+    nome: 'Tira do Cós (c/ reserva)',
     quantidade: 'Corte 1 tira',
     margensMm: { cintura: 10 },
     linha: [costura],
@@ -186,13 +206,15 @@ function construirPecaCosPdf(modelo) {
 export async function imprimirMoldeShort(arquivo, id, modelo) {
   const demo = Boolean(modelo.entradas?.demo);
   const m = modelo.medidas;
-  const nivel = m.nivel;
-  const pecaCos = construirPecaCosPdf(modelo);
-  const grupos = [...modelo.pecas, pecaCos].map(p => paginar(
+  const cosIntegrado = m.construcaoCos === 'cos_integrado';
+  const pecasMolde = cosIntegrado ? [...modelo.pecas] : [...modelo.pecas, construirPecaCosPdf(modelo)];
+  const grupos = pecasMolde.map(p => paginar(
     tabuleiro(p.id, p.nome, [posicionar(p, 4, 4)], 4), FOLHA_SHORT));
   const total = 1 + grupos.reduce((n, g) => n + g.paginas.length, 0);
   await criarPdf(arquivo, 'Molde A4 do short / ' + id, doc => {
-    cabecalho(doc, id, 'Molde em tamanho real', 'Frente, costas e tira do cós para corte no tecido.', demo, m.nivelRotulo);
+    cabecalho(doc, id, 'Molde em tamanho real · Protótipo p/ Prova',
+      cosIntegrado ? 'Frente e Costas com Cós Integrado e reservas de segurança do iniciante.' : 'Frente, Costas e Tira do Cós (+7 cm reserva) para corte seguro.',
+      demo, m.nivelRotulo);
     doc.save().lineWidth(0.32).strokeColor(TEXTO).rect(143, 51, 50, 50).stroke().restore();
     txt(doc, '5 × 5 cm', 157, 72, { tamanho: 5, negrito: true });
     paragrafo(doc, 'Imprima primeiro SÓ esta página em A4, a 100% (Tamanho real). Desative "ajustar à página". Meça os dois lados do quadrado pelo centro dos traços antes de imprimir o restante.', 15, 53, 117);
@@ -200,22 +222,28 @@ export async function imprimirMoldeShort(arquivo, id, modelo) {
     txt(doc, 'Mapa de montagem das folhas (faixas verdes = cola · bordas vermelhas = aparar)', 15, 118, { cor: VERDE, tamanho: 3.85, negrito: true });
     mapa(doc, grupos[0], 15, 2, 56);
     mapa(doc, grupos[1], 77, 2 + grupos[0].paginas.length, 56);
-    mapa(doc, grupos[2], 139, 2 + grupos[0].paginas.length + grupos[1].paginas.length, 56);
+    if (grupos[2]) {
+      mapa(doc, grupos[2], 139, 2 + grupos[0].paginas.length + grupos[1].paginas.length, 56);
+    } else {
+      txt(doc, 'CÓS INTEGRADO', 139, 128, { cor: VERDE, negrito: true, tamanho: 3.3 });
+      doc.fillColor(SUB).font('Helvetica').fontSize(2.9)
+        .text('Sem tira separada! A extensão do túnel já está incluída no topo das peças Frente e Costas.', 139, 136, { width: 56, lineGap: 0.7 });
+    }
 
     box(doc, 15, 187, 180, 23, '#fef6e6');
     traco(doc, [[15, 187], [195, 187], [195, 210], [15, 210]], { cor: '#b85d19', largura: 0.35 }, true);
-    txt(doc, 'ALERTA OBRIGATÓRIO · SENTIDO DO FIO DO TECIDO (ANTES DE CORTAR)', 19, 189.6, { cor: '#9c4409', tamanho: 3.25, negrito: true });
+    txt(doc, 'ALERTA OBRIGATÓRIO · SENTIDO DO FIO E PROVA ANTES DE APARAR', 19, 189.6, { cor: '#9c4409', tamanho: 3.25, negrito: true });
     doc.fillColor('#5c2d06').font('Helvetica').fontSize(3.05)
-      .text('Alinhe a seta "SENTIDO DO FIO" de cada molde (Frente, Costas e Tira do Cós) exatamente paralela à ourela (borda firme de fábrica) do tecido. Meça com a fita métrica a distância da ponta superior e da ponta inferior da seta até a ourela: as duas medidas têm de ser idênticas em mm para o short não entortar após lavar.', 19, 194.6, { width: 172, lineGap: 0.9 });
+      .text('Alinhe a seta "SENTIDO DO FIO" exatamente paralela à ourela. Corte pela LINHA CONTÍNUA EXTERNA (inclui reservas de segurança) e transfira a giz a LINHA TRACEJADA NOMINAL. Costure em ponto longo (3,8 mm) na linha nominal e PROVE NO CORPO antes de aparar reservas ou fazer acabamento definitivo!', 19, 194.6, { width: 172, lineGap: 0.8 });
 
-    const vh = m.viesHongKongGancho;
-    const textoCortePag1 = nivel === 'avancado' && vh
-      ? `Recorte pela linha contínua (marcada com a tesoura) depois de montar. Margens deste molde (${m.nivelRotulo}): 1,5 cm nas laterais e entrepernas (Costura Francesa), 1,5 cm no gancho (Viés Hong Kong), 1,0 cm na cintura (Cós Embutido) e 2,0 cm na barra. A tira do cós (${fmt(m.comprimentoTiraCosCm)} × ${fmt(m.larguraTiraCosCm)} cm) já está em tamanho real no grupo T; corte também ${vh.quantidadeTiras} tiras de viés a 45° (${fmt(vh.larguraCorteCm)} × ${vh.comprimentoCadaTiraCm} cm).`
-      : nivel === 'intermediario'
-        ? `Recorte pela linha contínua (marcada com a tesoura) depois de montar. Margens deste molde (${m.nivelRotulo}): 1,5 cm nas laterais e entrepernas (Costura Francesa), 1,0 cm no gancho e na cintura, e 2,0 cm na barra. A tira do cós (${fmt(m.comprimentoTiraCosCm)} × ${fmt(m.larguraTiraCosCm)} cm) já está impressa em tamanho real no grupo T (folhas T1.1–T5.1).`
-        : `Recorte pela linha contínua (marcada com a tesoura) depois de montar. Margens deste molde (${m.nivelRotulo}): 1,0 cm em todas as costuras e 2,0 cm na barra. A tira retangular do cós (${fmt(m.comprimentoTiraCosCm)} × ${fmt(m.larguraTiraCosCm)} cm) já está impressa em tamanho real no grupo T (folhas T1.1–T5.1).`;
-    doc.fillColor(TEXTO).font('Helvetica').fontSize(3.4)
-      .text(textoCortePag1, 15, 214, { width: 180, lineGap: 1.0 });
+    const reservaLatInfo = (m.reservaLateralCm ?? 0) > 0
+      ? `Laterais ${fmt(m.margemLateralCm)} cm (${fmt(m.margemTecnicaLateralCm)} cm técnica + ${fmt(m.reservaLateralCm)} cm reserva), Entrepernas ${fmt(m.margemEntrepernaCm)} cm, Gancho ${fmt(m.margemGanchoCm)} cm e Barra ${fmt(m.barraCm)} cm.`
+      : `Laterais ${fmt(m.margemLateralCm)} cm, Entrepernas ${fmt(m.margemEntrepernaCm)} cm, Gancho ${fmt(m.margemGanchoCm)} cm e Barra ${fmt(m.barraCm)} cm.`;
+    const textoCortePag1 = cosIntegrado
+      ? `${m.nivelRotulo} · Cós Integrado. ${reservaLatInfo} A extensão dobrada do cós já está incorporada no topo de Frente e Costas.`
+      : `${m.nivelRotulo} · Cós Reto Aplicado. ${reservaLatInfo} Tira do cós: ${fmt(m.comprimentoTiraCosCm)} × ${fmt(m.larguraTiraCosCm)} cm (já inclui +${fmt(m.reservaComprimentoTiraCosCm ?? 0)} cm de reserva para medir no short montado antes de fechar o anel!).`;
+    doc.fillColor(TEXTO).font('Helvetica').fontSize(3.35)
+      .text(textoCortePag1, 15, 214, { width: 180, lineGap: 0.95 });
     if (demo) {
       box(doc, 15, 236, 180, 12.5, '#fbecee');
       doc.fillColor(VINHO).font('Helvetica-Bold').fontSize(2.95)
@@ -272,39 +300,37 @@ function paginaOndeMedir(doc, id, modelo, total) {
   txt(doc, `Quadril: ${fmt(e.quadrilCm)} cm`, 62, 69, { cor: SUB, tamanho: 2.6 });
 
   box(doc, 108, 42, 87, 78, PAPEL);
-  txt(doc, ref.usada ? 'SHORTS DE REFERÊNCIA NA MESA' : 'PEÇA PRONTA PREVISTA NA MESA', 112, 46, { cor: VERDE, tamanho: 3.0, negrito: true });
+  txt(doc, ref.usadaComoEstilo ? 'REFERÊNCIA DE ESTILO (APENAS COMP.)' : 'PEÇA PRONTA PREVISTA NA MESA', 112, 46, { cor: VERDE, tamanho: 3.0, negrito: true });
   traco(doc, [[128, 56], [174, 56], [178, 92], [156, 92], [151, 79], [146, 92], [124, 92]], CONTORNO, true);
   traco(doc, [[128, 61], [174, 61]], { cor: VERDE, largura: 0.35, traco: [1.5, 1] });
   traco(doc, [[121, 56], [121, 92]], { cor: VERDE, largura: 0.5 });
-  txt(doc, `${fmt(ref.usada ? ref.lateralTotalCm : m.lateralProntaCm)}`, 111, 72, { cor: VERDE, tamanho: 2.9, negrito: true });
+  txt(doc, `${fmt(ref.usadaComoEstilo && ref.lateralTotalCm != null ? ref.lateralTotalCm : m.lateralProntaCm)}`, 111, 72, { cor: VERDE, tamanho: 2.9, negrito: true });
   traco(doc, [[151, 56], [151, 79]], { cor: VINHO, largura: 0.45, traco: [1.5, 1] });
   txt(doc, 'Gancho F/C', 153, 68, { cor: VINHO, tamanho: 2.5, negrito: true });
-  txt(doc, `Ent: ${fmt(ref.usada ? ref.entrepernaCm : m.entrepernaCm)}`, 156, 85, { cor: VERDE, tamanho: 2.5, negrito: true });
+  txt(doc, `Ent: ${fmt(m.entrepernaCm)}`, 156, 85, { cor: VERDE, tamanho: 2.5, negrito: true });
   txt(doc, 'Lateral = cós + corpo abaixo do cós.', 112, 101, { cor: TEXTO, tamanho: 2.55 });
-  txt(doc, ref.usada ? 'Cós: meça em repouso e liso (aberto).' : 'Bloco calculado pelas medidas do corpo.', 112, 107, { cor: SUB, tamanho: 2.55 });
+  txt(doc, ref.usadaComoEstilo ? 'Gancho recalculado pelo bloco tecido plano.' : 'Bloco calculado pelas medidas do corpo.', 112, 107, { cor: SUB, tamanho: 2.55 });
 
   let y = 127;
   y = blocoCompacto(doc, 15, y, 180, '1. Medidas do corpo (sem folga nem margem)',
     `Cintura na altura do cós: ${fmt(sep.corpoCm.cinturaCm)} cm | Quadril mais largo: ${fmt(sep.corpoCm.quadrilCm)} cm | Coxa: ${fmt(sep.corpoCm.coxaCm)} cm | Gancho sentada (vertical até o assento): ${fmt(sep.corpoCm.alturaGanchoSentadaCm)} cm.`) + 3.5;
 
-  const textoRef = ref.usada
-    ? `Lateral total: ${fmt(ref.lateralTotalCm)} cm (${fmt(ref.corpoAbaixoDoCosCm)} cm abaixo do cós + ${fmt(ref.alturaCosCm)} cm do cós) | Entreperna: ${fmt(ref.entrepernaCm)} cm | Gancho frente ${fmt(ref.ganchoFrenteComCosCm)} cm e costas ${fmt(ref.ganchoCostasComCosCm)} cm | Cós em repouso: ${ref.voltaCosEmRepousoCm != null ? fmt(ref.voltaCosEmRepousoCm) + ' cm' : 'a medir'} | Cós liso aberto: ${ref.voltaCosAbertoCm != null ? fmt(ref.voltaCosAbertoCm) + ' cm' : 'a medir'}.`
-    : 'Nenhuma peça pronta usada como referência: o bloco foi traçado diretamente sobre as suas medidas corporais com folgas de conforto para tecido plano.';
-  y = blocoCompacto(doc, 15, y, 180, '2. Peça de referência (opcional)', textoRef) + 3.5;
+  const textoRef = ref.usadaComoEstilo
+    ? `Estilo de comprimento adotado: lateral ${fmt(ref.lateralTotalCm)} cm | Entreperna ref. ${fmt(ref.entrepernaCm)} cm (NUNCA imposta sobre o gancho de tecido plano; gancho recalculado pelo bloco anatômico Aldrich/FreeSewing).`
+    : 'Nenhuma peça pronta externa utilizada: bloco calculado diretamente sobre as medidas corporais (Aldrich + benchmark FreeSewing).';
+  y = blocoCompacto(doc, 15, y, 180, '2. Peça de referência (estilo apenas — sem deformar gancho)', textoRef) + 3.5;
 
   y = blocoCompacto(doc, 15, y, 180, '3. Folgas aplicadas para tecido plano sem elasticidade (' + e.tecido + ')',
-    `Folga no quadril: +${fmt(sep.folgasCm.folgaQuadrilCm)} cm | Folga na coxa: +${fmt(sep.folgasCm.folgaCoxaCm)} cm | Abertura do cós sem elástico sobre o quadril: +${fmt(sep.folgasCm.folgaAberturaSobreQuadrilCm)} cm (${sep.folgasCm.passaPeloQuadril ? 'PASSA pelo quadril sem zíper' : 'ATENÇÃO: ampliar abertura'}) | Excesso a franzir na cintura: ${fmt(sep.folgasCm.tecidoParaFranzirNaCinturaCm)} cm | Folga interna do canal: +${fmt(sep.folgasCm.folgaCanalMm)} mm.`) + 3.5;
+    `Folga no quadril: +${fmt(sep.folgasCm.folgaQuadrilCm)} cm | Folga na coxa: +${fmt(sep.folgasCm.folgaCoxaCm)} cm | Folga dinâmica p/ sentar: +${fmt(sep.folgasCm.folgaDinamicaSentarCm ?? 2.2)} cm | Passagem sem zíper sobre quadril: +${fmt(sep.folgasCm.folgaAberturaSobreQuadrilCm)} cm (${sep.folgasCm.passaPeloQuadril ? 'PASSA' : 'REVISAR'}) | Franzido cintura: ${fmt(sep.folgasCm.tecidoParaFranzirNaCinturaCm)} cm.`) + 3.5;
 
-  y = blocoCompacto(doc, 15, y, 180, '4. Medidas da peça pronta prevista (molde montado)',
-    `Lateral pronta: ${fmt(m.lateralProntaCm)} cm (${fmt(m.lateralAbaixoDoCosCm)} cm abaixo do cós + ${fmt(m.cosUtilCm)} cm do canal do cós) | Entreperna: ${fmt(m.entrepernaCm)} cm | Gancho frente ${fmt(m.ganchoFrenteComCosCm)} cm / costas ${fmt(m.ganchoCostasComCosCm)} cm | Abertura do cós antes do elástico: ${fmt(m.aberturaAntesDoElasticoCm)} cm | Boca de cada perna: ${fmt(m.bocaPernaCm)} cm.`) + 3.5;
+  y = blocoCompacto(doc, 15, y, 180, '4. Medidas da peça pronta prevista (linha nominal)',
+    `Lateral pronta: ${fmt(m.lateralProntaCm)} cm (${fmt(m.lateralAbaixoDoCosCm)} cm abaixo do cós + ${fmt(m.cosUtilCm)} cm do cós) | Entreperna: ${fmt(m.entrepernaCm)} cm | Gancho frente ${fmt(m.ganchoFrenteComCosCm)} cm / costas ${fmt(m.ganchoCostasComCosCm)} cm | Abertura do cós: ${fmt(m.aberturaAntesDoElasticoCm)} cm | Boca perna: ${fmt(m.bocaPernaCm)} cm.`) + 3.5;
 
-  const vh = m.viesHongKongGancho;
-  const textoBloco5 = m.nivel === 'avancado' && vh
-    ? `Nível 3 Avançado — Cortar 2 Frentes espelho e 2 Costas espelho (margens inclusas: 1,5 cm laterais/entrepernas/gancho, 1 cm cintura, 2 cm barra) + 1 tira cós (${fmt(m.comprimentoTiraCosCm)} × ${fmt(m.larguraTiraCosCm)} cm, já inclui +3 mm p/ cós embutido) + ${vh.quantidadeTiras} tiras de viés fino a 45° (${fmt(vh.larguraCorteCm)} × ${vh.comprimentoCadaTiraCm} cm). Elástico ${fmt(e.larguraElasticoCm)} cm: comece com ${fmt(sep.corteCm.elasticoSeparado.pontoDePartidaProvaCm)} cm provisórios e ajuste no corpo.`
-    : m.nivel === 'intermediario'
-      ? `Nível 2 Intermediário — Cortar 2 Frentes espelho e 2 Costas espelho (margens inclusas: 1,5 cm laterais/entrepernas p/ Costura Francesa, 1,0 cm gancho e cintura, 2,0 cm barra) + 1 tira cós (${fmt(m.comprimentoTiraCosCm)} × ${fmt(m.larguraTiraCosCm)} cm). Elástico ${fmt(e.larguraElasticoCm)} cm: comece com ${fmt(sep.corteCm.elasticoSeparado.pontoDePartidaProvaCm)} cm provisórios e ajuste no corpo.`
-      : `Nível 1 Iniciante — Cortar 2 Frentes espelhadas e 2 Costas espelhadas (margens já inclusas: 1 cm em todas as costuras e 2 cm na barra) + 1 tira do cós de ${fmt(m.comprimentoTiraCosCm)} × ${fmt(m.larguraTiraCosCm)} cm. Elástico de ${fmt(e.larguraElasticoCm)} cm: NÃO cortar antes da prova; comece com ${fmt(sep.corteCm.elasticoSeparado.pontoDePartidaProvaCm)} cm provisórios, teste no quadril (${fmt(e.quadrilCm)} cm) e ajuste na cintura.`;
-  blocoCompacto(doc, 15, y, 180, '5. Medidas de corte e elástico separado (a provar no corpo)', textoBloco5);
+  const cosResumoCorte = m.construcaoCos === 'cos_integrado'
+    ? 'Cós Integrado dobrado no próprio corpo (sem tira separada).'
+    : `1 tira de cós (${fmt(m.comprimentoTiraCosCm)} × ${fmt(m.larguraTiraCosCm)} cm — já inclui +${fmt(m.reservaComprimentoTiraCosCm ?? 0)} cm de reserva para medir no short montado antes de fechar!).`;
+  const textoBloco5 = `${m.nivelRotulo} (Experiência: ${m.experiencia}) — Cortar 2 Frentes e 2 Costas espelhadas com reservas de prova (Lat ${fmt(m.margemLateralCm)} cm, Ent ${fmt(m.margemEntrepernaCm)} cm, Gancho ${fmt(m.margemGanchoCm)} cm, Barra ${fmt(m.barraCm)} cm) + ${cosResumoCorte} Elástico ${fmt(e.larguraElasticoCm)} cm: começar com ${fmt(sep.corteCm.elasticoSeparado.pontoDePartidaProvaCm)} cm e ajustar no corpo.`;
+  blocoCompacto(doc, 15, y, 180, '5. Medidas de corte com reservas de segurança e elástico', textoBloco5);
   rodape(doc, 'Página 1 · Referência de medição e valores separados', 1, total);
 }
 
@@ -347,8 +373,8 @@ function paginaGlossarioECorte(doc, id, modelo, total) {
   y = blocoCompacto(doc, 15, y, 180, 'Termos que você vai usar neste nível', textoTermos) + 4;
 
   const textoCorte = nivel === 'avancado' && vh
-    ? `1) Lave, seque e passe o tecido (${e.tecido}) antes de cortar. 2) Estenda em camada única (vire o molde como folha de livro para espelhar) ou dobre direito com direito e corte 2 Frentes + 2 Costas. 3) Corte 1 tira do cós (${fmt(m.comprimentoTiraCosCm)} × ${fmt(m.larguraTiraCosCm)} cm) e ${vh.quantidadeTiras} tiras de viés a 45° (${fmt(vh.larguraCorteCm)} × ${vh.comprimentoCadaTiraCm} cm). 4) Marque os piques (máx. 3 mm) e a barra (2 cm) com giz.`
-    : `1) Lave, seque e passe a ferro o tecido (${e.tecido}) antes de cortar. 2) Estenda numa camada só com o direito para cima (ou dobre direito com direito). Se cortar em uma camada: corte uma Frente com o molde virado para cima e a segunda Frente virando o papel de cabeça para baixo como folha de livro. Repita nas Costas. 3) Corte também 1 tira retangular de ${fmt(m.comprimentoTiraCosCm)} × ${fmt(m.larguraTiraCosCm)} cm para o cós. 4) Transfira os piques (1 lateral, 2 entreperna) e a dobra da barra (2 cm) para o avesso com giz removível.`;
+    ? `1) Lave, seque e passe o tecido (${e.tecido}) antes de cortar. 2) Corte pela LINHA CONTÍNUA EXTERNA (já inclui reservas de prova nas laterais/barra) e risque a giz pelo avesso a LINHA NOMINAL tracejada. 3) ${m.construcaoCos === 'cos_integrado' ? 'Sem tira separada (cós integrado).' : `Corte 1 tira do cós (${fmt(m.comprimentoTiraCosCm)} × ${fmt(m.larguraTiraCosCm)} cm, com reserva para medir no short).`} 4) Corte ${vh.quantidadeTiras} tiras de viés a 45° (${fmt(vh.larguraCorteCm)} × ${vh.comprimentoCadaTiraCm} cm).`
+    : `1) Lave, seque e passe a ferro o tecido (${e.tecido}) antes de cortar. 2) Estenda numa camada só (ou dobre direito com direito) e corte pela LINHA CONTÍNUA EXTERNA (que já inclui reservas de segurança para ajustar na prova!). 3) Transfira para o avesso a giz a LINHA NOMINAL tracejada e os piques (1 lateral, 2 entreperna). 4) ${m.construcaoCos === 'cos_integrado' ? 'Sem tira separada: o cós integrado já está no topo de Frente e Costas.' : `Corte também 1 tira do cós de ${fmt(m.comprimentoTiraCosCm)} × ${fmt(m.larguraTiraCosCm)} cm (já inclui +${fmt(m.reservaComprimentoTiraCosCm ?? 7)} cm de sobra!).`}`;
   y = blocoCompacto(doc, 15, y, 180, 'Como cortar certo (sem inverter os lados)', textoCorte) + 4;
   blocoCompacto(doc, 15, y, 180, 'Encaixe na largura útil do tecido (' + fmt(enc.larguraUtilCm) + ' cm)',
     `${enc.observacaoLargura} Disposição: ${enc.disposicao} Consumo mínimo estimado: ${enc.consumoMinimoComMargemCm} cm de comprimento.`);
@@ -378,26 +404,25 @@ function paginaPernas(doc, id, modelo, total) {
 
   let y = 122;
   if (usaFrancesa) {
-    y = blocoCompacto(doc, 15, y, 180, 'Passo 1 · 1ª Costura pelo DIREITO (0,5 cm) e corte para 3 mm',
-      'Encoste AVESSO com AVESSO (estampas para fora!). Alinhe 1 pique na lateral e 2 piques na entreperna. Costure a 0,5 cm (5 mm) do topo à barra nas laterais e do bico do gancho à barra nas entrepernas, mantendo o tecido firme sem esticar. Em seguida, apare a margem sobrando deixando apenas 3 mm bem rentinhos.') + 3.5;
-    y = blocoCompacto(doc, 15, y, 180, 'Passo 2 · Virar, vincar no ferro e 2ª Costura pelo AVESSO (1,0 cm)',
-      'Vire cada perna deixando DIREITO com DIREITO (estampas para dentro). Passe a ferro empurrando bem a quina da costura para fora. Costure pelo avesso a 1,0 cm (10 mm): 0,5 + 1,0 = exatos 1,5 cm da margem do molde! As bordas cruas ficam presas dentro do túnel.') + 3.5;
-    y = blocoCompacto(doc, 15, y, 180, 'À máquina ou à mão (Reader\'s Digest pp. 88–90)',
-      '• À máquina: ponto reto de 2,2 mm com retrocesso nas pontas; não precisa passar zigue-zague nem overloque nas pernas. • À mão: ponto atrás firme de 2–3 mm nas duas passadas (0,5 cm depois 1,0 cm).') + 3.5;
+    y = blocoCompacto(doc, 15, y, 180, 'Passo 1 · PROVA REVERSÍVEL primeiro (ponto 3,8 mm na linha nominal, SEM aparar!)',
+      'Antes de fazer Costura Francesa: junte Direito c/ Direito, alinhe 1 pique lateral / 2 entreperna e passe ponto reto longo (3,8 mm) EXATAMENTE na linha nominal riscada a giz. Una o gancho em U também em ponto longo e PROVE NO CORPO (em pé e sentada).') + 3.5;
+    y = blocoCompacto(doc, 15, y, 180, 'Passo 2 · Após aprovar na prova: Costura Francesa (0,5 cm direito -> apara 3 mm -> 1,0 cm avesso)',
+      'Só depois da prova aprovada: desmanche o ponto longo das pernas, apare a reserva deixando exatos 1,5 cm, costure Avesso c/ Avesso a 0,5 cm pelo direito, apare para 3 mm, vire Direito c/ Direito, vinque no ferro e feche a 1,0 cm pelo avesso.') + 3.5;
+    y = blocoCompacto(doc, 15, y, 180, 'Regulagem HD6805C (Menu 1 · Tecla 1)',
+      '• Prova: ponto 3,8–4,0 mm sem retrocesso (fácil de soltar). • Definitivo: ponto 2,2 mm com retrocesso nas pontas; não precisa zigue-zague nas pernas.') + 3.5;
     box(doc, 15, y, 180, 29, PAPEL);
-    blocoCompacto(doc, 19, y + 3, 172, 'Confira pelo lado direito (e erro mais provável)',
-      'Conferência: olhando pelo DIREITO, nenhum fio da margem pode escapar para fora da costura (se aparecer fiapo, a 1ª margem não foi aparada a 3 mm). Erro mais provável: fechar a curva do gancho junto com a entreperna.', VINHO);
+    blocoCompacto(doc, 19, y + 3, 172, 'Confira antes de aparar a reserva',
+      'Se apertar nas coxas ou bumbum na prova, você tem +1,0 cm de reserva em cada borda lateral para soltar até +4,0 cm na volta antes de fazer a Costura Francesa!', VINHO);
   } else {
-    y = blocoCompacto(doc, 15, y, 180, 'Peças e posição na mesa',
-      'Pegue 1 Frente esquerda + 1 Costas esquerda (e depois o par direito). Deixe o lado estampado das Costas para cima e coloque a Frente por cima com a estampa para baixo (direito com direito, avesso para fora). Alinhe 1 pique na borda externa (lateral) e 2 piques na borda interna curta (entreperna).') + 3.5;
-    y = blocoCompacto(doc, 15, y, 180, 'Onde começar, parar e qual margem seguir',
-      'Alfinete perpendicularmente à borda. Costure cada lateral do topo (cintura) até a borda da barra a exatos 1 cm da borda crua. Depois costure cada entreperna do bico do gancho até a borda da barra a 1 cm. Deixe topo, curvas do gancho e boca da perna ABERTOS.') + 3.5;
-    y = blocoCompacto(doc, 15, y, 180, 'À máquina ou à mão + acabamento contra desfiamento',
-      '• À máquina: ponto reto de 2,2 a 2,5 mm com retrocesso no início e fim; tire cada alfinete antes da agulha. • À mão: ponto atrás curto (2–3 mm) firme.\n' +
-      '• Acabamento simples: passe zigue-zague médio (ou chuleado à mão) nas bordas cruas da lateral e entreperna para o tecido não desfiar e abra as margens com o ferro.') + 3.5;
+    y = blocoCompacto(doc, 15, y, 180, '1. Montagem de Prova (REVERSÍVEL): costurar na linha nominal com ponto longo (3,8 mm)',
+      'Junte 1 Frente + 1 Costas Direito com Direito (alinhando 1 pique lateral e 2 piques entreperna). Passe ponto reto longo (3,8 mm) na LINHA NOMINAL riscada a giz. NÃO faça zigue-zague nem apare a sobra da reserva lateral ainda!') + 3.5;
+    y = blocoCompacto(doc, 15, y, 180, '2. Após provar o shorts no corpo: costura definitiva e acabamento',
+      `Depois de unir o gancho em ponto longo e aprovar no corpo (em pé e sentada), passe a costura definitiva (2,2–2,4 mm). Só então apare o excesso da reserva deixando ${fmt(m.margemTecnicaLateralCm ?? 1)} cm e passe Tecla 6 (Zigue-Zague 3 Pontinhos 4,0×1,0 mm).`) + 3.5;
+    y = blocoCompacto(doc, 15, y, 180, 'Por que manter a reserva intacta até a prova?',
+      'A reserva lateral (+1,0 cm por borda) permite soltar até +4,0 cm no quadril/coxa se você sentir qualquer aperto ao provar. Se aparar antes de vestir, perde a margem de recuperação.') + 3.5;
     box(doc, 15, y, 180, 29, PAPEL);
     blocoCompacto(doc, 19, y + 3, 172, 'Confira antes de seguir (e erro mais provável)',
-      'Conferência: abrindo cada tubo, Frente e Costas formam duas pernas espelhadas sem torção na barra. Erro mais provável: juntar dois lados esquerdos ou fechar a curva do gancho junto com a entreperna.', VINHO);
+      'Conferência: os dois tubos de perna têm o mesmo comprimento na barra e as reservas seguem inteiras pelo avesso. Erro mais provável: aparar a borda antes de vestir a prova.', VINHO);
   }
   rodape(doc, 'Página 3 · Etapa 1: Costura das pernas', 3, total);
 }
@@ -440,10 +465,10 @@ function paginaGancho(doc, id, modelo, total) {
   } else {
     y = blocoCompacto(doc, 15, y, 180, 'Como posicionar (um tubo dentro do outro — Palmer PDF p. 40)',
       'Deixe a Perna 1 pelo AVESSO. Vire APENAS a Perna 2 para o lado DIREITO (estampa para fora) e enfie-a inteira por dentro da Perna 1. Assim, as estampas das duas pernas se encostam por dentro e só o avesso fica à vista por fora.') + 3.5;
-    y = blocoCompacto(doc, 15, y, 180, 'Travar a cruz das entrepernas sem calombo (Reader\'s Digest PDF p. 100)',
-      `1º Alfinete: junte as duas costuras da entreperna no fundo do U, tombando uma margem para a esquerda e a outra para a direita. 2º e 3º Alfinetes: prenda o topo da Frente (${fmt(m.ganchoFrenteComCosCm)} cm) e o topo das Costas (${fmt(m.ganchoCostasComCosCm)} cm). Alinhave a curva e costure a 1,0 cm pegando só as 2 camadas que formam o U.`) + 3.5;
-    y = blocoCompacto(doc, 15, y, 180, 'Reforço duplo no fundo do U e PROIBIÇÃO de piques (Palmer PDF p. 42)',
-      'Ponto reto curto (2,0 mm) na máquina ou ponto atrás miúdo (2 mm) à mão. Passe uma 2ª COSTURA DE REFORÇO a 2 mm dentro da primeira nos 12 cm do fundo da curva. NUNCA dê piques de tesoura na curva inferior do gancho! Acabe as duas margens juntas em zigue-zague ou chuleado.') + 3.5;
+    y = blocoCompacto(doc, 15, y, 180, 'Travar a cruz e costurar o U em ponto de prova (3,8 mm) ANTES do reforço',
+      `1º Alfinete: junte as duas costuras da entreperna no fundo do U, tombando uma margem para a esquerda e a outra para a direita. Prenda topo Frente e Costas. Costure a curva em U na linha nominal com ponto longo (3,8 mm), desvire e PROVE NO CORPO (em pé e sentada) ANTES de passar o reforço ou zigue-zague!`) + 3.5;
+    y = blocoCompacto(doc, 15, y, 180, 'Após aprovar a prova: reforço duplo no fundo do U e PROIBIÇÃO de piques',
+      'Aprovada a prova: passe a costura definitiva (2,0 mm) e uma 2ª COSTURA DE REFORÇO a 2 mm dentro da margem nos 12 cm do fundo da curva. NUNCA dê piques de tesoura na curva inferior do gancho! Acabe as duas margens juntas com Tecla 6 (Zigue-Zague 3 Pontinhos).') + 3.5;
     box(doc, 15, y, 180, 31, PAPEL);
     blocoCompacto(doc, 19, y + 3, 172, 'Confira puxando a perna (e erro mais provável)',
       'Puxe a perna de dentro para fora e olhe pelo direito: as laterais ficam para fora e as entrepernas formam uma cruz (+) perfeita sem degrau. Erro mais provável: costurar as 4 camadas juntas (fechando a boca do short) ou dar piques no fundo da curva.', VINHO);
@@ -454,17 +479,29 @@ function paginaGancho(doc, id, modelo, total) {
 function paginaCos(doc, id, modelo, total) {
   const m = modelo.medidas;
   const e = modelo.entradas;
-  const couture = m.nivel === 'avancado';
+  const cosIntegrado = m.construcaoCos === 'cos_integrado';
+  const couture = m.construcaoCos === 'cos_embutido_vala';
   cabecalho(doc, id,
-    couture ? 'Etapa 3 · Cós Embutido (sem fio à mostra)' : 'Etapa 3 · Monte o canal do cós',
-    couture ? 'Borda interna dobrada no ferro (+3 mm de folga) e fechada na vala com vão de 8 cm.' : 'A faixa dupla protege o elástico sem torcer. Deixe 8 cm abertos para passar o elástico.',
+    cosIntegrado
+      ? 'Etapa 3 · Cós Integrado dobrado (após prova física)'
+      : (couture ? 'Etapa 3 · Cós Embutido medido no short' : 'Etapa 3 · Cós Reto c/ Reserva (+7 cm)'),
+    cosIntegrado
+      ? 'O próprio topo estendido das peças dobra para o avesso formando o túnel do elástico.'
+      : 'NÃO feche o anel no chute! Meça a tira ao redor do short montado, feche na marca e só então apare a sobra.',
     Boolean(e.demo), m.nivelRotulo);
 
   box(doc, 15, 42, 180, 48, FUNDO);
-  txt(doc, `TIRA DO CÓS: ${fmt(m.comprimentoTiraCosCm)} × ${fmt(m.larguraTiraCosCm)} cm`, 22, 47, { cor: VERDE, tamanho: 3.1, negrito: true });
-  traco(doc, [[22, 55], [82, 55], [82, 74], [22, 74]], CONTORNO, true);
-  traco(doc, [[22, 64.5], [82, 64.5]], ESTILO.dobra);
-  txt(doc, couture ? 'Dobre 1 borda 1 cm + meio' : 'Dobre ao meio (avesso c/ avesso)', 24, 58, { tamanho: 2.7 });
+  if (cosIntegrado) {
+    txt(doc, `CÓS INTEGRADO NO PRÓPRIO CORPO · Canal ${fmt(m.cosUtilCm)} cm + dobra 1,2 cm`, 22, 47, { cor: VERDE, tamanho: 3.1, negrito: true });
+    traco(doc, [[22, 55], [102, 55], [102, 76], [22, 76]], CONTORNO, true);
+    traco(doc, [[22, 65], [102, 65]], ESTILO.dobra);
+    txt(doc, 'Dobre o topo para o avesso na linha de dobra', 24, 58, { tamanho: 2.7 });
+  } else {
+    txt(doc, `TIRA DO CÓS C/ RESERVA: ${fmt(m.comprimentoTiraCosCm)} × ${fmt(m.larguraTiraCosCm)} cm`, 22, 47, { cor: VERDE, tamanho: 3.0, negrito: true });
+    traco(doc, [[22, 55], [82, 55], [82, 74], [22, 74]], CONTORNO, true);
+    traco(doc, [[22, 64.5], [82, 64.5]], ESTILO.dobra);
+    txt(doc, 'Meça no short -> marque -> apare sobra', 24, 58, { tamanho: 2.6 });
+  }
   for (const pts of seta([[88, 64.5], [103, 64.5]])) traco(doc, pts, DESTAQUE);
   txt(doc, `Canal útil: ${fmt(m.cosUtilCm)} cm (elástico ${fmt(e.larguraElasticoCm)} cm)`, 111, 47, { cor: VERDE, tamanho: 3, negrito: true });
   traco(doc, [[111, 58], [186, 58], [186, 70], [111, 70]], CONTORNO, true);
@@ -473,26 +510,34 @@ function paginaCos(doc, id, modelo, total) {
   txt(doc, 'Deixe 8 cm abertos aqui', 143, 74, { cor: VINHO, tamanho: 2.8, negrito: true });
 
   let y = 97;
-  if (couture) {
-    y = blocoCompacto(doc, 15, y, 180, '1. Feche o anel e vinque a borda interna de 1 cm no ferro',
-      `Feche as pontas curtas da tira (${fmt(m.larguraTiraCosCm)} cm) a 1 cm, prenda uma fitinha na emenda (marca as Costas) e abra a margem a ferro. Em UMA das bordas longas do anel, dobre exatamente 1,0 cm para o avesso e vinque bem com o ferro (a tira já tem +3 mm extras para essa dobra cobrir a 1ª costura por dentro!).`) + 3.2;
+  if (cosIntegrado) {
+    y = blocoCompacto(doc, 15, y, 180, '1. Prepare e dobre o topo estendido para o avesso',
+      `Somente APÓS aprovar a prova física no corpo (Estágio 2): acabe a borda superior crua com Tecla 6 (Zigue-Zague 3 Pontinhos) ou dobre 1,2 cm para dentro e vinque com o ferro. Depois dobre a altura do canal (${fmt(m.cosUtilCm)} cm) para o avesso na linha marcada.`) + 3.5;
+    y = blocoCompacto(doc, 15, y, 180, '2. Pesponte a base do túnel deixando 8 cm abertos nas costas',
+      'Alfinete o canal dobrado em volta de toda a cintura (prenda primeiro os 4 pontos: frente, costas e laterais) e costure pela borda inferior da dobra, parando 4 cm antes e recomeçando 4 cm depois da costura do centro das costas (vão de 8 cm para o elástico).') + 3.5;
+    box(doc, 15, y, 180, 34, PAPEL);
+    blocoCompacto(doc, 19, y + 3, 172, 'Por que o Cós Integrado evita erros de iniciante?',
+      'Como não há tira separada, é impossível faltar comprimento na emenda do anel ou formar degrau entre curva e faixa reta!', VINHO);
+  } else if (couture) {
+    y = blocoCompacto(doc, 15, y, 180, '1. Meça a tira no short montado antes de fechar o anel (+reserva)',
+      `Envolva a tira (${fmt(m.comprimentoTiraCosCm)} × ${fmt(m.larguraTiraCosCm)} cm, já com +${fmt(m.reservaComprimentoTiraCosCm ?? 0)} cm de reserva) no topo do short já aprovado na prova. Marque o encontro exato no centro das costas, feche o anel a 1 cm nessa marca e só então apare a sobra! Vinque 1,0 cm para o avesso em UMA borda longa.`) + 3.2;
     y = blocoCompacto(doc, 15, y, 180, '2. Pregue a borda NÃO dobrada Direito c/ Direito no topo do short (1 cm)',
-      'Alinhe a borda não vincada do cós direito com direito contra o topo do short (1 única folha do cós contra 1 folha do short), dividindo em 4 partes iguais (Frente, Costas e Laterais). Costure toda a volta a 1,0 cm.') + 3.2;
-    y = blocoCompacto(doc, 15, y, 180, '3. Dobre para dentro e pesponte na vala deixando 8 cm abertos nas costas',
-      'Vire o cós para cima, empurre as margens de 1 cm para dentro do cós e dobre a borda vincada para o avesso, cobrindo 2 a 3 mm além da 1ª costura. Alinhave pelo avesso e costure pelo DIREITO exatamente no sulco entre o cós e o short — parando 4 cm antes e recomeçando 4 cm depois da emenda das costas (vão de 8 cm!).') + 3.2;
-    box(doc, 15, y, 180, 30, PAPEL);
-    blocoCompacto(doc, 19, y + 3, 172, 'Conferência do Cós Embutido (e erro mais provável)',
-      `Por dentro e por fora só se vê o direito do tecido — nenhuma margem crua aparece! Teste seu elástico de ${fmt(e.larguraElasticoCm)} cm no canal (${fmt(m.cosUtilCm)} cm). Erro mais provável: não cobrir os 2 mm além da 1ª costura por dentro.`, VINHO);
+      'Alinhe a borda não vincada do cós direito com direito contra o topo do short (dividindo 4 quadrantes) e costure toda a volta a 1,0 cm.') + 3.2;
+    y = blocoCompacto(doc, 15, y, 180, '3. Feche na vala deixando 8 cm abertos nas costas',
+      'Vire o cós para cima, cubra 2–3 mm além da 1ª costura com a dobra vincada e pesponte pelo direito exatamente no sulco, deixando 8 cm abertos nas costas.') + 3.2;
+    box(doc, 15, y, 180, 28, PAPEL);
+    blocoCompacto(doc, 19, y + 3, 172, 'Conferência do Cós Embutido',
+      `Por dentro e por fora só aparece o direito do tecido. Erro mais provável: fechar o anel antes de medir no short montado.`, VINHO);
   } else {
-    y = blocoCompacto(doc, 15, y, 180, '1. Feche a tira em anel e dobre ao meio no ferro',
-      `Encoste as duas pontas curtas da tira (${fmt(m.larguraTiraCosCm)} cm) direito com direito. Costure a 1 cm, abra a margem com o ferro e vire o anel. Dobre a faixa ao meio no comprimento (${fmt(Math.round((m.larguraTiraCosCm / 2) * 10) / 10)} cm de altura) com o avesso para dentro (estampa para fora) e passe com o ferro.`) + 3.5;
-    y = blocoCompacto(doc, 15, y, 180, '2. Prenda o cós ao redor do topo do short',
-      'Deixe o short do lado direito. Envolva o topo do short com o anel do cós por fora, com a dobra vincada voltada para baixo (para a barra) e as duas bordas cruas da tira alinhadas à borda crua do topo do short. Coloque a emenda da faixa no centro das costas e alinhe nos 4 pontos (frente, costas e laterais).') + 3.5;
+    y = blocoCompacto(doc, 15, y, 180, '1. Meça a tira no short montado (NUNCA feche no chute!)',
+      `A tira tem ${fmt(m.comprimentoTiraCosCm)} cm já com +${fmt(m.reservaComprimentoTiraCosCm ?? 7)} cm de reserva. Contorne a cintura do short já aprovado com alfinetes nos 4 quadrantes, encontre as pontas no centro das costas, risque a linha exata, feche direito com direito a 1,0 cm NESSA marca e SÓ ENTÃO apare a sobra!`) + 3.5;
+    y = blocoCompacto(doc, 15, y, 180, '2. Dobre ao meio no ferro e alinhe nos 4 pontos',
+      `Abra a emenda no ferro, dobre a faixa ao meio (${fmt(Math.round((m.larguraTiraCosCm / 2) * 10) / 10)} cm) com a estampa para fora e envolva o topo do short pelo direito, deixando a emenda no centro das costas.`) + 3.5;
     y = blocoCompacto(doc, 15, y, 180, '3. Costure as 3 camadas deixando 8 cm abertos',
-      'Costure a 1 cm da borda ao redor da cintura (prendendo as 2 camadas da tira + 1 camada do short), mas PARE 4 cm antes do centro das costas e RECOMECE 4 cm depois dele, deixando um vão de 8 cm para passar o elástico. Dê retrocesso firme nas duas pontas desse vão. Depois vire o cós para cima e dê zigue-zague/chuleado na margem (fora do vão).') + 3.5;
-    box(doc, 15, y, 180, 32, PAPEL);
-    blocoCompacto(doc, 19, y + 3, 172, 'Conferência antes do elástico (e erro mais provável)',
-      `Teste seu elástico de ${fmt(e.larguraElasticoCm)} cm no canal de ${fmt(m.cosUtilCm)} cm — ele precisa correr liso sem dobrar. A abertura tem ${fmt(m.aberturaAntesDoElasticoCm)} cm e gera ${fmt(m.tecidoParaFranzirNaCinturaCm)} cm de franzido na cintura. Erro mais provável: costurar o vão inteiro por engano.`, VINHO);
+      'Costure a 1,0 cm ao redor da cintura (parando 4 cm antes e recomeçando 4 cm depois do centro das costas — vão de 8 cm para o elástico). Vire o cós para cima e acabe a borda interna com Tecla 6 (Zigue-Zague 3 Pontinhos) fora do vão.') + 3.5;
+    box(doc, 15, y, 180, 30, PAPEL);
+    blocoCompacto(doc, 19, y + 3, 172, 'Conferência antes do elástico',
+      `O elástico de ${fmt(e.larguraElasticoCm)} cm deve correr liso no canal de ${fmt(m.cosUtilCm)} cm. Abertura de ${fmt(m.aberturaAntesDoElasticoCm)} cm com passagem garantida pelo quadril.`, VINHO);
   }
   rodape(doc, 'Página 5 · Etapa 3: Canal do cós', 5, total);
 }
@@ -528,9 +573,9 @@ function paginaBarraEProva(doc, id, modelo, total) {
   cabecalho(doc, id, 'Etapa 5 · Barra e Kit de Prova Costurada', 'Dobre a barra provisoriamente primeiro, prove no corpo e confira os quatro pontos.', Boolean(modelo.entradas.demo), m.nivelRotulo);
 
   let y = 44;
-  y = blocoCompacto(doc, 15, y, 180, 'Como fazer a barra de 2 cm (prova e definitivo)',
-    '• Para a prova: apenas dobre 2 cm para o avesso na linha marcada, vincando com ferro ou alinhavo largo, para poder soltar ou ajustar o comprimento depois.\n' +
-    '• Para o acabamento final (após provar): dobre 0,5 cm + 1,5 cm para o avesso escondendo a borda crua e passe costura reta a 1,3 cm da dobra (começando pela entreperna), ou no Nível 1 chuleie a borda crua, dobre 2 cm uma única vez e costure.') + 4;
+  y = blocoCompacto(doc, 15, y, 180, `Como fazer a barra (inclui reserva até ${fmt(m.barraCm)} cm para prova)`,
+    `• Para a prova: dobre provisoriamente ${fmt(m.barraCm)} cm (ou a altura que você gostar no espelho) com alinhavo largo ou alfinetes.\n` +
+    '• Após aprovar o comprimento com o elástico já no cós: apare o excesso deixando 2,0 cm abaixo da dobra final, passe guia a 0,5 cm se necessário, dobre 0,5 cm + 1,5 cm no ferro e pesponte a 1,3 cm começando pela entreperna.') + 4;
 
   box(doc, 15, y, 180, 102, FUNDO);
   txt(doc, 'CHECKLIST DO KIT DE PROVA COSTURADA (TESTE NO CORPO)', 20, y + 5, { cor: VERDE, tamanho: 3.5, negrito: true });
@@ -553,7 +598,7 @@ function paginaBarraEProva(doc, id, modelo, total) {
 function paginaVideosEAulas(doc, id, modelo, total) {
   const m = modelo.medidas;
   const videos = listarVideosDoNivel(modelo.entradas.nivel);
-  cabecalho(doc, id, 'Vídeos do nível, site interativo e CLO 3D', `Seleção filtrada para ${m.nivelRotulo}, site HTML da peça e bibliografia.`, Boolean(modelo.entradas.demo), m.nivelRotulo);
+  cabecalho(doc, id, 'Vídeos do nível, site interativo e engenharia v2', `Seleção filtrada para ${m.nivelRotulo}, benchmark FreeSewing/Aldrich e bibliografia.`, Boolean(modelo.entradas.demo), m.nivelRotulo);
   let y = 43;
   txt(doc, `1. Vídeos de apoio adequados ao ${m.nivelRotulo} (YouTube)`, 15, y, { cor: VERDE, tamanho: 3.45, negrito: true });
   y += 5.5;
@@ -569,10 +614,10 @@ function paginaVideosEAulas(doc, id, modelo, total) {
 
   y += 1.2;
   box(doc, 15, y, 180, 34, FUNDO);
-  txt(doc, '2. Site HTML da peça e pacote CLO Standalone 6.0 (offline)', 19, y + 2.8, { cor: VERDE, tamanho: 3.3, negrito: true });
+  txt(doc, '2. Site HTML da peça, Portões G0–G7 e Benchmark Real (offline)', 19, y + 2.8, { cor: VERDE, tamanho: 3.3, negrito: true });
   doc.fillColor(TEXTO).font('Helvetica').fontSize(2.75).text(
-    '• Site da peça (site/index.html): guia interativo limpo travado no ' + m.nivelRotulo + ' com diagramas do seu molde, animação só nas manobras espaciais (espelho e tubos no gancho) e aba completa do CLO 3D.\n' +
-    '• Pasta CLO 3D (clo/): avatar sob medida em mm (avatar-corpo-mm.obj), molde 1:1 (molde-short-aama.dxf), mapa de costuras (mapa-costuras-clo.svg) e tutorial passo a passo (TUTORIAL-CLO6.md).\n' +
+    '• Site da peça (site/index.html): guia interativo passo a passo com Singer HD6805C, comparação das opções de cós, portões de engenharia G0–G7 e prancha 07-benchmark-formas-reais.svg.\n' +
+    '• Aviso importante: este documento é um PROTÓTIPO PARA PROVA FÍSICA (G6). Não apare reservas nem faça Costura Francesa antes de provar no corpo!\n' +
     'Medidas desta versão: lateral ' + fmt(m.lateralProntaCm) + ' cm | entreperna ' + fmt(m.entrepernaCm) +
     ' cm | gancho F/C ' + fmt(m.ganchoFrenteComCosCm) + '/' + fmt(m.ganchoCostasComCosCm) + ' cm | abertura cós ' + fmt(m.aberturaAntesDoElasticoCm) + ' cm.',
     19, y + 8.0, { width: 172, lineGap: 0.42 },
@@ -580,7 +625,7 @@ function paginaVideosEAulas(doc, id, modelo, total) {
 
   y += 36.2;
   box(doc, 15, y, 180, Math.min(77, 282 - y), PAPEL);
-  txt(doc, '3. Fundamentação nos livros técnicos locais (referencias/livros/)', 19, y + 2.8, { cor: VERDE, tamanho: 3.3, negrito: true });
+  txt(doc, '3. Fundamentação nos livros técnicos e FreeSewing (MIT)', 19, y + 2.8, { cor: VERDE, tamanho: 3.3, negrito: true });
   const fontes = modelo.fontesTecnicas ?? FONTES_TECNICAS_SHORT;
   const textoFontes = fontes
     .map(f => `• ${f.autor} — ${f.titulo} (${f.edicao}), ${f.paginasLivro} [${f.paginasPdf}]: ${f.aplicacao}`)
@@ -588,7 +633,7 @@ function paginaVideosEAulas(doc, id, modelo, total) {
   doc.fillColor(TEXTO).font('Helvetica').fontSize(2.58)
     .text(textoFontes, 19, y + 8.0, { width: 172, lineGap: 0.32 });
 
-  rodape(doc, `Página 8 · Vídeos (${m.nivelRotulo}), site HTML e CLO 3D`, 8, total);
+  rodape(doc, `Página 8 · Vídeos (${m.nivelRotulo}), site HTML e engenharia v2`, 8, total);
 }
 
 export async function imprimirGuiaShort(arquivo, id, modelo) {

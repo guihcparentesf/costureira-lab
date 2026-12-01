@@ -4,24 +4,31 @@ import { comparar, piloto, provaPessoal, raizPadrao, registrarProva, revisar } f
 import { gerarBlusinhaDeArquivo } from './prova-blusinha.mjs';
 import { gerarAulasBlusinha } from './aula-blusinha.mjs';
 import { gerarAulasShort } from './aula-short.mjs';
-import { exportarCloShort } from './clo-short.mjs';
-import { diagnosticarProvaShort, gerarShortDeArquivo, registrarProvaShort, revisarShort } from './prova-short.mjs';
+import {
+  auditarPecaShort,
+  diagnosticarProvaShort,
+  gerarShortDeArquivo,
+  registrarProvaShort,
+  revisarShort,
+  validarBriefingShort,
+} from './prova-short.mjs';
 import { simularShortAB } from './simulacao-short.mjs';
 
 const ajuda = [
-  'Costureira Lab · comandos no Windows (v1.0.0)',
+  'Costureira Lab · comandos no Windows (v2.0.0-alpha.1)',
   'piloto',
   'comparar A B',
   'pessoal v1 [--pedido "Descrição do corte registrado"]',
   'blusinha v1 ARQUIVO-DE-MEDIDAS.json [--nivel iniciante|intermediario|avancado] [--tecido "Viscose plana"]',
+  'validar-short [ARQUIVO-DE-MEDIDAS.json]',
   'short v1 [ARQUIVO-DE-MEDIDAS.json] [--nivel iniciante|intermediario|avancado] [--tecido "Viscose plana"]',
+  'auditar-short ID',
   'revisar-short ANTERIOR NOVA DELTA_COMPRIMENTO_CM [--nivel iniciante|intermediario|avancado] [--pedido "Mais dois centímetros sem mudar o cós"]',
   'diagnosticar-short ID --relato "Repuxa quando sento" [--etapa "prova"]',
   'prova-short ID --data AAAA-MM-DD --tecido "Viscose plana" --relato "Observação" [--aprovado]',
   'aula-3d v1',
   'aula-short v1',
   'simular-short-ab ID_A ID_B',
-  'clo-short v1',
   'revisar B v2 fenda 2 --pedido "A fenda precisa de mais 2 cm"',
   'prova v1 --data AAAA-MM-DD --tecido "Descrição" --relato "Observação fornecida"',
   'Use --raiz PASTA para guardar dados e saídas em outro projeto.',
@@ -49,8 +56,12 @@ async function main() {
   else if (cmd === 'blusinha' && params.length === 2) {
     resultado = await gerarBlusinhaDeArquivo(raiz, a, b, { nivel: v.nivel, tecido: v.tecido });
   } else if (cmd === 'aula-3d' && params.length === 1) resultado = await gerarAulasBlusinha(raiz, a);
-  else if (cmd === 'short' && (params.length === 1 || params.length === 2)) {
+  else if (cmd === 'validar-short' && params.length <= 1) {
+    resultado = await validarBriefingShort(raiz, {});
+  } else if (cmd === 'short' && (params.length === 1 || params.length === 2)) {
     resultado = await gerarShortDeArquivo(raiz, a, b, { nivel: v.nivel, tecido: v.tecido });
+  } else if (cmd === 'auditar-short' && params.length === 1) {
+    resultado = await auditarPecaShort(raiz, { id: a });
   } else if (cmd === 'revisar-short' && params.length === 3) {
     resultado = await revisarShort(raiz, {
       anterior: a, nova: b,
@@ -66,7 +77,6 @@ async function main() {
     resultado = await registrarProvaShort(raiz, { id: a, data: v.data, tecido: v.tecido, relato: v.relato, aprovado: Boolean(v.aprovado) });
   } else if (cmd === 'aula-short' && params.length === 1) resultado = await gerarAulasShort(raiz, a);
   else if (cmd === 'simular-short-ab' && params.length === 2) resultado = await simularShortAB(raiz, { idA: a, idB: b });
-  else if (cmd === 'clo-short' && params.length === 1) resultado = await exportarCloShort(raiz, a);
   else if (cmd === 'revisar' && params.length === 4) {
     resultado = await revisar(raiz, { anterior: a, nova: b, ajuste: c, deltaCm: Number(d.replace(',', '.')), pedido: v.pedido });
   } else if (cmd === 'prova' && params.length === 1) {

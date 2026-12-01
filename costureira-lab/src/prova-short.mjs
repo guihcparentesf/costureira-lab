@@ -6,14 +6,21 @@ import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { z } from 'zod';
 import { listarVideosDoNivel } from './catalogo-videos.mjs';
-import { escreverPacoteCloShort } from './clo-short.mjs';
 import { FONTES_TECNICAS_SHORT } from './fontes-tecnicas.mjs';
 import { idVersao, publicar } from './laboratorio.mjs';
 import { NIVEIS, normalizarNivel } from './niveis.mjs';
 import { imprimirGuiaShort, imprimirMoldeShort } from './pdf-short.mjs';
-import { AVISO_DEMO_SHORT, medidasShort, modelarShort, STATUS_CONFERIDO_SHORT } from './short.mjs';
+import { AVISO_DEMO_SHORT, CONSTRUCOES_COS, medidasShort, modelarShort, STATUS_CONFERIDO_SHORT } from './short.mjs';
 import { construirProgramaSiteShort, escreverSitePeca } from './site-peca.mjs';
-import { comparacaoShortSvg, desenhoTecnicoShortSvg, moldeVetorialShortSvg, ondeMedirShortSvg, planoDeCorteShortSvg } from './svg-short.mjs';
+import {
+  benchmarkFormasReaisShortSvg,
+  comparacaoShortSvg,
+  desenhoTecnicoShortSvg,
+  moldeVetorialShortSvg,
+  ondeMedirShortSvg,
+  planoDeCorteShortSvg,
+} from './svg-short.mjs';
+import { EXPERIENCIAS } from './v2/domain/contracts.mjs';
 
 export const pedidoShort = z.object({
   id: idVersao,
@@ -28,13 +35,17 @@ export const revisaoShortSchema = z.object({
   ajustes: z.object({
     acrescimoLateralCm: z.number().finite().min(-12).max(15).optional(),
     deltaComprimentoCm: z.number().finite().min(-12).max(15).optional(),
+    comprimentoLateralDesejadoCm: z.number().finite().min(20).max(65).optional(),
     entrepernaPijamaCm: z.number().finite().min(4).max(40).optional(),
-    folgaQuadrilCm: z.number().finite().min(4).max(30).optional(),
-    folgaCoxaCm: z.number().finite().min(3).max(28).optional(),
+    folgaQuadrilCm: z.number().finite().min(6).max(30).optional(),
+    folgaCoxaCm: z.number().finite().min(6).max(30).optional(),
+    folgaDinamicaSentarCm: z.number().finite().min(1.8).max(5).optional(),
     ganchoCostasPijamaCm: z.number().finite().min(18).max(75).optional(),
     ganchoFrentePijamaCm: z.number().finite().min(16).max(65).optional(),
     larguraElasticoCm: z.number().finite().min(1).max(8).optional(),
-    folgaAberturaCm: z.number().finite().min(3).max(20).optional(),
+    folgaAberturaCm: z.number().finite().min(5).max(22).optional(),
+    construcaoCos: z.enum(CONSTRUCOES_COS).optional(),
+    experiencia: z.enum(EXPERIENCIAS).optional(),
     nivel: nivelAjusteSchema,
   }).strict(),
   preservarCos: z.boolean().default(true),
@@ -123,9 +134,16 @@ function construirKitProvaMd(id, modelo) {
   const linhaVies = m.viesHongKongGancho
     ? `- **Viés Hong Kong (gancho em U)**: ${m.viesHongKongGancho.quantidadeTiras} tiras de ${fmt(m.viesHongKongGancho.larguraCorteCm)} × ${m.viesHongKongGancho.comprimentoCadaTiraCm} cm cortadas a ${m.viesHongKongGancho.orientacao}`
     : null;
-  const linhaRef = sep.referenciaRoupaCm.usada
-    ? `- **Peça de referência**: lateral total ${fmt(sep.referenciaRoupaCm.lateralTotalCm)} (${fmt(sep.referenciaRoupaCm.corpoAbaixoDoCosCm)} abaixo do cós + ${fmt(sep.referenciaRoupaCm.alturaCosCm)} de cós) | entreperna ${fmt(sep.referenciaRoupaCm.entrepernaCm)} | ganchos F ${fmt(sep.referenciaRoupaCm.ganchoFrenteComCosCm)} / C ${fmt(sep.referenciaRoupaCm.ganchoCostasComCosCm)}`
-    : '- **Peça de referência**: não utilizada (molde traçado diretamente pelas medidas do corpo)';
+  const linhaRef = sep.referenciaRoupaCm.usadaComoEstilo
+    ? `- **Peça de referência (estilo apenas)**: lateral total ${fmt(sep.referenciaRoupaCm.lateralTotalCm)} cm | entreperna ref. ${fmt(sep.referenciaRoupaCm.entrepernaCm)} cm (gancho recalculado pelo bloco tecido plano v2)`
+    : '- **Peça de referência**: não utilizada (bloco anatômico tecido plano v2 + benchmark FreeSewing)';
+
+  const gatesLinhas = (modelo.qualidade?.gates ?? []).map(g =>
+    `| \`${g.id}\` | **${g.status}** | ${g.resumo} |`,
+  );
+  const cosResumoLinha = m.construcaoCos === 'cos_integrado'
+    ? 'Cós Integrado dobrado no próprio corpo (sem tira separada)'
+    : `1 tira cós ${fmt(m.comprimentoTiraCosCm)} × ${fmt(m.larguraTiraCosCm)} cm (inclui +${fmt(m.reservaComprimentoTiraCosCm ?? 0)} cm de reserva!)`;
 
   return [
     `# Briefing & Kit de Prova · Short \`${id}\``,
@@ -174,15 +192,23 @@ function construirKitProvaMd(id, modelo) {
     '- `briefing/01-onde-medir-em-pe.png` e `briefing/02-onde-medir-gancho-sentada.png`: imagens de conferência das medidas no corpo.',
     '- `01-molde-short-a4.pdf`: molde A4 1:1 com calibração `5 × 5 cm` na página 1 e margens do nível escolhido.',
     '- `02-guia-ilustrado-short.pdf`: manual ilustrado em 8 páginas adaptado ao nível.',
-    '- `06-plano-de-corte-short.svg`: mapa de encaixe econômico sobre o tecido com ourelas, sentido do fio e consumo estimado.',
-    '- `site/index.html`: bancada offline completa no navegador (`1. Briefing & Preditiva` + `2. Costura Passo a Passo`, com fotos do Provador 3D do Blender quando gerado).',
+    '- `06-plano-de-corte-short.svg`: mapa de encaixe econômico sobre o tecido com ourelas, reservas de segurança e consumo estimado.',
+    '- `07-benchmark-formas-reais.svg`: sobreposição visual do molde sobre FreeSewing Titan/Paco v4.10.2 (MIT) e métricas Aldrich.',
+    '- `site/index.html`: bancada offline completa no navegador (`1. Briefing & Preditiva` + `2. Costura Passo a Passo`).',
+    '',
+    '### Portões de Liberação Fail-Closed (G0–G7) & Maturidade',
+    `- **Maturidade desta construção**: **${modelo.qualidade?.maturidade?.nivel ?? 'M3'}** — ${modelo.qualidade?.maturidade?.descricao ?? ''}`,
+    '',
+    '| Portão | Status | Resumo |',
+    '|---|---|---|',
+    ...gatesLinhas,
     '',
     '### Separação de medidas (cm)',
     `- **Corpo**: cintura ${fmt(sep.corpoCm.cinturaCm)} | quadril ${fmt(sep.corpoCm.quadrilCm)} | coxa ${fmt(sep.corpoCm.coxaCm)} | gancho sentada (vertical até o assento) ${fmt(sep.corpoCm.alturaGanchoSentadaCm)}`,
     linhaRef,
     `- **Folgas aplicadas**: quadril +${fmt(sep.folgasCm.folgaQuadrilCm)} | coxa +${fmt(sep.folgasCm.folgaCoxaCm)} | passagem no quadril +${fmt(sep.folgasCm.folgaAberturaSobreQuadrilCm)} (${sep.folgasCm.passaPeloQuadril ? 'adequada' : 'REVISAR'}) | franzido cintura ${fmt(sep.folgasCm.tecidoParaFranzirNaCinturaCm)}`,
     `- **Peça pronta prevista**: lateral ${fmt(m.lateralProntaCm)} | abaixo do cós ${fmt(m.lateralAbaixoDoCosCm)} | cós útil ${fmt(m.cosUtilCm)} | abertura cós s/ elástico ${fmt(m.aberturaAntesDoElasticoCm)} | boca perna ${fmt(m.bocaPernaCm)}`,
-    `- **Corte**: 2 Frentes espelho + 2 Costas espelho (margens: ${margensResumo}) + 1 tira cós ${fmt(m.comprimentoTiraCosCm)} × ${fmt(m.larguraTiraCosCm)} cm`,
+    `- **Corte com reservas (${m.experiencia})**: 2 Frentes espelho + 2 Costas espelho (Lat ${fmt(m.margemLateralCm)} cm, Ent ${fmt(m.margemEntrepernaCm)} cm, Gancho ${fmt(m.margemGanchoCm)} cm, Barra ${fmt(m.barraCm)} cm) + ${cosResumoLinha}`,
     ...(linhaVies ? [linhaVies] : []),
     `- **Elástico (separado para prova)**: largura ${fmt(e.larguraElasticoCm)} cm; começar com ${fmt(sep.corteCm.elasticoSeparado.pontoDePartidaProvaCm)} cm provisórios e ajustar no corpo antes de cortar`,
     '',
@@ -220,6 +246,12 @@ export async function gerarShort(raiz, pedido) {
     throw err;
   });
   const modelo = modelarShort(entradas);
+  if (!modelo.qualidade?.gatesTecnicosOk) {
+    const falhas = (modelo.qualidade?.gates ?? [])
+      .filter(g => g.status === 'FAIL')
+      .flatMap(g => g.bloqueios.length ? g.bloqueios : [g.resumo]);
+    throw new Error(`Geração bloqueada pelos portões de engenharia (fail-closed): ${falhas.join(' | ')}`);
+  }
   const destino = pastaShort(raiz, id);
   const nomeMolde = '01-molde-short-a4.pdf';
   const nomeGuia = '02-guia-ilustrado-short.pdf';
@@ -227,24 +259,18 @@ export async function gerarShort(raiz, pedido) {
   const nomeVetorial = '04-molde-vetorial-short.svg';
   const nomeOndeMedir = '05-onde-medir-short.svg';
   const nomePlanoCorte = '06-plano-de-corte-short.svg';
+  const nomeBenchmark = '07-benchmark-formas-reais.svg';
 
   return publicar(destino, async pasta => {
-    const [folhas, guiaInfo, pacoteClo, pngsTemp] = await Promise.all([
+    const [folhas, guiaInfo, pngsTemp] = await Promise.all([
       imprimirMoldeShort(path.join(pasta, nomeMolde), id, modelo),
       imprimirGuiaShort(path.join(pasta, nomeGuia), id, modelo),
-      escreverPacoteCloShort(
-        path.join(pasta, 'clo'),
-        id,
-        modelo,
-        raiz,
-        path.join(destino, 'clo'),
-      ),
       gerarPngsMedicaoShort(path.join(pasta, 'briefing'), id, modelo),
     ]);
     const programaSite = construirProgramaSiteShort({
       id,
       modelo,
-      pacoteClo,
+      pacoteClo: null,
       briefingPngs: {
         emPe: '../briefing/01-onde-medir-em-pe.png',
         ganchoSentada: '../briefing/02-onde-medir-gancho-sentada.png',
@@ -256,23 +282,32 @@ export async function gerarShort(raiz, pedido) {
       writeFile(path.join(pasta, nomeVetorial), moldeVetorialShortSvg(modelo, id), 'utf8'),
       writeFile(path.join(pasta, nomeOndeMedir), ondeMedirShortSvg(modelo), 'utf8'),
       writeFile(path.join(pasta, nomePlanoCorte), planoDeCorteShortSvg(modelo, id), 'utf8'),
+      writeFile(path.join(pasta, nomeBenchmark), benchmarkFormasReaisShortSvg(modelo, id), 'utf8'),
       writeFile(path.join(pasta, 'geometria.json'), JSON.stringify({
+        schemaVersion: '2.0.0',
         unidade: 'mm',
         nivel: modelo.medidas.nivel,
+        experiencia: modelo.medidas.experiencia,
+        construcaoCos: modelo.medidas.construcaoCos,
         perfilTecido: modelo.perfilTecido,
         pecas: modelo.pecas,
         mapaCosturas: modelo.mapaCosturas,
+        operationGraph: modelo.operationGraph,
         ordemMontagem: modelo.ordemMontagem,
         acabamentos: modelo.acabamentos,
+        politicasReserva: modelo.politicasReserva,
       }, null, 2) + '\n', 'utf8'),
       writeFile(path.join(pasta, 'kit-de-prova.md'), construirKitProvaMd(id, modelo), 'utf8'),
     ]);
 
     const totalFolhas = 1 + folhas.reduce((n, g) => n + g.paginas.length, 0);
     const registro = {
+      schemaVersion: '2.0.0',
       id,
       modelo: 'short-tecido-plano-cos-elastico',
       nivel: modelo.medidas.nivel,
+      experiencia: modelo.medidas.experiencia,
+      construcaoCos: modelo.medidas.construcaoCos,
       demo: Boolean(modelo.entradas.demo),
       statusMolde: modelo.statusMolde,
       provaFisica: 'pendente',
@@ -281,21 +316,32 @@ export async function gerarShort(raiz, pedido) {
       perfilTecido: modelo.perfilTecido,
       medidas: modelo.medidas,
       separacaoMedidas: modelo.separacaoMedidas,
+      politicasReserva: modelo.politicasReserva,
+      comparativoConstrucaoCos: modelo.comparativoConstrucaoCos,
       briefingPreditivo: modelo.briefingPreditivo,
       mapaCosturas: modelo.mapaCosturas,
+      operationGraph: modelo.operationGraph,
       ordemMontagem: modelo.ordemMontagem,
       acabamentos: modelo.acabamentos,
       encaixeTecido: modelo.encaixeTecido,
       estimativas: modelo.estimativas,
       auditoria: modelo.auditoria,
+      auditoriaDidatica: modelo.auditoriaDidatica,
+      fmea: modelo.fmea,
+      qualidade: modelo.qualidade,
+      conflitosEntrada: modelo.conflitosEntrada,
+      benchmarkResumo: modelo.benchmarkFreeSewing?.resumoComparativo ?? null,
       folhas,
       totalPaginasGuia: guiaInfo.totalPaginasGuia,
     };
     await writeFile(path.join(pasta, 'registro.json'), JSON.stringify(registro, null, 2) + '\n', 'utf8');
     return {
       id,
+      schemaVersion: '2.0.0',
       nivel: modelo.medidas.nivel,
       nivelRotulo: modelo.medidas.nivelRotulo,
+      experiencia: modelo.medidas.experiencia,
+      construcaoCos: modelo.medidas.construcaoCos,
       statusMolde: modelo.statusMolde,
       demo: registro.demo,
       moldeA4: path.join(destino, nomeMolde),
@@ -305,6 +351,7 @@ export async function gerarShort(raiz, pedido) {
       moldeVetorialSvg: path.join(destino, nomeVetorial),
       ondeMedirSvg: path.join(destino, nomeOndeMedir),
       planoDeCorteSvg: path.join(destino, nomePlanoCorte),
+      benchmarkFormasReaisSvg: path.join(destino, nomeBenchmark),
       briefingPngs: {
         pasta: path.join(destino, 'briefing'),
         emPe: path.join(destino, 'briefing', path.basename(pngsTemp.emPe)),
@@ -313,19 +360,11 @@ export async function gerarShort(raiz, pedido) {
       geometria: path.join(destino, 'geometria.json'),
       kitDeProva: path.join(destino, 'kit-de-prova.md'),
       registro: path.join(destino, 'registro.json'),
-      clo: {
-        pasta: path.join(destino, 'clo'),
-        avatarObj: path.join(destino, 'clo', 'avatar-corpo-mm.obj'),
-        avatarConferenciaJson: path.join(destino, 'clo', 'avatar-conferencia.json'),
-        dxfAama: path.join(destino, 'clo', 'molde-short-aama.dxf'),
-        dxfSimulacao: path.join(destino, 'clo', 'molde-short-clo-simulacao.dxf'),
-        costurasJson: path.join(destino, 'clo', 'costuras-clo.json'),
-        mapaCosturasSvg: path.join(destino, 'clo', 'mapa-costuras-clo.svg'),
-        scriptClo6: path.join(destino, 'clo', 'simular_no_clo6.py'),
-        tutorialClo: path.join(destino, 'clo', 'TUTORIAL-CLO6.md'),
-      },
+      clo: null,
       perfilTecido: modelo.perfilTecido,
       briefingPreditivo: modelo.briefingPreditivo,
+      qualidade: modelo.qualidade,
+      comparativoConstrucaoCos: modelo.comparativoConstrucaoCos,
       totalFolhas,
       totalPaginasGuia: guiaInfo.totalPaginasGuia,
       paginaCalibracao: 1,
@@ -372,15 +411,16 @@ export async function revisarShort(raiz, args) {
     delete entradasNovas.acabamentoInterno;
   }
   for (const campo of [
-    'acrescimoLateralCm', 'entrepernaPijamaCm', 'folgaQuadrilCm', 'folgaCoxaCm',
-    'ganchoCostasPijamaCm', 'ganchoFrentePijamaCm', 'larguraElasticoCm', 'folgaAberturaCm',
+    'acrescimoLateralCm', 'comprimentoLateralDesejadoCm', 'entrepernaPijamaCm', 'folgaQuadrilCm', 'folgaCoxaCm',
+    'folgaDinamicaSentarCm', 'ganchoCostasPijamaCm', 'ganchoFrentePijamaCm', 'larguraElasticoCm', 'folgaAberturaCm',
+    'construcaoCos', 'experiencia',
   ]) {
     if (ajustes[campo] !== undefined) entradasNovas[campo] = ajustes[campo];
   }
 
   if (preservarCos) {
-    for (const campoCos of ['larguraElasticoCm', 'folgaCanalMm', 'folgaAberturaCm']) {
-      if (entradasNovas[campoCos] !== regAnterior.entradas[campoCos]) {
+    for (const campoCos of ['larguraElasticoCm', 'folgaCanalMm', 'folgaAberturaCm', 'construcaoCos']) {
+      if (ajustes[campoCos] !== undefined && entradasNovas[campoCos] !== regAnterior.entradas[campoCos]) {
         throw new Error(`Revisão configurada para preservar o cós, mas o campo ${campoCos} foi alterado.`);
       }
     }
@@ -543,6 +583,52 @@ export async function registrarProvaShort(raiz, args) {
     return dados;
   });
   reg.provaFisica = estado;
+  if (reg.qualidade?.gates) {
+    const g7 = reg.qualidade.gates.find(g => g.id === 'G7_PROVA_FISICA_APROVADA');
+    if (g7) {
+      g7.status = f.aprovado ? 'PASS' : 'FAIL';
+      g7.resumo = f.aprovado ? `Prova física aprovada em ${f.data}.` : `Prova física pediu ajuste: ${f.relato}`;
+    }
+    if (f.aprovado && reg.qualidade.maturidade) {
+      reg.qualidade.maturidade.nivel = 'M5';
+      reg.qualidade.maturidade.permiteCorteDefinitivo = true;
+      reg.qualidade.truthReport.statusLiberacao = 'APROVADO_EM_PROVA_FISICA';
+    }
+  }
   await writeFile(regPath, JSON.stringify(reg, null, 2) + '\n', 'utf8');
   return dados;
+}
+
+export async function validarBriefingShort(raiz, args = {}) {
+  const arquivoPrivado = path.join(raiz, 'privado', 'short.json');
+  const entradas = args.medidas ?? await lerJson(arquivoPrivado).catch(err => {
+    if (err.code === 'ENOENT') throw new Error('Preencha privado/short.json ou forneça as medidas na chamada.');
+    throw err;
+  });
+  const modelo = modelarShort(entradas);
+  return {
+    schemaVersion: '2.0.0',
+    statusMolde: modelo.statusMolde,
+    conflitosEntrada: modelo.conflitosEntrada,
+    comparativoConstrucaoCos: modelo.comparativoConstrucaoCos,
+    politicasReserva: modelo.politicasReserva,
+    qualidade: modelo.qualidade,
+    separacaoMedidas: modelo.separacaoMedidas,
+    benchmarkResumo: modelo.benchmarkFreeSewing?.resumoComparativo ?? null,
+  };
+}
+
+export async function auditarPecaShort(raiz, { id }) {
+  const pasta = pastaShort(raiz, id);
+  const reg = await lerJson(path.join(pasta, 'registro.json'));
+  const modelo = modelarShort(reg.entradas);
+  return {
+    id,
+    schemaVersion: '2.0.0',
+    statusMolde: modelo.statusMolde,
+    auditoriaIndependente: modelo.auditoria.independente,
+    auditoriaDidatica: modelo.auditoriaDidatica,
+    qualidade: modelo.qualidade,
+    fmea: modelo.fmea,
+  };
 }

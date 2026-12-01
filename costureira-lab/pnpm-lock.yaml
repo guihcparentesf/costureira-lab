@@ -10,9 +10,21 @@ importers:
 
   .:
     dependencies:
+      '@freesewing/bella':
+        specifier: 4.10.2
+        version: 4.10.2(@freesewing/core@4.10.2)
+      '@freesewing/breanna':
+        specifier: 4.10.2
+        version: 4.10.2(@freesewing/brian@4.10.2(@freesewing/core@4.10.2)(@freesewing/library@4.10.2(@freesewing/core@4.10.2))(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2)))(@freesewing/core@4.10.2)
       '@freesewing/core':
         specifier: 4.10.2
         version: 4.10.2
+      '@freesewing/paco':
+        specifier: 4.10.2
+        version: 4.10.2(@freesewing/core@4.10.2)(@freesewing/snapseries@4.10.2)(@freesewing/titan@4.10.2(@freesewing/core@4.10.2)(@freesewing/snapseries@4.10.2))
+      '@freesewing/titan':
+        specifier: 4.10.2
+        version: 4.10.2(@freesewing/core@4.10.2)(@freesewing/snapseries@4.10.2)
       '@modelcontextprotocol/sdk':
         specifier: 1.29.0
         version: 1.29.0(zod@3.25.76)
@@ -185,6 +197,27 @@ packages:
     cpu: [x64]
     os: [win32]
 
+  '@freesewing/bella@4.10.2':
+    resolution: {integrity: sha512-+a9H2dSSNvGDrr5uX2k2FmhVzUXHnFjPONHN1FTxoKBoBdWf2oINrE2LQgwP2G06MWOu+E/ozXacGEfpriiiAg==}
+    engines: {node: '>= 20'}
+    peerDependencies:
+      '@freesewing/core': 4.10.2
+
+  '@freesewing/breanna@4.10.2':
+    resolution: {integrity: sha512-c3jUbk0zaJIsiyU88HTSoaQqdSCLv4X753onzRors8VwYmNcKebZSwRpxkWS/RtZGCbaOt7fs7DKMOzHwCAG2g==}
+    engines: {node: '>= 20'}
+    peerDependencies:
+      '@freesewing/brian': 4.10.2
+      '@freesewing/core': 4.10.2
+
+  '@freesewing/brian@4.10.2':
+    resolution: {integrity: sha512-X2Q4Q2faxjeRpniU/dfVCgKWgzkyYL0s/8kHYgEX2BiFYezQBlLcl39orAzcrxejILUQjd5j5PG8x4yfBOpGrQ==}
+    engines: {node: '>= 20'}
+    peerDependencies:
+      '@freesewing/core': 4.10.2
+      '@freesewing/library': 4.10.2
+      '@freesewing/plugin-bust': 4.10.2
+
   '@freesewing/config@4.10.2':
     resolution: {integrity: sha512-pjJQzRNQPHaUr2I/0bLJeW8MbODe66GZ7mf7YRxTsK+rOuK6veSWrkg8OWVDBUlD4EZyj14P3+tIb3xRcrpxvw==}
     engines: {node: '>= 20'}
@@ -199,6 +232,20 @@ packages:
     resolution: {integrity: sha512-sq1uNV7jAx0ox3YHvlhPQvYviWq9SToF88ckSNBDBHoPRO+a2xRo5lgkIAatNzu6zk5j3D0lMZr35trUgJ8ajw==}
     engines: {node: '>= 20'}
 
+  '@freesewing/library@4.10.2':
+    resolution: {integrity: sha512-8NG6l6YP8HTrltGHXuSE4MoY2x9ICPgTT56CHh4Gs01K/HFRnecQLZpuZbU29UGLVnRUlcxRER8EBEIGxL3FDA==}
+    engines: {node: '>= 20'}
+    peerDependencies:
+      '@freesewing/core': 4.10.2
+
+  '@freesewing/paco@4.10.2':
+    resolution: {integrity: sha512-EpjzIC6R+8jmcSxhlAVdAefrtPq7V8abVJbuEzByoabiRwixIkkdYblWe7TuJRTbTFTB4kpSG5H0c3iFj8NLfg==}
+    engines: {node: '>= 20'}
+    peerDependencies:
+      '@freesewing/core': 4.10.2
+      '@freesewing/snapseries': 4.10.2
+      '@freesewing/titan': 4.10.2
+
   '@freesewing/plugin-annotations@4.10.2':
     resolution: {integrity: sha512-VURDT//f5EvGA9F2ABhyQMyCDzHLJCfot/dJhYkDHljYDLm1QZWqlHyVgCWPI8gwAW2AIDSnwVeGUpRwfvxxJg==}
     engines: {node: '>= 20'}
@@ -207,6 +254,12 @@ packages:
 
   '@freesewing/plugin-bin-pack@4.10.2':
     resolution: {integrity: sha512-Xmul4wK4hcmhFht9BVWfrnzKEOjnaXgPuLuAuAHzJwy+5xGcPPAMfZRrSAmSZFNOFsFSglutc/3fz7un+RjvHA==}
+    engines: {node: '>= 20'}
+    peerDependencies:
+      '@freesewing/core': 4.10.2
+
+  '@freesewing/plugin-bust@4.10.2':
+    resolution: {integrity: sha512-IdH2Uab8IjgrLdywe71SeL8wMZrOGOrmCBpd4Qb30YbObQPAa4smDopJAD8UVVrb18mIa0uwMIA4vjY7I5xSdg==}
     engines: {node: '>= 20'}
     peerDependencies:
       '@freesewing/core': 4.10.2
@@ -240,6 +293,17 @@ packages:
     engines: {node: '>= 20'}
     peerDependencies:
       '@freesewing/core': 4.10.2
+
+  '@freesewing/snapseries@4.10.2':
+    resolution: {integrity: sha512-2Mzsp3aGGBpb41KN92WCiWTgiaEnyM0q8TF8eBE3iEEOPRvwYMEWGrFy7HpGHMvieL/9Bp2AMCXoi0/AS4O/7Q==}
+    engines: {node: '>= 20'}
+
+  '@freesewing/titan@4.10.2':
+    resolution: {integrity: sha512-euyXkYIboh7qPqyLT/e3yURKdmgg/rNKFIeQ9wBdV6Auzs67P1re6+jrpswVOi1vPecEI+ocFukhxkZvWT8u1w==}
+    engines: {node: '>= 20'}
+    peerDependencies:
+      '@freesewing/core': 4.10.2
+      '@freesewing/snapseries': 4.10.2
 
   '@hono/node-server@1.19.19':
     resolution: {integrity: sha512-Fy9R7PACOzHU9LDpfnuzVyuVYevKQRcEG2mZhmfc+DRdmayEd3RVfa2XOt2IgGcPNgA77Yk63KBszepcMFK5Ng==}
@@ -777,6 +841,21 @@ snapshots:
   '@esbuild/win32-x64@0.27.7':
     optional: true
 
+  '@freesewing/bella@4.10.2(@freesewing/core@4.10.2)':
+    dependencies:
+      '@freesewing/core': 4.10.2
+
+  '@freesewing/breanna@4.10.2(@freesewing/brian@4.10.2(@freesewing/core@4.10.2)(@freesewing/library@4.10.2(@freesewing/core@4.10.2))(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2)))(@freesewing/core@4.10.2)':
+    dependencies:
+      '@freesewing/brian': 4.10.2(@freesewing/core@4.10.2)(@freesewing/library@4.10.2(@freesewing/core@4.10.2))(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2))
+      '@freesewing/core': 4.10.2
+
+  '@freesewing/brian@4.10.2(@freesewing/core@4.10.2)(@freesewing/library@4.10.2(@freesewing/core@4.10.2))(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2))':
+    dependencies:
+      '@freesewing/core': 4.10.2
+      '@freesewing/library': 4.10.2(@freesewing/core@4.10.2)
+      '@freesewing/plugin-bust': 4.10.2(@freesewing/core@4.10.2)
+
   '@freesewing/config@4.10.2': {}
 
   '@freesewing/core-plugins@4.10.2(@freesewing/core@4.10.2)':
@@ -800,12 +879,26 @@ snapshots:
       lodash.set: 4.3.2
       lodash.unset: 4.5.2
 
+  '@freesewing/library@4.10.2(@freesewing/core@4.10.2)':
+    dependencies:
+      '@freesewing/core': 4.10.2
+
+  '@freesewing/paco@4.10.2(@freesewing/core@4.10.2)(@freesewing/snapseries@4.10.2)(@freesewing/titan@4.10.2(@freesewing/core@4.10.2)(@freesewing/snapseries@4.10.2))':
+    dependencies:
+      '@freesewing/core': 4.10.2
+      '@freesewing/snapseries': 4.10.2
+      '@freesewing/titan': 4.10.2(@freesewing/core@4.10.2)(@freesewing/snapseries@4.10.2)
+
   '@freesewing/plugin-annotations@4.10.2(@freesewing/core@4.10.2)':
     dependencies:
       '@freesewing/config': 4.10.2
       '@freesewing/core': 4.10.2
 
   '@freesewing/plugin-bin-pack@4.10.2(@freesewing/core@4.10.2)':
+    dependencies:
+      '@freesewing/core': 4.10.2
+
+  '@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2)':
     dependencies:
       '@freesewing/core': 4.10.2
 
@@ -828,6 +921,13 @@ snapshots:
   '@freesewing/plugin-transform@4.10.2(@freesewing/core@4.10.2)':
     dependencies:
       '@freesewing/core': 4.10.2
+
+  '@freesewing/snapseries@4.10.2': {}
+
+  '@freesewing/titan@4.10.2(@freesewing/core@4.10.2)(@freesewing/snapseries@4.10.2)':
+    dependencies:
+      '@freesewing/core': 4.10.2
+      '@freesewing/snapseries': 4.10.2
 
   '@hono/node-server@1.19.19(hono@4.13.19)':
     dependencies:

@@ -1,31 +1,27 @@
 ---
 name: modelar-short
-description: Use para modelar, revisar, simular, exportar para CLO 6 e ensinar a costurar o shorts soltinho de tecido plano com cós elástico nos níveis Iniciante (padrão), Intermediário e Avançado no Costureira Lab.
+description: Use para validar briefing, modelar, auditar (G0–G7 + FreeSewing/Aldrich), revisar e orientar a prova física do shorts soltinho de tecido plano no Costureira Lab 2.0.
 ---
 
-# Short soltinho de tecido plano com cós elástico
+# Short soltinho de tecido plano com cós elástico (v2)
 
-1. **Pergunte o nível antes de gerar (Nível 1 é o padrão)**:
-   - Pergunte qual nível de modelagem e tutorial o usuário deseja, deixando claro que **`iniciante` (Nível 1) é o padrão**:
-     - `iniciante` (Nível 1 · Padrão): margens uniformes de `1,0 cm` em todas as costuras (`2,0 cm` na barra), costura reta simples com zigue-zague/chuleado e cós dobrado direto — linguagem simples e passo a passo para quem está começando.
-     - `intermediario` (Nível 2): Costura Francesa (`1,5 cm` = `0,5 + 1,0 cm`) nas laterais e entrepernas, mantendo gancho e cós práticos com `1,0 cm`.
-     - `avancado` (Nível 3 · Alta Costura): Costura Francesa (`1,5 cm`) nas pernas, Viés Fino Hong Kong (`2,5 cm` a `45°`) no gancho de `1,5 cm` e Cós Embutido na vala (com `+3 mm` na dobra interna).
+1. **Norma Geral e Separação Experiência × Acabamento**:
+   - Siga `docs/NORMA-GERAL-ENGENHARIA-E-VALIDACAO.md` e `docs/PROPOSTA-REFUNDACAO-V2.md`.
+   - Pergunte a **experiência** (`iniciante` padrão, ativa modo de segurança obrigatório com reservas de ajuste e montagem reversível pré-prova), o **acabamento** (`iniciante`, `intermediario` ou `avancado`) e a **construção do cós** comparando explicitamente:
+     - `cos_aplicado_reto` **(padrão)**: cintura suavizada + tira reta com **`+7,0 cm` de reserva** para medir diretamente no short montado (*lap-and-snip*) antes de fechar o anel.
+     - `cos_integrado`: extensão dobrada no próprio corpo (*Cut-on Fold-over Casing*, sem tira separada).
+     - `cos_embutido_vala` (nível avançado, também com reserva na tira quando iniciante).
 
 2. **Separe rigorosamente os conjuntos de dados**:
-   - **Corpo (obrigatório)**: cintura na altura de uso do cós, quadril na parte mais larga, coxa, **gancho sentada** (`alturaGanchoSentadaCm`, distância vertical do topo do cós ao assento — nunca trate como comprimento da costura curva do gancho) e largura do elástico.
-   - **Peça de referência (opcional)**: se o usuário tiver um shorts favorito, pode informar lateral, entreperna e ganchos como guia; caso contrário, o motor calcula o bloco diretamente pelas medidas do corpo (`comprimentoLateralDesejadoCm` opcional). Não copie elasticidade de malha para tecido plano sem elasticidade.
-   - **Folgas, peça pronta, corte e elástico**: mantenha a abertura do cós sem elástico suficiente para passar pelo quadril sem zíper (`folgaPassagemQuadrilCm`), e trate o comprimento final do elástico como medida separada ajustada na prova física.
-   - Se faltar algum dado pessoal para corte real, avance com `demo: true` marcado como **`DEMONSTRAÇÃO — NÃO USAR PARA CORTAR`**.
+   - **Corpo (obrigatório)**: cintura na altura de uso do cós, quadril na parte mais larga, coxa, **gancho sentada** (`alturaGanchoSentadaCm`, distância vertical reta até cadeira dura — nunca trate como curva em U) e largura do elástico.
+   - **Peça de referência (estilo apenas)**: use `comprimentoLateralDesejadoCm` ou `lateralPijamaCm` como referência de altura; **nunca** imponha gancho de pijama/malha sobre o bloco de tecido plano (o motor v2 isola conflitos e calcula a saída horizontal do gancho e profundidade dinâmica sentada `+2,2 cm` pelo bloco Aldrich + benchmark FreeSewing Titan/Paco).
+   - Se faltar algum dado pessoal para corte real, avance com `demo: true` (`DEMONSTRAÇÃO — NÃO USAR PARA CORTAR`).
 
-3. **Quatro entregas completas a partir de uma única fonte da verdade (`gerar_short`)**:
-   - **Molde adequado ao nível**: `01-molde-short-a4.pdf` (página 1 com quadrado `5 × 5 cm` a 100% + folhas com margens exatas do nível), `02-guia-ilustrado-short.pdf` (8 páginas adaptadas ao nível e apenas com vídeos do nível), SVGs (`03`, `04`, `05`) e `kit-de-prova.md`.
-   - **Site HTML da peça**: `site/index.html` (offline, travado no nível do molde, diagramas baseados no molde real, animações apenas nas manobras espaciais indispensáveis, zoom 5× de pontos e macetes de alfinete, ficha da máquina padrão **Singer HD6805 / HD6805C** via `src/maquina.mjs` e vídeos filtrados por técnica/nível).
-   - **Pacote CLO Standalone 6.0**: pasta `clo/` com `avatar-corpo-mm.obj` (avatar paramétrico fechado em mm), `avatar-conferencia.json`, `molde-short-aama.dxf` (camadas AAMA em mm), `costuras-clo.json`, `mapa-costuras-clo.svg`, `simular_no_clo6.py` e `TUTORIAL-CLO6.md`.
-   - **Tutorial de costura + CLO**: presente tanto no PDF (`02-guia-ilustrado-short.pdf`), no `site/index.html` quanto em `clo/TUTORIAL-CLO6.md`.
+3. **Fluxo Fail-Closed (`validar_briefing_short` → `gerar_short` → `auditar_peca`)**:
+   - Rode `validar_briefing_short` antes de gerar se houver dúvida sobre tecido, passagem pelo quadril ou conflito com referência.
+   - Chame `gerar_short`: bloqueia automaticamente se qualquer portão `G0–G5` falhar e entrega `01-molde-short-a4.pdf` (calibração `5×5 cm` + 3 linhas: corte c/ reserva, margem pós-prova e costura nominal), `02-guia-ilustrado-short.pdf` (8 págs.), SVGs `03` a **`07-benchmark-formas-reais.svg`** (sobreposição contra FreeSewing Titan & Paco v4.10.2 MIT), `site/index.html` e `kit-de-prova.md`.
+   - Toda entrega sem `G7` é **`PROTÓTIPO PARA PROVA FÍSICA`** (sem CLO 3D; `gerar_aulas_short` no Blender 5.2 é opcional apenas para didática espacial).
 
-4. **Aulas Blender (opcional), prova física e revisões localizadas**:
-   - Se o usuário pedir os vídeos 3D do Blender além do site padrão, chame `gerar_aulas_short`.
-   - Para comparar caimento A/B automatizado no Blender, chame `simular_short_ab` deixando claro que simulação virtual é apenas referência visual e nunca substitui prova no tecido real.
-   - Para relatos de prova (`"repuxa quando sento"`, `"parei aqui"`), chame `diagnosticar_prova_short` antes de alterar o molde.
-   - Para ajustes (ex.: `"mais dois centímetros no comprimento, sem mudar o cós"`, ou `"gerar agora no nível intermediário"`), chame `revisar_short` com um novo ID, preservando a versão anterior.
-   - Só marque `aprovado: true` em `registrar_prova_short` após prova física real no corpo.
+4. **Montagem Reversível Pré-Prova, Diagnóstico e Revisão**:
+   - Oriente o Estágio 2 primeiro: costurar em ponto longo (`3,8–4,0 mm`, **Tecla 1** da Singer HD6805C) na linha nominal, **sem** aparar reservas e **sem** fazer Costura Francesa antes de provar em pé, andando e sentada.
+   - Para relatos de prova, chame `diagnosticar_prova_short` antes de alterar o molde; para ajustes localizados (ex.: barra preservando gancho/cós), chame `revisar_short`; só marque `aprovado: true` em `registrar_prova_short` após prova física real no corpo (`G7` / `M5`).

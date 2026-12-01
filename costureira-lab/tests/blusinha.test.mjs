@@ -84,25 +84,19 @@ test('A blusinha publica um PDF com miniatura e não substitui uma versão exist
   const blusinhaHtml = await readFile(new URL('../assets/aulas-3d/blusinha.html', import.meta.url), 'utf8');
   assert.doesNotMatch(blusinhaHtml, /Shorts/i);
 
-  // Verifica pacote completo v1.0.0: nível padrão iniciante, site/index.html e clo/*
+  // Verifica pacote v2 alpha: nível padrão iniciante, site/index.html e ausência de CLO obrigatório
   assert.equal(saida.nivel, 'iniciante');
+  assert.equal(saida.clo, null);
+  assert.equal(saida.maturidadeV2.nivel, 'M2');
   const siteHtml = await readFile(saida.siteHtml, 'utf8');
   const scriptMatch = siteHtml.match(/<script>([\s\S]*)<\/script>/);
   assert.ok(scriptMatch);
   assert.doesNotThrow(() => new Function(scriptMatch[1]));
   assert.match(siteHtml, /"tipoPeca":"blusinha"/);
-  assert.match(siteHtml, /molde-blusinha-clo-simulacao\.dxf/);
+  assert.match(siteHtml, /"clo":null/);
   assert.match(siteHtml, /Singer Heavy Duty HD6805/);
   assert.match(siteHtml, /Zigue-Zague 3 Pontinhos/);
   assert.match(siteHtml, /alfinete-guia/);
-
-  const obj = await readFile(saida.clo.avatarObj, 'utf8');
-  assert.match(obj, /^vn /m);
-  const dxfSim = await readFile(saida.clo.dxfSimulacao, 'utf8');
-  assert.match(dxfSim, /COSTAS_INTEIRA/);
-  assert.match(dxfSim, /FRENTE_DIR/);
-  const dxfAama = await readFile(saida.clo.dxfAama, 'utf8');
-  assert.match(dxfAama, /REVEL_FRENTE_DIR/);
 });
 
 test('Blusinha suporta os 3 níveis (iniciante, intermediario, avancado) e perfil têxtil na auditoria', () => {

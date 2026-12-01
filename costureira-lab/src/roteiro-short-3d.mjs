@@ -16,13 +16,17 @@ export function roteiroShort(modelo) {
   const usaFrancesa = perfil.usaFrancesa;
   const vh = m.viesHongKongGancho;
 
+  const cosIntegrado = m.construcaoCos === 'cos_integrado';
+  const cosEmbutido = m.construcaoCos === 'cos_embutido_vala';
   const mLatStr = `${cm(m.margemLateralCm)} cm`;
+  const mTecLatStr = `${cm(m.margemTecnicaLateralCm ?? m.margemLateralCm)} cm`;
   const mGanchoStr = `${cm(m.margemGanchoCm)} cm`;
   const mCinturaStr = `${cm(m.margemCinturaCm)} cm`;
   const mBarraStr = `${cm(m.barraCm)} cm`;
   const altCosDobrado = cm(Math.round((m.larguraTiraCosCm / 2) * 10) / 10);
   const elProvaCm = cm(modelo.separacaoMedidas.corteCm.elasticoSeparado.pontoDePartidaProvaCm);
   const elLargCm = cm(e.larguraElasticoCm);
+  const reservaCosCm = cm(m.reservaComprimentoTiraCosCm ?? 0);
   const difGanchoCm = cm(Math.round(Math.abs(m.ganchoCostasComCosCm - m.ganchoFrenteComCosCm) * 10) / 10);
 
   const passoObj = cfg => ({
@@ -86,8 +90,10 @@ export function roteiroShort(modelo) {
             `Separe 2 Frentes espelhadas: têm a curva do gancho mais baixa (${cm(m.ganchoFrenteComCosCm)} cm com o cós).`,
             `Separe 2 Costas espelhadas: têm o topo traseiro e a curva do gancho mais altos (${cm(m.ganchoCostasComCosCm)} cm com o cós).`,
             avancado && vh
-              ? `Confira a tira do cós (${cm(m.comprimentoTiraCosCm)} × ${cm(m.larguraTiraCosCm)} cm) e as ${vh.quantidadeTiras} tiras de viés a 45° (${cm(vh.larguraCorteCm)} × ${vh.comprimentoCadaTiraCm} cm).`
-              : `Confira a tira retangular do cós (${cm(m.comprimentoTiraCosCm)} × ${cm(m.larguraTiraCosCm)} cm) para o canal do elástico.`,
+              ? `Confira ${cosIntegrado ? 'o cós integrado no topo' : `a tira do cós (${cm(m.comprimentoTiraCosCm)} × ${cm(m.larguraTiraCosCm)} cm, c/ +${reservaCosCm} cm reserva)`} e as ${vh.quantidadeTiras} tiras de viés a 45° (${cm(vh.larguraCorteCm)} × ${vh.comprimentoCadaTiraCm} cm).`
+              : (cosIntegrado
+                  ? 'Sem tira separada: a extensão do Cós Integrado já faz parte do topo de Frente e Costas.'
+                  : `Confira a tira retangular do cós (${cm(m.comprimentoTiraCosCm)} × ${cm(m.larguraTiraCosCm)} cm — já inclui +${reservaCosCm} cm de reserva para medir no short montado!).`),
           ],
           confira: avancado && vh
             ? `Você identificou 2 Frentes, 2 Costas, 1 tira do cós e ${vh.quantidadeTiras} tiras de viés a 45°.`
@@ -180,9 +186,9 @@ export function roteiroShort(modelo) {
                 { titulo: '3. Apare para 3 mm', nota: 'Com a tesoura, apare a borda costurada deixando 3 mm certinhos para nenhum fio escapar depois.' },
               ],
               passos: [
-                'Encoste AVESSO com AVESSO em cada par (Frente + Costas), com o lado bonito para fora, alinhando 1 pique na lateral e 2 piques na entreperna.',
-                'Costure pelo lado bonito a 0,5 cm (5 mm) do topo à barra na lateral e do bico do gancho à barra na entreperna (deixe a curva do gancho ABERTA).',
-                'Apare com a tesoura a margem dessa costura deixando exatos 3 mm bem limpos.',
+                'PRIMEIRO: junte Direito c/ Direito, costure laterais e entrepernas em ponto longo de prova (3,8 mm) na linha nominal riscada a giz, una o gancho em U em ponto longo e PROVE NO CORPO antes de aparar reservas!',
+                'APÓS APROVAR A PROVA: desmanche o ponto longo das pernas, apare a reserva para exatos 1,5 cm e encoste AVESSO com AVESSO alinhando 1 pique lateral e 2 piques entreperna.',
+                'Costure pelo lado bonito a 0,5 cm (5 mm) e apare a margem dessa costura deixando exatos 3 mm bem limpos.',
               ],
               confira: 'As laterais e entrepernas das duas pernas estão costuradas pelo direito a 0,5 cm e aparadas para 3 mm; topo e curva do gancho seguem abertos.',
               seDerErrado: 'Se esquecer de aparar para 3 mm, aparecerão fiapos saindo pelo lado direito após virar. Se acontecer em um trecho, desmanche só aquele pedaço da 2ª costura e apare.',
@@ -249,9 +255,9 @@ export function roteiroShort(modelo) {
               ladoTecido: 'DIREITO com DIREITO (costurando pelo AVESSO)',
               margem: `${mLatStr} da borda crua · deixe a curva do gancho e a cintura abertas`,
               passos: [
-                `Em cada par, costure a LATERAL (borda longa com 1 pique) do topo até a barra a ${mLatStr}, dando 3 pontinhos de retrocesso no começo e no fim.`,
-                `Depois costure a ENTREPERNA (borda curta com 2 piques) do bico do gancho até a barra a ${mLatStr}, deixando a curva do gancho ABERTA.`,
-                'Passe zigue-zague (HD6805C Tecla 6 ou Tecla 5) nas bordas costuradas para não desfiar e abra as margens com o ferro.',
+                `Na PROVA REVERSÍVEL: costure a lateral (1 pique) e entreperna (2 piques) na linha nominal a giz (${mLatStr} da borda c/ reserva) usando ponto longo de 3,8 mm, SEM aparar e SEM zigue-zague ainda.`,
+                `APÓS PROVAR NO CORPO (em pé e sentada): passe a costura definitiva (2,2–2,4 mm), apare o excesso da reserva deixando ${mTecLatStr} uniformes e faça zigue-zague (Tecla 6) nas bordas.`,
+                'Abra as margens ou tombe no ferro pelo avesso.',
               ],
               confira: 'As duas pernas viraram tubos separados com lateral e entreperna fechadas e curva do gancho aberta em cima.',
               seDerErrado: 'Se fechar sem querer a curva em U do gancho agora, desmanche só essa curva antes de avançar — ela precisa ficar aberta para unir as duas pernas na próxima etapa.',
@@ -327,8 +333,8 @@ export function roteiroShort(modelo) {
           margem: `${mGanchoStr} de margem + 2ª costura de reforço a 2 mm no fundo (sem piques!)`,
           passos: [
             'Coloque o 1º alfinete exatamente no encontro das duas entrepernas (com as margens tombadas para lados opostos para não formar calombo).',
-            `Alinhe Frente com Frente e Costas com Costas e costure toda a curva em U a ${mGanchoStr} (ponto curto de 2,0 mm), pegando APENAS as 2 camadas do U.`,
-            'Passe uma 2ª costura de reforço bem juntinha (a 2 mm dentro da margem) nos 12 cm do fundo da curva. NUNCA dê cortes (piques) na curva do gancho!',
+            `Alinhe Frente com Frente e Costas com Costas e costure o U na linha nominal primeiro com ponto longo (3,8 mm) para PROVAR NO CORPO (sentada e em pé)!`,
+            `Somente APÓS aprovar a prova física: passe a costura definitiva (2,0 mm) a ${mGanchoStr} + 2ª costura de reforço a 2 mm no fundo da curva (sem piques!).`,
           ],
           confira: 'Passando a mão dentro do círculo da cintura, ela continua aberta e livre; apenas a curva em U uniu as duas pernas.',
           seDerErrado: 'Se costurar as 4 camadas juntas sem querer, a cintura fecha. Pare, desmanche o trecho preso errado e costure pegando só as 2 folhas da curva em U.',
@@ -402,27 +408,39 @@ export function roteiroShort(modelo) {
         passoObj({
           id: 'cos-preparo',
           macroId: 'cos-preparo',
-          titulo: avancado
-            ? 'Feche o anel do cós, marque as costas e vinque 1 cm no ferro'
-            : 'Feche a tira do cós em anel e dobre ao meio no ferro',
+          titulo: cosIntegrado
+            ? 'Preparar e vincar a dobra do Cós Integrado no próprio topo'
+            : (cosEmbutido
+                ? `Medir a tira no short montado (+${reservaCosCm} cm reserva), fechar anel e vincar 1 cm`
+                : `Medir a tira no short montado (+${reservaCosCm} cm reserva), fechar anel e dobrar ao meio`),
           midia: 'diagrama',
           pagina: 5,
-          contexto: `Vamos preparar a faixa da cintura (${cm(m.comprimentoTiraCosCm)} × ${cm(m.larguraTiraCosCm)} cm) que vai formar o túnel para o elástico de ${elLargCm} cm.`,
-          ladoTecido: avancado
-            ? 'Anel fechado com UMA borda longa dobrada 1,0 cm para o avesso no ferro'
-            : `Anel dobrado ao meio no ferro (${altCosDobrado} cm de altura) com estampa para fora`,
-          margem: `${mCinturaStr} para fechar as pontas curtas`,
-          passos: avancado
+          contexto: cosIntegrado
+            ? 'Como o Cós Integrado faz parte do topo das peças, não há tira separada nem risco de erro na emenda.'
+            : `NÃO feche o anel no chute! A tira (${cm(m.comprimentoTiraCosCm)} × ${cm(m.larguraTiraCosCm)} cm) tem +${reservaCosCm} cm extras para você medir no short já provado antes de fechar.`,
+          ladoTecido: cosIntegrado
+            ? 'Topo estendido dobrado para o avesso formando o túnel'
+            : (cosEmbutido
+                ? 'Anel medido no short, fechado com etiqueta nas costas e 1 borda vincada 1 cm'
+                : `Anel medido no short e dobrado ao meio (${altCosDobrado} cm) com estampa para fora`),
+          margem: cosIntegrado ? 'Canal dobrado para o avesso (1,2 cm dobra interna)' : `${mCinturaStr} após marcar o encontro exato no short`,
+          passos: cosIntegrado
             ? [
-                `Encoste as duas pontas curtas da tira (${cm(m.larguraTiraCosCm)} cm) direito com direito e costure a ${mCinturaStr}, prendendo uma fitinha dobrada na costura para marcar as costas.`,
-                'Abra a costurinha no ferro para não fazer volume.',
-                'Em apenas UMA das bordas longas do anel, dobre exatamente 1,0 cm para o avesso e vinque bem com o ferro (a tira já inclui +3 mm extras para essa dobra cobrir a costura por dentro!).',
+                'Acabe a borda superior crua do topo com Tecla 6 (ou dobre 1,2 cm para o avesso e vinque no ferro).',
+                `Dobre o canal (${cm(m.cosUtilCm)} cm) para o avesso na linha marcada em toda a volta.`,
+                'Prenda nos 4 quadrantes (frente, costas e laterais) deixando a costura de baixo livre para pespontar com vão de 8 cm.',
               ]
-            : [
-                `Encoste as duas pontas curtas da tira (${cm(m.larguraTiraCosCm)} cm) direito com direito e costure a ${mCinturaStr}, prendendo uma fitinha na costura para marcar sempre o centro das costas.`,
-                'Abra a margem dessa costura no ferro.',
-                `Dobre o anel ao meio no sentido do comprimento com o avesso para dentro (lado bonito para fora, ficando com ${altCosDobrado} cm de altura) e vinque bem no ferro.`,
-              ],
+            : (cosEmbutido
+                ? [
+                    'Contorne a cintura do short já aprovado com a tira (sem fechar ainda!), encontre as pontas no centro das costas, risque o encontro e feche o anel nessa marca a 1 cm (só então apare o excesso da reserva!).',
+                    'Prenda uma fitinha na emenda das costas e abra a costurinha no ferro.',
+                    'Em apenas UMA das bordas longas do anel, dobre exatamente 1,0 cm para o avesso e vinque bem com o ferro.',
+                  ]
+                : [
+                    'NÃO feche no chute! Contorne o topo do short já provado com a tira, alfinete os 4 quadrantes, marque a giz o encontro exato no centro das costas, feche o anel a 1 cm NESSA marca e SÓ ENTÃO apare a sobra!',
+                    'Prenda uma fitinha na emenda das costas e abra a margem no ferro.',
+                    `Dobre o anel ao meio no sentido do comprimento com o avesso para dentro (${altCosDobrado} cm de altura) e vinque bem no ferro.`,
+                  ]),
           confira: avancado
             ? 'Você tem um anel com etiqueta nas costas e UMA borda longa vincada 1 cm para o avesso.'
             : `Você tem um anel duplo bem vincado de ${altCosDobrado} cm de altura com a estampa para fora.`,

@@ -88,34 +88,53 @@ test('Contrato real stdio do servidor MCP costureira-local (initialize, tools/li
   const init = await mcp.call('initialize', {
     protocolVersion: '2024-11-05',
     capabilities: {},
-    clientInfo: { name: 'costureira-test', version: '1.0.0' },
+    clientInfo: { name: 'costureira-test', version: '2.0.0-alpha.1' },
   }, 1);
   assert.equal(init.serverInfo.name, 'costureira-local');
-  assert.equal(init.serverInfo.version, '1.0.0');
+  assert.equal(init.serverInfo.version, '2.0.0-alpha.1');
 
   mcp.notify('notifications/initialized', {});
 
   const lista = await mcp.call('tools/list', {}, 2);
   const nomes = lista.tools.map(tool => tool.name);
-  for (const esperada of ['estado_local', 'gerar_short', 'revisar_short', 'exportar_clo_short', 'gerar_blusinha']) {
+  for (const esperada of ['estado_local', 'validar_briefing_short', 'gerar_short', 'auditar_peca', 'revisar_short', 'gerar_blusinha']) {
     assert.ok(nomes.includes(esperada), `Ferramenta MCP ausente: ${esperada}`);
   }
+  assert.equal(nomes.includes('exportar_clo_short'), false, 'exportar_clo_short deve estar removida na v2');
 
   const estado = await mcp.call('tools/call', { name: 'estado_local', arguments: {} }, 3);
   const dadosEstado = JSON.parse(estado.content.find(c => c.type === 'text').text);
-  assert.equal(dadosEstado.versao, '1.0.0');
+  assert.equal(dadosEstado.versao, '2.0.0-alpha.1');
   assert.equal(path.resolve(dadosEstado.projeto), path.resolve(raizTemp));
+
+  const resBriefing = await mcp.call('tools/call', {
+    name: 'validar_briefing_short',
+    arguments: { medidas: { ...exemploShort, demo: true } },
+  }, 4);
+  assert.notEqual(resBriefing.isError, true, resBriefing.content?.[0]?.text);
+  const dadosBriefing = JSON.parse(resBriefing.content.find(c => c.type === 'text').text);
+  assert.equal(dadosBriefing.qualidade.gatesTecnicosOk, true);
+  assert.equal(dadosBriefing.comparativoConstrucaoCos.opcoes.length, 2);
 
   const resShort = await mcp.call('tools/call', {
     name: 'gerar_short',
     arguments: { id: 'mcp-v1', medidas: { ...exemploShort, demo: true } },
-  }, 4);
+  }, 5);
   assert.notEqual(resShort.isError, true, resShort.content?.[0]?.text);
   const dadosShort = JSON.parse(resShort.content.find(c => c.type === 'text').text);
   assert.equal(dadosShort.nivel, 'iniciante');
+  assert.equal(dadosShort.clo, null);
   assert.equal((await stat(dadosShort.siteHtml)).isFile(), true);
   assert.equal((await stat(dadosShort.planoDeCorteSvg)).isFile(), true);
-  assert.equal((await stat(dadosShort.clo.dxfSimulacao)).isFile(), true);
+  assert.equal((await stat(dadosShort.benchmarkFormasReaisSvg)).isFile(), true);
+
+  const resAudit = await mcp.call('tools/call', {
+    name: 'auditar_peca',
+    arguments: { id: 'mcp-v1' },
+  }, 6);
+  assert.notEqual(resAudit.isError, true, resAudit.content?.[0]?.text);
+  const dadosAudit = JSON.parse(resAudit.content.find(c => c.type === 'text').text);
+  assert.equal(dadosAudit.auditoriaIndependente.aprovadoTecnicamente, true);
 
   mcp.child.stdin.end();
 });

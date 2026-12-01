@@ -196,8 +196,9 @@ export function moldeVetorialShortSvg(modelo, id) {
   const m = modelo.medidas;
   const bF = caixa(frente.corte);
   const bC = caixa(costas.corte);
-  const cosW = m.comprimentoTiraCosCm * 10;
-  const cosH = m.larguraTiraCosCm * 10;
+  const cosIntegrado = m.construcaoCos === 'cos_integrado';
+  const cosW = cosIntegrado ? 0 : m.comprimentoTiraCosCm * 10;
+  const cosH = cosIntegrado ? 0 : m.larguraTiraCosCm * 10;
   const mCinturaMm = m.margemCinturaCm * 10;
   const pad = 25;
   const dxF = pad - bF.x;
@@ -228,19 +229,33 @@ export function moldeVetorialShortSvg(modelo, id) {
     return out.join('\n');
   };
 
-  const cosCorte = [[cosX, cosY], [cosX + cosW, cosY], [cosX + cosW, cosY + cosH], [cosX, cosY + cosH]];
-  const cosCostura = [
-    [cosX + mCinturaMm, cosY + mCinturaMm],
-    [cosX + cosW - mCinturaMm, cosY + mCinturaMm],
-    [cosX + cosW - mCinturaMm, cosY + cosH - mCinturaMm],
-    [cosX + mCinturaMm, cosY + cosH - mCinturaMm],
-  ];
-  const cosDobraY = m.nivel === 'avancado'
-    ? cosY + mCinturaMm + m.cosUtilCm * 10
-    : cosY + cosH / 2;
-  const rotuloCos = m.nivel === 'avancado'
-    ? `TIRA DO CÓS (${fmt(m.comprimentoTiraCosCm)} × ${fmt(m.larguraTiraCosCm)} cm) — Cós embutido (inclui +3 mm na dobra interna)`
-    : `TIRA DO CÓS (${fmt(m.comprimentoTiraCosCm)} × ${fmt(m.larguraTiraCosCm)} cm) — Cortar 1 inteira (dobra ao meio)`;
+  const blocosCos = [];
+  if (!cosIntegrado) {
+    const reservaMm = (m.reservaComprimentoTiraCosCm ?? 0) * 10;
+    const cosCorte = [[cosX, cosY], [cosX + cosW, cosY], [cosX + cosW, cosY + cosH], [cosX, cosY + cosH]];
+    const cosCostura = [
+      [cosX + mCinturaMm, cosY + mCinturaMm],
+      [cosX + cosW - mCinturaMm, cosY + mCinturaMm],
+      [cosX + cosW - mCinturaMm, cosY + cosH - mCinturaMm],
+      [cosX + mCinturaMm, cosY + cosH - mCinturaMm],
+    ];
+    const cosDobraY = m.construcaoCos === 'cos_embutido_vala'
+      ? cosY + mCinturaMm + m.cosUtilCm * 10
+      : cosY + cosH / 2;
+    const rotuloCos = m.construcaoCos === 'cos_embutido_vala'
+      ? `TIRA DO CÓS (${fmt(m.comprimentoTiraCosCm)} × ${fmt(m.larguraTiraCosCm)} cm) — Cós embutido (+${fmt(m.reservaComprimentoTiraCosCm ?? 0)} cm reserva)`
+      : `TIRA DO CÓS (${fmt(m.comprimentoTiraCosCm)} × ${fmt(m.larguraTiraCosCm)} cm) — Inclui +${fmt(m.reservaComprimentoTiraCosCm ?? 0)} cm reserva p/ medir no short`;
+    blocosCos.push(
+      linha(cosCorte, ESTILO.corte, true, 'none', 'COS-corte'),
+      linha(cosCostura, ESTILO.costura, true, 'none', 'COS-costura'),
+      linha([[cosX + mCinturaMm, cosDobraY], [cosX + cosW - mCinturaMm, cosDobraY]], ESTILO.dobra),
+      ...(reservaMm > 0 ? [linha([[cosX + cosW - reservaMm - mCinturaMm, cosY], [cosX + cosW - reservaMm - mCinturaMm, cosY + cosH]], ESTILO.fenda)] : []),
+      ...seta([[cosX + 35, cosY + cosH * 0.25], [cosX + 115, cosY + cosH * 0.25]]).map(s => linha(s, ESTILO.fio)),
+      texto(cosX + 14, cosY + cosH * 0.43, rotuloCos, 4.5, TEXTO, 'bold'),
+    );
+  } else {
+    blocosCos.push(texto(cosX, cosY - 8, 'CÓS INTEGRADO: a extensão dobrada do elástico já faz parte do topo de Frente e Costas.', 4.5, VERDE, 'bold'));
+  }
 
   const blocosVies = [];
   if (vh) {
@@ -258,14 +273,10 @@ export function moldeVetorialShortSvg(modelo, id) {
   return [
     cab(w, h, `Molde vetorial 1:1 — Short ${id}`, 'mm'),
     texto(pad, 14, `${modelo.statusMolde}  |  Short ${id}  |  ${m.nivelRotulo}  |  Escala 1:1 (mm)`, 5.2, modelo.entradas.demo ? VINHO : VERDE, 'bold'),
-    texto(pad, 22, `Linha contínua = corte (${resumoMargensTexto(m)})  ·  Tracejado = costura  ·  Seta = fio do tecido`, 3.6, SUB),
+    texto(pad, 22, `Linha contínua = corte c/ reserva (${resumoMargensTexto(m)})  ·  Pontilhada = margem pós-prova  ·  Tracejado = costura nominal`, 3.6, SUB),
     renderPeca(frente, dxF, dyF),
     renderPeca(costas, dxC, dyC),
-    linha(cosCorte, ESTILO.corte, true, 'none', 'COS-corte'),
-    linha(cosCostura, ESTILO.costura, true, 'none', 'COS-costura'),
-    linha([[cosX + mCinturaMm, cosDobraY], [cosX + cosW - mCinturaMm, cosDobraY]], ESTILO.dobra),
-    ...seta([[cosX + 35, cosY + cosH * 0.25], [cosX + 115, cosY + cosH * 0.25]]).map(s => linha(s, ESTILO.fio)),
-    texto(cosX + 14, cosY + cosH * 0.43, rotuloCos, 4.5, TEXTO, 'bold'),
+    ...blocosCos,
     ...blocosVies,
     '</svg>\n',
   ].join('\n');
@@ -315,16 +326,17 @@ export function planoDeCorteShortSvg(modelo, id = 'peca') {
   const larguraUtilMm = encaixe.larguraUtilCm * 10;
   const folgaMm = 15;
   const cabeEmLinhaUnica = 2 * wF + 2 * wC + 3 * folgaMm <= larguraUtilMm;
-  const tiraCompMm = m.comprimentoTiraCosCm * 10;
-  const tiraLargMm = m.larguraTiraCosCm * 10;
+  const cosIntegrado = m.construcaoCos === 'cos_integrado';
+  const tiraCompMm = cosIntegrado ? 0 : m.comprimentoTiraCosCm * 10;
+  const tiraLargMm = cosIntegrado ? 0 : m.larguraTiraCosCm * 10;
   const vh = m.viesHongKongGancho;
   const alturaViesMm = vh ? Math.max(240, vh.comprimentoCadaTiraCm * 4.2) : 0;
 
   const alturaPecasMm = cabeEmLinhaUnica
     ? Math.max(hF, hC) + folgaMm
     : 2 * Math.max(hF, hC) + 2 * folgaMm;
-  const cosCabemInteiro = tiraCompMm <= larguraUtilMm;
-  const alturaCosAreaMm = cosCabemInteiro ? tiraLargMm + folgaMm : 2 * tiraLargMm + 2 * folgaMm;
+  const cosCabemInteiro = cosIntegrado ? true : (tiraCompMm <= larguraUtilMm);
+  const alturaCosAreaMm = cosIntegrado ? 0 : (cosCabemInteiro ? tiraLargMm + folgaMm : 2 * tiraLargMm + 2 * folgaMm);
   const consumoMm = Math.max(
     encaixe.consumoMinimoComMargemCm * 10,
     alturaPecasMm + alturaCosAreaMm + alturaViesMm + 40,
@@ -386,15 +398,21 @@ export function planoDeCorteShortSvg(modelo, id = 'peca') {
   }
 
   const cosYmm = 22 + alturaPecasMm + 14;
-  if (cosCabemInteiro) {
+  if (cosIntegrado) {
+    blocos.push(
+      texto(mx(margemLateralMm), my(cosYmm), 'Cós Integrado: extensão dobrada já incluída no topo das 4 peças (sem tira separada).', 10.5, VERDE, 'bold'),
+    );
+  } else if (cosCabemInteiro) {
     const x1 = mx(margemLateralMm);
     const wRect = tiraCompMm * escala;
     const hRect = tiraLargMm * escala;
     const y1 = my(cosYmm);
+    const reservaPx = (m.reservaComprimentoTiraCosCm ?? 0) * 10 * escala;
     blocos.push(
       `<rect x="${x1}" y="${y1}" width="${wRect}" height="${hRect}" fill="#fff7ec" stroke="${VERDE}" stroke-width="1.8"/>`,
+      ...(reservaPx > 0 ? [`<rect x="${x1 + wRect - reservaPx}" y="${y1}" width="${reservaPx}" height="${hRect}" fill="#fdecee" stroke="${VINHO}" stroke-width="1.2" stroke-dasharray="4 3"/>`] : []),
       `<line x1="${x1 + 12}" y1="${y1 + hRect / 2}" x2="${x1 + wRect - 12}" y2="${y1 + hRect / 2}" stroke="${VINHO}" stroke-width="1.2" stroke-dasharray="5 3"/>`,
-      texto(x1 + 10, y1 + hRect / 2 - 4, `TIRA DO CÓS (${fmt(m.comprimentoTiraCosCm)} × ${fmt(m.larguraTiraCosCm)} cm · fio horizontal ou vertical consistente)`, 10.5, TEXTO, 'bold'),
+      texto(x1 + 10, y1 + hRect / 2 - 4, `TIRA DO CÓS (${fmt(m.comprimentoTiraCosCm)} × ${fmt(m.larguraTiraCosCm)} cm · inclui +${fmt(m.reservaComprimentoTiraCosCm ?? 0)} cm reserva)`, 10.5, TEXTO, 'bold'),
     );
   } else {
     const meioW = (tiraCompMm / 2 + 10) * escala;
@@ -441,6 +459,71 @@ export function planoDeCorteShortSvg(modelo, id = 'peca') {
     cota(padX - 28, topY, padX - 28, topY + tecidoH, `${fmt(encaixe.consumoMinimoComMargemCm)} cm`),
     texto(padX, topY + tecidoH + 28, 'Dica prática: coloque o tecido aberto (avesso para cima) com as ourelas paralelas para cortar as peças em espelho sem risco de 2 pernas do mesmo lado.', 11.5, SUB),
     texto(padX, topY + tecidoH + 46, `Consumo mínimo estimado com margens do nível: ${fmt(encaixe.consumoMinimoComMargemCm)} cm × ${fmt(encaixe.larguraUtilCm)} cm (recomenda-se comprar ${fmt(encaixe.consumoMinimoComMargemCm + 10)} cm após pré-lavagem).`, 11.5, VERDE, 'bold'),
+    '</svg>\n',
+  ].join('\n');
+}
+
+/**
+ * Gera prancha comparativa visual (07-benchmark-formas-reais.svg) sobrepondo o contorno nominal
+ * gerado pelo Costureira Lab 2.0 ao bloco real FreeSewing Titan/Paco v4.10.2 (MIT) e métricas Aldrich.
+ */
+export function benchmarkFormasReaisShortSvg(modelo, id = 'peca') {
+  const [frente, costas] = modelo.pecas;
+  const bench = modelo.benchmarkFreeSewing;
+  const ind = modelo.auditoria?.independente;
+  const w = 1080;
+  const h = 760;
+  const escala = 0.72;
+
+  const tr = (pts, ox, oy) => pts.map(([px, py]) => [ox + px * escala, oy + py * escala]);
+
+  const desenharComparacaoLado = (titulo, pecaLab, benchTitan, benchPaco, ox, oy) => {
+    const out = [
+      texto(ox, oy - 56, titulo, 15, VERDE, 'bold'),
+      linha([[ox - 10, oy], [ox + 340, oy]], { cor: '#b9c6c9', largura: 1, traco: [3, 3] }),
+      linha([[ox, oy - 35], [ox, oy + 280]], { cor: '#b9c6c9', largura: 1, traco: [3, 3] }),
+    ];
+    if (benchTitan?.contornoRecortadoShortMm?.length > 2) {
+      out.push(linha(tr(benchTitan.contornoRecortadoShortMm, ox, oy), { cor: '#1d5fa7', largura: 2.0, traco: [6, 4] }, false));
+    }
+    if (benchPaco?.contornoRecortadoShortMm?.length > 2) {
+      out.push(linha(tr(benchPaco.contornoRecortadoShortMm, ox, oy), { cor: '#b36b00', largura: 1.8, traco: [2, 3] }, false));
+    }
+    out.push(linha(tr(pecaLab.linha, ox, oy), { cor: VERDE, largura: 2.4 }, true, 'rgba(32,91,89,0.06)'));
+    return out.join('\n');
+  };
+
+  const gates = modelo.qualidade?.gates ?? [];
+  const gatesTxt = gates.map(g => `${g.id.split('_')[0]}:${g.status}`).join(' · ');
+  const r = ind?.razoesAdimensionais;
+  const dg = ind?.dimensoesGlobaisObservadasMm;
+  const cmp = ind?.comparacaoFreeSewing;
+
+  return [
+    cab(w, h, `Benchmark com Formas Reais — Short ${id}`),
+    `<rect width="${w}" height="96" fill="${FUNDO}"/>`,
+    texto(36, 30, `COSTUREIRA LAB 2.0  /  BENCHMARK CONTRA MODELOS REAIS (${id.toUpperCase()})`, 13, VERDE, 'bold'),
+    texto(36, 58, 'Sobreposição normalizada: Costureira Lab 2.0 vs. FreeSewing Titan & Paco v4.10.2 (MIT)', 20, TEXTO, 'bold'),
+    texto(36, 82, `Portões: ${gatesTxt}`, 11.5, SUB, 'bold'),
+
+    // Legenda
+    linha([[36, 118], [76, 118]], { cor: VERDE, largura: 2.6 }),
+    texto(84, 122, 'Costureira Lab 2.0 (linha nominal tecido plano)', 12, TEXTO, 'bold'),
+    linha([[430, 118], [470, 118]], { cor: '#1d5fa7', largura: 2.2, traco: [6, 4] }),
+    texto(478, 122, 'FreeSewing Titan v4.10.2 (MIT)', 12, '#1d5fa7', 'bold'),
+    linha([[720, 118], [760, 118]], { cor: '#b36b00', largura: 2.0, traco: [2, 3] }),
+    texto(768, 122, 'FreeSewing Paco v4.10.2 (MIT)', 12, '#b36b00', 'bold'),
+
+    desenharComparacaoLado('FRENTE (alinhada no topo lateral)', frente, bench?.titan?.frente, bench?.paco?.frente, 90, 210),
+    desenharComparacaoLado('COSTAS (alinhada no topo lateral)', costas, bench?.titan?.costas, bench?.paco?.costas, 570, 210),
+
+    `<rect x="36" y="545" width="${w - 72}" height="184" rx="10" fill="${FUNDO}" stroke="#d5e1dc" stroke-width="1.2"/>`,
+    texto(56, 573, 'CONFRONTO QUANTITATIVO DE ANATOMIA & PROPORÇÕES (MEDIDO NOS POLÍGONOS FINAIS)', 13, VERDE, 'bold'),
+    texto(56, 603, `Saída do Gancho FRENTE: Lab = ${fmt((cmp?.moldeSaidaGanchoFrenteMm ?? 0) / 10)} cm (razão ${r?.saidaGanchoFrenteSobreQuadril ?? '-'})  |  FreeSewing Titan = ${fmt((cmp?.titanSaidaGanchoFrenteMm ?? 0) / 10)} cm  |  Envelope Aldrich: 4,0%–8,2% do quadril`, 12, TEXTO),
+    texto(56, 629, `Saída do Gancho COSTAS: Lab = ${fmt((cmp?.moldeSaidaGanchoCostasMm ?? 0) / 10)} cm (razão ${r?.saidaGanchoCostasSobreQuadril ?? '-'})  |  FreeSewing Titan = ${fmt((cmp?.titanSaidaGanchoCostasMm ?? 0) / 10)} cm  |  Envelope Aldrich: 8,2%–14,5% do quadril`, 12, TEXTO),
+    texto(56, 655, `Profundidade vertical sentada (c/ cós): ${fmt((dg?.profundidadeTotalComCosMm ?? 0) / 10)} cm (folga dinâmica +${fmt((dg?.folgaVerticalSentarMm ?? 0) / 10)} cm sobre sentada)  |  Truing cruz: ${dg?.somaBicosGanchoGraus ?? '-'}°`, 12, TEXTO),
+    texto(56, 681, `Cintura F/C: desnível Frente ${fmt((ind?.pecasMedicoes?.frente?.desnivelCinturaMm ?? 0) / 10)} cm / Costas ${fmt((ind?.pecasMedicoes?.costas?.desnivelCinturaMm ?? 0) / 10)} cm  |  Reserva Tira Cós: +${fmt((dg?.reservaTiraCosMm ?? 0) / 10)} cm`, 12, TEXTO),
+    texto(56, 709, `Status da Entrega: ${modelo.statusMolde}  |  Maturidade: ${modelo.qualidade?.maturidade?.nivel ?? 'M3'}`, 12.5, modelo.entradas.demo ? VINHO : VERDE, 'bold'),
     '</svg>\n',
   ].join('\n');
 }

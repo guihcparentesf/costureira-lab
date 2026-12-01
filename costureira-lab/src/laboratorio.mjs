@@ -4,7 +4,6 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { z } from 'zod';
 import { AVISO_DEMO, MODELO, VERSAO, conferir, modelar } from './modelo.mjs';
-import { escreverPacoteCloVestido } from './clo-vestido.mjs';
 import { imprimirGuia } from './guia.mjs';
 import { pranchas } from './layout.mjs';
 import { imprimirMolde } from './pdf.mjs';
@@ -109,16 +108,13 @@ async function exportar(pasta, modelo, id, pedido, anterior = null, provaAnterio
   const pr = pranchas(modelo);
   await mkdir(pasta, { recursive: true });
   const paginas = await imprimirMolde(path.join(pasta, 'molde-a4.pdf'), pr, { id, demo });
-  const pacoteClo = await escreverPacoteCloVestido(
-    path.join(pasta, 'clo'),
-    id,
-    modelo,
-    raiz,
-    path.join(destinoFinal, 'clo'),
-  );
-  const programaSite = construirProgramaSiteVestido({ id, modelo, pacoteClo });
+  const programaSite = construirProgramaSiteVestido({ id, modelo, pacoteClo: null });
   const arquivos = {
-    'registro.json': json({ ...registro, paginas }),
+    'registro.json': json({
+      ...registro,
+      maturidadeV2: { nivel: 'M2', aviso: 'Vestido ainda no motor v1 (migração P5 pendente).' },
+      paginas,
+    }),
     'geometria.json': json({ unidade: 'mm', pecas: modelo.pecas }),
     'molde-corpo.svg': moldeSvg(pr[0], id, demo),
     'molde-detalhes.svg': moldeSvg(pr[1], id, demo),
@@ -135,17 +131,7 @@ async function exportar(pasta, modelo, id, pedido, anterior = null, provaAnterio
     medidas: modelo.medidas,
     folhas: 1 + paginas.reduce((n, m) => n + m.paginas.length, 0),
     siteHtml: path.join(destinoFinal, 'site', 'index.html'),
-    clo: {
-      pasta: path.join(destinoFinal, 'clo'),
-      avatarObj: path.join(destinoFinal, 'clo', 'avatar-corpo-mm.obj'),
-      avatarConferenciaJson: path.join(destinoFinal, 'clo', 'avatar-conferencia.json'),
-      dxfAama: path.join(destinoFinal, 'clo', 'molde-vestido-aama.dxf'),
-      dxfSimulacao: path.join(destinoFinal, 'clo', 'molde-vestido-clo-simulacao.dxf'),
-      costurasJson: path.join(destinoFinal, 'clo', 'costuras-clo.json'),
-      mapaCosturasSvg: path.join(destinoFinal, 'clo', 'mapa-costuras-clo.svg'),
-      scriptClo6: path.join(destinoFinal, 'clo', 'simular_no_clo6.py'),
-      tutorialClo: path.join(destinoFinal, 'clo', 'TUTORIAL-CLO6.md'),
-    },
+    clo: null,
   };
 }
 
