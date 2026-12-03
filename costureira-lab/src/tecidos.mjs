@@ -149,6 +149,23 @@ function normalizarTextoTecido(texto) {
     .trim();
 }
 
+export function descreverTecidoParaBancada(descricao) {
+  const texto = normalizarTextoTecido(descricao);
+  if (/\bmalha\b/.test(texto)) return {
+    conferir: 'Você descreveu uma malha. Confirme o tecido antes de cortar. Os moldes destas aulas são para tecido plano. Algodão e viscose podem existir tanto em malha quanto em tecido plano.',
+    usarPerfilGenerico: true,
+  };
+  if (/\bou\b|\//.test(texto)) return {
+    conferir: 'Você indicou opções de tecido. Escolha a amostra que vai usar e confirme se é tecido plano, a composição e o quanto ela escorrega. Confira na etiqueta como lavar e passar.',
+    usarPerfilGenerico: true,
+  };
+  if (/\bcrepe\b/.test(texto) && /\bviscose\b/.test(texto)) return {
+    conferir: 'A composição é viscose e o tecido tem textura de crepe. Faça a preparação conforme a etiqueta. Teste o ferro pelo avesso de um retalho e compare o direito com outro intacto. Observe se aparece brilho, se o relevo achata ou se a costura franze.',
+    usarPerfilGenerico: false,
+  };
+  return { conferir: '', usarPerfilGenerico: false };
+}
+
 /**
  * Identifica o perfil têxtil mais adequado a partir da descrição livre do tecido.
  * @param {string | undefined | null} descricao
@@ -159,7 +176,7 @@ export function identificarPerfilTecido(descricao) {
   const normalizado = normalizarTextoTecido(bruto);
 
   let perfilBase = PERFIS_TECIDO.plano_generico;
-  if (normalizado) {
+  if (normalizado && !descreverTecidoParaBancada(bruto).usarPerfilGenerico) {
     for (const [chave, padrao] of REGRAS_DETECCAO) {
       if (padrao.test(normalizado)) {
         perfilBase = PERFIS_TECIDO[chave];

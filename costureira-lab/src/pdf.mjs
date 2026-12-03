@@ -5,7 +5,8 @@ import { d } from './geometria.mjs';
 import { ESTILO, FOLHA, paginar, seta } from './layout.mjs';
 import { AVISO_DEMO } from './modelo.mjs';
 import { desenharCroquiModeloVestido } from './v2/pedagogy/croqui-vestido-pdf.mjs';
-import { desenharDiagramaReservasEAlinhavo } from './v2/pedagogy/diagramas-pdf.mjs';
+import { desenharGuiaDeLinhas } from './v2/pedagogy/diagramas-pdf.mjs';
+import { desenharBriefingMolde, PAGINA_BRIEFING } from './briefing-molde.mjs';
 
 export const PT = 72 / 25.4;
 const INK = '#18242a';
@@ -72,11 +73,18 @@ function rodape(doc, esquerda, direita) {
   txt(doc, direita, 168, 285, { tamanho: 2.8, cor: SUB, negrito: true });
 }
 
-function mapa(doc, prancha, y) {
-  txt(doc, prancha.nome, 12, y, { tamanho: 4, negrito: true });
+export function paginaBriefingMolde(doc, pedido, total, primeiraPaginaPecas) {
+  pagina(doc);
+  cabecalho(doc, pedido, 'Briefing do molde', 'Leia antes de imprimir as peças ou cortar o tecido');
+  desenharBriefingMolde(doc, pedido.briefing);
+  rodape(doc, `Calibração na página 1 · peças A4 a partir da página ${primeiraPaginaPecas}`, `${PAGINA_BRIEFING} / ${total}`);
+}
+
+function mapa(doc, prancha, y, margemX = 12) {
+  txt(doc, prancha.nome, margemX, y, { tamanho: 4, negrito: true });
   for (const [l, linha] of prancha.linhasMapa.entries()) {
     for (const [c, id] of linha.entries()) {
-      const x = 12 + c * 18;
+      const x = margemX + c * 18;
       const cy = y + 9 + l * 9;
       box(doc, x, cy, 16, 7, id ? '#ebefed' : '#f8f8f7');
       txt(doc, id ?? '·', x + 2, cy + 1.9, { tamanho: 2.9, cor: id ? NAVY : GRAY, negrito: true });
@@ -85,8 +93,8 @@ function mapa(doc, prancha, y) {
   return y + 16 + prancha.linhasMapa.length * 9;
 }
 
-function calibracao(doc, pedido, pranchas, total) {
-  cabecalho(doc, pedido, 'Calibração e mapa A4', 'Prova parcial · ombros, gola, fenda, mangas inteiras e corpo até abaixo da faixa');
+function calibracao(doc, pedido, pranchas, total, primeiraPaginaPecas) {
+  cabecalho(doc, pedido, 'Calibração e mapa A4', pedido.resumoMolde ?? 'Prova parcial · ombros, gola, fenda, mangas inteiras e corpo até abaixo da faixa');
   box(doc, 12, 49, 186, 19);
   txt(doc, 'Imprima primeiro só esta folha, em A4 e em tamanho real (100%).', 17, 54, { tamanho: 4.05, negrito: true });
   txt(doc, 'Desative o ajuste à página. Meça de centro a centro do traço nos dois eixos.', 17, 60, { tamanho: 3.55 });
@@ -95,6 +103,15 @@ function calibracao(doc, pedido, pranchas, total) {
   txt(doc, '5 cm', 24, 121, { tamanho: 3.6 });
   paragrafo(doc, 'As duas medidas precisam dar 5 cm. Se uma delas divergir, ajuste a impressão e repita o controle antes de imprimir o molde.', 84, 83, 109);
   paragrafo(doc, 'Monte pela ordem do mapa. Nas folhas com vizinha à esquerda ou acima, apare a borda indicada pela linha cinza. Sobreponha até casar as cruzes e o traçado.', 84, 105, 109);
+  if (pedido.resumoMolde) {
+    const fimFrente = mapa(doc, pranchas[0], 138);
+    const fimCostas = mapa(doc, pranchas[1], 138, 104);
+    mapa(doc, pranchas[2], Math.max(fimFrente, fimCostas) + 8);
+    paragrafo(doc, 'Linha contínua para cortar. Linha tracejada para costurar. Apoie o centro sobre a dobra do tecido.', 12, 264, 182);
+    const dica = `Leia as páginas de referência. Peças A4 a partir da página ${primeiraPaginaPecas}.`;
+    rodape(doc, dica, '1 / ' + total);
+    return;
+  }
   const y = mapa(doc, pranchas[0], 136);
   const yFim = mapa(doc, pranchas[1], y + 2);
   desenharCroquiModeloVestido(doc, {
@@ -106,22 +123,19 @@ function calibracao(doc, pedido, pranchas, total) {
   });
   const yDiag = Math.max(yFim + 3, 220);
   if (yDiag + 44 <= 279) {
-    desenharDiagramaReservasEAlinhavo(doc, {
+    desenharGuiaDeLinhas(doc, {
       x: 12,
       y: yDiag,
       w: 186,
       h: Math.min(48, 278 - yDiag),
-      distanciaLateralCm: 2.2,
-      margemTecnicaCm: 1.2,
-      reservaCm: 1.0,
-      resumoRegioes: 'Lat 2,2 cm | Sob-braço 1,7 cm | Gola +4 cm nas pontas',
+      lateral: pedido.politicasReserva?.lateral,
     });
   }
-  rodape(doc, 'Folha destacável · a sequência do molde começa na página 2', '1 / ' + total);
+  rodape(doc, `Folha destacável · peças A4 a partir da página ${primeiraPaginaPecas}`, '1 / ' + total);
 }
 
 function desenharPeca(doc, peca, rotularPeca) {
-  traco(doc, peca.corte, ESTILO.corte, true);
+  traco(doc, peca.corte, ESTILO.corte, !peca.corteNaDobra);
   if (Array.isArray(peca.margemTecnica) && peca.margemTecnica.length > 2 && !peca.marcas.some(m => m.tipo === 'margemTecnica')) {
     traco(doc, peca.margemTecnica, ESTILO.margemTecnica, true);
   }
@@ -255,24 +269,33 @@ export function janelaImpressa(doc, molde, folha, formato = FOLHA) {
 
 function legenda(doc) {
   const grupos = [
-    ['corte', 'Corte'], ['margemTecnica', 'Pós-prova'], ['costura', 'Costura'], ['dobra', 'Dobra'],
+    ['corte', 'Corte'], ['margemTecnica', 'Apare depois da prova'], ['costura', 'Linha da costura'], ['dobra', 'Dobra'],
     ['fenda', 'Fenda'], ['pique', 'Pique'], ['fio', 'Fio'],
   ];
   let x = 12;
   for (const [tipo, nome] of grupos) {
     traco(doc, [[x, 273], [x + 6, 273]], ESTILO[tipo]);
     txt(doc, nome, x + 7.5, 271.5, { tamanho: 2.65 });
-    x += tipo === 'margemTecnica' ? 28 : 25.5;
+    x += tipo === 'margemTecnica' ? 35 : 24.5;
   }
 }
 
 export async function imprimirMolde(arquivo, pranchas, pedido) {
   const moldes = pranchas.map(p => paginar(p));
-  const total = 1 + moldes.reduce((n, m) => n + m.paginas.length, 0);
+  const paginasMedidas = pedido.paginasMedidas ?? [];
+  const primeiraPaginaPecas = (pedido.briefing ? 3 : 2) + paginasMedidas.length;
+  const total = primeiraPaginaPecas - 1 + moldes.reduce((n, m) => n + m.paginas.length, 0);
   await criarPdf(arquivo, 'Prova parcial · ' + pedido.id, doc => {
     pagina(doc);
-    calibracao(doc, pedido, moldes, total);
-    let numero = 1;
+    calibracao(doc, pedido, moldes, total, primeiraPaginaPecas);
+    if (pedido.briefing) paginaBriefingMolde(doc, pedido, total, primeiraPaginaPecas);
+    let numero = pedido.briefing ? PAGINA_BRIEFING : 1;
+    for (const { titulo, nota, desenhar } of paginasMedidas) {
+      pagina(doc);
+      cabecalho(doc, pedido, titulo, nota);
+      desenhar(doc);
+      rodape(doc, 'Croqui de referência · veja a escala na página 1', ++numero + ' / ' + total);
+    }
     for (const molde of moldes) {
       for (const folha of molde.paginas) {
         pagina(doc);

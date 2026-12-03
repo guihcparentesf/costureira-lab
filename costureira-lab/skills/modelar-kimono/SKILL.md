@@ -5,13 +5,14 @@ description: Use para validar briefing, modelar, auditar (G0–G7 + FreeSewing B
 
 # Kimono-Cardigã Drop-Shoulder — Costureira Lab 2.0 (M3, sem CLO 3D)
 
+Em uma peça nova, comece com o [briefing de ateliê](../briefing-de-atelie/SKILL.md) e aplique as [regras universais](../../rules/AGENTS.md). Priorize a costura francesa nas uniões compatíveis, registre as exceções e confira o mapa efetivo de técnicas do molde.
+
 Use o servidor MCP `costureira-lab-local` como fonte única da verdade (`validar_briefing_kimono`, `gerar_kimono`, `auditar_peca` com `tipoPeca: "kimono"`, `diagnosticar_prova` com `tipoPeca: "kimono"` e `registrar_prova_kimono`).
 
 ## Procedimento obrigatório
 1. Nunca exponha medidas pessoais (`privado/`) em código, fixtures, testes ou commits públicos.
-2. Antes da geração final/corte, apresente o **Briefing Visual com Imagens** (`briefing-visual.md`, croqui `FRENTE · COSTAS · BRAÇOS ABERTOS` e prancha 2×2 na Página 1 do molde A4 e no topo do site HTML) para alinhar estilo, comprimento e folga com a usuária.
-3. Separe experiência (`iniciante` com reservas obrigatórias `+1,0 cm` lateral/sob-manga, `+0,5 cm` ombro, `+1,5 cm` barra/punho, `+8,0 cm` faixa frontal) de `nivel` (acabamento simples c/ Tecla 6 ou Costura Francesa).
-4. Oriente explicitamente o degrau de 90° na axila na hora do corte e a tabela real da chapa na HD6805C (`cava 1,0 cm` vs. `lateral/sob-manga 2,0 cm` na prova).
-5. Oriente alinhavo à máquina (`Menu 1 · Tecla 1`, `4,0 mm`, sem retrocesso) nos ombros, cava plana e lateral contínua, e alinhavo à mão (`5–10 mm`) na cruz da axila, dobra da faixa frontal e barras provisórias antes do checkpoint `G7`.
-6. Meça a Faixa Frontal Contínua sobre a peça com barra já dobrada antes de fechar pontas e aparar a sobra (`+8,0 cm` totais).
-7. Nunca declare corte definitivo nem caimento aprovado antes do registro real de prova no corpo (`registrar_prova_kimono` -> `G7`).
+2. Antes da geração final e do corte, apresente o briefing visual com croqui de frente, costas e braços abertos para alinhar estilo, comprimento, folga, tecido e acabamento. No cardigã aberto, avalie a francesa nos ombros, na cava plana e na união contínua de sob-manga e lateral, incluindo o volume no encontro da axila.
+3. Para as uniões de baixo risco, siga ombros, mangas com o corpo aberto e fechamento contínuo do punho à barra. Faça a prova antes das barras e da aplicação da faixa. Oriente alinhavo localizado quando o encontro da axila, a fluidez do tecido ou um ajuste previsto exigirem.
+4. Consulte `validar_briefing_kimono` e confira as margens efetivamente geradas para o acabamento. Se o molde tiver degrau na axila, mostre onde ele fica no corte e indique a guia real em cada união e passada. Quando a API exigir `nivel`, confira o perfil que aplica a francesa e mantenha `experiencia` independente.
+5. Meça a faixa frontal contínua sobre a peça com a barra já dobrada. Marque a emenda antes de fechar as pontas e aparar eventual sobra.
+6. Registre o resultado real da prova no corpo com `registrar_prova_kimono`. A aprovação de caimento depende de `G7`.

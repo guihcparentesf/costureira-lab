@@ -1,3 +1,4 @@
+import { escreverBancada } from './guia-bancada-base.mjs';
 import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { access, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
@@ -12,7 +13,7 @@ import { MACETES_ALFINETE_E_CONDUCAO, MAQUINA_ATELIE, QUANDO_ALINHAVAR } from '.
 import { NIVEIS, normalizarNivel } from './niveis.mjs';
 import { imprimirGuiaShort, imprimirMoldeShort } from './pdf-short.mjs';
 import { AVISO_DEMO_SHORT, CONSTRUCOES_COS, medidasShort, modelarShort, STATUS_CONFERIDO_SHORT } from './short.mjs';
-import { construirProgramaSiteShort, escreverSitePeca } from './site-peca.mjs';
+import { paginaDeBancadaShort } from './guia-bancada-short.mjs';
 import { diagnosticarProvaUnificado } from './v2/pedagogy/diagnostico-diferencial.mjs';
 import { benchmarkFormasReaisShortSvg,
   comparacaoShortSvg,
@@ -246,8 +247,8 @@ function construirKitProvaMd(id, modelo) {
     '',
     '## 5. Roteiro da Prova Física no Corpo e Vídeos de Apoio',
     '1. Imprima só a página 1 de `01-molde-short-a4.pdf` em A4 (100%) e meça o quadrado de 5 × 5 cm nos dois eixos.',
-    '2. **Montagem reversível de prova (Estágio 2):** corte o tecido pré-lavado pela linha externa (com reservas intactas), feche laterais, entrepernas e gancho em U na **linha nominal riscada a giz** usando **alinhavo à máquina (Tecla 1 · 4,0 mm · SEM retrocesso)** — e alinhe a cruz do gancho com alinhavo à mão antes. NÃO apare reservas nem faça acabamento definitivo antes de provar!',
-    `3. **Cós provisório & barra:** ${cosResumoLinha} — dobre a barra na marca de prova (${fmt(m.barraCm)} cm) com alinhavo à mão largo (10 mm) e passe o elástico provisório com alfinete de segurança.`,
+    '2. **Montagem direta:** use a técnica escolhida no briefing. Costure as uniões simples sobre a linha do molde e guarde a sobra até vestir. Na francesa, confira a região antes de aparar e faça as duas passadas indicadas no guia. Alinhave apenas se o encontro central escapar dos alfinetes.',
+    `3. **Cós provisório & barra:** ${cosResumoLinha} — dobre a barra na marca de prova (${fmt(m.barraCm)} cm) e prenda a dobra com alfinetes de segurança se precisar. Confira a passagem do tecido pelo quadril e então prove o elástico provisoriamente.`,
     '4. **Teste no corpo nesta ordem**:',
     `   - O cós passa pelo quadril (${fmt(e.quadrilCm)} cm) sem forçar a costura?`,
     '   - O elástico fica firme e confortável em pé e ao respirar fundo?',
@@ -295,17 +296,25 @@ export async function gerarShort(raiz, pedido) {
       imprimirGuiaShort(path.join(pasta, nomeGuia), id, modelo),
       gerarPngsMedicaoShort(path.join(pasta, 'briefing'), id, modelo),
     ]);
-    const programaSite = construirProgramaSiteShort({
+    const pastaSite = path.join(pasta, 'site');
+    await mkdir(pastaSite, { recursive: true });
+    const htmlSite = paginaDeBancadaShort({
       id,
       modelo,
-      pacoteClo: null,
       briefingPngs: {
         emPe: '../briefing/01-onde-medir-em-pe.png',
         ganchoSentada: '../briefing/02-onde-medir-gancho-sentada.png',
       },
+      arquivosExtras: {
+        guiaPdf: '../' + nomeGuia,
+        svgTecnico: '../' + nomeTecnico,
+        svgCorte: '../' + nomePlanoCorte,
+        svgBenchmark: '../' + nomeBenchmark,
+        kitProva: '../kit-de-prova.md',
+      },
     });
     await Promise.all([
-      escreverSitePeca(path.join(pasta, 'site'), programaSite),
+      escreverBancada(pastaSite, htmlSite),
       writeFile(path.join(pasta, nomeTecnico), desenhoTecnicoShortSvg(modelo, id), 'utf8'),
       writeFile(path.join(pasta, nomeVetorial), moldeVetorialShortSvg(modelo, id), 'utf8'),
       writeFile(path.join(pasta, nomeOndeMedir), ondeMedirShortSvg(modelo), 'utf8'),
@@ -523,7 +532,7 @@ export async function diagnosticarProvaShort(raiz, args) {
       ],
       investigacaoAntesDeCortar: [
         `Compare no espelho: a altura no papel até o gancho desta versão é ${fmt(reg.medidas.alturaNoPapelAteGanchoCm)} cm vs sua medida sentada de ${fmt(reg.entradas.alturaGanchoSentadaCm)} cm (diferença atual: ${fmt(reg.estimativas.diferencaAlturaGanchoSentadaCm)} cm).`,
-        'Solte 1 cm da costura do gancho traseiro no alinhavo e sente novamente para confirmar se o alívio resolve.',
+        'Marque onde o gancho repuxa e verifique se o cós desce nas costas. Se precisar testar o ajuste, solte apenas o trecho marcado e sente novamente.',
       ],
       ajusteLocalizadoSugerido: ganchoCostasAtual !== undefined
         ? {

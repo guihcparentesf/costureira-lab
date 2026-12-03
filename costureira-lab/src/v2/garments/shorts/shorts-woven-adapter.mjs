@@ -62,7 +62,7 @@ export const medidasShortV2 = z.object({
   preLavado: z.boolean().default(false).describe('Indica se o tecido já foi pré-lavado, seco e passado antes de cortar.'),
   larguraUtilTecidoCm: entre(70, 280).optional().describe('Largura útil confirmada entre ourelas, em cm.'),
   nivel: nivelOpcionalSchema
-    .describe('Sofisticação de acabamento: iniciante (simples+zigue-zague 3 pontinhos), intermediario (Francesa nas pernas) ou avancado (Francesa + Viés Hong Kong + Cós Embutido).'),
+    .describe('Sofisticação de acabamento: intermediario (padrão — Costura Francesa nas pernas), iniciante (simples+zigue-zague 3 pontinhos) ou avancado (Francesa + Viés Hong Kong + Cós Embutido).'),
   acabamentoInterno: nivelOpcionalSchema.describe('Alias legado opcional para nivel.'),
 }).strict();
 
@@ -536,11 +536,11 @@ function construirAcabamentosV2(entradas, perfilNivel, finishSelection) {
     acabamentoInterno: perfilNivel.aliasLegado,
     tecidoAlvo: entradas.tecido,
     maquina: {
-      pontoPrincipal: 'Prova reversível: Ponto reto 3,8–4,0 mm (Tecla 1) na linha nominal. Definitivo pós-prova: Ponto reto 2,0–2,4 mm.',
+      pontoPrincipal: 'Montagem: ponto reto central 2,2–2,5 mm (Tecla 1). Confira no corpo antes de finalizar as bordas.',
       acabamentoRecomendado: finishSelection.costurasRetas === 'francesa'
         ? `Costura Francesa (1,5 cm) nas pernas APÓS aprovar a prova + ${finishSelection.curvasFechadas === 'vies_hong_kong' ? 'Viés Hong Kong 45° no gancho' : 'Tecla 6 (Zigue-Zague 3 Pontinhos) no gancho'} + ${cosDesc}`
         : `Costura simples + Tecla 6 (Zigue-Zague 3 Pontinhos 4,0 × 1,0 mm) APÓS aprovar a prova e aparar reserva + ${cosDesc}`,
-      alternativa: 'Na viscose fina, você pode optar por Costura Francesa nas retas das pernas mesmo sendo iniciante, após validar o ajuste na prova em ponto longo.',
+      alternativa: 'Na viscose fina, a francesa é uma opção nas uniões compatíveis. Confira a região antes de aparar e use a margem prevista para a técnica.',
     },
     mao: {
       pontoPrincipal: 'Alinhavo opcional na prova; costura definitiva feita 100% na Singer HD6805C.',
@@ -553,7 +553,7 @@ function construirAcabamentosV2(entradas, perfilNivel, finishSelection) {
 
 export function modelarShortV2(entradas, opcoes = {}) {
   const mBruto = medidasShortV2.parse(entradas);
-  const nivelResolvido = mBruto.nivel ?? mBruto.acabamentoInterno ?? NIVEL_PADRAO;
+  const nivelResolvido = mBruto.nivel ?? mBruto.acabamentoInterno ?? 'intermediario';
   const perfilNivel = obterPerfilNivel(nivelResolvido);
   const experienciaPerfil = resolverPerfilExperiencia(mBruto.experiencia ?? EXPERIENCIA_PADRAO);
   const construcaoCos = mBruto.construcaoCos ?? (perfilNivel.cosEmbutido ? 'cos_embutido_vala' : 'cos_aplicado_reto');

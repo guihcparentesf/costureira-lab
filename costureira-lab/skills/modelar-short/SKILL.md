@@ -5,23 +5,22 @@ description: Use para validar briefing, modelar, auditar (G0–G7 + FreeSewing/A
 
 # Short soltinho de tecido plano com cós elástico (v2)
 
-1. **Norma Geral e Separação Experiência × Acabamento**:
-   - Siga `docs/NORMA-GERAL-ENGENHARIA-E-VALIDACAO.md` e `docs/PROPOSTA-REFUNDACAO-V2.md`.
-   - Pergunte a **experiência** (`iniciante` padrão, ativa modo de segurança obrigatório com reservas de ajuste e montagem reversível pré-prova), o **acabamento** (`iniciante`, `intermediario` ou `avancado`) e a **construção do cós** comparando explicitamente:
-     - `cos_aplicado_reto` **(padrão)**: cintura suavizada + tira reta com **`+7,0 cm` de reserva** para medir diretamente no short montado (*lap-and-snip*) antes de fechar o anel.
-     - `cos_integrado`: extensão dobrada no próprio corpo (*Cut-on Fold-over Casing*, sem tira separada).
-     - `cos_embutido_vala` (nível avançado, também com reserva na tira quando iniciante).
+Em uma peça nova, comece com o [briefing de ateliê](../briefing-de-atelie/SKILL.md) e aplique as [regras universais](../../rules/AGENTS.md).
+
+1. **Briefing de acabamento e cós**
+   - Registre experiência, tecido, acabamento e construção do cós. Priorize a costura francesa nas uniões compatíveis e avalie separadamente a curva do gancho, o volume no cruzamento e onde pode ser necessário ajustar.
+   - Na construção `cos_aplicado_reto`, confira a sobra da tira para medir na peça antes de fechar o anel. Use `cos_integrado` ou `cos_embutido_vala` quando for a construção escolhida para a peça.
 
 2. **Separe rigorosamente os conjuntos de dados**:
    - **Corpo (obrigatório)**: cintura na altura de uso do cós, quadril na parte mais larga, coxa, **gancho sentada** (`alturaGanchoSentadaCm`, distância vertical reta até cadeira dura — nunca trate como curva em U) e largura do elástico.
    - **Peça de referência (estilo apenas)**: use `comprimentoLateralDesejadoCm` ou `lateralPijamaCm` como referência de altura; **nunca** imponha gancho de pijama/malha sobre o bloco de tecido plano (o motor v2 isola conflitos e calcula a saída horizontal do gancho e profundidade dinâmica sentada `+2,2 cm` pelo bloco Aldrich + benchmark FreeSewing Titan/Paco).
-   - Se faltar algum dado pessoal para corte real, avance com `demo: true` (`DEMONSTRAÇÃO — NÃO USAR PARA CORTAR`).
+   - Se faltar dado indispensável, mostre onde medir e peça só o que falta. Use `demo: true` (`DEMONSTRAÇÃO — NÃO USAR PARA CORTAR`) para uma demonstração solicitada.
 
 3. **Fluxo Fail-Closed (`validar_briefing_short` → `gerar_short` → `auditar_peca`)**:
    - Rode `validar_briefing_short` antes de gerar se houver dúvida sobre tecido, passagem pelo quadril ou conflito com referência.
-   - Chame `gerar_short`: bloqueia automaticamente se qualquer portão `G0–G5` falhar e entrega `01-molde-short-a4.pdf` (calibração `5×5 cm` + 3 linhas: corte c/ reserva, margem pós-prova e costura nominal), `02-guia-ilustrado-short.pdf` (8 págs.), SVGs `03` a **`07-benchmark-formas-reais.svg`** (sobreposição contra FreeSewing Titan & Paco v4.10.2 MIT), `site/index.html` e `kit-de-prova.md`.
+   - Chame `gerar_short` e confira o bloqueio `G0–G5`, `01-molde-short-a4.pdf` (calibração `5×5 cm`), `02-guia-ilustrado-short.pdf`, SVGs `03` a **`07-benchmark-formas-reais.svg`** (FreeSewing Titan & Paco v4.10.2 MIT), `site/index.html` e `kit-de-prova.md`. Confira técnica, margem e sequência do molde e do guia contra o briefing.
    - Toda entrega sem `G7` é **`PROTÓTIPO PARA PROVA FÍSICA`** (sem CLO 3D; `gerar_aulas_short` no Blender 5.2 é opcional apenas para didática espacial).
 
-4. **Montagem Reversível Pré-Prova, Guia de Alinhavo, Diagnóstico e Revisão**:
-   - Oriente o Estágio 2 primeiro: costurar em ponto longo (`4,0 mm` sem retrocesso, **Tecla 1** da Singer HD6805C) na linha nominal, com alinhavo à mão (`5–10 mm`) na cruz do gancho, dobras internas e barra provisória — **sem** aparar reservas e **sem** fazer Costura Francesa antes de provar em pé, andando e sentada.
+4. **Prova, diagnóstico e revisão**
+   - Faça a prova em pé, andando e sentada antes dos acabamentos que impeçam os ajustes previstos no gancho, no cós ou nas barras. Use alinhavo onde houver deslocamento no cruzamento ou necessidade de ajuste. Confira no corpo o conforto do elástico e a passagem pela abertura antes de fechar o cós.
    - Para relatos de prova, chame `diagnosticar_prova_short` antes de alterar o molde; para ajustes localizados (ex.: barra preservando gancho/cós), chame `revisar_short`; só marque `aprovado: true` em `registrar_prova_short` após prova física real no corpo (`G7` / `M5`).

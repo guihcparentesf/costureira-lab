@@ -84,10 +84,11 @@ test('A blusinha publica um PDF com miniatura e não substitui uma versão exist
   const blusinhaHtml = await readFile(new URL('../assets/aulas-3d/blusinha.html', import.meta.url), 'utf8');
   assert.doesNotMatch(blusinhaHtml, /Shorts/i);
 
-  // Verifica pacote v2 completo: nível padrão iniciante, reservas estruturais, M3, benchmark e site/index.html sem CLO
-  assert.equal(saida.nivel, 'iniciante');
+  // Verifica pacote v2 completo: nível padrão intermediario (francesa), reservas estruturais, M3, benchmark e guia contínuo sem CLO
+  assert.equal(saida.nivel, 'intermediario');
   assert.equal(saida.clo, null);
   assert.equal(saida.maturidadeV2.nivel, 'M3');
+  assert.equal(saida.medidas.margemEstruturalCm, 1.5);
   assert.equal(saida.medidas.reservaLateralCm, 1);
   assert.equal(saida.medidas.reservaOmbroCm, 0.5);
   const benchSvg = await readFile(saida.benchmarkSvg, 'utf8');
@@ -95,21 +96,22 @@ test('A blusinha publica um PDF com miniatura e não substitui uma versão exist
   const kitMd = await readFile(saida.kitProvaMd, 'utf8');
   assert.match(kitMd, /G0_EVIDENCIA_TECNICA/);
   const siteHtml = await readFile(saida.siteHtml, 'utf8');
-  const scriptMatch = siteHtml.match(/<script>([\s\S]*)<\/script>/);
-  assert.ok(scriptMatch);
-  assert.doesNotThrow(() => new Function(scriptMatch[1]));
-  assert.match(siteHtml, /"tipoPeca":"blusinha"/);
-  assert.match(siteHtml, /"clo":null/);
+  assert.match(siteHtml, /prancha-pecas/);
+  assert.match(siteHtml, /como-costurar/);
+  assert.match(siteHtml, /Singer HD6805C/);
+  assert.match(siteHtml, /Tecla 0/);
+  assert.match(siteHtml, /Costura Francesa/i);
   assert.match(siteHtml, /G0_EVIDENCIA_TECNICA/);
-  assert.match(siteHtml, /prova-reversivel/);
   assert.doesNotMatch(siteHtml, /abrir o CLO/i);
-  assert.match(siteHtml, /Singer Heavy Duty HD6805/);
-  assert.match(siteHtml, /Zigue-Zague 3 Pontinhos/);
-  assert.match(siteHtml, /alfinete-guia/);
 });
 
 test('Blusinha suporta os 3 níveis (iniciante, intermediario, avancado) e perfil têxtil na auditoria', () => {
-  const ini = modelarBlusinha(exemplo);
+  const padrao = modelarBlusinha(exemplo);
+  assert.equal(padrao.medidas.nivel, 'intermediario');
+  assert.equal(padrao.medidas.margemEstruturalCm, 1.5);
+  assert.equal(padrao.medidas.margemCavaCm, 1);
+
+  const ini = modelarBlusinha({ ...exemplo, nivel: 'iniciante' });
   assert.equal(ini.medidas.nivel, 'iniciante');
   assert.equal(ini.medidas.margemEstruturalCm, 1);
   assert.equal(ini.medidas.margemCavaCm, 1);

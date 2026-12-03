@@ -44,7 +44,7 @@ export function avaliarPortoesPecaGenerico({
   itensEstimados = [],
   itensAssumidos = [],
   itensDesconhecidos = [],
-  acoesProva = ['Imprimir página 1 e medir quadrado 5×5 cm', 'Pré-lavar tecido', 'Montar em alinhavo/ponto longo 4,0 mm na linha nominal e provar no corpo'],
+  acoesProva = ['Imprimir página 1 e medir quadrado 5×5 cm', 'Pré-lavar tecido', 'Costurar na linha indicada e provar no corpo antes dos acabamentos que dificultam ajustes'],
   comandoRegistrarProva = 'registrar_prova',
 }) {
   const achados = auditoriaIndependente?.achados ?? [];

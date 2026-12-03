@@ -53,6 +53,8 @@ export const medidasKimono = z.object({
   nivel: nivelOpcionalSchema,
   acabamentoInterno: nivelOpcionalSchema,
   experiencia: experienciaOpcionalSchema,
+  incluirReservasEstruturais: z.boolean().default(false)
+    .describe('Quando true, adiciona reservas estruturais de prova (+1 cm lateral/sob-manga, +0,5 cm ombro, +1,5 cm barra) com degrau na axila.'),
   provaFisicaRegistro: z.any().optional(),
   demo: z.boolean().default(false),
 }).strict();
@@ -307,7 +309,7 @@ function resolverFmeaKimono(medidas, politicasReserva) {
       evidenceIds: ['operation-graph-3-estagios', 'gate-g7'],
       prevention: 'Grafo em 3 estágios trava op-6 e op-7 atrás de op-5-checkpoint-prova-kimono-g7',
       detection: 'auditarInicianteVirtual bloqueia se operação irreversível anteceder G7',
-      recovery: 'Manter ponto 4,0 mm sem retrocesso até aprovar em pé e erguendo os braços',
+      recovery: 'Guardar a sobra onde a união for ajustável e conferir em pé erguendo os braços',
       irreversible: true,
       gate: 'G4_CONFECCAO_REVISADA',
       owner: 'pedagogy/virtual-beginner',
@@ -467,11 +469,13 @@ function planejarCorteKimono({ pecas, larguraUtilCm, politicasReserva, experienc
 /**
  * Gera todo o modelo geométrico e de engenharia v2 do Kimono-Cardigã Drop-Shoulder.
  */
-export function modelarKimono(entrada = {}) {
+export function modelarKimono(entrada = {}, { previaBancada = false } = {}) {
   const e = medidasKimono.parse(entrada);
-  const perfilNivel = obterPerfilNivel(e.nivel ?? e.acabamentoInterno ?? NIVEL_PADRAO);
+  const perfilNivel = obterPerfilNivel(e.nivel ?? e.acabamentoInterno ?? (previaBancada ? 'intermediario' : 'intermediario'));
   const experienciaPerfil = resolverPerfilExperiencia(e.experiencia ?? EXPERIENCIA_PADRAO);
   const nivel = perfilNivel.id;
+  const modoBancada = previaBancada || !e.incluirReservasEstruturais;
+  const usaFrancesa = previaBancada || perfilNivel.usaFrancesa;
   const perfilTecido = identificarPerfilTecido(e.tecido);
 
   const bustoCm = e.bustoCm;
@@ -499,14 +503,19 @@ export function modelarKimono(entrada = {}) {
   })();
 
   // Configuração de margens base + reservas transversais v2
-  const baseRetaMm = perfilNivel.usaFrancesa ? 15 : 10;
+  const baseRetaMm = usaFrancesa ? 15 : 10;
   const mCfg = {
     reta: baseRetaMm,
-    cava: perfilNivel.acabamentoCurvaMm === 15 && nivel === 'avancado' ? 15 : 10,
+    cava: (modoBancada && usaFrancesa) || (perfilNivel.acabamentoCurvaMm === 15 && nivel === 'avancado') ? 15 : 10,
     faixa: 10,
     barra: 20,
   };
-  const politicasReserva = construirPoliticasReservaKimono({ experienciaPerfil, mCfg });
+  const politicasReserva = construirPoliticasReservaKimono({
+    experienciaPerfil,
+    mCfg,
+    previaBancada,
+    incluirReservasEstruturais: !modoBancada,
+  });
   const guiaAgulhaPorRegiao = calcularGuiaAgulhaPorRegiao(politicasReserva);
 
   // Medidas em mm para construção do corpo drop-shoulder (Aldrich 4th Ed. p. 136–137 & Joseph-Armstrong Cap. 15)
@@ -725,6 +734,9 @@ export function modelarKimono(entrada = {}) {
   const yPiqueOmbroFaixa = compDecoteCostasMm;
   const yPiqueQuebraFaixa = arred(compDecoteCostasMm + compDecoteFrenteMm);
 
+  const rotuloCavaCm = (politicasReserva.cava_drop.distanciaTotalCorteMm / 10).toLocaleString('pt-BR');
+  const temDegrauAxila = politicasReserva.lateral.distanciaTotalCorteMm > politicasReserva.cava_drop.distanciaTotalCorteMm + 0.05;
+
   const pecas = [
     {
       id: 'costas',
@@ -753,8 +765,8 @@ export function modelarKimono(entrada = {}) {
       ],
       texto: [
         { x: 42, y: 120, linhas: ['01 · COSTAS', 'Centro costas na DOBRA', `Largura aberta: ${(meiaLarguraCostasMm * 2 / 10).toFixed(1)} cm`] },
-        { x: meiaLarguraCostasMm - 42, y: yAxilaMm - 18, linhas: ['Cava 1 cm ->', '2 piques (Costas)'] },
-        { x: meiaLarguraCostasMm - 42, y: yAxilaMm + 16, linhas: ['Degrau axila', `+${(politicasReserva.lateral.reservaAjusteMm / 10).toFixed(1)} cm reserva lat.`] },
+        { x: meiaLarguraCostasMm - 42, y: yAxilaMm - 18, linhas: [`Cava ${rotuloCavaCm} cm${temDegrauAxila ? ' ->' : ''}`, '2 piques (Costas)'] },
+        ...(temDegrauAxila ? [{ x: meiaLarguraCostasMm - 42, y: yAxilaMm + 16, linhas: ['Degrau axila', `+${(politicasReserva.lateral.reservaAjusteMm / 10).toFixed(1)} cm reserva lat.`] }] : []),
       ],
     },
     {
@@ -784,7 +796,7 @@ export function modelarKimono(entrada = {}) {
       texto: [
         { x: xCentroFrenteBarra + 32, y: 170, linhas: ['02 · FRENTE ×2', 'Cortar 2 em espelho', e.estilo === 'robe_transpassado' ? 'Com transpasse (+6 cm)' : 'Cardigã aberto (s/ transpasse)'] },
         { x: xCentroFrenteBarra + 12, y: yQuebraFrenteMm - 6, linhas: ['Pique quebra do decote'] },
-        { x: meiaLarguraCostasMm - 42, y: yAxilaMm - 18, linhas: ['1 pique (Frente)', 'Cava 1 cm'] },
+        { x: meiaLarguraCostasMm - 42, y: yAxilaMm - 18, linhas: ['1 pique (Frente)', `Cava ${rotuloCavaCm} cm`] },
       ],
     },
     {
@@ -907,7 +919,9 @@ export function modelarKimono(entrada = {}) {
   const medidas = {
     estilo: e.estilo,
     nivel,
-    nivelRotulo: perfilNivel.rotuloCompleto,
+    nivelRotulo: modoBancada
+      ? (usaFrancesa ? 'Francesa padrão · guia de bancada' : 'Costura simples · guia de bancada')
+      : perfilNivel.rotuloCompleto,
     experiencia: experienciaPerfil.id,
     bustoCm,
     cinturaCm,
@@ -976,12 +990,14 @@ export function modelarKimono(entrada = {}) {
     nivel,
     politicasReserva,
     experiencia: experienciaPerfil.id,
+    montagemDireta: modoBancada,
   });
 
   const auditoriaDidatica = auditarInicianteVirtual({
     operationGraph: grafo.operationGraph,
     construcaoCos: 'nao_aplicavel',
     experiencia: experienciaPerfil.id,
+    montagemDireta: modoBancada,
   });
 
   const planoValidacaoProgressiva = construirPlanoValidacaoProgressiva({
@@ -1013,7 +1029,9 @@ export function modelarKimono(entrada = {}) {
     ],
     itensComprovados: [
       `Auditor independente confirmou casamento <= 0,2 mm nos polígonos finais (ombros Δ${auditoriaIndependente.dimensoesObservadasMm.desvioOmbroMm} mm, laterais Δ${auditoriaIndependente.dimensoesObservadasMm.desvioLateralMm} mm, cava/cabeça F/C Δ${auditoriaIndependente.dimensoesObservadasMm.desvioCavaFrenteMm}/${auditoriaIndependente.dimensoesObservadasMm.desvioCavaCostasMm} mm).`,
-      `Reservas de iniciante presentes no corte: lateral +${medidas.reservaLateralCm} cm, ombro +${medidas.reservaOmbroCm} cm, barra/punho +${medidas.reservaBarraCm} cm e faixa frontal +${medidas.reservaFaixaCm} cm.`,
+      modoBancada
+        ? `Margens incluídas no contorno externo (lateral/ombro ${medidas.margemLateralCorteCm} cm, cava ${medidas.margemCavaCm} cm, barra/punho ${medidas.margemBarraCorteCm} cm) + faixa frontal com +${medidas.reservaFaixaCm} cm para medir na peça.`
+        : `Reservas estruturais presentes no corte: lateral +${medidas.reservaLateralCm} cm, ombro +${medidas.reservaOmbroCm} cm, barra/punho +${medidas.reservaBarraCm} cm e faixa frontal +${medidas.reservaFaixaCm} cm.`,
       `Orçamento de tolerância da Faixa Frontal aprovado com sobra de +${(auditoriaIndependente.dimensoesObservadasMm.reservaFaixaDisponivelMm / 10).toFixed(1)} cm.`,
     ],
     itensEstimados: [
@@ -1021,7 +1039,7 @@ export function modelarKimono(entrada = {}) {
       ...medidasEstimadas,
     ],
     itensAssumidos: [
-      `Comprimento do kimono definido em ${e.comprimentoCm} cm e manga drop em ${e.comprimentoMangaDoOmbroCm} cm (ajustáveis antes de cortar ou na prova via reserva de +${medidas.reservaBarraCm} cm).`,
+      `Comprimento do kimono definido em ${e.comprimentoCm} cm e manga drop em ${e.comprimentoMangaDoOmbroCm} cm (ajustáveis antes de cortar ou na prova).`,
     ],
     itensDesconhecidos: [
       'Encolhimento exato do seu lote de tecido até pré-lavar e treinar no retalho 15×15 cm.',
@@ -1030,8 +1048,10 @@ export function modelarKimono(entrada = {}) {
     acoesProva: [
       'Pré-lavar e passar o tecido antes de riscar (obrigatório em viscose/linho).',
       'Imprimir página 1 de 01-molde-kimono-a4.pdf e conferir quadrado 5×5 cm.',
-      'Treinar ponto 2,4 mm, Zigue-Zague Tecla 6 e dobra da faixa no retalho 15×15 cm.',
-      'Montar ombros, cava plana e lateral/sob-manga em ponto longo 4,0 mm sem retrocesso na linha nominal e provar no corpo (G7) antes de aparar reservas.',
+      'Treinar ponto reto, Zigue-Zague Tecla 6 e dobra dupla no retalho 15×15 cm.',
+      modoBancada
+        ? 'Montar ombros, mangas na cava aberta e lateral contínua e provar no corpo (G7) antes das barras e da faixa frontal.'
+        : 'Montar ombros, cava plana e lateral/sob-manga, com a técnica e margem do guia. Provar antes da faixa e das barras.',
     ],
     comandoRegistrarProva: 'registrar_prova_kimono',
   });

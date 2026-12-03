@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { caixa } from './geometria.mjs';
 import { box, traco, txt } from './pdf.mjs';
+import { uniaoDireta } from './v2/construction/uniao-direta.mjs';
 
 const VERDE = '#24666b';
 const VINHO = '#983e47';
@@ -85,15 +86,16 @@ function corte(doc, modelo) {
   traco(doc,[[160,90],[135,90]],BORDA);
 }
 
-function corpo(doc) {
+function corpo(doc, modelo) {
+  const francesa = modelo.perfilNivel?.usaFrancesa !== false && modelo.politicasReserva.lateral.margemTecnicaMm >= 15;
   painel(doc, 15, 'Ombro  /  alinhamento das duas camadas');
   painel(doc, 108, 'Lateral  /  da axila até a barra');
-  amostra(doc,26,77,64,20,DIREITO);
-  amostra(doc,26,74,64,18,AVESSO,'Avesso da frente à vista');
+  amostra(doc,26,77,64,20,francesa ? AVESSO : DIREITO);
+  amostra(doc,26,74,64,18,francesa ? DIREITO : AVESSO,francesa ? '1ª passada: direito à vista' : 'Avesso da frente à vista');
   traco(doc,[[28,85],[88,85]],COSTURA);
   for (const x of [34,55,77]) fecho(doc,x,84);
-  amostra(doc,124,70,56,32,DIREITO);
-  amostra(doc,123,69,53,31,AVESSO);
+  amostra(doc,124,70,56,32,francesa ? AVESSO : DIREITO);
+  amostra(doc,123,69,53,31,francesa ? DIREITO : AVESSO);
   traco(doc,[[169,71],[169,99]],COSTURA);
   for (const y of [76,85,94]) fecho(doc,169,y);
   txt(doc,'Axila',143,72,{tamanho:3,cor:SUB});
@@ -216,7 +218,8 @@ export function prepararBlusinha(doc, ctx) {
 }
 
 export function costurarBlusinha(doc, ctx) {
-  const { modelo: { medidas: m, encaixesMm: e } } = ctx;
+  const { modelo: { medidas: m, encaixesMm: e, politicasReserva: p, perfilNivel } } = ctx;
+  const francesa = perfilNivel?.usaFrancesa !== false && p.lateral.margemTecnicaMm >= 15;
   instrucao(doc, ctx, 4, 'Corte e transfira as marcas', 'Cada margem já faz parte da linha de corte do molde.', corte, [
     ['Conte oito peças de tecido', 'Separe duas frentes, duas mangas e dois revéis da frente. Cada par é espelhado. Complete com costas inteiras e revel das costas inteiro. Se cortar numa camada, vire o molde do par para o outro lado. Espelhe no papel as peças marcadas na dobra para obter a peça inteira.'],
     ['Posicione pelo fio', 'Deixe as setas paralelas à borda comprida do tecido. Meça de cada ponta da seta até a mesma borda e iguale as distâncias. Com estampa de sentido visível, aponte todos os topos para o mesmo lado. Prenda com pesos ou alfinetes na margem e corte pela linha contínua.'],
@@ -224,12 +227,12 @@ export function costurarBlusinha(doc, ctx) {
     ['Identifique as peças', 'Prenda um retalho escrito frente ou costas perto de cada pique da manga. Nas peças espelhadas, marque direita e esquerda pensando na pessoa que veste. Nas costas e no revel das costas, marque o meio no decote.'],
   ], 'Monte o papel pela página 13. Use a legenda ampliada da página 14 para conferir os traços e contar os pares antes de cortar.');
 
-  instrucao(doc, ctx, 5, 'Monte o corpo e faça a prova', 'Ombros primeiro, laterais depois. Trabalhe com o avesso visível.', corpo, [
-    ['Prenda um ombro por vez', 'Ponha as costas na mesa com o direito para cima. Ponha uma frente por cima com o direito para baixo. Case o ponto do decote e a ponta do ombro junto à cava. Prenda as extremidades e depois o meio. Repita para a outra frente.'],
-    ['Prenda da axila à barra', 'Junte as laterais direito com direito. Case primeiro as pontas na axila, depois as marcas de cintura e a barra. Divida os trechos entre esses pontos com mais alfinetes e alinhave a 1 cm da borda.'],
+  instrucao(doc, ctx, 5, 'Monte o corpo e faça a prova', 'Costure os ombros primeiro, depois as laterais.', corpo, [
+    ['Prenda e costure cada ombro', `Case o ponto do decote e a ponta do ombro junto à cava. ${uniaoDireta(p.ombro, francesa)}`],
+    ['Costure da axila à barra', `Case a axila, os piques da cintura e a barra. ${francesa ? 'Se precisar conferir a largura, prenda na linha final e prove esse trecho antes de aparar. ' : ''}${uniaoDireta(p.lateral, francesa)}`],
     ['Vista com as frentes sobrepostas', `Junte as duas marcas do centro da frente com alfinetes de segurança para simular os botões. Confira o espaço no busto com os braços à frente e confira a barra sentada. A largura prevista da barra é de ${numero(m.larguraBarraCm)} cm de lado a lado.`],
-    ['Costure e passe após a prova', 'Faça pontos firmes nas quatro costuras do corpo, a 1 cm das bordas. Retire o alinhavo. Abra as margens com o ferro e chuleie cada borda separadamente. Se mudar o ombro ou o decote, atualize o revel e confira o encaixe da manga antes de cortar a viscose.'],
-  ], 'No tecido de ensaio, siga as duas etapas da página 16. Prove primeiro o corpo e depois a manga alinhavada antes de passar à montagem final.');
+    ['Assente as costuras depois de provar', francesa ? 'Passe as costuras e verifique se todos os fios ficaram dentro da segunda passada.' : 'Se precisar ajustar, abra só onde repuxou. Depois de conferir, abra as margens com o ferro e chuleie cada borda.'],
+  ], 'No tecido de ensaio, siga as duas etapas da página 16. Prove primeiro o corpo e depois confira como a manga se move antes dos acabamentos.');
 
   instrucao(doc, ctx, 6, 'O que é o revel?', 'É o acabamento que vai por dentro do decote e das bordas dos botões.', reveis, [
     ['Reconheça as três partes', 'Os dois revéis da frente são compridos e curvos na ponta. O revel das costas é curto. Espalhe as três peças na mesa com o direito para cima, na mesma posição em que a blusa seria vestida.'],
@@ -241,7 +244,7 @@ export function costurarBlusinha(doc, ctx) {
   instrucao(doc, ctx, 7, 'Prenda o revel na blusa', 'As faces estampadas ficam em contato. Na mesa, você vê o avesso do revel.', prenderRevel, [
     ['Comece por três pontos', 'Abra a blusa com o direito para cima. Abaixe o revel por cima com o direito para baixo. Prenda primeiro o meio do decote das costas. Depois junte as duas costuras de ombro do revel com as duas costuras de ombro da blusa.'],
     ['Prenda as frentes e os cantos', 'Iguale as bordas do decote. Desça pelas linhas da abertura da frente. Na barra, case o traço curto do fim do revel com o traço da frente. Prenda as extremidades antes de distribuir os alfinetes pelo trajeto.'],
-    ['Alinhave e confira as camadas', 'Alinhave sobre a linha de costura a 1 cm da borda. Desdobre o conjunto na mesa. Veja se o tecido fica plano e se a camada de baixo acompanhou a curva. Solte qualquer dobra presa e alinhave de novo nesse trecho.'],
+    ['Confira as camadas', 'Espalhe o conjunto na mesa e confira se a camada de baixo acompanha a curva. Se escapar dos alfinetes, alinhave só o trecho que sai do lugar.'],
     ['Faça a costura contínua', 'Comece no traço do fim do revel de uma frente. Siga pela curva da barra e suba pela abertura. Contorne o decote, desça pela outra frente e pare no traço da outra barra. Arremate nos dois extremos. Se usar máquina, reduza a velocidade nas curvas.'],
   ], 'Olhe os dois lados da costura. A mesma linha deve prender as duas camadas em todo o percurso.');
 
@@ -253,11 +256,11 @@ export function costurarBlusinha(doc, ctx) {
   ], 'Pelo direito, o decote e as curvas de baixo devem ficar lisos. As duas pontas da frente devem acabar na mesma altura.');
 
   instrucao(doc, ctx, 9, 'Encaixe as mangas nas cavas', 'Cava é a abertura no corpo. Cabeça é a curva superior da manga.', mangas, [
-    ['Feche a manga em tubo', 'Dobre cada manga direito com direito. Case a axila, as bordas compridas e a ponta do punho. Prenda, alinhave e costure a 1 cm. Abra as margens e dê acabamento às bordas.'],
+    ['Feche a manga em tubo', `Case a axila e as pontas do punho. ${uniaoDireta(p.lateral, francesa)}`],
     ['Coloque uma manga dentro do corpo', 'Deixe a blusa do avesso e a manga do direito. Introduza a manga na cava. A ponta do punho fica dentro da blusa e as bordas da cabeça ficam junto à abertura. Assim os direitos se tocam.'],
     ['Prenda na ordem das marcas', 'Junte a costura da manga à costura lateral da blusa na axila. Prenda o pique do topo na costura do ombro. Case o pique simples com a frente e o duplo com as costas. Complete os espaços entre esses pontos.'],
     ['Acomode a pequena sobra no alto', `A cabeça tem ${numero(e.embebimentoTotal)} mm a mais que a cava. Entre os piques superiores, distribua essa diferença com alfinetes pequenos ou um alinhavo de pontos curtos levemente puxado. Alise com os dedos até a curva ficar uniforme.`],
-    ['Prove, costure e acabe a cava', 'Alinhave a volta toda a 1 cm e prove com os braços dobrados e levantados. Costure sobre a linha depois de conferir. Tire o alinhavo, chuleie as duas margens juntas e volte a blusa ao direito.'],
+    ['Prove, costure e acabe a cava', 'Alfinete e costure a volta sobre a linha do molde. Prove com os braços dobrados e levantados. Depois, chuleie as duas margens juntas e volte a blusa ao direito.'],
   ], 'Confira o movimento antes da costura definitiva. Repita na outra manga. Com as duas pregadas e os punhos abertos, siga para a página 10.');
 
   instrucao(doc, ctx, 10, 'Faça o túnel do elástico', 'A dobra de 0,5 cm mais a de 1,7 cm usa os 2,2 cm do molde.', tunel, [
@@ -396,14 +399,14 @@ export function detalharBlusinha(doc, ctx) {
       ['Identifique os lados antes de fechar o tubo', 'Marque o pique simples com F e o par de piques com C. Dobre direito com direito e case a ponta da axila e a boca. Depois de costurar o tubo, vire a manga para o direito.'],
       ['Prenda quatro pontos de referência', 'Com a blusa do avesso, passe o punho para dentro da cava e encoste os direitos. Ponha um alfinete na axila unindo a costura lateral à costura do tubo e outro no topo, junto à costura do ombro. Case o pique simples na frente e o duplo nas costas.'],
       ['Confira a distância pela curva costurada', `A partir da axila, o pique simples está a ${marcas[0]} cm. Os dois traços das costas estão a ${marcas[1]} e ${marcas[2]} cm. O plugin mede essas posições na cava e na cabeça da manga. Use a linha de costura como caminho para a fita.`],
-      ['Prenda os intervalos e alinhave', `Divida ao meio os trechos entre as marcas. Espalhe cerca de ${numero(modelo.encaixesMm.embebimentoTotal/2)} mm de sobra de cada lado do topo, acima dos piques. Alinhave a volta inteira e confira pelo direito se a cabeça ficou lisa. Siga a página 9 para a costura definitiva.`],
+      ['Prenda os intervalos e alinhave', `Divida ao meio os trechos entre as marcas. Espalhe cerca de ${numero(modelo.encaixesMm.embebimentoTotal/2)} mm de sobra de cada lado do topo, acima dos piques. Alfinete toda a volta e confira pelo direito se a cabeça ficou lisa. Siga a página 9 para a costura definitiva.`],
     ], 'O pique simples fica voltado para a frente da blusa. Com o braço abaixado, a costura do tubo deve cair pelo lado de dentro do braço.');
 
-  instrucao(doc, ctx, 16, 'Faça a prova em duas etapas', 'Use tecido plano de caimento parecido e mantenha margem para soltar o alinhavo.',
+  instrucao(doc, ctx, 16, 'Faça a prova em duas etapas', 'Use tecido plano de caimento parecido e preserve a sobra das costuras simples até vestir.',
     provaEmDuasEtapas, [
-      ['Prove o corpo seminacabado', 'Alinhave ombros e laterais e junte os centros da frente com alfinetes de segurança. Dobre a barra até a altura final. Veja o decote, o ombro e a folga do busto em pé e sentada. Passe à manga depois de confirmar o corpo.'],
-      ['Acrescente a manga em alinhavo', 'Prenda como na página 15. Dobre o cotovelo, leve os braços à frente e levante-os. Confira a posição do punho com um anel provisório de elástico. Confira também se ele passa pela mão.'],
-      ['Isole a causa antes de mexer no molde', 'Se a manga enrugar na cabeça, solte só o alinhavo acima dos piques e distribua a sobra de novo. Se sentir aperto no braço, experimente abrir um trecho curto da costura sob a manga e meça a folga que resolveu. Se a frente abrir entre os botões, reconfira o alinhamento dos centros e a folga no busto.'],
+      ['Prove o corpo seminacabado', 'Vista com ombros e laterais costurados e junte os centros da frente com alfinetes de segurança. Dobre a barra até a altura final. Veja o decote, o ombro e a folga do busto em pé e sentada. Passe à manga depois de confirmar o corpo.'],
+      ['Confira a manga montada', 'Prenda como na página 15. Dobre o cotovelo, leve os braços à frente e levante-os. Confira a posição do punho com um anel provisório de elástico. Confira também se ele passa pela mão.'],
+      ['Isole a causa antes de mexer no molde', 'Se a manga enrugar na cabeça, solte só o trecho acima dos piques e distribua a sobra de novo. Se sentir aperto no braço, experimente abrir um trecho curto da costura sob a manga e meça a folga que resolveu. Se a frente abrir entre os botões, reconfira o alinhamento dos centros e a folga no busto.'],
       ['Registre e repita o teste', 'Anote a versão, o local, a posição do braço e quantos centímetros precisa mudar. Ajuste no papel e faça outra prova onde houve mudança. Se mexer no decote, ajuste também o revel. Ao mexer na cava, compare de novo a linha da cabeça da manga.'],
     ], 'Depois de confirmar a prova, passe à viscose definitiva e aos acabamentos do revel, elástico e casas.');
 }

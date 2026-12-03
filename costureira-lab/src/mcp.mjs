@@ -24,6 +24,7 @@ import {
 import { simularShortAB } from './simulacao-short.mjs';
 import { diagnosticarProvaUnificado } from './v2/pedagogy/diagnostico-diferencial.mjs';
 import { medidasKimono, modelarKimono } from './kimono.mjs';
+import { gerarPreviaKimono } from './previa-kimono.mjs';
 import {
   auditarPecaKimono,
   gerarKimono,
@@ -33,6 +34,8 @@ import {
   validarBriefingKimono,
 } from './prova-kimono.mjs';
 import { medidasShort } from './short.mjs';
+import { gerarCafetaDemonstracao } from './cafeta.mjs';
+import { conferirBriefingAtelie, pedidoBriefingAtelie } from './briefing-atelie.mjs';
 import manifesto from '../plugin.json' with { type: 'json' };
 
 async function resolverRaiz() {
@@ -50,7 +53,9 @@ async function resolverRaiz() {
 }
 
 const raiz = await resolverRaiz();
-const server = new McpServer({ name: 'costureira-local', version: manifesto.version });
+const server = new McpServer({ name: 'costureira-local', version: manifesto.version }, {
+  instructions: 'Para pedidos de uma roupa nova a partir de foto, link, peça ou ideia, use a skill briefing-de-atelie antes dos geradores. Converse, mostre a proposta vestida, recomende tecido e ensine visualmente as medidas faltantes. Depois do aceite, valide as entradas no motor da categoria. Para uma demonstração explicitamente solicitada, preserve a indicação de medidas fictícias.',
+});
 
 function ferramenta(nome, description, schema, readOnly, executar) {
   server.registerTool(nome, {
@@ -67,6 +72,14 @@ function ferramenta(nome, description, schema, readOnly, executar) {
     }
   });
 }
+
+ferramenta('conferir_briefing_de_atelie',
+  'Organiza a conversa sobre uma roupa nova e indica o próximo passo antes do molde. Confere proposta visual, tecido, medidas indispensáveis e aceite. Use a skill briefing-de-atelie para conversar e mostrar as imagens.',
+  pedidoBriefingAtelie.shape, true, conferirBriefingAtelie);
+
+ferramenta('gerar_cafeta_demonstracao',
+  'Gera o molde A4 e o guia de bancada de um vestido cafetã midi de medidas fictícias, para estudo.',
+  { id: z.string().optional() }, false, ({ id }) => gerarCafetaDemonstracao(raiz, id));
 
 ferramenta('estado_local', 'Informa a versão v2, maturidade por família e caminhos do projeto local, sem ler medidas pessoais.', {}, true, () => ({
   versao: manifesto.version,
@@ -89,15 +102,15 @@ ferramenta('gerar_piloto', 'Gera a demonstração A/B fictícia do vestido em PD
 ferramenta('comparar', 'Compara dimensões em mm de duas versões exportadas do vestido.', {
   anterior: idVersao, nova: idVersao,
 }, true, ({ anterior, nova }) => comparar(raiz, anterior, nova));
-ferramenta('gerar_prova', 'Gera uma versão de prova parcial do vestido usando os arquivos da pasta privado.', {
+ferramenta('gerar_prova', 'Gera uma versão de prova parcial do vestido usando os arquivos da pasta privado, com guia contínuo de bancada, costura francesa padrão e detalhamento na Singer HD6805C.', {
   id: idVersao, pedido: z.string().trim().min(1).max(2000).optional(),
 }, false, ({ id, pedido }) => provaPessoal(raiz, id, pedido));
-ferramenta('gerar_blusinha', 'Gera protótipo da blusinha de tecido plano (molde A4 1:1 com guia ilustrado e site HTML interativo).', pedidoBlusinha.shape, false, args => gerarBlusinha(raiz, args));
+ferramenta('gerar_blusinha', 'Gera protótipo da blusinha de tecido plano (molde A4 1:1, benchmark FreeSewing Bella/Breanna e guia contínuo de bancada com francesa padrão e detalhamento na HD6805C).', pedidoBlusinha.shape, false, args => gerarBlusinha(raiz, args));
 ferramenta('gerar_aulas_blusinha', 'Gera o simulador didático 3D no Blender para uma versão existente da blusinha.', { id: idVersao }, false, ({ id }) => gerarAulasBlusinha(raiz, id));
 ferramenta('validar_briefing_short', 'Valida medidas, conflitos com peça de referência de malha, reservas do iniciante, portões G0–G5 e compara Cós Aplicado c/ Reserva (+7 cm) vs. Cós Integrado antes de gerar arquivos.', {
   medidas: medidasShort.optional(),
 }, true, args => validarBriefingShort(raiz, args));
-ferramenta('gerar_short', 'Gera o protótipo v2 completo do short de tecido plano (fail-closed pelos portões G0–G5): molde A4 1:1 com reservas de segurança, guia 8 páginas, SVGs 03–07 (incluindo 07-benchmark-formas-reais.svg vs FreeSewing/Aldrich), site HTML offline e kit-de-prova.md.', pedidoShort.shape, false, args => gerarShort(raiz, args));
+ferramenta('gerar_short', 'Gera o protótipo v2 completo do short de tecido plano (fail-closed pelos portões G0–G5): molde A4 1:1 com reservas de segurança, francesa padrão, guia contínuo de bancada c/ detalhamento na HD6805C, SVGs 03–07 e kit-de-prova.md.', pedidoShort.shape, false, args => gerarShort(raiz, args));
 ferramenta('auditar_peca', 'Executa auditoria geométrica e anatômica independente, benchmark FreeSewing/Aldrich, FMEA e simulação de iniciante virtual sobre qualquer peça gerada (short, blusinha, vestido ou kimono).', {
   id: idVersao,
   tipoPeca: z.enum(['short', 'blusinha', 'vestido', 'kimono']).default('short'),
@@ -146,7 +159,11 @@ ferramenta('diagnosticar_prova', 'Biblioteca de diagnóstico diferencial (Anexo 
 ferramenta('validar_briefing_kimono', 'Valida medidas, reservas de iniciante, plano de corte, tabela da chapa HD6805C e portões G0–G5 para o Kimono Drop-Shoulder antes de gerar arquivos.', {
   medidas: medidasKimono.optional(),
 }, true, args => validarBriefingKimono(raiz, args));
-ferramenta('gerar_kimono', 'Gera o protótipo v2 completo do Kimono Drop-Shoulder (fail-closed G0–G5): briefing visual c/ imagens, molde A4 1:1 com croqui vestido + 3 linhas + reservas, guia ilustrado 6 págs, SVGs 03–07, site HTML e kit-de-prova.md.', pedidoKimono.shape, false, args => gerarKimono(raiz, args));
+ferramenta('gerar_kimono', 'Gera o protótipo v2 completo do Kimono Drop-Shoulder (fail-closed G0–G5): guia contínuo de bancada com francesa padrão e detalhamento na HD6805C, prancha real das peças, molde A4 1:1 com croqui vestido, briefing visual, SVGs 03–07 e kit-de-prova.md.', pedidoKimono.shape, false, args => gerarKimono(raiz, args));
+ferramenta('gerar_previa_kimono', 'Gera uma prévia de bancada contínua (PDF A4 1:1 + guia contínuo + registro auditável) a partir de uma versão existente de kimono aberto em viscose, herdando demo da origem.', {
+  anterior: idVersao,
+  nova: idVersao,
+}, false, ({ anterior, nova }) => gerarPreviaKimono(raiz, anterior, nova));
 ferramenta('registrar_prova_kimono', 'Registra a prova física real do kimono no corpo e atualiza G7 / maturidade M5.', registroProvaKimonoSchema.shape, false, args => registrarProvaKimono(raiz, args));
 ferramenta('registrar_prova_short', 'Registra o relato físico real de prova do short e atualiza o portão G7 / maturidade M5 apenas após validação real no corpo.', registroProvaShortSchema.shape, false, args => registrarProvaShort(raiz, args));
 ferramenta('gerar_aulas_short', 'Gera vídeos MP4 e quadros HD opcionais no Blender 5.2 para demonstrar manobras espaciais (espelhamento e encaixe em U).', { id: idVersao }, false, ({ id }) => gerarAulasShort(raiz, id));

@@ -129,21 +129,19 @@ test('Fluxo pessoal com dados sintéticos mantém o relato separado dos arquivos
     assert.equal(registro.provaAnterior.relato, f.relato);
     assert.equal(registro.provaFisica, 'pendente');
 
-    // Verifica pacote v2 completo do vestido (maturidade M3, reservas, alinhavo e site/index.html sem CLO)
-    assert.equal(a.nivel, 'iniciante');
+    // Verifica pacote v2 completo do vestido (francesa padrão, maturidade M3, reservas, guia contínuo e detalhamento na HD6805C sem CLO)
+    assert.equal(a.nivel, 'intermediario');
     assert.equal(a.clo, null);
     const registroA = JSON.parse(await readFile(path.join(a.pasta, 'registro.json'), 'utf8'));
     assert.equal(registroA.maturidadeV2.nivel, 'M3');
     assert.equal(registroA.qualidade.gatesTecnicosOk, true);
     assert.equal(registroA.politicasReserva.gola_comprimento.reservaCorteMm, 40);
     const siteHtml = await readFile(a.siteHtml, 'utf8');
-    const scriptMatch = siteHtml.match(/<script>([\s\S]*)<\/script>/);
-    assert.ok(scriptMatch);
-    assert.doesNotThrow(() => new Function(scriptMatch[1]));
-    assert.match(siteHtml, /"tipoPeca":"vestido"/);
-    assert.match(siteHtml, /"clo":null/);
+    assert.match(siteHtml, /prancha-pecas/);
+    assert.match(siteHtml, /como-costurar/);
+    assert.match(siteHtml, /Singer HD6805C/);
     assert.match(siteHtml, /G0_EVIDENCIA_TECNICA/);
-    assert.match(siteHtml, /Alinhavo à Máquina/);
+    assert.match(siteHtml, /alinhav/i);
     assert.doesNotMatch(siteHtml, /abrir o CLO/i);
   } finally {
     await rm(pasta, { recursive: true, force: true });

@@ -1,19 +1,21 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "costureira-lab",
-  "version": "2.0.0-alpha.1",
-  "description": "Costureira Lab 2.0 (alpha): modelagem paramétrica de short, blusinha, vestido e kimono com portões G0–G7 fail-closed, reserva obrigatória de segurança do iniciante, croqui vestido, briefing visual c/ imagens, auditoria geométrica independente, benchmark FreeSewing/Aldrich, PDF A4 1:1 e guia offline.",
+  "version": "2.0.0-alpha.17",
+  "description": "Moldes A4 de short, blusinha, vestido e kimono com croquis vestidos, guia ilustrado de costura e prova proporcional ao risco.",
   "extensions": {
     "com.openai": {
       "requires_local_executor": true,
       "interface": {
         "displayName": "Costureira Lab",
-        "shortDescription": "Moldes A4 2.0 (Short, Blusinha, Vestido e Kimono) c/ reservas e portões G0–G7",
-        "longDescription": "Gere no Windows protótipos A4 1:1 auditados contra modelos reais (FreeSewing + Aldrich/Joseph-Armstrong) para short, blusinha, vestido e kimono drop-shoulder, com croqui vestido na pág. 1, briefing visual, reservas de segurança do iniciante, montagem reversível pré-prova e site HTML passo a passo para Singer HD6805C.",
+        "shortDescription": "Moldes A4 e guias visuais de costura para quatro peças",
+        "longDescription": "Confira a silhueta, as peças e onde medir em Croqui / Molde. Siga a montagem em Como costurar, com ponto, sapatilha, guia da chapa, vídeos e demonstrações animadas das manobras por dentro.",
         "developerName": "Projeto Costureira Lab",
         "category": "Productivity",
-        "capabilities": ["Interactive"],
-        "defaultPrompt": "Valide o briefing e modele uma peça sob medida em tecido plano (short, kimono, blusinha ou vestido) com reservas de segurança."
+        "capabilities": [
+          "Interactive"
+        ],
+        "defaultPrompt": "Quero costurar uma roupa a partir de uma referência. Converse comigo sobre a ideia, mostre um croqui vestido, recomende tecido e me mostre onde tirar as medidas que faltam."
       }
     }
   }

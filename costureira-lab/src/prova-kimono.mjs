@@ -1,3 +1,4 @@
+import { escreverBancada } from './guia-bancada-base.mjs';
 import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
@@ -9,7 +10,7 @@ import { idVersao, publicar } from './laboratorio.mjs';
 import { MACETES_ALFINETE_E_CONDUCAO, MAQUINA_ATELIE, QUANDO_ALINHAVAR } from './maquina.mjs';
 import { imprimirGuiaKimono, imprimirMoldeKimono } from './pdf-kimono.mjs';
 import { medidasKimono, modelarKimono } from './kimono.mjs';
-import { construirProgramaSiteKimono, escreverSitePeca } from './site-peca.mjs';
+import { paginaDeBancadaKimono } from './guia-bancada-kimono.mjs';
 import { benchmarkFormasReaisKimonoSvg, desenhoTecnicoKimonoSvg, ondeMedirKimonoSvg, planoDeCorteKimonoSvg } from './svg-kimono.mjs';
 
 const ASSETS_CROQUIS_DIR = fileURLToPath(new URL('../assets/croquis', import.meta.url));
@@ -37,6 +38,14 @@ export const registroProvaKimonoSchema = z.object({
 const fmt = v => Number(v).toLocaleString('pt-BR', { maximumFractionDigits: 2 });
 const lerJson = async p => JSON.parse((await readFile(p, 'utf8')).replace(/^\uFEFF/, ''));
 const pastaKimono = (raiz, id) => path.join(raiz, 'output', 'kimonos', 'v-' + id.toLowerCase());
+const pastaPreviaKimono = (raiz, id) => path.join(raiz, 'output', 'kimonos-previas', 'v-' + id.toLowerCase());
+function localizarPastaKimono(raiz, id) {
+  const padrao = pastaKimono(raiz, id);
+  if (existsSync(path.join(padrao, 'registro.json'))) return padrao;
+  const previa = pastaPreviaKimono(raiz, id);
+  if (existsSync(path.join(previa, 'registro.json'))) return previa;
+  return padrao;
+}
 
 async function resolverEntradasKimono(raiz, overrideMedidas) {
   if (overrideMedidas) return overrideMedidas;
@@ -114,7 +123,7 @@ function construirBriefingVisualMd(id, modelo, imagens) {
     `- [ ] Tecido (${e.tecido}) pré-lavado, seco à sombra e passado do avesso?`,
     '- [ ] Página 1 de [`01-molde-kimono-a4.pdf`](./01-molde-kimono-a4.pdf) impressa em **100% (Tamanho real)** e quadrado **5×5 cm** medido?',
     '- [ ] Checklist de **5 testes no retalho 15×15 cm** executado antes da peça principal?',
-    '- [ ] Conferir as distâncias reais da chapa HD6805C (Cava `1,0 cm` vs. Lateral/Sob-manga `2,0 cm` com o degrau de 90° na axila)?',
+    `- [ ] Conferir as margens na chapa HD6805C (Cava \`${fmt(m.margemCavaCm)} cm\` vs. Lateral/Sob-manga \`${fmt(m.margemLateralCorteCm)} cm\`${modelo.politicasReserva.lateral.distanciaTotalCorteMm > modelo.politicasReserva.cava_drop.distanciaTotalCorteMm + 0.05 ? ' com o degrau de 90° na axila' : ''})?`,
     '',
   ].join('\n');
 }
@@ -241,16 +250,23 @@ export async function gerarKimono(raiz, pedido) {
       detalhesRel: detalhesCopiarPath ? './briefing/02-briefing-construcao-kimono.png' : null,
     }), 'utf8');
 
-    const programaSite = construirProgramaSiteKimono({
+    const pastaSite = path.join(pasta, 'site');
+    await mkdir(pastaSite, { recursive: true });
+    await escreverBancada(pastaSite, paginaDeBancadaKimono({
       id,
       modelo,
-      briefingVisual: (croquiCopiarPath || detalhesCopiarPath) ? {
-        croquiImg: croquiCopiarPath ? '../briefing/01-croqui-kimono-vestido.png' : null,
-        detalhesImg: detalhesCopiarPath ? '../briefing/02-briefing-construcao-kimono.png' : null,
-        nota: 'Ilustrações editoriais do estilo e da sequência de montagem na mesa (Norma §14). Não substituem a prova física no corpo (G7).',
-      } : null,
-    });
-    await escreverSitePeca(path.join(pasta, 'site'), programaSite);
+      croquiSrc: croquiCopiarPath ? '../briefing/01-croqui-kimono-vestido.png' : null,
+      linkMolde: '../01-molde-kimono-a4.pdf',
+      arquivosExtras: {
+        guiaPdf: '../02-guia-ilustrado-kimono.pdf',
+        svgTecnico: '../03-desenho-tecnico-kimono.svg',
+        svgMedidas: '../05-onde-medir-kimono.svg',
+        svgCorte: '../06-plano-de-corte-kimono.svg',
+        svgBenchmark: '../07-benchmark-kimono.svg',
+        kitProva: '../kit-de-prova.md',
+        briefingVisual: '../briefing-visual.md',
+      },
+    }));
 
     const geometriaSha256 = createHash('sha256').update(JSON.stringify(modelo.pecas)).digest('hex');
     const registro = {
@@ -309,9 +325,9 @@ export async function gerarKimono(raiz, pedido) {
 }
 
 export async function auditarPecaKimono(raiz, { id }) {
-  const pasta = pastaKimono(raiz, id);
+  const pasta = localizarPastaKimono(raiz, id);
   const reg = await lerJson(path.join(pasta, 'registro.json'));
-  const modelo = modelarKimono(reg.entradas);
+  const modelo = modelarKimono(reg.entradas, { previaBancada: Boolean(reg.previaBancada) });
   return {
     id,
     tipoPeca: 'kimono',
@@ -327,7 +343,7 @@ export async function auditarPecaKimono(raiz, { id }) {
 
 export async function registrarProvaKimono(raiz, args) {
   const f = registroProvaKimonoSchema.parse(args);
-  const pasta = pastaKimono(raiz, f.id);
+  const pasta = localizarPastaKimono(raiz, f.id);
   const regPath = path.join(pasta, 'registro.json');
   const reg = await lerJson(regPath);
   if (reg.demo && f.aprovado) {

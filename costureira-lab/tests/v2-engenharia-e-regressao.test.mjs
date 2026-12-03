@@ -13,6 +13,7 @@ import { construirProgramaSiteShort, escreverSitePeca } from '../src/site-peca.m
 import { auditarShortIndependente } from '../src/v2/audit/independent-auditor.mjs';
 import { validarConformidadeAdaptadorV2 } from '../src/v2/garments/base-adapter.mjs';
 import { benchmarkFormasReaisBlusinhaSvg } from '../src/v2/garments/blusinha/benchmark-svg.mjs';
+import { guiaDeLinhasDoMolde } from '../src/v2/pedagogy/linhas-molde.mjs';
 import { auditarInicianteVirtual } from '../src/v2/pedagogy/virtual-beginner.mjs';
 import { calcularOrcamentoToleranciaCircunferencia } from '../src/v2/tolerance/reserve-engine.mjs';
 import { CATALOGO_VIDEOS } from '../src/catalogo-videos.mjs';
@@ -203,18 +204,26 @@ test('Distância real da agulha na chapa, sequência Borboleta (ganchos_primeiro
     larguraUtilTecidoCm: 75,
   });
 
-  // 1. Guia real da agulha na chapa (lateral 2,0 cm antes do aparo -> 1,0 cm pós-aparo)
+  // 1. Guia real da agulha na chapa (fixture tem nivel: iniciante -> 2,0 -> 1,0; sem nivel explícito adota francesa -> 2,5 -> 1,5)
   const gLat = shortM.guiaAgulhaPorRegiao.find(x => x.regiao === 'lateral');
   assert.equal(gLat.distanciaBordaNaProvaCm, 2);
   assert.equal(gLat.distanciaBordaPosAparoCm, 1);
+  const { nivel: _ignorado, ...semNivel } = fixtureCaso001.entradas;
+  const shortPadraoFrancesa = modelarShortV2(semNivel);
+  assert.equal(shortPadraoFrancesa.guiaAgulhaPorRegiao.find(x => x.regiao === 'lateral').distanciaBordaNaProvaCm, 2.5);
+  assert.equal(shortPadraoFrancesa.guiaAgulhaPorRegiao.find(x => x.regiao === 'lateral').distanciaBordaPosAparoCm, 1.5);
 
-  // 2. Blusinha e Vestido também recebem guia real (2,0 cm e 2,2 cm)
-  const blusM = modelarBlusinha(JSON.parse(
+  // 2. Blusinha e Vestido também recebem guia real (padrão francesa 2,5 cm; iniciante 2,0 cm e 2,2 cm)
+  const exBlusinha = JSON.parse(
     await readFile(new URL('../exemplos/blusinha.json', import.meta.url), 'utf8'),
-  ));
-  assert.equal(blusM.guiaAgulhaPorRegiao.find(x => /lateral/.test(x.regiao)).distanciaBordaNaProvaCm, 2);
-  const vestM = modelarVestido(await carregar('demonstracao', ''));
-  assert.equal(vestM.guiaAgulhaPorRegiao.find(x => x.regiao === 'lateral_vestido').distanciaBordaNaProvaCm, 2.2);
+  );
+  const blusM = modelarBlusinha(exBlusinha);
+  assert.equal(blusM.guiaAgulhaPorRegiao.find(x => /lateral/.test(x.regiao)).distanciaBordaNaProvaCm, 2.5);
+  assert.equal(modelarBlusinha({ ...exBlusinha, nivel: 'iniciante' }).guiaAgulhaPorRegiao.find(x => /lateral/.test(x.regiao)).distanciaBordaNaProvaCm, 2);
+  const exVestido = await carregar('demonstracao', '');
+  const vestM = modelarVestido(exVestido);
+  assert.equal(vestM.guiaAgulhaPorRegiao.find(x => x.regiao === 'lateral_vestido').distanciaBordaNaProvaCm, 2.5);
+  assert.equal(modelarVestido({ ...exVestido, estilo: { ...exVestido.estilo, nivel: 'iniciante' } }).guiaAgulhaPorRegiao.find(x => x.regiao === 'lateral_vestido').distanciaBordaNaProvaCm, 2.2);
 
   // 3. Sequência ganchos_primeiro passa G0-G5 e auditarInicianteVirtual
   assert.equal(shortM.qualidade.gatesTecnicosOk, true);
@@ -253,4 +262,19 @@ test('Biblioteca de Diagnóstico Diferencial (Anexo A.6) cobre short, blusinha, 
     assert.ok(d.testeReversivelParaConfirmar.length > 10);
     assert.ok(d.contraindicacoes.length > 10);
   }
+});
+
+test('Guia das linhas usa a medida do molde e só mostra a linha de aparar quando há sobra', () => {
+  const comSobra = guiaDeLinhasDoMolde({ distanciaTotalCorteMm: 25, margemTecnicaMm: 15 });
+  assert.deepEqual(comSobra.instrucoes.map(passo => passo.linha), ['corte', 'costura', 'margemTecnica']);
+  assert.match(comSobra.instrucoes[1].texto, /2,5 cm da borda cortada/);
+  assert.match(comSobra.instrucoes[2].texto, /sobra é de 1 cm.*deixe 1,5 cm/);
+
+  const semSobra = guiaDeLinhasDoMolde({ distanciaTotalCorteMm: 12, margemTecnicaMm: 12 });
+  assert.deepEqual(semSobra.instrucoes.map(passo => passo.linha), ['corte', 'costura']);
+  assert.match(semSobra.instrucoes[1].texto, /1,2 cm da borda cortada/);
+
+  const semMedidas = guiaDeLinhasDoMolde();
+  assert.equal(semMedidas.distanciaDaBorda, null);
+  assert.doesNotMatch(semMedidas.instrucoes.map(passo => passo.texto).join(' '), /[0-9]+ cm/);
 });

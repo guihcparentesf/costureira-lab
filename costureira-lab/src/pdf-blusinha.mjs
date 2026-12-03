@@ -3,7 +3,7 @@ import { FOLHA, paginar, posicionar, tabuleiro } from './layout.mjs';
 import { box, criarPdf, janelaImpressa, pagina, paragrafo, traco, txt } from './pdf.mjs';
 import { costurarBlusinha, detalharBlusinha, prepararBlusinha } from './didatica-blusinha.mjs';
 import { desenharCroquiModeloVestido } from './v2/pedagogy/croqui-vestido-pdf.mjs';
-import { desenharDiagramaReservasEAlinhavo } from './v2/pedagogy/diagramas-pdf.mjs';
+import { desenharGuiaDeLinhas } from './v2/pedagogy/diagramas-pdf.mjs';
 
 export const PAGINAS_GUIA_BLUSINHA = 16;
 
@@ -158,15 +158,12 @@ function calibracao(doc, id, modelo, grupos, total, temAulas) {
     modelo,
   });
 
-  desenharDiagramaReservasEAlinhavo(doc, {
+  desenharGuiaDeLinhas(doc, {
     x: 15,
     y: 222,
     w: 180,
     h: 45,
-    distanciaLateralCm: med.margemLateralCorteCm ?? 2.0,
-    margemTecnicaCm: med.margemEstruturalCm ?? 1.0,
-    reservaCm: med.reservaLateralCm ?? 1.0,
-    resumoRegioes: `Lat ${cm(med.margemLateralCorteCm ?? 2.0)} cm | Ombro ${cm((med.margemEstruturalCm ?? 1) + (med.reservaOmbroCm ?? 0.5))} cm | Cava ${cm(med.margemCavaCm ?? 1.0)} cm`,
+    lateral: modelo.politicasReserva?.lateral,
   });
 
   if (temAulas) {
@@ -301,7 +298,7 @@ function conferencia(doc, id, modelo, total) {
     txt(doc, cm(Number((p.mmB-p.mmA).toFixed(2))), 165, y, { tamanho: 3.2 });
   }
   bloco(doc, 'O que observar na prova',
-    'A diferença de 4 mm em cada metade da cabeça da manga totaliza 8 mm acima dos piques. A página 15 mostra as posições medidas dos três traços. A página 16 reúne os testes a fazer com a blusa alinhavada.', 198);
+    'A diferença de 4 mm em cada metade da cabeça da manga totaliza 8 mm acima dos piques. A página 15 mostra as posições medidas dos três traços. A página 16 reúne os testes a fazer com a blusa montada.', 198);
   txt(doc, 'Referências de costura', 15, 231, { tamanho: 3.5, negrito: true, cor: VERDE });
   const fontes = [
     ['Ponto atrás à mão · Utah State University Extension', 'https://digitalcommons.usu.edu/extension_curall/1534/'],

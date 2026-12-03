@@ -1,6 +1,6 @@
 # COSTUREIRA LAB — Norma geral de engenharia e validação empírica
 
-Versão normativa 1.0 — 2026-11-30. Aplicável a TODAS as categorias de vestuário, existentes e futuras. Documento de requisitos para Astra, Neon ou qualquer mantenedor. Não constitui implementação nem aprovação física.
+Versão normativa 1.3 — 2026-12-02. Aplicável a todas as categorias de vestuário, existentes e futuras. Define requisitos para o plugin e para quem o mantém.
 
 ## 1. Missão e hierarquia
 
@@ -19,6 +19,8 @@ Pontos de partida a verificar: livros de modelagem e confecção (Reader's Diges
 
 Separar corpo, peça de referência, roupa pronta pretendida, medidas independentes da geometria, folga funcional/dinâmica, folga estética, margem da técnica, reserva de ajuste, tolerância de fabricação. Especificar unidade, posição anatômica, postura, ponto inicial/final, fita reta/curva e estado do tecido. Mostrar como medir e exemplos de erro. Medidas críticas ausentes ou incompatíveis exigem confirmação, nova medição ou hipótese explicitamente marcada; não adivinhar. Considerar assimetria, postura, proporções e preferência de caimento sem impor padrões corporais. Referência de malha não deve determinar medidas funcionais de tecido plano sem validação. Preservar apenas dimensões de estilo que sejam transferíveis; recalcular as demais.
 
+Registrar no briefing, antes de calcular margens ou gerar o molde, tecido, experiência, acabamento preferido e técnica adotada nas uniões relevantes. Adotar **costura francesa como primeira escolha nas uniões compatíveis**, inclusive para iniciantes. Se a usuária indicar outra preferência, respeitar a escolha. Quando curva, volume, elasticidade, acesso ou necessidade de ajuste tornarem a francesa inadequada, indicar no briefing qual união pede outra técnica, qual será usada e por quê. O briefing indica também se a peça segue para montagem direta, alinhavo localizado ou protótipo em tecido de teste antes de cortar o tecido escolhido.
+
 ## 5. Material e máquina
 
 Identificar tecido de origem e de destino: trama/malha, elasticidade nos dois sentidos, recuperação, espessura, peso, caimento, transparência, desfiamento, encolhimento, direção do fio, estampa/rapport, pelo e comportamento no ferro e na máquina. Pedir teste em retalho quando desconhecido; registrar pré-lavagem e largura útil. Não usar valores de encolhimento como fatos sem medição. Escolher técnica por material, região, função, equipamento e acabamento. Conferir manual oficial da máquina (incluindo Singer HD6805C quando aplicável) antes de recomendar teclas, pontos, sapatilhas ou limites. Ensinar montagem de linha, início, ninho de linha, agulha, velocidade, condução, volante, cruzamentos volumosos, teste de tensão e comprimento em retalho. Não puxar tecido nem costurar sobre alfinetes. Interromper diante de enrosco, agulha defletida ou travamento.
@@ -35,12 +37,13 @@ Criar contrato transversal e adaptadores para shorts/calças, saias, blusas/cami
 
 Construir auditor separado do gerador, extraindo dimensões dos contornos realmente gerados (não dos valores-alvo). Conferir unidades, escala 1:1 e quadrado de calibração, medidas ao longo de curvas, larguras em níveis anatômicos, direção do fio, espelhamento e quantidade, piques, perímetros e pares de costuras com folga intencional, embebimento/franzido documentados, continuidade, truing, encontros de margens, dobras, consumo de costura, estabilidade dos offsets e possibilidade de montagem. Relatar alvo, medido, desvio, tolerância e fundamento. Conferir PDF/SVG/DXF se houver e HTML contra um único modelo de dados. Comparar silhueta, relações dimensionais e forma com referências reais equivalentes; diferença é alerta para investigar, não motivo automático de rejeição. Renderização bonita não comprova adequação anatômica. Auditor não pode reutilizar a mesma hipótese equivocada como única validação.
 
-## 9. Reserva de segurança para iniciante — OBRIGATÓRIA em toda roupa
+## 9. Margens no molde e reservas de ajuste
 
-Separar nível de experiência (iniciante/noob, intermediário, experiente), qualidade de acabamento e dificuldade prática, por operação. Para iniciantes o modo de segurança é padrão, inclusive quando acabamento escolhido for sofisticado. Toda peça e toda costura devem ter avaliação explícita de reserva; se uma região não admitir sobra por motivo técnico, documentar motivo e método alternativo de recuperação (retalho, toile, peça de prova, ajuste reversível ou corte posterior). Nunca confundir folga corporal com margem nem alterar a linha nominal ao adicionar reserva.  
-Modelar campos independentes: margemTecnicaMm, reservaAjusteMm, reservaCorteMm, toleranciaMm, linhaCostura, linhaDobra, linhaCorte, justificativa e momentoDeAparar. Para reservas nas duas bordas, contabilizar simetricamente a união e orientar medição a partir da linha nominal. Mostrar camadas de margem e reserva em cores/traços distinguíveis na impressão P\&B. Indicar distância real da agulha à borda quando houver reserva. Incorporar reservas no plano de corte, consumo, encaixe e lista de materiais. Não aparar antes de prova aprovada. Em costura francesa, a reserva adicional pode exigir costura provisória na linha nominal e recorte após prova, antes das duas passadas definitivas; ensinar exatamente como manter dimensão final. Não sugerir margem excessiva em curvas côncavas, cavas, decotes e ganchos se isso prejudicar manobra. Oferecer estratégia alternativa de prova.  
-Parâmetros experimentais iniciais, não regras universais: laterais retas ajustáveis com margem total \~2 cm; entrepernas 1,5–2 cm quando adequadas; barra 3–4 cm quando a construção admitir; tiras retas de cós com \~5 cm de reserva de comprimento além das margens de emenda; outras peças compridas (viés, punho, gola, revel) com reserva localizada e método de ajuste. Curvas e peças anatômicas: dimensionar segundo forma e técnica. Não cortar elástico definitivamente antes de testar no corpo e passagem pela abertura.  
-A interface deve alertar e bloquear geração normal se não houver plano de tolerância a erros para iniciantes. Caso de tecido insuficiente: informar conflito e alternativas, nunca remover reserva silenciosamente.
+Avaliar o risco de ajuste por região, inclusive para iniciantes. Usar a margem técnica incluída no molde como padrão. Acrescentar reserva apenas onde houver ajuste previsto ou risco relevante com benefício concreto. Registrar onde fica, como aproveitá-la e quando aparar. Em regiões onde a sobra dificultaria a costura, usar uma alternativa proporcional, como retalho, peça de teste ou corte posterior. A experiência orienta a didática e a proteção contra erros.
+
+Manter margemTecnicaMm, reservaAjusteMm, reservaCorteMm, toleranciaMm, linhaCostura, linhaDobra, linhaCorte, justificativa e momentoDeAparar como campos independentes. Preservar a linha nominal e as dimensões prontas ao variar acabamento ou reserva. Padronizar a distância das uniões que usam a mesma técnica quando a geometria permitir. O contorno externo indica onde cortar. Mostrar junto à operação de costura a distância efetiva da agulha à borda e o estado daquela borda. Marcar linhas adicionais apenas nas regiões que dependem delas e distingui-las na impressão em preto e branco. Incluir sobras efetivamente previstas no plano e no consumo. Dimensionar separadamente margens de união, dobras de barra e componentes medidos na peça, incluindo elástico.
+
+Se a reserva depender de prova, preservá-la até concluir o ajuste. Quando a francesa conviver com reserva, especificar a ordem da prova, do corte e das duas passadas de forma que a união acabe na linha nominal. Se o tecido for insuficiente ou uma mitigação necessária estiver indefinida, informar o conflito antes de gerar um molde para corte.
 
 ## 10. Compatibilidade de união e construtibilidade
 
@@ -49,11 +52,13 @@ Construir grafo de precedências das operações e checar impossibilidades (por 
 
 ## 11. Experiência ≠ sofisticação
 
-Separar experiência, acabamento pretendido, dificuldade, compatibilidade do tecido, máquina, resistência, tempo, reversibilidade e risco. Selecionar acabamento por região. Costura francesa em retas de tecido fino pode ser mais fácil que zigue-zague em borda instável; não classificar automaticamente como intermediária nem aplicar indiscriminadamente em curvas fechadas. Recomendar método com razões e alternativas. Ensinar as duas linhas de costura, consumo total, aparo, virada, ferro e inspeção. Permitir iniciante produzir acabamento sofisticado com etapas mais granulares e reservas. Não mudar molde/margens sem atualizar todas as entregas.
+Escolher técnica por região conforme tecido, geometria, resistência, acesso, equipamento e ajuste previsto. Aplicar a preferência por francesa definida no briefing independentemente da experiência. Ensinar as duas passadas com as faces em contato, a guia medida a partir da borda ou dobra correta em cada uma, o aparo, a virada, o ferro e a conferência da linha final e da borda embutida. Calcular a margem técnica a partir dessa construção. Ao trocar a técnica, atualizar e conferir em conjunto molde, margens, consumo e guia.
 
 ## 12. Manual orientado a micro-operações
 
 Cada operação é um objeto estruturado com id, pré-condições, peça/face/borda, linha nominal, estado inicial, ação, direção, alinhamento, ordem e posição de alfinetes, camadas livres, mãos, máquina/sapatilha/agulha/linha, ponto e comprimento, velocidade, distância da borda, início/fim, pausas, ferro, estado final, inspeção, erro comum, recuperação, risco, reversibilidade, evidência e ilustração. Explicar termos na primeira ocorrência. Não exigir que usuário deduza movimento tridimensional. Incluir checklist e zoom, exemplos certo/errado e critérios observáveis. Explicar quando NÃO avançar. Se execução complexa, propor retalho de treino. Testar manual com leitor iniciante e auditor que simule sequência literal, sem preencher lacunas por experiência profissional.
+
+O guia tem duas telas. **Croqui / Molde** reúne as vistas da roupa vestida, a prancha real, as medidas marcadas e **Imprimir molde**. **Como costurar** reúne, em sequência contínua, o gesto, a régua ou guia de chapa, o ponto, a sapatilha e a conferência de cada etapa. Em cada etapa, mostrar uma ilustração focada, as peças e faces em contato, o trajeto e a distância de costura e o que conferir antes de seguir. Avisos que impedem avançar ficam junto à ação. Deixar briefing, auditoria, glossário, referências e ajuda de máquina disponíveis sob demanda. Evitar controles de navegação concorrentes e cliques obrigatórios para acessar a instrução principal. Conferir que se consegue imprimir, cortar e seguir a montagem sem buscar a margem fora da etapa.
 
 ## 13. Operações espaciais e curvas
 
@@ -63,9 +68,15 @@ União do U do gancho, mangas, golas, cós, reveles, cavas, curvas côncavas/con
 
 SVG para geometria, setas, linhas, seções e detalhes; Blender opcional para orientação espacial e camadas. Ilustrações vinculadas aos IDs das peças e operações reais, mesmas cores/estampas, direito/avesso persistentes, proporção coerente, continuidade visual e zoom na agulha e encontros. Não ilustrar outra roupa como se fosse a atual. Vídeos externos complementam, não substituem instruções autossuficientes. Verificar URLs, etapa, minutagem e pertinência; marcar conteúdo não acessado. Incluir vídeo alternativo se método incompatível com máquina/tecido. Não garantir que vídeo foi inspecionado sem acesso.
 
+Tratar a apresentação visual como parte da qualidade da entrega. O croqui principal mostra a roupa vestida em figura humana de proporções naturais, com vistas que ajudem a ler a silhueta, o caimento e os detalhes. Preservar a referência visual já aprovada enquanto compatível com a versão. Apresentar também uma vista reduzida das peças, derivada dos contornos reais, com escala gráfica comum, identificação, quantidade e marcas úteis. Usar traço limpo, hierarquia tipográfica e cores discretas que ajudem a distinguir peças. Nas folhas de corte, manter escala 1:1 e contraste suficiente em preto e branco para contorno, dobra, piques, fio e marcas de montagem. Conferir o guia no celular e as folhas em A4 impresso ou renderizado.
+
+Em cada etapa do guia, incluir um vídeo de referência do YouTube com link para o início da manobra, minutagem visível e indicação curta do que observar. Preferir a mesma técnica, tipo de união e material. Quando for preciso usar outra peça ou máquina para mostrar um gesto equivalente, explicitar a diferença e manter a margem e o acabamento do molde como referência. Validar o início por capítulo específico publicado pelo autor, transcrição temporizada ou inspeção da reprodução. No catálogo, registrar título, canal, URL, início em segundos, data e tipo de evidência consultada. Uma referência só entra no guia com minutagem confirmada. Se faltar trecho, registrar a pendência junto à etapa e conservar a instrução completa.
+
 ## 15. Prova física e reversibilidade
 
-Planejar prova antes de corte definitivo quando risco/material caro exigir; utilizar toile em tecido de comportamento comparável. Montar provisoriamente com alinhavo ou ponto longo adequado, sem acabamento irreversível. Provar antes de aparar margens, reforçar, chulear ou executar costura francesa definitiva nas regiões ajustáveis. Cós/fechos provisórios seguros quando necessários. Provar em pé e em movimentos próprios da categoria: sentar, caminhar, agachar, levantar joelhos, alcançar, elevar braços, vestir/retirar etc. Não exigir movimentos desconfortáveis. Marcar comprimento e ajustes; corrigir, repetir prova, só depois acabamento. Registrar estado inicial, sintomas, ajustes e nova evidência. Se falta prova, entrega deve ser identificada como PROTÓTIPO PARA PROVA, nunca aprovada para caimento.
+Usar montagem direta nas uniões de baixo risco. Conferir caimento antes das etapas seguintes que dificultariam ajustes e refazer apenas a união que de fato precisar de correção. Usar alinhavo pontual para controlar deslocamento de camadas, encontros, curvas ou uma região em que a prova possa exigir ajuste. Uma passagem provisória seguida das duas passadas da francesa exige motivo concreto para aquela união. As duas passadas que formam a francesa fazem parte da técnica.
+
+Costurar diretamente as uniões estáveis. Usar alinhavo só onde alguma camada desliza ou onde um ajuste localizado pede prova provisória. Se houver dúvida relevante de caimento ou risco do tecido, planejar antes do corte um protótipo em tecido comparável. Conferir antes de aparar reservas úteis e de concluir os acabamentos que dificultam ajustes. Provar em pé e nos movimentos pertinentes à peça e registrar o que foi observado, corrigido e reconferido. Identificar a entrega sem prova no corpo como **PROTÓTIPO PARA PROVA FÍSICA**, com aprovação de caimento pendente.
 
 ## 16. Laboratório de bancada e privacidade
 
@@ -78,14 +89,15 @@ No motor short.mjs (commit-base cbb69fd6ad5d6cd99a51f75d1310da882a74c977), inves
 
 ## 18. Portões de liberação (fail closed)
 
-G0 EVIDENCIA\_TECNICA: referências reais aplicáveis e limitações registradas.  
-G1 ENTRADAS\_VALIDAS: medidas, tecido, máquina, objetivo e conflitos resolvidos.  
-G2 GEOMETRIA\_CONFERIDA: auditoria independente, escala, medidas e curvas.  
-G3 ANATOMIA\_REVISADA: adequação por região e movimento, riscos declarados; não é prova física.  
-G4 CONFECCAO\_REVISADA: grafo de operações, acesso, camadas, técnicas e reservas por costura.  
-G5 DIDATICA\_REVISADA: instruções completas, consistentes e inspecionadas por revisor independente; instruções testadas quando possível.  
-G6 PROVA\_FISICA\_PENDENTE: só liberar protótipo explicitamente marcado para prova após G0–G5; em caso de falha relevante anterior, bloquear ou oferecer material diagnóstico não liberado para corte.  
-G7 PROVA\_FISICA\_APROVADA: evidência real positiva após ajustes; caso negativo vira AJUSTE\_NECESSARIO e retorna ao portão pertinente.  
+- **G0 EVIDENCIA\_TECNICA** registra referências aplicáveis e suas limitações.
+- **G1 ENTRADAS\_VALIDAS** confirma medidas, tecido, máquina, objetivo, preferência de acabamento, técnica escolhida e resolução de conflitos.
+- **G2 GEOMETRIA\_CONFERIDA** verifica escala, medidas e curvas por auditoria independente.
+- **G3 ANATOMIA\_REVISADA** avalia a adequação por região e movimento e registra os riscos.
+- **G4 CONFECCAO\_REVISADA** verifica sequência, acesso, camadas, técnicas e margens por união, com justificativa de reservas e passadas provisórias.
+- **G5 DIDATICA\_REVISADA** verifica instruções junto à operação, consistência entre molde e guia, pertinência e minutagem dos vídeos por etapa e revisão independente do percurso de impressão, corte e montagem.
+- **G6 PROVA\_FISICA\_PENDENTE** permite liberar o protótipo identificado para prova após G0–G5. Se houver falha relevante anterior, bloqueia ou oferece material diagnóstico sem liberação para corte.
+- **G7 PROVA\_FISICA\_APROVADA** exige evidência real positiva após ajustes. Resultado negativo vira AJUSTE\_NECESSARIO e retorna ao portão pertinente.
+
 Registrar em cada gate status PASS/FAIL/PENDENTE/NA\_JUSTIFICADO, evidências, critérios, responsável e versão. Não permitir que o mesmo gerador aprove automaticamente suas hipóteses. Não esconder incerteza. Um erro crítico bloqueia recomendação de corte final. Revisor independente pode ser outro agente ou implementação determinística separada; não precisa de múltiplos serviços de IA.
 
 ## 19. Testes e CI
@@ -106,7 +118,7 @@ Toda fórmula deve ter finalidade física e domínio de validade. Toda peça dev
 
 # ANEXO A — Engenharia de qualidade e prevenção de falhas
 
-Versão A1 — 2026-11-30. Complemento normativo obrigatório das seções 1–22. Aplica-se a toda e qualquer categoria de roupa, inclusive futuras, e a todos os níveis de experiência e acabamento. Não substitui a prova física nem promete ausência absoluta de erros.
+Versão A2 — 2026-12-02. Complemento normativo obrigatório das seções 1–22, aplicável a todas as categorias e níveis de experiência e acabamento.
 
 ## A.1. Catálogo de construções de referência e benchmark
 
@@ -138,7 +150,7 @@ Registrar nível por categoria \+ construção \+ faixa de medidas \+ material \
 
 ## A.8. Validação progressiva com custo crescente
 
-Definir plano proporcional à novidade, risco, preço do tecido e histórico de falhas: (1) auditoria matemática e documental; (2) protótipo de papel para espelhamento, orientação, correspondência e acesso, sem pretender validar caimento; (3) treino em retalho para ponto, tensão, curva, desfiamento, dobra, ferro e técnica; (4) toile/protótipo em material de comportamento semelhante ao definitivo; (5) prova funcional com montagem reversível; (6) confecção e acabamento definitivo após aprovação aplicável. Em projeto conhecido e de baixo risco, dispensar etapas redundantes apenas com justificativa registrada; nunca dispensar evidência necessária. Um iniciante deve ter instruções de recuperação, margens e reservas em qualquer nível. Incluir checkpoints antes de corte, antes de costuras irreversíveis, antes de aparar e antes de componentes que dependam da medida real montada. Em falha, interromper progressão e retornar ao estágio pertinente.
+Após auditoria matemática e documental, escolher os testes de bancada conforme novidade, risco, custo do tecido e histórico de falhas. Usar papel para orientação e correspondência, retalho para técnica e tecido comparável para dúvidas relevantes de caimento. Na montagem de baixo risco, provar antes dos acabamentos que impeçam os ajustes previstos. Nos demais casos, testar as regiões incertas antes de aparar ou fechar. Um iniciante deve ter instruções de recuperação, margens e reservas aplicáveis. Indicar na etapa o que conferir antes de cortar, aparar ou medir um componente dependente da peça montada. Em falha, voltar à operação pertinente.
 
 ## A.9. Relatório de verdade e bloqueio de confiança artificial
 

@@ -269,12 +269,20 @@ export function construirPoliticasReservaVestido({
 /**
  * Política transversal de margem técnica + reserva de segurança para Kimono-Cardigã Drop-Shoulder (Norma §9).
  */
-export function construirPoliticasReservaKimono({ experienciaPerfil, mCfg }) {
+export function construirPoliticasReservaKimono({
+  experienciaPerfil,
+  mCfg,
+  previaBancada = false,
+  incluirReservasEstruturais,
+}) {
   const seg = Boolean(experienciaPerfil?.modoSegurancaObrigatorio);
-  const resLateralMm = seg ? 10 : 0;
-  const resSobMangaMm = seg ? 10 : 0;
-  const resOmbroMm = seg ? 5 : 0;
-  const resBarraMm = seg ? 15 : 0;
+  const reservaEstrutural = incluirReservasEstruturais !== undefined
+    ? Boolean(incluirReservasEstruturais && seg)
+    : (seg && !previaBancada);
+  const resLateralMm = reservaEstrutural ? 10 : 0;
+  const resSobMangaMm = reservaEstrutural ? 10 : 0;
+  const resOmbroMm = reservaEstrutural ? 5 : 0;
+  const resBarraMm = reservaEstrutural ? 15 : 0;
   const resFaixaComprimentoMm = seg ? RESERVA_FAIXA_KIMONO_INICIANTE_MM : 30;
   return {
     lateral: ReservePolicySchema.parse({
@@ -321,7 +329,7 @@ export function construirPoliticasReservaKimono({ experienciaPerfil, mCfg }) {
       toleranciaCosturaMm: 1.5,
       distanciaTotalCorteMm: mCfg.cava,
       momentoDeAparar: 'nao_aplicavel_justificado',
-      justificativa: 'A cava reta rebaixada (drop-shoulder) mantém margem precisa de 10 mm para assentar a cabeça plana da manga sem bolhas antes de encontrar o degrau da reserva lateral.',
+      justificativa: `Margem de ${mCfg.cava} mm na cava rebaixada para assentar a cabeça plana da manga.`,
     }),
     decote_frente: ReservePolicySchema.parse({
       regiao: 'decote_frente',

@@ -49,18 +49,18 @@ export const FONTES_TECNICAS_SHORT = [
     autor: 'Claire B. Shaeffer',
     titulo: "Claire Shaeffer's Fabric Sewing Guide",
     edicao: '2nd Edition (Krause Publications, 2008)',
-    paginasLivro: 'Cap. 2, p. 58; Cap. 9, p. 141; Cap. 24–25, pp. 402–415; Glossário pp. 499–502',
-    paginasPdf: 'PDF pp. 59, 142, 403–416, 500–503',
+    paginasLivro: 'Cap. 3, pp. 82–84; Cap. 9, p. 141; Cap. 24–25, pp. 402–415; Glossário pp. 499–502',
+    paginasPdf: 'PDF pp. 83–85, 142, 403–416, 500–503',
     aplicacao:
-      'Costura em viscose/rayon e tecidos planos leves: pré-encolhimento antes do corte, agulhas 70/10–80/12 (PDF p. 142), acabamento de bordas contra desfiamento em ziguezague/overloque (PDF p. 403) e controle da bainha para não ondular (PDF pp. 405–416).',
+      'Costura em viscose/rayon e tecidos planos leves: teste de ferro em retalho e escolha da agulha pela estrutura e peso (PDF pp. 85 e 142), acabamento de bordas contra desfiamento em ziguezague/overloque (PDF p. 403) e controle da bainha para não ondular (PDF pp. 405–416).',
   },
   {
     id: 'armstrong-3ed-pants-knockoff',
     autor: 'Helen Joseph-Armstrong',
     titulo: 'Patternmaking for Fashion Design',
     edicao: '3rd Edition (Prentice-Hall, 2000, ISBN 0-321-03423-6)',
-    paginasLivro: 'Cap. 2, p. 23; Cap. 24, p. 541; Cap. 25, p. 553',
-    paginasPdf: 'PDF pp. 5–8 (sumário verificado; edição digitalizada)',
+    paginasLivro: 'Cap. 2, p. 28; Cap. 24, p. 541; Cap. 25, p. 555',
+    paginasPdf: 'PDF pp. 50 e 577 (texto e figuras); PDF p. 8 (cap. 24 no sumário)',
     aplicacao:
       'Marcos antropométricos do manequim (Cap. 2), adaptação de peça pronta de referência sem copiar a falta de folga da malha para tecido plano (Cap. 24) e traçado de calças/shorts (Cap. 25).',
   },
@@ -95,3 +95,22 @@ export const FONTES_TECNICAS_KIMONO = [
     aplicacao: 'Costura e reforço da curva sob a axila em mangas kimono (Kimono sleeves & Gussets).',
   },
 ];
+
+export const LIVROS_DE_BANCADA = {
+  "palmer": {
+    "titulo": "Palmer e Alto · Pants for Real People, 2ª ed.",
+    "arquivo": "Pants for Real People_ Fit and Sew for Any Body - Sewing for real people, 2nd ed.pdf"
+  },
+  "digest": {
+    "titulo": "Reader’s Digest · Complete Guide to Sewing, ed. 2011",
+    "arquivo": "Reader's Digest complete guide to sewing.pdf"
+  },
+  "veblen": {
+    "titulo": "Sarah Veblen · The Complete Photo Guide to Perfect Fitting",
+    "arquivo": "The Complete Photo Guide to Perfect Fitting -- Sarah Veblen -- Quarto Publishing Group, Minneapolis, 2012 -- Creative Publishing international.pdf"
+  },
+  "shaeffer": {
+    "titulo": "Claire Shaeffer · Fabric Sewing Guide, 2ª ed.",
+    "arquivo": "Claire Shaeffer's fabric sewing guide -- Shaeffer, Claire B.pdf"
+  }
+};

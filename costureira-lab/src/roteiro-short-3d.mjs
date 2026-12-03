@@ -19,6 +19,9 @@ export function roteiroShort(modelo) {
   const cosIntegrado = m.construcaoCos === 'cos_integrado';
   const cosEmbutido = m.construcaoCos === 'cos_embutido_vala';
   const mLatStr = `${cm(m.margemLateralCm)} cm`;
+  const p = modelo.politicasReserva;
+  const primeiraLat = cm((p?.lateral.distanciaTotalCorteMm ?? m.margemLateralCm * 10) / 10 - 1);
+  const primeiraInt = cm((p?.interna.distanciaTotalCorteMm ?? m.margemLateralCm * 10) / 10 - 1);
   const mTecLatStr = `${cm(m.margemTecnicaLateralCm ?? m.margemLateralCm)} cm`;
   const mGanchoStr = `${cm(m.margemGanchoCm)} cm`;
   const mCinturaStr = `${cm(m.margemCinturaCm)} cm`;
@@ -105,7 +108,7 @@ export function roteiroShort(modelo) {
               ? 'Não passe zigue-zague nem overloque nas laterais e entrepernas: elas terão Costura Francesa com as bordas totalmente presas por dentro.'
               : 'Mantenha o ponto reto entre 2,2 e 2,5 mm.',
           mao: '',
-          livro: 'Claire Shaeffer (2nd Ed., p. 58 / PDF p. 59) & Winifred Aldrich (6th Ed., PDF pp. 170–174): pré-lave o tecido antes do corte; as Costas são sempre mais altas que a Frente.',
+          livro: 'Claire Shaeffer (2ª ed., pp. 82–84 / PDF 83–85): preparação da viscose conforme o tecido e os cuidados de lavagem. Winifred Aldrich (6ª ed., p. 166 / PDF 170): compare frente e costas no bloco de calça folgada.',
           video: null,
         }),
         passoObj({
@@ -174,23 +177,23 @@ export function roteiroShort(modelo) {
           ? passoObj({
               id: 'francesa-1',
               macroId: 'francesa-1',
-              titulo: 'Costura Francesa (Parte 1): Avesso c/ Avesso a 0,5 cm + aparar para 3 mm',
+              titulo: 'Costura francesa: junte os avessos e faça a primeira passada',
               midia: 'sequencia',
               pagina: 3,
               contexto: 'Na Costura Francesa, primeiro costuramos pelo lado bonito para depois esconder todas as bordas cruas dentro de um túnel limpo.',
               ladoTecido: 'AVESSO encostado em AVESSO (estampas/direito para fora)',
-              margem: '0,5 cm (5 mm) na 1ª costura -> aparar sobrando apenas 3 mm',
+              margem: `Lateral a ${primeiraLat} cm e entreperna a ${primeiraInt} cm da borda; apare deixando 3 mm`,
               quadrosSequencia: [
                 { titulo: '1. Avesso c/ Avesso', nota: 'Junte avesso com avesso (lado bonito para fora), casando 1 pique na lateral e 2 na entreperna.' },
-                { titulo: '2. Costure a 0,5 cm', nota: 'Passe costura reta pelo lado direito a exatos 5 mm da borda na lateral e na entreperna (deixe o gancho aberto!).' },
+                { titulo: '2. Passe na primeira guia', nota: `Costure a lateral a ${primeiraLat} cm da borda e a entreperna a ${primeiraInt} cm. Deixe o gancho aberto.` },
                 { titulo: '3. Apare para 3 mm', nota: 'Com a tesoura, apare a borda costurada deixando 3 mm certinhos para nenhum fio escapar depois.' },
               ],
               passos: [
-                'PRIMEIRO: junte Direito c/ Direito, costure laterais e entrepernas em ponto longo de prova (3,8 mm) na linha nominal riscada a giz, una o gancho em U em ponto longo e PROVE NO CORPO antes de aparar reservas!',
-                'APÓS APROVAR A PROVA: desmanche o ponto longo das pernas, apare a reserva para exatos 1,5 cm e encoste AVESSO com AVESSO alinhando 1 pique lateral e 2 piques entreperna.',
-                'Costure pelo lado bonito a 0,5 cm (5 mm) e apare a margem dessa costura deixando exatos 3 mm bem limpos.',
+                'Se houver dúvida de largura, prenda esse trecho na linha final com alfinetes de segurança e confira antes de aparar.',
+                'Encoste avesso com avesso, casando o pique da lateral e os dois piques da entreperna.',
+                'Costure na primeira guia indicada acima. Apare deixando 3 mm junto aos pontos.',
               ],
-              confira: 'As laterais e entrepernas das duas pernas estão costuradas pelo direito a 0,5 cm e aparadas para 3 mm; topo e curva do gancho seguem abertos.',
+              confira: 'As laterais e entrepernas das duas pernas estão costuradas pelo direito e aparadas a 3 mm dos pontos; topo e curva do gancho seguem abertos.',
               seDerErrado: 'Se esquecer de aparar para 3 mm, aparecerão fiapos saindo pelo lado direito após virar. Se acontecer em um trecho, desmanche só aquele pedaço da 2ª costura e apare.',
               maquina: 'Ponto reto de 2,2 mm com retrocesso nas pontas, segurando o tecido firme sem esticar.',
               mao: '',
@@ -248,15 +251,15 @@ export function roteiroShort(modelo) {
           : passoObj({
               id: 'padrao-costura-perna',
               macroId: 'padrao-costura-perna',
-              titulo: 'Costurar Lateral (1 pique) e Entreperna (2 piques) a 1 cm',
+              titulo: 'Costure a lateral e a entreperna na linha do molde',
               midia: 'diagrama',
               pagina: 3,
               contexto: 'Costurando a lateral e a entreperna de cada par, as peças planas viram dois tubos separados (um para cada coxa).',
               ladoTecido: 'DIREITO com DIREITO (costurando pelo AVESSO)',
               margem: `${mLatStr} da borda crua · deixe a curva do gancho e a cintura abertas`,
               passos: [
-                `Na PROVA REVERSÍVEL: costure a lateral (1 pique) e entreperna (2 piques) na linha nominal a giz (${mLatStr} da borda c/ reserva) usando ponto longo de 3,8 mm, SEM aparar e SEM zigue-zague ainda.`,
-                `APÓS PROVAR NO CORPO (em pé e sentada): passe a costura definitiva (2,2–2,4 mm), apare o excesso da reserva deixando ${mTecLatStr} uniformes e faça zigue-zague (Tecla 6) nas bordas.`,
+                `Costure a lateral e a entreperna em ponto reto (2,2–2,5 mm), seguindo a linha tracejada da peça. Guarde as sobras até provar.`,
+                `Depois de provar, ajuste só o trecho que pedir correção. Apare a sobra deixando ${mTecLatStr} na lateral e chuleie as bordas com a tecla 6.`,
                 'Abra as margens ou tombe no ferro pelo avesso.',
               ],
               confira: 'As duas pernas viraram tubos separados com lateral e entreperna fechadas e curva do gancho aberta em cima.',
@@ -333,8 +336,8 @@ export function roteiroShort(modelo) {
           margem: `${mGanchoStr} de margem + 2ª costura de reforço a 2 mm no fundo (sem piques!)`,
           passos: [
             'Coloque o 1º alfinete exatamente no encontro das duas entrepernas (com as margens tombadas para lados opostos para não formar calombo).',
-            `Alinhe Frente com Frente e Costas com Costas e costure o U na linha nominal primeiro com ponto longo (3,8 mm) para PROVAR NO CORPO (sentada e em pé)!`,
-            `Somente APÓS aprovar a prova física: passe a costura definitiva (2,0 mm) a ${mGanchoStr} + 2ª costura de reforço a 2 mm no fundo da curva (sem piques!).`,
+            `Alinhe frente com frente e costas com costas. Costure o U na linha do molde em ponto reto, depois prove sentada e em pé.`,
+            `Depois de provar, reforce só o fundo da curva se o tecido pedir, a 2 mm da linha principal.`,
           ],
           confira: 'Passando a mão dentro do círculo da cintura, ela continua aberta e livre; apenas a curva em U uniu as duas pernas.',
           seDerErrado: 'Se costurar as 4 camadas juntas sem querer, a cintura fecha. Pare, desmanche o trecho preso errado e costure pegando só as 2 folhas da curva em U.',
@@ -512,7 +515,7 @@ export function roteiroShort(modelo) {
           passos: [
             `Não corte o elástico no tamanho final ainda: comece com cerca de ${elProvaCm} cm (+ 2,5 cm para sobrepor). Prenda um alfinete de segurança numa ponta e outro alfinete prendendo a outra ponta FORA do vão de 8 cm para não escapar lá dentro.`,
             `Conduza o elástico pelo túnel sem deixar torcer. Sobreponha 2,5 cm e prenda com o alfinete; vista o shorts e teste se passa folgado pelo quadril (${cm(e.quadrilCm)} cm) e se fica confortável ao sentar.`,
-            'Corte a sobra, costure as pontas sobrepostas num quadrado com um X no meio, recolha para dentro, feche os 8 cm do vão e dê 4 costurinhas verticais bem em cima das costuras (frente, costas e laterais) para o elástico nunca enrolar.',
+            'Corte a sobra, costure as pontas sobrepostas num quadrado com um X no meio, recolha para dentro, feche os 8 cm do vão sem pegar no elástico. Se a fita virar durante o uso, fixe-a numa costura lateral.',
           ],
           confira: 'O shorts sobe pelo quadril sem estalar linha, o franzido fica bem repartido e o elástico não dobra dentro do canal.',
           seDerErrado: 'Se o elástico torceu dentro do túnel antes de costurar as pontas, desfie-o devagar ou desmanche o vão de 8 cm e desenrole com os dedos antes de fechar.',

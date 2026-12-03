@@ -35,7 +35,7 @@ export const medidasBlusinha = z.object({
   bocaMangaCm: entre(25, 90).optional().describe('Volta na ponta da manga antes de franzir com o elástico.'),
   tecido: z.string().trim().min(1).max(200).default('Viscose ou tricoline leve sem elasticidade'),
   nivel: nivelOpcionalSchema
-    .describe('Nível do molde e do tutorial: iniciante (padrão — tudo 1 cm simples), intermediario (Costura Francesa 1,5 cm em ombros e laterais) ou avancado (Francesa + acabamento fino 1,5 cm em cavas e cabeça da manga).'),
+    .describe('Nível do molde e do tutorial: intermediario (padrão — Costura Francesa 1,5 cm em ombros e laterais), iniciante (tudo 1 cm simples) ou avancado (Francesa + acabamento fino 1,5 cm em cavas e cabeça da manga).'),
   acabamentoInterno: nivelOpcionalSchema
     .describe('Alias legado opcional para nivel (padrao -> iniciante, medio -> intermediario, alta_costura -> avancado).'),
   experiencia: experienciaOpcionalSchema
@@ -201,7 +201,7 @@ function preencherTrecho(margens, inicio, quantidade, valor) {
 
 export function modelarBlusinha(input, opcoes = {}) {
   const mBruto = medidasBlusinha.parse(input);
-  const perfil = obterPerfilNivel(mBruto.nivel ?? mBruto.acabamentoInterno ?? NIVEL_PADRAO);
+  const perfil = obterPerfilNivel(mBruto.nivel ?? mBruto.acabamentoInterno ?? 'intermediario');
   const experienciaPerfil = resolverPerfilExperiencia(mBruto.experiencia ?? EXPERIENCIA_PADRAO);
   const perfilTecido = identificarPerfilTecido(mBruto.tecido);
   const m = {
@@ -385,7 +385,7 @@ export function modelarBlusinha(input, opcoes = {}) {
       'Caimento final da cabeça da manga e folga do abotoamento no busto aguardam prova real.',
     ],
     itensAssumidos: ['Tecido plano sem elasticidade (viscose, tricoline, cambraia, linho leve).'],
-    acoesProva: ['Imprimir pág. 1 e medir quadrado 5×5 cm', 'Pré-lavar tecido', 'Montar em ponto longo 4,0 mm + alinhavo na cava/manga e provar antes das casas de botão'],
+    acoesProva: ['Imprimir pág. 1 e medir quadrado 5×5 cm', 'Pré-lavar tecido', 'Costurar corpo e mangas diretamente; conferir as uniões antes do acabamento e das casas de botão'],
     comandoRegistrarProva: 'gerar_blusinha (prova registrada via checkpoint G7)',
   });
 

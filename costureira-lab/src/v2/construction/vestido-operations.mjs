@@ -1,3 +1,4 @@
+import { CONFERENCIA_FRANCESA, uniaoDireta } from './uniao-direta.mjs';
 import { OperationSchema } from './shorts-operations.mjs';
 
 const fmt = v => Number(v).toLocaleString('pt-BR', { maximumFractionDigits: 2 });
@@ -35,21 +36,22 @@ export function construirGrafoOperacoesVestido({ medidas, nivel, politicasReserv
     {
       id: 'op-2-fenda-e-laterais-prova-vestido',
       estagio: 'estagio_2_prova_reversivel',
-      titulo: 'Prova Reversível: alinhavar revel na fenda e fechar laterais em ponto longo (4,0 mm)',
+      titulo: "Costure as laterais e a curva sob o braço",
       preCondicoes: ['op-1-corte-dobra-vestido'],
       pecasEnvolvidas: ['corpo', 'revel', 'gola'],
-      facesContato: 'Direito do revel contra direito do decote na linha da fenda; corpo dobrado nos ombros Direito c/ Direito nas laterais',
-      camadasLivres: 'Reserva lateral intacta para soltar se precisar; barra apenas alinhavada à mão',
+      facesContato: usaFrancesa ? 'Avesso com avesso na primeira passada; direito com direito na segunda.' : 'Direito com direito.',
+      camadasLivres: "Decote, barra e pontas das mangas ficam livres.",
       linhaCosturaNominal: 'Linha nominal das laterais e curva sob o braço (sem entrar na reserva)',
       estadoInicial: 'Peças recortadas com marcas visíveis',
-      acao: 'Alinhave à mão o revel sobre o risco da fenda para confirmar posição. Feche laterais e curva sob o braço Direito c/ Direito EXATAMENTE na linha nominal usando ponto longo de prova (4,0 mm sem retrocesso). Dobre a gola ao meio e alinhave à mão ao redor do decote (sem cortar a sobra das pontas ainda). NÃO faça Costura Francesa nem apare reservas!',
+      acao: `${usaFrancesa ? CONFERENCIA_FRANCESA + " " : ""}Laterais. ${uniaoDireta(politicasReserva.lateral, usaFrancesa)} Sob o braço. ${uniaoDireta(politicasReserva.sob_braco, usaFrancesa)} Deixe a fenda marcada e a gola separada.`,
       direcao: 'Da boca da manga contornando a axila até a barra de prova',
       alfinetes: 'Casar piques sob o braço e na altura da faixa/cintura',
-      maquinaConfig: 'HD6805C Menu 1 · Tecla 1 · Ponto 4,0 mm sem retrocesso (laterais) + alinhavo à mão 5 mm (gola/revel)',
+      maquinaConfig: "Singer HD6805C · Tecla 1 · ponto reto central 2,2–2,5 mm · sapatilha T",
       estadoFinal: 'Protótipo do vestido pronto para prova física no corpo',
-      inspecao: 'Gola alinhavada deixando fenda alinhada para testar a passagem da cabeça',
-      eSeDerErrado: 'Solte o ponto longo 4,0 mm para soltar laterais/axila ou ajuste o alinhavo da gola no decote real.',
-      irreversivel: false,
+      inspecao: "A curva sob o braço assenta sem pregas. Preserve a marca da fenda.",
+      eSeDerErrado: "Marque o trecho que precisa mudar, solte só esses pontos e confira de novo.",
+      irreversivel: usaFrancesa,
+      conferenciaLocalAntesDoAparo: usaFrancesa ? CONFERENCIA_FRANCESA : undefined,
       requerCheckpointProvaG7: false,
     },
     {
@@ -61,8 +63,8 @@ export function construirGrafoOperacoesVestido({ medidas, nivel, politicasReserv
       facesContato: 'Vestido vestido no corpo com fenda fechada provisoriamente / aberta na passagem',
       camadasLivres: 'Reservas laterais e sobras da gola intactas',
       linhaCosturaNominal: 'Abertura de cabeça e folgas validadas ao vivo',
-      estadoInicial: 'Protótipo alinhavado/ponto longo',
-      acao: 'Vista o vestido testando nesta ordem: (1) passagem da cabeça pelo decote com a fenda aberta; (2) mobilidade ao erguer os braços na curva sob o braço; (3) folga na faixa/cintura e quadril; (4) marque o comprimento exato em que a barra da gola fecha no Centro Frente usando a tira com reserva.',
+      estadoInicial: "Corpo do vestido montado com a fenda marcada.",
+      acao: "Simule a abertura com uma fita seguindo o percurso do decote e das duas bordas previstas da fenda. Teste a passagem pela cabeça. Se o decote fechado permitir vestir, confira a mobilidade dos braços e a folga na cintura.",
       direcao: 'Inspeção no corpo antes de cortar fenda e aparar reservas',
       alfinetes: 'Marcar novos riscos nas laterais e na ponta exata da gola',
       maquinaConfig: 'Nenhuma costura definitiva até aprovar os 4 pontos',
@@ -75,9 +77,7 @@ export function construirGrafoOperacoesVestido({ medidas, nivel, politicasReserv
     {
       id: 'op-4-fenda-laterais-gola-definitivos-vestido',
       estagio: 'estagio_3_acabamento_definitivo',
-      titulo: usaFrancesa
-        ? 'Após G7: Costurar fenda definitivamente, executar Costura Francesa nas laterais e fechar gola na vala'
-        : 'Após G7: Costurar fenda definitivamente, fechar laterais (2,2 mm) com chuleado Tecla 6 e aplicar gola',
+      titulo: "Abra a fenda e aplique a gola",
       preCondicoes: ['op-3-checkpoint-prova-vestido-g7'],
       pecasEnvolvidas: ['corpo', 'revel', 'gola'],
       facesContato: usaFrancesa
@@ -86,9 +86,7 @@ export function construirGrafoOperacoesVestido({ medidas, nivel, politicasReserv
       camadasLivres: 'Barra final ajustada após definir o comprimento da saia',
       linhaCosturaNominal: `Margem técnica ${latTecCm} cm nas laterais · 1,0 cm no decote/gola · ponta da fenda a 2 mm`,
       estadoInicial: 'Prova aprovada no corpo (G7)',
-      acao: usaFrancesa
-        ? 'Costure o contorno da fenda (1,8 mm) e só então corte entre as costuras até 1,5 mm do bico. Desmanche o ponto longo das laterais, apare deixando 1,5 cm e execute a Costura Francesa. Costure a gola medida no decote provado (alinhavando a dobra interna à mão antes de pespontar na vala).'
-        : 'Costure o contorno da fenda (1,8 mm) e corte entre as costuras. Passe a costura definitiva nas laterais (2,2–2,5 mm), só agora apare o excesso da reserva deixando ' + latTecCm + ' cm e acabe com Tecla 6 (4,0×1,0 mm). Pregue a gola medida no decote real (alinhavando a borda interna à mão antes do pesponto).',
+      acao: (!usaFrancesa ? 'Depois de vestir e conferir, apare o excesso das costuras simples e chuleie. ' : '') + 'Costure o revel em V, corte entre as costuras e vire para dentro. Vista para conferir a passagem. Meça a tira na linha do decote, de uma borda da fenda à outra. Aplique e prenda a dobra pelo avesso antes de pespontar.',
       direcao: 'Fenda -> laterais/sob o braço -> gola -> barra',
       alfinetes: 'Micro-piques suaves na curva sob o braço somente se necessário após aparar margem',
       maquinaConfig: 'HD6805C Menu 1 · Tecla 1 (1,8 mm fenda; 2,2–2,5 mm laterais/gola) · Tecla 6 nas bordas',

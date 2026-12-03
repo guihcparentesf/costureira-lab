@@ -1,5 +1,7 @@
+import { escreverBancada } from './guia-bancada-base.mjs';
 import { createHash } from 'node:crypto';
 import { access, mkdir, mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises';
+import { setTimeout as aguardar } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { z } from 'zod';
@@ -8,7 +10,7 @@ import { QUANDO_ALINHAVAR } from './maquina.mjs';
 import { imprimirGuia } from './guia.mjs';
 import { pranchas } from './layout.mjs';
 import { imprimirMolde } from './pdf.mjs';
-import { construirProgramaSiteVestido, escreverSitePeca } from './site-peca.mjs';
+import { paginaDeBancadaVestido } from './guia-bancada-vestido.mjs';
 import { comparacaoSvg, moldeSvg } from './svg.mjs';
 
 const exemplo = new URL('../exemplos/', import.meta.url);
@@ -54,6 +56,22 @@ export async function carregar(tipo, raiz) {
   return { modelo: MODELO, tipo, perfil, corte, estilo };
 }
 
+async function renameComRetry(origem, destino) {
+  const esperas = [40, 80, 120, 160, 200];
+  for (let i = 0; ; i++) {
+    try {
+      await rename(origem, destino);
+      return;
+    } catch (err) {
+      if ((err?.code === 'EPERM' || err?.code === 'EBUSY') && i < esperas.length) {
+        await aguardar(esperas[i]);
+        continue;
+      }
+      throw err;
+    }
+  }
+}
+
 export async function publicar(destino, montar) {
   const pasta = path.dirname(destino);
   await mkdir(pasta, { recursive: true });
@@ -61,7 +79,7 @@ export async function publicar(destino, montar) {
   const temporaria = await mkdtemp(path.join(pasta, '.gerando-'));
   try {
     const resultado = await montar(temporaria);
-    await rename(temporaria, destino);
+    await renameComRetry(temporaria, destino);
     return { ...resultado, pasta: destino };
   } catch (err) {
     await rm(temporaria, { force: true, recursive: true });
@@ -111,7 +129,7 @@ function relatorio(r) {
       : []),
     r.demo ? 'As entradas são fictícias. O corte existente, a largura útil e a origem da manga pessoal precisam de confirmação.'
       : 'As dimensões vêm do registro fornecido. Verifique as margens contra o traçado original antes de cortar a prova.',
-    'Teste a passagem da cabeça, o fechamento da gola, a abertura da fenda, o braço levantado e a exposição do avesso no tecido (montagem reversível em ponto longo 4,0 mm antes de aparar reservas ou cortar a fenda).',
+    'Teste a passagem da cabeça, o fechamento da gola, a abertura da fenda, o braço levantado e a exposição do avesso no tecido (costure as uniões estáveis diretamente e confira as regiões de ajuste antes do aparo ou do corte da fenda).',
     'Queda, largura da saia e barra dependem do registro do corpo inteiro e da prova em comprimento completo.', '',
     'Escala digital em A4. Imprima a página 1 separadamente e meça o quadrado em ambos os eixos.', '',
   ];
@@ -143,8 +161,19 @@ async function exportar(pasta, modelo, id, pedido, anterior = null, provaAnterio
   };
   const pr = pranchas(modelo);
   await mkdir(pasta, { recursive: true });
-  const paginas = await imprimirMolde(path.join(pasta, 'molde-a4.pdf'), pr, { id, demo });
-  const programaSite = construirProgramaSiteVestido({ id, modelo, pacoteClo: null });
+  const paginas = await imprimirMolde(path.join(pasta, 'molde-a4.pdf'), pr, { id, demo, politicasReserva: modelo.politicasReserva });
+  const pastaSite = path.join(pasta, 'site');
+  await mkdir(pastaSite, { recursive: true });
+  const htmlSite = paginaDeBancadaVestido({
+    id,
+    modelo,
+    arquivosExtras: {
+      checagemMd: '../checagem.md',
+      svgCorpo: '../molde-corpo.svg',
+      svgDetalhes: '../molde-detalhes.svg',
+      kitPdf: '../kit.pdf',
+    },
+  });
   const arquivos = {
     'registro.json': json({
       ...registro,
@@ -157,7 +186,7 @@ async function exportar(pasta, modelo, id, pedido, anterior = null, provaAnterio
     'checagem.md': relatorio(registro),
   };
   await Promise.all([
-    escreverSitePeca(path.join(pasta, 'site'), programaSite),
+    escreverBancada(pastaSite, htmlSite),
     ...Object.entries(arquivos).map(([f, corpo]) => writeFile(path.join(pasta, f), corpo, 'utf8')),
   ]);
   return {

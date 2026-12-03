@@ -59,7 +59,7 @@ export function construirFmeaShort(politicasReserva) {
       evidenceIds: ['palmer-alto-pants-2ed'],
       prevention: 'OperationGraph exige Estágio 2 (ponto longo 3,8 mm na linha nominal) + checkpoint G6->G7 antes do Estágio 3',
       detection: 'Auditoria do iniciante virtual (G4/G5) bloqueia operações irreversíveis antes da prova',
-      recovery: 'Desmanchar ponto longo de prova sem danificar fibra e aproveitar reserva de +10 mm por borda lateral',
+      recovery: 'Abrir somente o trecho apertado e aproveitar a reserva lateral prevista',
       irreversible: true,
       gate: 'G4_CONFECCAO_REVISADA',
       owner: 'virtual-beginner-auditor',
@@ -194,7 +194,7 @@ export function avaliarPortoesShort({
     evidencias: gatesTecnicosOk ? ['gates-g0-g5-aprovados'] : [],
     bloqueios: gatesTecnicosOk ? [] : ['Corrigir portões reprovados antes de liberar protótipo.'],
     acoesUsuario: gatesTecnicosOk && !entradas.demo
-      ? ['Imprimir pág. 1 e conferir quadrado 5×5 cm', 'Pré-lavar tecido', 'Montar em ponto longo de prova e testar sentada/em pé']
+      ? ['Imprimir pág. 1 e conferir quadrado 5×5 cm', 'Pré-lavar tecido', 'Costurar as uniões e provar sentada e em pé antes de fechar o cós']
       : [],
     responsavel: 'quality/gates',
   });

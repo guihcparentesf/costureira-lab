@@ -188,7 +188,7 @@ export function construirProgramaSiteBlusinha({ id, modelo, pacoteClo, temBlende
         quadrosSequencia,
         passos: [et.acao],
         confira: et.confira,
-        seDerErrado: 'Use ponto longo de prova (4,0 mm sem retrocesso) para testar encaixe de ombro, lateral e manga alinhavada à mão antes da costura definitiva.',
+        seDerErrado: 'Costure as uniões estáveis diretamente. Se uma região deslizar, alinhave apenas esse trecho.',
         video,
         detalhesTecnicos: {
           maquina: nivelId === 'avancado'
@@ -227,7 +227,7 @@ export function construirProgramaSiteBlusinha({ id, modelo, pacoteClo, temBlende
         seDerErrado: 'Solte apenas o ponto longo 4,0 mm nas laterais/ombro e aproveite as reservas de corte.',
         video: null,
         detalhesTecnicos: {
-          maquina: 'HD6805C Menu 1 · Tecla 1 · 4,0 mm sem retrocesso na montagem de prova.',
+          maquina: 'HD6805C Menu 1 · Tecla 1 · ponto reto central · sapatilha T. Siga a margem indicada.',
           mao: 'Alinhavo à mão (5 mm) na cabeça da manga e na curva da barra em viscose.',
           livro: 'Veja Portões G0–G7 e Reservas em kit-de-prova.md.',
         },
@@ -344,7 +344,7 @@ export function construirProgramaSiteVestido({ id, modelo, pacoteClo, arquivosRe
           seDerErrado: 'Solte apenas o ponto longo 4,0 mm e aproveite +1,0 cm de reserva por borda lateral.',
           video: null,
           detalhesTecnicos: {
-            maquina: 'HD6805C Menu 1 · Tecla 1 · 4,0 mm sem retrocesso (somente prova reversível).',
+            maquina: 'HD6805C Menu 1 · Tecla 1 · ponto reto central · sapatilha T. Confira a distância até a borda.',
             mao: 'Alinhavo à mão (5 mm) para prender gola e revel provisórios.',
             livro: 'Confira Portões G0–G7 e passagem de cabeça em checagem.md.',
           },

@@ -1,5 +1,7 @@
+import { gerarCafetaDemonstracao } from './cafeta.mjs';
 import { parseArgs } from 'node:util';
 import path from 'node:path';
+import manifesto from '../plugin.json' with { type: 'json' };
 import { comparar, piloto, provaPessoal, raizPadrao, registrarProva, revisar } from './laboratorio.mjs';
 import { gerarBlusinhaDeArquivo } from './prova-blusinha.mjs';
 import { gerarAulasBlusinha } from './aula-blusinha.mjs';
@@ -13,10 +15,12 @@ import {
   validarBriefingShort,
 } from './prova-short.mjs';
 import { simularShortAB } from './simulacao-short.mjs';
+import { gerarPreviaKimono } from './previa-kimono.mjs';
 
 const ajuda = [
-  'Costureira Lab · comandos no Windows (v2.0.0-alpha.1)',
+  `Costureira Lab · comandos no Windows (v${manifesto.version})`,
   'piloto',
+  'cafeta [ID] · demonstração de vestido cafetã midi',
   'comparar A B',
   'pessoal v1 [--pedido "Descrição do corte registrado"]',
   'blusinha v1 ARQUIVO-DE-MEDIDAS.json [--nivel iniciante|intermediario|avancado] [--tecido "Viscose plana"]',
@@ -29,6 +33,7 @@ const ajuda = [
   'aula-3d v1',
   'aula-short v1',
   'simular-short-ab ID_A ID_B',
+  'previa-kimono ANTERIOR NOVA',
   'revisar B v2 fenda 2 --pedido "A fenda precisa de mais 2 cm"',
   'prova v1 --data AAAA-MM-DD --tecido "Descrição" --relato "Observação fornecida"',
   'Use --raiz PASTA para guardar dados e saídas em outro projeto.',
@@ -51,7 +56,9 @@ async function main() {
   const [a, b, c, d] = params;
   let resultado;
   if (cmd === 'piloto' && params.length === 0) resultado = await piloto(raiz);
+  else if (cmd === 'cafeta' && params.length <= 1) resultado = await gerarCafetaDemonstracao(raiz, a);
   else if (cmd === 'comparar' && params.length === 2) resultado = await comparar(raiz, a, b);
+  else if (cmd === 'previa-kimono' && params.length === 2) resultado = await gerarPreviaKimono(raiz, a, b);
   else if (cmd === 'pessoal' && params.length === 1) resultado = await provaPessoal(raiz, a, v.pedido);
   else if (cmd === 'blusinha' && params.length === 2) {
     resultado = await gerarBlusinhaDeArquivo(raiz, a, b, { nivel: v.nivel, tecido: v.tecido });

@@ -1,11 +1,12 @@
-import { readFile, writeFile } from 'node:fs/promises';
+import { escreverBancada } from './guia-bancada-base.mjs';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { z } from 'zod';
 import { medidasBlusinha, modelarBlusinha } from './blusinha.mjs';
 import { idVersao, publicar } from './laboratorio.mjs';
 import { MACETES_ALFINETE_E_CONDUCAO, MAQUINA_ATELIE, QUANDO_ALINHAVAR } from './maquina.mjs';
 import { imprimirBlusinha, PAGINAS_GUIA_BLUSINHA } from './pdf-blusinha.mjs';
-import { construirProgramaSiteBlusinha, escreverSitePeca } from './site-peca.mjs';
+import { paginaDeBancadaBlusinha } from './guia-bancada-blusinha.mjs';
 import { benchmarkFormasReaisBlusinhaSvg } from './v2/garments/blusinha/benchmark-svg.mjs';
 
 export const pedidoBlusinha = z.object({ id: idVersao, medidas: medidasBlusinha }).strict();
@@ -64,7 +65,7 @@ function construirKitProvaBlusinhaMd(id, modelo) {
     '',
     '### Roteiro de Prova Reversível (Estágio 2 -> Checkpoint G7)',
     '1. Pré-lave e passe o tecido; confira o quadrado 5×5 cm na página 1 de `molde-a4.pdf`.',
-    '2. Una ombros, laterais e sob-manga na linha nominal riscada a giz com ponto longo `4,0 mm` (sem retrocesso) e alinhave a cabeça da manga à mão na cava (`5 mm`) antes de abrir casas de botão ou aparar reservas.',
+    '2. Costure ombros, laterais e mangas seguindo a técnica do guia. Use alfinetes para encaixar a cabeça da manga e alinhave só se um trecho deslizar. Vista antes de acabar as margens simples, cortar o elástico ou abrir as casas.',
     '3. Vista, levante os braços, confira folga no busto e comprimento antes de partir para o acabamento definitivo e casas de botão (`Tecla 0 · Sapatilha D`).',
     '',
   ].join('\n');
@@ -84,8 +85,16 @@ export async function gerarBlusinha(raiz, pedido) {
   const arquivo = 'molde-a4.pdf';
   return publicar(destino, async pasta => {
     const folhas = await imprimirBlusinha(path.join(pasta, arquivo), id, modelo);
-    const programaSite = construirProgramaSiteBlusinha({ id, modelo, pacoteClo: null });
-    await escreverSitePeca(path.join(pasta, 'site'), programaSite);
+    const pastaSite = path.join(pasta, 'site');
+    await mkdir(pastaSite, { recursive: true });
+    await escreverBancada(pastaSite, paginaDeBancadaBlusinha({
+      id,
+      modelo,
+      arquivosExtras: {
+        benchmarkSvg: '../07-benchmark-blusinha.svg',
+        kitProva: '../kit-de-prova.md',
+      },
+    }));
     await writeFile(path.join(pasta, '07-benchmark-blusinha.svg'), benchmarkFormasReaisBlusinhaSvg(modelo), 'utf8');
     await writeFile(path.join(pasta, 'kit-de-prova.md'), construirKitProvaBlusinhaMd(id, modelo), 'utf8');
     const registro = {

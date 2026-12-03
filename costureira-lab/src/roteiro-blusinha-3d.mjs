@@ -22,7 +22,7 @@ export function roteiroBlusinha3d(modelo) {
       etapas: [
         etapa('Empilhe a frente sobre as costas', 'Estenda as costas com a estampa para cima. Baixe uma frente com a estampa para baixo. Iguale a borda do ombro, do decote até a cava. Prenda as duas pontas antes de pôr o alfinete do meio.', 'Você vê o avesso da frente por cima. As estampas do corpo se tocam.'),
         etapa('Costure os dois ombros', `Marque ${margem} cm a partir da borda crua. Faça a costura do decote à cava, pegando as duas camadas. Retire cada alfinete antes de chegar nele. À mão, use o ponto atrás mostrado na aba de ajuda. Faça dois pontos firmes para arrematar. Repita no outro ombro.`, 'Os dois ombros ficaram unidos. O decote e as cavas continuam abertos.'),
-        etapa('Una as laterais da axila à barra', `Com as estampas juntas, prenda primeiro a axila, depois a cintura e a barra. Ponha mais alfinetes entre esses pontos. Alinhave e costure da axila à barra a ${margem} cm da borda. Repita do outro lado. Abra as margens com o ferro e chuleie as bordas cruas.`, 'A lateral une só uma frente às costas. O outro lado da blusa está fora do caminho da agulha.'),
+        etapa('Una as laterais da axila à barra', `Com as estampas juntas, prenda primeiro a axila, depois a cintura e a barra. Ponha mais alfinetes entre esses pontos. Costure da axila à barra a ${margem} cm da borda. Repita do outro lado. Abra as margens com o ferro e chuleie as bordas cruas.`, 'A lateral une só uma frente às costas. O outro lado da blusa está fora do caminho da agulha.'),
       ],
     },
     {
@@ -58,9 +58,9 @@ export function roteiroBlusinha3d(modelo) {
           'A costura debaixo da manga encontra a costura lateral do corpo na axila.'),
         etapa('Alfinete na ordem', `Case axila e topo do ombro. Depois case o pique simples a ${frente} cm da axila e o duplo a ${costasA} e ${costasB} cm. As medidas são sobre as linhas de costura. A vista plana mostra as mesmas marcas na cava e na manga.`,
           'Antes de completar os intervalos, confira o topo e os piques de frente e costas.'),
-        etapa('Alinhave e prove', `Distribua ${cm(modelo.encaixesMm.embebimentoTotal/2)} mm de sobra de cada lado do topo, acima dos piques. Alinhave e examine pelo direito. Dobre e levante o braço antes de fazer a costura definitiva.`,
+        etapa('Prenda a manga e confira a curva', `Distribua ${cm(modelo.encaixesMm.embebimentoTotal/2)} mm de sobra de cada lado do topo, acima dos piques. Alfinete e examine pelo direito. Se a curva deslizar, alinhave apenas ali. Costure e depois mova o braço na prova.`,
           'A cabeça está lisa e o tubo da manga acompanha o braço sem torcer.'),
-        etapa('Costure em volta da cava', `Comece junto à axila. Costure a ${margem} cm da borda, passando pela frente, pelo topo e pelas costas até voltar à axila. Afaste o resto do corpo da agulha. Arremate, tire o alinhavo, chuleie as duas margens juntas e vire pelo direito.`,
+        etapa('Costure em volta da cava', `Comece junto à axila. Costure a ${margem} cm da borda, passando pela frente, pelo topo e pelas costas até voltar à axila. Afaste o resto do corpo da agulha. Arremate, chuleie as duas margens juntas após conferir e vire pelo direito.`,
           'A costura fecha uma volta completa e prende só as duas bordas da cava. Repita com a manga espelhada.'),
         etapa('Confira as duas mangas já pregadas', 'Repita a montagem do outro lado e vire a blusa pelo direito. Veja no manequim como as duas mangas saem das cavas. Nesta etapa os punhos ainda estão abertos. A próxima aula fecha os punhos com elástico.', 'As duas mangas estão costuradas ao corpo e os punhos continuam abertos.'),
       ],

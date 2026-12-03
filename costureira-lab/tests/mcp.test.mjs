@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
+import manifesto from '../plugin.json' with { type: 'json' };
 
 const pastaProjeto = fileURLToPath(new URL('..', import.meta.url));
 const servidorPath = path.join(pastaProjeto, 'src', 'mcp.mjs');
@@ -89,24 +90,41 @@ test('Contrato real stdio do servidor MCP costureira-local (initialize, tools/li
   const init = await mcp.call('initialize', {
     protocolVersion: '2024-11-05',
     capabilities: {},
-    clientInfo: { name: 'costureira-test', version: '2.0.0-alpha.1' },
+    clientInfo: { name: 'costureira-test', version: manifesto.version },
   }, 1);
   assert.equal(init.serverInfo.name, 'costureira-local');
-  assert.equal(init.serverInfo.version, '2.0.0-alpha.1');
+  assert.equal(init.serverInfo.version, manifesto.version);
 
   mcp.notify('notifications/initialized', {});
 
   const lista = await mcp.call('tools/list', {}, 2);
   const nomes = lista.tools.map(tool => tool.name);
-  for (const esperada of ['estado_local', 'validar_briefing_short', 'gerar_short', 'auditar_peca', 'revisar_short', 'gerar_blusinha', 'validar_briefing_kimono', 'gerar_kimono', 'registrar_prova_kimono']) {
+  for (const esperada of ['estado_local', 'validar_briefing_short', 'gerar_short', 'auditar_peca', 'revisar_short', 'gerar_blusinha', 'validar_briefing_kimono', 'gerar_kimono', 'gerar_previa_kimono', 'registrar_prova_kimono', 'gerar_cafeta_demonstracao', 'conferir_briefing_de_atelie']) {
     assert.ok(nomes.includes(esperada), `Ferramenta MCP ausente: ${esperada}`);
   }
+  assert.equal(nomes.length, 23);
   assert.equal(nomes.includes('exportar_clo_short'), false, 'exportar_clo_short deve estar removida na v2');
 
   const estado = await mcp.call('tools/call', { name: 'estado_local', arguments: {} }, 3);
   const dadosEstado = JSON.parse(estado.content.find(c => c.type === 'text').text);
-  assert.equal(dadosEstado.versao, '2.0.0-alpha.1');
+  assert.equal(dadosEstado.versao, manifesto.version);
   assert.equal(path.resolve(dadosEstado.projeto), path.resolve(raizTemp));
+
+  const conferirAtelie = async args => {
+    const resposta = await mcp.call('tools/call', { name: 'conferir_briefing_de_atelie', arguments: args });
+    assert.notEqual(resposta.isError, true, resposta.content?.[0]?.text);
+    return JSON.parse(resposta.content[0].text);
+  };
+  const referencia = { referencia: 'Cafetã midi de referência' };
+  assert.equal((await conferirAtelie(referencia)).etapa, 'apresentar_proposta_visual');
+  const pretendido = { ...referencia, proposta: 'Midi com faixa aparente', croquiApresentado: true, tecido: 'Crepe plano de viscose' };
+  const medida = { nome: 'Volta do braço na altura da manga', tipo: 'corpo', comoMedir: 'Contorne o braço no ponto onde a manga acaba.', valorCm: 32 };
+  const faltaMedir = await conferirAtelie({ ...pretendido, medidas: [{ ...medida, origem: 'estimativa' }], confirmado: true });
+  assert.equal(faltaMedir.podeValidarMolde, false);
+  assert.equal(faltaMedir.medidasPendentes[0].nome, medida.nome);
+  const medido = { ...pretendido, medidas: [{ ...medida, origem: 'medida_confirmada' }] };
+  assert.equal((await conferirAtelie(medido)).etapa, 'confirmar_com_a_pessoa');
+  assert.equal((await conferirAtelie({ ...medido, confirmado: true })).podeValidarMolde, true);
 
   const resBriefing = await mcp.call('tools/call', {
     name: 'validar_briefing_short',
@@ -123,7 +141,7 @@ test('Contrato real stdio do servidor MCP costureira-local (initialize, tools/li
   }, 5);
   assert.notEqual(resShort.isError, true, resShort.content?.[0]?.text);
   const dadosShort = JSON.parse(resShort.content.find(c => c.type === 'text').text);
-  assert.equal(dadosShort.nivel, 'iniciante');
+  assert.equal(dadosShort.nivel, 'intermediario');
   assert.equal(dadosShort.clo, null);
   assert.equal((await stat(dadosShort.siteHtml)).isFile(), true);
   assert.equal((await stat(dadosShort.planoDeCorteSvg)).isFile(), true);

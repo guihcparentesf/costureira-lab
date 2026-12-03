@@ -1,10 +1,11 @@
 import { z } from 'zod';
+import { CONFERENCIA_FRANCESA, uniaoDireta } from './uniao-direta.mjs';
 
 /**
  * SeamGraph e OperationGraph do Short de Tecido Plano v2 (Norma §5, §10, §12, §13 e §15).
  * Estrutura em 3 estágios obrigatórios:
  *   Estágio 1: Preparação e Corte com Reservas de Segurança
- *   Estágio 2: Montagem Reversível de Prova + Checkpoint G6 -> G7 (NUNCA aparar ou fazer francesa antes!)
+ *   Estágio 2: Montagem direta, conferência localizada da francesa e prova no corpo
  *   Estágio 3: Ajustes pós-prova, Aparo de Reservas, Cós medido na peça real e Acabamentos Finais
  */
 
@@ -26,6 +27,7 @@ export const OperationSchema = z.object({
   inspecao: z.string().trim().min(1),
   eSeDerErrado: z.string().trim().min(1),
   irreversivel: z.boolean(),
+  conferenciaLocalAntesDoAparo: z.string().min(1).optional(),
   requerCheckpointProvaG7: z.boolean(),
 }).strict();
 
@@ -55,11 +57,13 @@ export function construirGrafoMontagemShortV2({
   const reservaCosCm = fmt(politicasReserva.tira_cos.reservaCorteMm / 10);
   const elProvaCm = fmt(Math.round((entradas.cinturaCm * 0.88 + 4) * 10) / 10);
 
+  const montarPernas = `${usaFrancesa ? CONFERENCIA_FRANCESA + " " : ""}Lateral. ${uniaoDireta(politicasReserva.lateral, usaFrancesa)} Entreperna. ${uniaoDireta(politicasReserva.interna, usaFrancesa)}`;
+
   const seamGraph = [
     {
       id: 'lateral-esq',
       edgeIds: ['F.lateral', 'C.lateral'],
-      faceContact: 'direito-com-direito na prova; após G7: ' + (usaFrancesa ? 'francesa (0,5 + 1,0 cm)' : 'zigue-zague 3 pontinhos'),
+      faceContact: 'Montagem direta; acabamento: ' + (usaFrancesa ? 'francesa (0,5 + 1,0 cm)' : 'zigue-zague 3 pontinhos'),
       nominalLengthMm: Math.round(pecas[0].bordas.lateral.reduce((acc, p, i, a) => i === 0 ? 0 : acc + Math.hypot(p[0] - a[i - 1][0], p[1] - a[i - 1][1]), 0) * 10) / 10,
       intendedEaseMm: 0,
       techniqueId: finishSelection.costurasRetas,
@@ -72,7 +76,7 @@ export function construirGrafoMontagemShortV2({
     {
       id: 'lateral-dir',
       edgeIds: ['F.lateral', 'C.lateral'],
-      faceContact: 'direito-com-direito na prova; após G7: ' + (usaFrancesa ? 'francesa (0,5 + 1,0 cm)' : 'zigue-zague 3 pontinhos'),
+      faceContact: 'Montagem direta; acabamento: ' + (usaFrancesa ? 'francesa (0,5 + 1,0 cm)' : 'zigue-zague 3 pontinhos'),
       nominalLengthMm: Math.round(pecas[0].bordas.lateral.reduce((acc, p, i, a) => i === 0 ? 0 : acc + Math.hypot(p[0] - a[i - 1][0], p[1] - a[i - 1][1]), 0) * 10) / 10,
       intendedEaseMm: 0,
       techniqueId: finishSelection.costurasRetas,
@@ -85,7 +89,7 @@ export function construirGrafoMontagemShortV2({
     {
       id: 'entreperna-esq',
       edgeIds: ['F.interna', 'C.interna'],
-      faceContact: 'direito-com-direito na prova; após G7: ' + (usaFrancesa ? 'francesa (0,5 + 1,0 cm)' : 'zigue-zague 3 pontinhos'),
+      faceContact: 'Montagem direta; acabamento: ' + (usaFrancesa ? 'francesa (0,5 + 1,0 cm)' : 'zigue-zague 3 pontinhos'),
       nominalLengthMm: Math.round(pecas[0].bordas.interna.reduce((acc, p, i, a) => i === 0 ? 0 : acc + Math.hypot(p[0] - a[i - 1][0], p[1] - a[i - 1][1]), 0) * 10) / 10,
       intendedEaseMm: 0,
       techniqueId: finishSelection.costurasRetas,
@@ -98,7 +102,7 @@ export function construirGrafoMontagemShortV2({
     {
       id: 'entreperna-dir',
       edgeIds: ['F.interna', 'C.interna'],
-      faceContact: 'direito-com-direito na prova; após G7: ' + (usaFrancesa ? 'francesa (0,5 + 1,0 cm)' : 'zigue-zague 3 pontinhos'),
+      faceContact: 'Montagem direta; acabamento: ' + (usaFrancesa ? 'francesa (0,5 + 1,0 cm)' : 'zigue-zague 3 pontinhos'),
       nominalLengthMm: Math.round(pecas[0].bordas.interna.reduce((acc, p, i, a) => i === 0 ? 0 : acc + Math.hypot(p[0] - a[i - 1][0], p[1] - a[i - 1][1]), 0) * 10) / 10,
       intendedEaseMm: 0,
       techniqueId: finishSelection.costurasRetas,
@@ -111,7 +115,7 @@ export function construirGrafoMontagemShortV2({
     {
       id: 'gancho-continuo-em-u',
       edgeIds: ['F.gancho', 'C.gancho'],
-      faceContact: 'direito-com-direito na prova (ponto longo 3,8 mm); após G7: costura 2,0 mm + reforço 2 mm + ' + (usaHongKong ? 'viés Hong Kong 45°' : 'zigue-zague 3 pontinhos'),
+      faceContact: 'Direito com direito em ponto reto; após a prova: ' + (usaHongKong ? 'viés Hong Kong 45°' : 'zigue-zague 3 pontinhos'),
       nominalLengthMm: Math.round((
         pecas[0].bordas.gancho.reduce((acc, p, i, a) => i === 0 ? 0 : acc + Math.hypot(p[0] - a[i - 1][0], p[1] - a[i - 1][1]), 0) +
         pecas[1].bordas.gancho.reduce((acc, p, i, a) => i === 0 ? 0 : acc + Math.hypot(p[0] - a[i - 1][0], p[1] - a[i - 1][1]), 0)
@@ -189,50 +193,41 @@ export function construirGrafoMontagemShortV2({
     {
       id: 'op-3-prova-fechar-pernas-ponto-longo',
       estagio: 'estagio_2_prova_reversivel',
-      titulo: ganchosPrimeiro
-        ? 'Montagem de Prova (REVERSÍVEL · Ganchos Primeiro): fechar ganchos Frente e Costas com ponto longo'
-        : 'Montagem de Prova (REVERSÍVEL · Tubos): fechar laterais e entrepernas com ponto longo na linha nominal',
+      titulo: ganchosPrimeiro ? 'Costure os dois ganchos na mesa' : 'Monte as duas pernas',
       preCondicoes: ['op-2-cortar-com-reservas-e-riscar-nominal'],
       pecasEnvolvidas: ganchosPrimeiro
         ? ['Frente Esq + Frente Dir', 'Costas Esq + Costas Dir']
         : ['Frente Esq + Costas Esq', 'Frente Dir + Costas Dir'],
-      facesContato: usaFrancesa
-        ? 'Direito com direito na prova (NÃO faça Costura Francesa nem apare a margem ainda!)'
-        : 'Direito com direito na prova (NÃO passe zigue-zague nem apare a reserva ainda!)',
+      facesContato: !ganchosPrimeiro && usaFrancesa ? 'Avesso com avesso na primeira passada; direito com direito na segunda.' : 'Direito com direito.',
       camadasLivres: 'Apenas 2 camadas planas por costura',
       linhaCosturaNominal: ganchosPrimeiro
         ? `Costurar a ${ganchoTecCm} cm da borda na curva do gancho da Frente (F+F) e das Costas (C+C)`
         : `Costurar EXATAMENTE sobre o risco a giz da linha nominal (${latTotalCm} cm da borda lateral e ${entTotalCm} cm da borda entreperna)`,
       estadoInicial: '4 peças planas abertas com a linha nominal riscada a giz.',
-      acao: ganchosPrimeiro
-        ? 'Una Frente Esq + Frente Dir direito com direito pela curva do gancho e passe ponto reto longo de prova (3,8–4,0 mm sem retrocesso) sobre o risco nominal. Faça o mesmo com Costas Esq + Costas Dir. NÃO passe zigue-zague nem reforce ainda!'
-        : 'Em cada par (Esquerdo e Direito), encoste direito com direito, alinhe os piques (1 pique lateral, 2 piques entreperna) e passe uma costura PROVISÓRIA DE PROVA com ponto reto longo (3,8 a 4,0 mm) exatamente em cima do risco nominal a giz. NÃO faça zigue-zague nem apare a reserva ainda!',
+      acao: ganchosPrimeiro ? `Separe Frente com Frente e Costas com Costas. Alfinete e costure os ganchos a ${ganchoTecCm} cm da borda crua em ponto reto.` : montarPernas,
       direcao: ganchosPrimeiro
         ? 'Do topo da cintura descendo até a ponta do bico do gancho (Frente depois Costas)'
         : 'Do topo da cintura até a barra na lateral; do bico do gancho até a barra na entreperna',
       alfinetes: 'Alfinetes perpendiculares com cabeça para fora, retirando 1 cm antes da agulha',
-      maquinaConfig: 'Singer HD6805C · Menu 1 · Tecla 1 (Ponto Reto Central) · Comprimento 3,8–4,0 mm (ponto largo de prova) · Sapatilha T · Tensão 4 · Pressão 2',
-      estadoFinal: ganchosPrimeiro
-        ? 'Peça Frente aberta e peça Costas aberta em formato plano de "borboleta" sobre a mesa.'
-        : 'Dois tubos de perna separados (Esquerda e Direita) com reserva lateral/entreperna intacta pelo avesso.',
+      maquinaConfig: "Singer HD6805C · Tecla 1 · ponto reto central 2,2–2,5 mm · sapatilha T",
+      estadoFinal: "Ganchos unidos ou pernas fechadas, conforme a sequência escolhida.",
       inspecao: ganchosPrimeiro
         ? 'As duas pontas do bico do gancho coincidem na altura das entrepernas?'
         : 'Os dois tubos têm exatamente o mesmo comprimento e as bordas das barras coincidem?',
-      eSeDerErrado: 'Como está em ponto longo de 4 mm sem retrocesso, basta puxar a linha da bobina para soltar facilmente.',
-      irreversivel: false,
+      eSeDerErrado: "Marque o trecho que precisa mudar, solte só esses pontos e confira de novo.",
+      irreversivel: !ganchosPrimeiro && usaFrancesa,
+      conferenciaLocalAntesDoAparo: !ganchosPrimeiro ? usaFrancesa ? CONFERENCIA_FRANCESA : undefined : undefined,
       requerCheckpointProvaG7: false,
     },
     {
       id: 'op-4-prova-encaixar-gancho-em-u',
       estagio: 'estagio_2_prova_reversivel',
-      titulo: ganchosPrimeiro
-        ? 'Manobra Borboleta (Prova): fechar entrepernas contínuas e laterais planas com ponto longo'
-        : 'Manobra em U do Gancho (Prova): encaixar uma perna na outra e costurar o U em ponto longo',
+      titulo: ganchosPrimeiro ? 'Borboleta: feche a entreperna contínua e as laterais' : 'Encaixe as pernas e costure o U do gancho',
       preCondicoes: ['op-3-prova-fechar-pernas-ponto-longo'],
       pecasEnvolvidas: ganchosPrimeiro
         ? ['Frente aberta (F+F)', 'Costas abertas (C+C)']
         : ['Tubo Perna Esquerda', 'Tubo Perna Direita'],
-      facesContato: 'Direito com direito na mesa plana; reservas laterais e de entreperna intactas',
+      facesContato: ganchosPrimeiro && usaFrancesa ? 'Avesso com avesso na primeira passada; direito com direito na segunda.' : 'Direito com direito.',
       camadasLivres: ganchosPrimeiro
         ? 'Todas as camadas visíveis abertas na mesa sem tubo fechado por dentro'
         : 'Manter a parte de trás do tubo bem afastada da agulha para NÃO costurar a perna fechada',
@@ -240,18 +235,17 @@ export function construirGrafoMontagemShortV2({
         ? `Seguir o risco nominal a ${entTotalCm} cm na entreperna contínua e ${latTotalCm} cm nas duas laterais`
         : `Seguir o risco nominal a ${ganchoTecCm} cm da borda na curva do gancho`,
       estadoInicial: ganchosPrimeiro ? 'Frente unida e Costas unida abertas como borboleta.' : 'Duas pernas tubulares separadas.',
-      acao: ganchosPrimeiro
-        ? '1) Coloque Frente aberta sobre Costas abertas Direito com Direito na mesa plana. 2) Alinhe primeiro a cruz central dos ganchos (tombando uma costura para a esquerda e outra para a direita) e prenda com alinhavo à mão nos 3 cm centrais. 3) Costure a entreperna inteira de uma barra à outra passando pela cruz em ponto longo (3,8–4,0 mm). 4) Feche as duas laterais da cintura à barra em ponto longo (4,0 mm) mantendo a reserva intacta. NÃO apare reservas ainda!'
-        : '1) Deixe a Perna Esquerda do AVESSO. 2) Vire a Perna Direita para o DIREITO (estampa para fora) e enfie ela INTEIRA dentro da Perna Esquerda, alinhando Frente com Frente e Costas com Costas. 3) Na cruz do meio (encontro das entrepernas), tombe uma margem de costura para a esquerda e a outra para a direita para não acumular degrau grosso e trave com 1 alfinete na cruz. 4) Alfinete do topo da frente até a cruz e da cruz até o topo das costas sem esticar o viés da curva. 5) Costure em ponto longo (3,8 mm) no risco nominal, girando suavemente com o Botão 11 (Agulha Embaixo) no fundo do U.',
+      acao: ganchosPrimeiro ? montarPernas + ' Case primeiro a cruz e costure a entreperna de uma barra à outra.' : `Vire uma perna pelo direito e enfie-a na outra, do avesso. Encoste frente com frente e costas com costas. Alfinete primeiro a cruz da entreperna, depois os topos. Costure o U em ponto reto a ${ganchoTecCm} cm, com o restante do tubo afastado da agulha.`,
       direcao: ganchosPrimeiro
         ? 'Entreperna contínua (barra esq -> cruz -> barra dir) + 2 laterais da cintura à barra'
         : 'Topo da Frente -> Cruz da Entreperna -> Topo das Costas em passada contínua',
       alfinetes: '1 alfinete/alinhavo travando a cruz central + piques simples (lateral) e duplos (entreperna)',
-      maquinaConfig: 'Singer HD6805C · Menu 1 · Tecla 1 · Comprimento 3,8–4,0 mm (SEM retrocesso) · Botão 11 na cruz',
+      maquinaConfig: "Singer HD6805C · Tecla 1 · ponto reto central 2,2–2,5 mm · sapatilha T",
       estadoFinal: 'Short montado em peça única (sem cós definitivo e sem barra definitiva) pronto para vestir e provar.',
       inspecao: 'Olhando pelo direito entre as pernas: as 4 costuras formam uma cruz certinha sem pregas presas?',
-      eSeDerErrado: 'Se capturou prega ou deu degrau na cruz, solte só os 5 cm centrais do ponto longo e realinhe os piques.',
-      irreversivel: false,
+      eSeDerErrado: "Marque o trecho que precisa mudar, solte só esses pontos e confira de novo.",
+      irreversivel: ganchosPrimeiro && usaFrancesa,
+      conferenciaLocalAntesDoAparo: ganchosPrimeiro ? usaFrancesa ? CONFERENCIA_FRANCESA : undefined : undefined,
       requerCheckpointProvaG7: false,
     },
     {
@@ -259,39 +253,33 @@ export function construirGrafoMontagemShortV2({
       estagio: 'estagio_2_prova_reversivel',
       titulo: 'CHECKPOINT OBRIGATÓRIO (G6 -> G7): Provar o shorts no corpo antes de qualquer acabamento',
       preCondicoes: ['op-4-prova-encaixar-gancho-em-u'],
-      pecasEnvolvidas: ['Short montado em ponto longo', 'Elástico provisório / alfinetes', 'Barra dobrada provisória'],
+      pecasEnvolvidas: ['Short montado', 'Elástico provisório', 'Barra dobrada provisória'],
       facesContato: 'Lado direito para fora, vestido no corpo',
-      camadasLivres: 'Todas as reservas laterais/entrepernas/barra intactas pelo avesso',
-      linhaCosturaNominal: 'Testar sobre o ajuste atual antes de tornar definitivo',
-      estadoInicial: 'Short montado com ponto longo de prova e margens inteiras.',
+      camadasLivres: "Reservas das costuras simples preservadas até a prova.",
+      linhaCosturaNominal: "Teste a linha de costura atual, a barra dobrada e a posição do cós.",
+      estadoInicial: "Short montado por inteiro, com cós e barra por concluir.",
       acao: `1) Dobre e alfinete a cintura na altura exata do cós (${cosIntegrado ? 'dobrando a extensão do canal para dentro' : `marcando os ${fmt(medidas.cosUtilCm)} cm do cós com elástico provisório`}) e dobre provisoriamente a barra até o comprimento que mais lhe agrada no espelho. 2) VISTA o shorts e teste: passa fácil pelo quadril? Em pé cai soltinho nas coxas e bumbum? SENTE-SE numa cadeira dura e agache: o gancho acompanha sem apertar a virilha nem repuxar atrás?`,
       direcao: 'Testar em pé -> caminhando -> sentada em cadeira dura -> espelho',
       alfinetes: 'Alfinetes de segurança ou dobra alinhavada na barra para não se furar ao sentar',
       maquinaConfig: 'N/A — Etapa de prova física humana (G6 -> G7)',
       estadoFinal: 'Ajustes de largura (usando a reserva lateral de 1 cm/borda = até +4 cm!), gancho ou comprimento marcados a giz.',
       inspecao: 'Aprovado em pé, andando e sentada? Só avance para o Estágio 3 quando o conforto estiver confirmado!',
-      eSeDerErrado: 'Se apertou nas coxas/bumbum: solte a costura provisória da lateral e recuse/costure mais perto da borda aproveitando os +10 mm de reserva de cada aba (ganha até +4 cm na volta!). Se o comprimento estiver longo, marque a nova altura da barra a giz antes de cortar.',
+      eSeDerErrado: "Marque o trecho que precisa mudar, solte só esses pontos e confira de novo.",
       irreversivel: false,
       requerCheckpointProvaG7: true,
     },
     {
       id: 'op-6-costura-definitiva-pernas-e-gancho',
       estagio: 'estagio_3_acabamento_definitivo',
-      titulo: usaFrancesa
-        ? 'APÓS APROVAR A PROVA: Costura definitiva, aparo das reservas e Costura Francesa nas pernas'
-        : 'APÓS APROVAR A PROVA: Costura definitiva (2,2 mm), reforço do gancho e aparo/acabamento das margens',
+      titulo: "Acabe as bordas e confira o gancho",
       preCondicoes: ['op-5-checkpoint-prova-fisica-no-corpo'],
       pecasEnvolvidas: ['Short aprovado na prova física'],
-      facesContato: usaFrancesa
-        ? 'Para Costura Francesa nas pernas: desfazer prova das retas -> aparar para 1,5 cm exatos -> 1ª passada 5 mm pelo direito -> aparar para 3 mm -> 2ª passada 10 mm pelo avesso'
-        : 'Costurar definitivo pelo avesso -> aparar excesso da reserva deixando margem técnica -> acabar bordas',
+      facesContato: "Trabalhe pelo avesso nas bordas cruas.",
       camadasLivres: 'Gancho reforçado primeiro ou após pernas conforme técnica escolhida',
       linhaCosturaNominal: `Linha final validada na prova (${latTecCm} cm pernas após aparo, ${ganchoTecCm} cm gancho)`,
       estadoInicial: 'Ajustes da prova física confirmados no corpo (G7).',
-      acao: usaFrancesa
-        ? `1) Passe a costura definitiva no gancho em U (2,0 mm) com 2ª costura de reforço a 2 mm dentro da margem no fundo da curva${usaHongKong ? ' e aplique o Viés Hong Kong a 45° nas duas abas do gancho' : ' e acabe as bordas com Tecla 6 (Zigue-Zague 3 Pontinhos)'}. 2) Só agora apare a reserva das laterais/entrepernas para ${latTecCm} cm exatos e execute a Costura Francesa (0,5 cm direito -> aparar 3 mm -> 1,0 cm avesso).`
-        : `1) Passe a costura definitiva (comprimento 2,2–2,4 mm) nas laterais, entrepernas e gancho em U (com 2ª costura paralela de reforço a 2 mm apenas no fundo da curva do gancho). 2) Só agora apare a reserva extra deixando ${latTecCm} cm uniformes e passe a Tecla 6 (Zigue-Zague 3 Pontinhos, larg. 4,0–4,5 mm / comp. 1,0 mm) nas bordas.`,
-      direcao: 'Costurar firme sem esticar a viscose; fita guia na chapa a 1,0 cm',
+      acao: usaFrancesa ? (usaHongKong ? 'Acabe as abas cruas do gancho com viés Hong Kong.' : 'Chuleie as bordas cruas do gancho com a Tecla 6.') : `Depois da prova, apare o excesso preservando ${latTecCm} cm na lateral e ${entTecCm} cm na entreperna. Chuleie as bordas com a Tecla 6.`,
+      direcao: "Conduza a borda crua pelo lado externo da sapatilha.",
       alfinetes: 'Perpendiculares; retirar antes da agulha',
       maquinaConfig: 'Singer HD6805C · Menu 1 · Tecla 1 (comp. 2,2 mm) + Tecla 6 (Zigue-Zague 3 Pontinhos 4,0×1,0 mm) · Tensão 4 · Pressão 2',
       estadoFinal: 'Corpo do short definitivamente costurado, reforçado na virilha e com avesso limpo/acabado.',

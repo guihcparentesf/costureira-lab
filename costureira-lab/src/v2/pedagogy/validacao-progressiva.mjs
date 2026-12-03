@@ -40,7 +40,7 @@ export function construirPlanoValidacaoProgressiva({
       obrigatoria: riscoAlto,
       justificativa: riscoAlto
         ? 'Como o tecido definitivo tem risco alto (caro/peça única), faça primeiro uma peça teste em algodão/viscose barata antes de cortar o tecido bom.'
-        : 'Para tecido de risco baixo/médio, a própria peça com reservas de iniciante + ponto longo 4,0 mm já funciona como prova reversível.',
+        : 'Para tecido de risco baixo/médio, a própria peça montada serve para a prova; guarde a sobra nas regiões ajustáveis até vestir.',
     },
     {
       id: 'prova_reversivel_g7',

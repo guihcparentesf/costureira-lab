@@ -104,7 +104,7 @@ export const CATALOGO_FONTES_V2 = Object.freeze([
     attribution: 'Claire B. Shaeffer — Claire Shaeffer\'s Fabric Sewing Guide, 2nd Ed. (2008)',
     version: '2nd Edition (2008)',
     category: 'tecidos_planos_leves_viscose',
-    construction: 'Rayon/Viscose handling (pp. 58, 141, 402–415, 499–502)',
+    construction: 'Rayon/Viscose (pp. 82–84 / PDF pp. 83–85); plain weave (p. 141 / PDF p. 142)',
     evidenceType: 'livro_tecnico_auditado',
     limitations: 'Pré-encolhimento, agulha 70/10, proteção contra enviesamento e desfiamento.',
     sourceReviewStatus: 'APROVADA_COM_REFERENCIA',

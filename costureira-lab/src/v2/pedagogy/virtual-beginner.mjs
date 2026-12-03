@@ -5,7 +5,12 @@
  * ou caso falte instrução essencial (faces, linha nominal, máquina, recuperação).
  */
 
-export function auditarInicianteVirtual({ operationGraph, construcaoCos, experiencia = 'iniciante' }) {
+export function auditarInicianteVirtual({
+  operationGraph,
+  construcaoCos,
+  experiencia = 'iniciante',
+  montagemDireta = false,
+}) {
   const bloqueiosPrecedencia = [];
   const lacunas = [];
 
@@ -33,13 +38,15 @@ export function auditarInicianteVirtual({ operationGraph, construcaoCos, experie
       indiceCheckpointProva = idx;
     }
 
-    // 2. Nenhuma costura definitiva irreversível / aparo / francesa pode ocorrer antes do checkpoint de prova física
-    const estagioProvaOuCorte = op.estagio === 'estagio_1_corte' || op.estagio === 'estagio_2_prova_reversivel';
-    if (estagioProvaOuCorte && op.estagio === 'estagio_2_prova_reversivel') {
-      if (op.irreversivel) {
+    // 2. O aparo local da francesa exige conferência da união antes de cortar a sobra.
+    if (!montagemDireta && op.estagio === 'estagio_2_prova_reversivel') {
+      const conferenciaLocal = op.conferenciaLocalAntesDoAparo;
+      const francesaComConferencia = op.irreversivel && conferenciaLocal
+        && op.acao.startsWith(conferenciaLocal) && /avesso com avesso/i.test(op.acao);
+      if (op.irreversivel && !francesaComConferencia) {
         bloqueiosPrecedencia.push(`Operação de prova ${op.id} marcada como irreversível antes do checkpoint G7.`);
       }
-      if (/francesa|aparar reserva|apare a reserva|2ª costura.*refor[cç]o/i.test(op.acao) && !/N[ÃA]O faça Costura Francesa|N[ÃA]O faça zigue-zague|N[ÃA]O.*apare/i.test(op.acao)) {
+      if (!francesaComConferencia && /francesa|aparar reserva|apare a reserva|2ª costura.*refor[cç]o/i.test(op.acao) && !/N[ÃA]O faça Costura Francesa|N[ÃA]O faça zigue-zague|N[ÃA]O.*apare/i.test(op.acao)) {
         bloqueiosPrecedencia.push(`Operação de prova ${op.id} instrui acabamento ou aparo irreversível antes da prova física.`);
       }
     }

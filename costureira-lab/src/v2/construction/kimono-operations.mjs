@@ -1,3 +1,4 @@
+import { CONFERENCIA_FRANCESA, uniaoDireta } from './uniao-direta.mjs';
 import { OperationSchema } from './shorts-operations.mjs';
 
 const fmt = v => Number(v).toLocaleString('pt-BR', { maximumFractionDigits: 2 });
@@ -6,14 +7,193 @@ const fmt = v => Number(v).toLocaleString('pt-BR', { maximumFractionDigits: 2 })
  * Grafo de Operações Reversível em 3 Estágios para Kimono-Cardigã Drop-Shoulder (Norma §10, §12, §13 e §15).
  * Observa isolamento estrito de nível (iniciante sem contaminação por termos avançados).
  */
-export function construirGrafoOperacoesKimono({ medidas, entradas, nivel, politicasReserva, experiencia = 'iniciante' }) {
+export function construirGrafoOperacoesKimono({
+  medidas,
+  entradas,
+  nivel,
+  politicasReserva,
+  experiencia = 'iniciante',
+  montagemDireta = false,
+}) {
   const usaFrancesa = nivel === 'intermediario' || nivel === 'avancado';
   const latTotalCm = fmt(politicasReserva.lateral.distanciaTotalCorteMm / 10);
   const ombTotalCm = fmt(politicasReserva.ombro.distanciaTotalCorteMm / 10);
   const cavaCm = fmt(politicasReserva.cava_drop.distanciaTotalCorteMm / 10);
   const barraTotalCm = fmt(politicasReserva.barra_e_punho.distanciaTotalCorteMm / 10);
   const faixaReservaCm = fmt(politicasReserva.faixa_frontal_comprimento.reservaCorteMm / 10);
+  const faixaPontaCm = fmt(politicasReserva.faixa_frontal_comprimento.reservaCorteMm / 20);
   const incluirBolsos = Boolean(entradas?.incluirBolsos);
+  const incluirFaixaCintura = Boolean(entradas?.incluirFaixaCintura);
+  const fendaLateralCm = Number(entradas?.fendaLateralCm ?? 0);
+
+  if (montagemDireta) {
+    const pecasBase = ['C', 'F', 'M', 'FX'];
+    if (incluirBolsos) pecasBase.push('B');
+    if (incluirFaixaCintura) pecasBase.push('FC');
+    const acaoTecnica = usaFrancesa
+      ? 'Avesso com avesso, costure a 5 mm da borda. Apare a sobra junto à primeira costura, deixando cerca de 3 mm. Vire direito com direito, passe a dobra e costure a 1 cm dela.'
+      : 'Direito com direito, costure a 1 cm da borda e sele a borda crua com Zigue-Zague 3 Pontinhos (Tecla 6 · 4,0 × 1,0 mm).';
+    const extrasPosProva = [
+      incluirBolsos ? 'Se aplicável, dobre a boca dos bolsos (2,5 cm) e pregue os bolsos chapados nas frentes após conferir a altura no espelho.' : null,
+      incluirFaixaCintura ? 'Monte a faixa de amarrar (emenda no centro, costura longitudinal e desviramento) com os passantes laterais.' : null,
+    ].filter(Boolean).join(' ');
+
+    const operacoesBancada = [
+      {
+        id: 'op-1-corte-kimono',
+        estagio: 'estagio_1_corte',
+        titulo: 'Imprimir, calibrar (5 × 5 cm), pré-lavar e cortar com margens incluídas',
+        preCondicoes: [],
+        pecasEnvolvidas: pecasBase,
+        facesContato: 'Tecido plano pré-lavado dobrado paralelo à ourela (Costas na dobra central)',
+        camadasLivres: `Contorno externo já inclui margens (ombros/laterais ${latTotalCm} cm, cava ${cavaCm} cm, barras ${barraTotalCm} cm, faixa com +${faixaPontaCm} cm por ponta)`,
+        linhaCosturaNominal: 'Transferir piques a giz ou caneta térmica (axila, ombro, quebra do decote e centro da faixa)',
+        estadoInicial: 'Folha 1 impressa em A4 a 100% com quadrado 5 × 5 cm conferido e tecido pré-lavado/passado',
+        acao: 'Cortar 1 Costas na dobra, 2 Frentes espelhadas, 2 Mangas espelhadas e 2 metades da Faixa Frontal na linha externa. Testar ponto reto, Tecla 6 e ferro em retalho 15 × 15 cm.',
+        direcao: 'Setas do fio paralelas à ourela em todas as peças',
+        alfinetes: 'Perpendiculares longe do corte ou pesos de corte em viscose fluida',
+        maquinaConfig: 'Retalho: Singer HD6805C Menu 1 · Tecla 1 (2,4 mm) + Tecla 6 (4,0 × 1,0 mm)',
+        estadoFinal: 'Peças recortadas com piques visíveis e retalho aprovado',
+        inspecao: 'Costas na dobra, 2 frentes espelhadas, 2 mangas espelhadas e 2 metades da faixa conferidas',
+        eSeDerErrado: 'Se esquecer de marcar algum pique, posicione o papel de volta e transfira a giz antes de ir à máquina.',
+        irreversivel: false,
+        requerCheckpointProvaG7: false,
+      },
+      {
+        id: 'op-2-unir-ombros-kimono',
+        estagio: 'estagio_2_prova_reversivel',
+        titulo: usaFrancesa ? 'Unir os ombros com costura francesa' : 'Unir os ombros com costura simples e chuleado',
+        preCondicoes: ['op-1-corte-kimono'],
+        pecasEnvolvidas: ['C', 'F'],
+        facesContato: usaFrancesa
+          ? '1ª passada Avesso c/ Avesso (5 mm) · aparo para 3 mm · 2ª passada Direito c/ Direito (1 cm da dobra)'
+          : 'Direito com Direito ao longo dos ombros (1 cm da borda)',
+        camadasLivres: 'Cavas abertas para aplicar as mangas com o corpo aberto; decote e borda frontal livres',
+        linhaCosturaNominal: `Margem incluída de ${ombTotalCm} cm no ombro`,
+        estadoInicial: 'Costas aberta + 2 Frentes espelhadas',
+        acao: `Sobreponha uma frente às costas em cada ombro, do decote até a ponta do ombro. ${acaoTecnica}`,
+        direcao: 'Do decote (HPS) até a ponta caída do ombro',
+        alfinetes: 'Travar início no decote e ponta do ombro perpendicularmente à borda (cabeça para fora)',
+        maquinaConfig: usaFrancesa
+          ? 'HD6805C Menu 1 · Tecla 1 (Sapatilha T · compr. 2,2–2,4 mm · tensão 4 · 15–20 cm de linha para trás ao iniciar)'
+          : 'HD6805C Menu 1 · Tecla 1 (2,4 mm) + Tecla 6 (4,0 × 1,0 mm)',
+        estadoFinal: 'Corpo aberto em T na mesa com ombros assentados e bordas cruas protegidas',
+        inspecao: 'As bordas cruas ficaram dentro da costura (ou chuleadas) e as duas frentes abrem sem torcer',
+        eSeDerErrado: 'Se torcer ou desnivelar no decote, solte apenas o trecho pelo fio da bobina e realinhe no decote.',
+        irreversivel: usaFrancesa,
+        requerCheckpointProvaG7: false,
+      },
+      {
+        id: 'op-3-aplicar-mangas-kimono',
+        estagio: 'estagio_2_prova_reversivel',
+        titulo: 'Aplicar as mangas com o corpo aberto na cava',
+        preCondicoes: ['op-2-unir-ombros-kimono'],
+        pecasEnvolvidas: ['C', 'F', 'M'],
+        facesContato: 'Direito da cabeça da manga contra Direito da cava aberta Frente + Costas',
+        camadasLivres: 'Laterais do corpo e sob-manga ainda abertas na mesa',
+        linhaCosturaNominal: `Margem de ${cavaCm} cm na cava aberta`,
+        estadoInicial: 'Corpo aberto em T com ombros prontos',
+        acao: `Abra o corpo na mesa. Junte manga e cava direito com direito, alinhando o centro da manga com a costura do ombro e as pontas com a axila (1 pique Frente / 2 Costas). Costure a ${cavaCm} cm da borda.${Number(cavaCm.replace(',', '.')) >= 1.5 ? ' Em viscose muito fina, você pode aparar o excesso para 1 cm antes de chulear.' : ''} Se a união estiver lisa, chuleie as duas bordas juntas e passe a margem para a manga.`,
+        direcao: 'Da ponta frontal da axila até a ponta traseira da axila com a peça aberta',
+        alfinetes: 'Travar centro no ombro e pontas da axila primeiro; alinhavar à mão (5 mm) na axila se o tecido deslizar',
+        maquinaConfig: 'HD6805C Menu 1 · Tecla 1 (2,4 mm, velocidade reduzida) + Tecla 6 (3 Pontinhos 4,0–4,5 × 1,0 mm)',
+        estadoFinal: 'Mangas acopladas em plano com margem tombada para a manga',
+        inspecao: 'Cabeça da manga lisa sem pregas e piques da axila casados',
+        eSeDerErrado: 'Se formar preguinha, solte apenas o trecho com a linha da bobina e distribua com alfinetes ou alinhavo à mão.',
+        irreversivel: false,
+        requerCheckpointProvaG7: false,
+      },
+      {
+        id: 'op-4-fechar-laterais-kimono',
+        estagio: 'estagio_2_prova_reversivel',
+        titulo: usaFrancesa
+          ? 'Fechar cada lado em costura francesa, do punho à barra'
+          : 'Fechar cada lado em costura simples, do punho à barra',
+        preCondicoes: ['op-3-aplicar-mangas-kimono'],
+        pecasEnvolvidas: ['C', 'F', 'M'],
+        facesContato: usaFrancesa
+          ? '1ª passada Avesso c/ Avesso (5 mm) · aparo para 3 mm · 2ª passada Direito c/ Direito (1 cm da dobra)'
+          : 'Direito com Direito dobrado sobre o ombro do punho à barra (1 cm da borda)',
+        camadasLivres: 'Abertura frontal, barras e punhos ainda abertos',
+        linhaCosturaNominal: `Margem contínua de ${latTotalCm} cm do punho à barra${fendaLateralCm > 0 ? ` (parando ${fmt(fendaLateralCm)} cm antes da barra para a fenda lateral)` : ''}`,
+        estadoInicial: 'Corpo em cruz plano com mangas aplicadas e margem da cava tombada para a manga',
+        acao: `Case as costuras da cava na axila (use alinhavo à mão de 3 cm sobre a cruz se deslizar). Faça a costura em linha contínua do punho até a barra${fendaLateralCm > 0 ? ` (ou até a marca da fenda lateral de ${fmt(fendaLateralCm)} cm)` : ''}. ${acaoTecnica}`,
+        direcao: 'Do punho até a barra lateral numa passada contínua',
+        alfinetes: 'Travar cruz da axila, boca do punho e barra perpendicularmente',
+        maquinaConfig: 'HD6805C Menu 1 · Tecla 1 · Botão 11 (Agulha Embaixo) + trava horizontal da sapatilha T ao subir na axila',
+        estadoFinal: 'Corpo fechado nos dois lados com cruz da axila alinhada e avesso protegido',
+        inspecao: 'As costuras da cava se encontram na axila sem degrau e o avesso está limpo',
+        eSeDerErrado: 'Se a axila desencontrar antes da 2ª passada, solte apenas 4 cm ao redor da cruz e realinhe.',
+        irreversivel: usaFrancesa,
+        requerCheckpointProvaG7: false,
+      },
+      {
+        id: 'op-5-checkpoint-prova-kimono-g7',
+        estagio: 'estagio_2_prova_reversivel',
+        titulo: 'CHECKPOINT G6 → G7: Provar antes das barras e da faixa frontal',
+        preCondicoes: ['op-4-fechar-laterais-kimono'],
+        pecasEnvolvidas: pecasBase,
+        facesContato: 'Kimono vestido sobre blusa básica antes das dobras de barra/punho e da faixa',
+        camadasLivres: 'Barras, punhos e abertura frontal ainda livres para ajuste de altura',
+        linhaCosturaNominal: 'Conferência de caimento em movimento (em pé, erguendo e cruzando os braços, e sentada)',
+        estadoInicial: 'Corpo e mangas fechados',
+        acao: 'Vista o kimono, erga e cruze os braços. Confira ombros, axila, abertura frontal e comprimento e marque com giz/alfinete paralelo onde devem terminar a barra e os punhos.',
+        direcao: 'Inspeção no espelho em pé e em movimento',
+        alfinetes: 'Marcar altura definitiva de punhos e barra (e posição de bolsos/passantes, se houver)',
+        maquinaConfig: 'Sem costura nesta etapa — checkpoint humano obrigatório G7 antes das barras e faixa',
+        estadoFinal: 'Altura de barra, punhos e caimento confirmados no corpo',
+        inspecao: 'Ombros estáveis sem escorregar para trás, axila livre e comprimento aprovado',
+        eSeDerErrado: 'Antes de cortar/dobrar barras, ajuste a marcação de altura ou registre ajuste via diagnosticar_prova.',
+        irreversivel: false,
+        requerCheckpointProvaG7: true,
+      },
+      {
+        id: 'op-6-barras-kimono',
+        estagio: 'estagio_3_acabamento_definitivo',
+        titulo: 'Fazer as barras dos punhos e da barra inferior (dobra dupla)',
+        preCondicoes: ['op-5-checkpoint-prova-kimono-g7'],
+        pecasEnvolvidas: ['C', 'F', 'M'],
+        facesContato: 'Duas dobras para o avesso (1 cm + 1 cm) na barra e nos punhos',
+        camadasLivres: 'Abertura frontal livre para medir a faixa sobre a barra já pronta',
+        linhaCosturaNominal: `Margem total de barra ${barraTotalCm} cm (2 dobras de 1 cm)`,
+        estadoInicial: 'Prova aprovada com altura de punhos e barra marcada',
+        acao: `Dobre a barra e os punhos para o avesso duas vezes, ${fmt(politicasReserva.barra_e_punho.margemTecnicaMm / 20)} cm por vez.${fendaLateralCm > 0 ? ' Faça antes a bainha estreita das aberturas da fenda lateral.' : ''} Passe a ferro pelo avesso (alinhave à mão se a viscose deslizar) e pesponte a 2 mm da borda interna da dobra.`,
+        direcao: 'Ao redor de cada punho (no braço livre) e ao longo da barra contínua',
+        alfinetes: 'Alfinetar perpendicularmente após vincar no ferro (ou alinhavar à mão a 6–8 mm)',
+        maquinaConfig: 'HD6805C Menu 1 · Tecla 1 · compr. 2,5–2,8 mm · usar braço livre nos punhos',
+        estadoFinal: 'Punhos e barra inferior nivelados e pespontados',
+        inspecao: 'Os dois punhos têm a mesma altura e a barra está nivelada nas pontas da frente',
+        eSeDerErrado: 'Se a dobra torcer nos punhos, solte o trecho puxando o fio da bobina e alinhe com alinhavo à mão antes de repespontar.',
+        irreversivel: true,
+        requerCheckpointProvaG7: false,
+      },
+      {
+        id: 'op-7-faixa-frontal-kimono',
+        estagio: 'estagio_3_acabamento_definitivo',
+        titulo: 'Medir, fechar as pontas e embutir a faixa frontal contínua',
+        preCondicoes: ['op-6-barras-kimono'],
+        pecasEnvolvidas: pecasBase,
+        facesContato: 'Direito da faixa externa contra Direito da abertura frontal (1 cm), depois dobra interna embutida pelo avesso',
+        camadasLivres: 'Peça finalizada após este passo',
+        linhaCosturaNominal: `Margem de 1 cm no decote/frente + ${faixaReservaCm} cm de sobra total (${faixaPontaCm} cm por ponta) aparada após medir na peça`,
+        estadoInicial: 'Barra e punhos prontos; duas metades da faixa frontal',
+        acao: `Una as metades no centro das costas direito com direito a 1 cm, abra a costura no ferro e vinque a faixa ao meio. Alfinete do centro do decote às pontas sem esticar e marque a altura exata da barra pronta. Dobre as pontas direito com direito e costure nas marcas; apare a sobra a 1 cm (e o cantinho em diagonal) e desvire. Costure uma borda longa da faixa à abertura a 1 cm direito com direito; dobre a borda interna pré-vincada cobrindo a costura pelo avesso e pesponte pelo direito (alinhavando à mão antes para o avesso não escapar). ${extrasPosProva}`.trim(),
+        direcao: 'Do centro das costas descendo igualmente pelas duas frentes até a barra',
+        alfinetes: 'Casar pique CB e piques de ombro primeiro; não esticar o decote enviesado ao alfinetar',
+        maquinaConfig: 'HD6805C Menu 1 · Tecla 1 · compr. 2,4–2,8 mm · alinhavo à mão 5–6 mm na dobra interna',
+        estadoFinal: 'Kimono finalizado com faixa embutida e pontas niveladas com a barra',
+        inspecao: 'A faixa termina rente à barra nos dois lados e nenhuma borda crua aparece pelo avesso',
+        eSeDerErrado: 'Como a sobra só é aparada depois de medir na peça, se uma ponta desnivelar ao pregar, descose os últimos 15 cm e reacomode sem esticar.',
+        irreversivel: true,
+        requerCheckpointProvaG7: false,
+      },
+    ];
+
+    return {
+      experienciaAvaliada: experiencia,
+      operationGraph: operacoesBancada.map(op => OperationSchema.parse(op)),
+    };
+  }
 
   const operacoes = [
     {
@@ -23,53 +203,54 @@ export function construirGrafoOperacoesKimono({ medidas, entradas, nivel, politi
       preCondicoes: [],
       pecasEnvolvidas: incluirBolsos ? ['C', 'F', 'M', 'FX', 'B'] : ['C', 'F', 'M', 'FX'],
       facesContato: 'Tecido plano pré-lavado dobrado paralelo à ourela (Costas na dobra central)',
-      camadasLivres: `Corte pela linha externa contínua (laterais/sob-manga ${latTotalCm} cm, ombro ${ombTotalCm} cm, cava ${cavaCm} cm, barra/punho ${barraTotalCm} cm)`,
+      camadasLivres: "Abertura frontal livre e pontas da faixa com sobra.",
       linhaCosturaNominal: `Transferir a giz pelo avesso a linha nominal, a dobra central da faixa e os piques (axila, topo ombro, quebra do decote). Faixa inclui +${faixaReservaCm} cm de sobra nas pontas`,
-      estadoInicial: 'Tecido pré-lavado, seco e passado ao ferro',
+      estadoInicial: "Kimono fechado nos ombros e laterais, com punhos e barra por terminar.",
       acao: 'Cortar 1 Costas na dobra, 2 Frentes espelhadas, 2 Mangas drop-shoulder espelhadas e 2 metades da Faixa Frontal na linha contínua externa. NÃO aparar nenhuma reserva ainda.',
       direcao: 'Seta do fio paralela à ourela em todas as peças',
       alfinetes: 'Perpendiculares longe da linha de corte ou pesos de corte em viscose fluida',
       maquinaConfig: 'Tesoura bem amolada; giz de alfaiate ou caneta térmica testada no retalho',
       estadoFinal: 'Peças recortadas com o degrau de +1 cm da reserva na axila e piques transferidos',
       inspecao: 'Piques de axila, ombro, cabeça da manga (1 pique Frente / 2 Costas) e dobra central legíveis',
-      eSeDerErrado: 'Se esquecer de riscar a linha nominal, use a tabela de distância real na chapa antes de alinhavar.',
+      eSeDerErrado: "Marque o trecho que precisa mudar, solte só esses pontos e confira de novo.",
       irreversivel: false,
       requerCheckpointProvaG7: false,
     },
     {
       id: 'op-2-unir-ombros-prova-kimono',
       estagio: 'estagio_2_prova_reversivel',
-      titulo: 'Prova Reversível: unir os ombros caídos (drop-shoulder) em ponto longo 4,0 mm na linha nominal',
+      titulo: "Costure os ombros caídos",
       preCondicoes: ['op-1-corte-com-reservas-kimono'],
       pecasEnvolvidas: ['C', 'F'],
-      facesContato: 'Direito da Frente contra Direito das Costas ao longo dos ombros',
+      facesContato: usaFrancesa ? 'Avesso com avesso na primeira passada; direito com direito na segunda.' : 'Direito com direito.',
       camadasLivres: 'Cavas abertas para acoplar a manga plana na etapa seguinte; decote e borda frontal livres',
       linhaCosturaNominal: 'Risco nominal do ombro (a reserva externa do ombro fica intacta)',
       estadoInicial: 'Costas inteira aberta + 2 Frentes espelhadas',
-      acao: `Unir os dois ombros na linha nominal usando ponto longo de prova (4,0 mm sem retrocesso), encostando a borda cortada na marca de ${ombTotalCm} cm da chapa (ou seguindo o giz). Passar a ferro abrindo a costura suavemente.`,
+      acao: `${usaFrancesa ? CONFERENCIA_FRANCESA + " " : ""}${uniaoDireta(politicasReserva.ombro, usaFrancesa)}`,
       direcao: 'Do decote (HPS) até a ponta caída do ombro',
       alfinetes: 'Travar início no encontro do decote (ponto HPS) e ponta externa do ombro',
-      maquinaConfig: 'HD6805C Menu 1 · Tecla 1 (Sapatilha T) · Ponto 4,0 mm · SEM retrocesso',
+      maquinaConfig: "Singer HD6805C · Tecla 1 · ponto reto central 2,2–2,5 mm · sapatilha T",
       estadoFinal: 'Corpo aberto em "T" plano na mesa com as duas cavas retas alinhadas em V aberto',
       inspecao: 'Encontro do decote frente/costas contínuo em curva suave sem degrau para a faixa',
-      eSeDerErrado: 'Se o decote ficar desnivelado no encontro, puxe a linha da bobina, realinhe os piques do ombro e recosture em 4,0 mm.',
-      irreversivel: false,
+      eSeDerErrado: "Marque o trecho que precisa mudar, solte só esses pontos e confira de novo.",
+      irreversivel: usaFrancesa,
+      conferenciaLocalAntesDoAparo: usaFrancesa ? CONFERENCIA_FRANCESA : undefined,
       requerCheckpointProvaG7: false,
     },
     {
       id: 'op-3-acoplar-manga-plana-prova',
       estagio: 'estagio_2_prova_reversivel',
-      titulo: 'Acoplar a manga drop-shoulder na cava aberta em peça plana (alinhavo à mão + 4,0 mm)',
+      titulo: "Costure a manga com o corpo aberto",
       preCondicoes: ['op-2-unir-ombros-prova-kimono'],
       pecasEnvolvidas: ['C', 'F', 'M'],
       facesContato: 'Direito da cabeça da manga contra Direito da cava aberta Frente + Costas',
       camadasLivres: 'Laterais do corpo e costura inferior da manga ainda totalmente abertas na mesa',
       linhaCosturaNominal: `Linha nominal da cava a ${cavaCm} cm (cabeça plana desenhada sob medida sem sobra de embebimento)`,
-      estadoInicial: 'Ombros alinhavados em peça aberta e mangas planas',
-      acao: 'Casar o pique central da cabeça da manga com a costura do ombro e as extremidades com os piques da axila (1 pique Frente, 2 Costas). Alinhavar à mão (5 mm) nas duas pontas da cava se o tecido escorregar e costurar em ponto longo 4,0 mm sem retrocesso.',
+      estadoInicial: "Ombros montados e mangas planas.",
+      acao: `Case o centro da manga no ombro e os piques da axila. Prenda com alfinetes. Costure a ${cavaCm} cm da borda. Se a ponta deslizar, alinhave só esse trecho.`,
       direcao: 'Da ponta frontal da axila até a ponta traseira da axila com a peça aberta sobre a mesa',
       alfinetes: 'Travar topo do ombro e as duas pontas da axila primeiro',
-      maquinaConfig: 'HD6805C Menu 1 · Tecla 1 · Ponto 4,0 mm · SEM retrocesso (cava aberta 1,0 cm)',
+      maquinaConfig: "Singer HD6805C · Tecla 1 · ponto reto central 2,2–2,5 mm · sapatilha T",
       estadoFinal: 'Corpo + mangas abertos planos prontos para fechar a costura contínua lateral/braço',
       inspecao: 'Sem preguinhas na curva suave da cabeça da manga; ponta da manga coincide exatamente com o pique da axila',
       eSeDerErrado: 'Solte apenas o trecho desalinhado puxando a bobina e volte a casar os piques (1 Frente / 2 Costas).',
@@ -79,21 +260,22 @@ export function construirGrafoOperacoesKimono({ medidas, entradas, nivel, politi
     {
       id: 'op-4-lateral-continua-e-alinhavo-faixa',
       estagio: 'estagio_2_prova_reversivel',
-      titulo: 'Fechar lateral + sob-manga numa passada só (4,0 mm) e alinhavar dobras provisórias',
-      preCondicoes: ['op-3-alinhavar-cabeca-manga-prova', 'op-3-acoplar-manga-plana-prova'].slice(1),
+      titulo: "Feche do punho à barra",
+      preCondicoes: ['op-3-acoplar-manga-plana-prova'],
       pecasEnvolvidas: ['C', 'F', 'M', 'FX'],
-      facesContato: 'Direito com Direito dobrado sobre a linha do ombro alinhando punho -> axila -> barra',
+      facesContato: usaFrancesa ? 'Avesso com avesso na primeira passada; direito com direito na segunda.' : 'Direito com direito.',
       camadasLivres: 'Borda frontal/decote e barras aguardando confirmação no espelho',
       linhaCosturaNominal: `Linha nominal contínua (com reserva +1,0 cm intacta por fora; guiar pela marca de ${latTotalCm} cm ou risco a giz)`,
       estadoInicial: 'Corpo em cruz plano com mangas aplicadas',
-      acao: 'Alinhavar à mão (5 mm) exatamente sobre a cruz das costuras na axila para não formar degrau. Costurar numa única linha contínua do punho até a barra em ponto 4,0 mm sem retrocesso. Unir as 2 metades da Faixa Frontal em CB, vincar ao meio e alinhavar provisoriamente (à mão 8 mm) ao redor do decote/frente + dobrar barras provisórias.',
+      acao: `${usaFrancesa ? CONFERENCIA_FRANCESA + " " : ""}Case a axila e costure do punho à barra ou à marca da fenda. ${uniaoDireta(politicasReserva.lateral, usaFrancesa)}`,
       direcao: 'Do punho até a barra lateral (parando na eventual fenda lateral, se houver)',
       alfinetes: 'Travar a cruz da axila, boca do punho e barra',
-      maquinaConfig: 'HD6805C Menu 1 · Tecla 1 · Ponto 4,0 mm · SEM retrocesso + Alinhavo à mão na cruz da axila e barra',
-      estadoFinal: 'Kimono completo montado reversivelmente com reservas intactas para vestir e testar',
-      inspecao: 'Cruz da axila alinhada sem degrau e barras alinhavadas sem alfinetes soltos espetando',
-      eSeDerErrado: 'Em viscose escorregadia, faça alinhavo à mão antes na cruz da axila e solte facilmente o ponto 4,0 mm se precisar soltar largura.',
-      irreversivel: false,
+      maquinaConfig: "Singer HD6805C · Tecla 1 · ponto reto central 2,2–2,5 mm · sapatilha T",
+      estadoFinal: "Corpo montado, com faixa frontal e bainhas por fazer.",
+      inspecao: "A cruz da axila fica alinhada e os punhos ficam livres.",
+      eSeDerErrado: "Marque o trecho que precisa mudar, solte só esses pontos e confira de novo.",
+      irreversivel: usaFrancesa,
+      conferenciaLocalAntesDoAparo: usaFrancesa ? CONFERENCIA_FRANCESA : undefined,
       requerCheckpointProvaG7: false,
     },
     {
@@ -119,25 +301,17 @@ export function construirGrafoOperacoesKimono({ medidas, entradas, nivel, politi
     {
       id: 'op-6-acabamento-corpo-mangas-pos-g7',
       estagio: 'estagio_3_acabamento_definitivo',
-      titulo: usaFrancesa
-        ? 'Após G7: Aplicar Costura Francesa limpa nos ombros, cavas retas e lateral/sob-manga'
-        : 'Após G7: Costura definitiva (2,2–2,5 mm), aparo das reservas e chuleado Tecla 6',
+      titulo: "Acabe as bordas cruas das uniões simples",
       preCondicoes: ['op-5-checkpoint-prova-kimono-g7'],
       pecasEnvolvidas: ['C', 'F', 'M'],
-      facesContato: usaFrancesa
-        ? '1ª passada Avesso c/ Avesso (0,5 cm), aparo para 3 mm e 2ª passada Direito c/ Direito (1,0 cm) encapsulando tudo'
-        : 'Direito com Direito na linha aprovada; bordas finalizadas juntas ou abertas com Tecla 6',
+      facesContato: "Trabalhe pelo avesso.",
       camadasLivres: 'Frente/decote abertos para embutir a Faixa Frontal e barras abertas',
       linhaCosturaNominal: `Margem técnica ${fmt(medidas.margemEstruturalCm)} cm estruturais após o aparo da reserva`,
       estadoInicial: 'Prova aprovada (G7)',
-      acao: usaFrancesa
-        ? 'Solte o ponto longo de prova, apare as reservas deixando exatamente 1,5 cm nas retas/cava e execute a Costura Francesa em duas passadas limpas (0,5 cm pelo direito -> virar -> 1,0 cm pelo avesso).'
-        : 'Costure definitivamente (2,2–2,5 mm) sobre o risco aprovado, só agora apare o excesso da reserva na linha pontilhada deixando 1,0 cm e sele as bordas com Tecla 6 (Zigue-Zague 3 Pontinhos 4,0×1,0 mm).',
+      acao: usaFrancesa ? 'Chuleie as bordas cruas da cava. Confira as francesas de ombros e laterais pelo avesso.' : 'Confira e apare só o excesso das costuras simples. Chuleie as bordas com a tecla 6.',
       direcao: 'Ombros -> cavas planas -> costura contínua punho-axila-barra',
       alfinetes: 'Manter a cruz da axila travada ao recosturar',
-      maquinaConfig: usaFrancesa
-        ? 'HD6805C Menu 1 · Tecla 1 (2,0–2,2 mm) com aparo intermediário de 3 mm'
-        : 'HD6805C Menu 1 · Tecla 1 (2,2–2,5 mm) + Tecla 6 (4,0–4,5 × 1,0 mm nas bordas)',
+      maquinaConfig: "Singer HD6805C · tecla 6 · zigue-zague de três pontos",
       estadoFinal: 'Corpo e mangas estruturalmente fechados com avesso limpo e resistente',
       inspecao: 'Nenhum fio solto desfiando e axila plana ao vestir',
       eSeDerErrado: 'Se alguma margem ficar repuxada na cava ao virar, solte apenas 3 cm na região da axila e passe ferro a vapor.',
@@ -154,7 +328,7 @@ export function construirGrafoOperacoesKimono({ medidas, entradas, nivel, politi
       camadasLivres: 'Kimono pronto para usar',
       linhaCosturaNominal: `Faixa pronta ${fmt(medidas.larguraFaixaFrontalCm)} cm · barras duplas dobradas conforme prova`,
       estadoInicial: 'Corpo e mangas com costuras definitivas e reservas aparadas',
-      acao: `1) Dobre e pesponte definitivamente as barras da manga e inferior na altura aprovada (alinhavando à mão a dobra dupla se for viscose). 2) Meça a Faixa Frontal ao redor do kimono JÁ com a barra pronta, marque o fim exato das pontas, feche as pontas Direito c/ Direito a 1,0 cm e só então apare a sobra (+${faixaReservaCm} cm). 3) Pregue a face externa da faixa a 1,0 cm (casando piques CB e ombros), vire a dobra pré-vincada por dentro cobrindo a costura e finalize com alinhavo à mão + pesponto na vala (ou rente à borda da faixa).`,
+      acao: `1) Dobre e pesponte definitivamente as barras da manga e inferior na altura aprovada (alinhavando à mão a dobra dupla se for viscose). 2) Meça a Faixa Frontal ao redor do kimono JÁ com a barra pronta, marque o fim exato das pontas, feche as pontas Direito c/ Direito a 1,0 cm e só então apare a sobra (+${faixaReservaCm} cm). 3) Pregue a face externa da faixa a 1,0 cm (casando piques CB e ombros), vire a dobra pré-vincada por dentro cobrindo a costura e prenda com alfinetes e finalize com pesponto na vala (ou rente à borda da faixa); se a dobra escapar, alinhave só aquele trecho.`,
       direcao: 'Do centro costas do decote descendo igualmente pelos dois lados frontais até a barra',
       alfinetes: 'Casar pique CB com Centro Costas e piques de ombro antes de alfinetar as frentes sem esticar o decote',
       maquinaConfig: 'HD6805C Menu 1 · Tecla 1 · Ponto 2,4–2,8 mm (pesponto na vala ou a 2 mm da borda) + vapor moderado',

@@ -1,0 +1,467 @@
+import { guiaDeLinhasDoMolde } from './v2/pedagogy/linhas-molde.mjs';
+import { identificarPerfilTecido, descreverTecidoParaBancada } from './tecidos.mjs';
+import { localizarTrechoYoutube, VIDEO_PRIMEIRO_PONTO } from './catalogo-videos.mjs';
+import { caixa, d as caminhoSvg } from './geometria.mjs';
+import { amostraDaChapa, amostraDaSapatilhaD, demonstracaoEspacial, imagemMedida } from './visuais-bancada.mjs';
+import { copyFile, mkdir, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import { existsSync } from 'node:fs';
+import { LIVROS_DE_BANCADA } from './fontes-tecnicas.mjs';
+
+export const esc = texto => String(texto ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+export const cm = mm => (mm / 10).toLocaleString('pt-BR', { maximumFractionDigits: 2 });
+
+export function calcularPranchaPecas(itens, largura = 106, altura = 118) {
+  const validos = itens.filter(it => Array.isArray(it.contorno) && it.contorno.length >= 3);
+  if (!validos.length) return [];
+  const comLimites = validos.map(it => ({ it, limites: caixa(it.contorno) }));
+  const dimensoes = it => it.larga ? [300, 38] : [largura, altura];
+  const escala = Math.min(...comLimites.map(({ it, limites }) => {
+    const [w, h] = dimensoes(it);
+    return Math.min((w * .82) / Math.max(1, limites.direita - limites.x), (h * .9) / Math.max(1, limites.baixo - limites.y));
+  }));
+
+  return comLimites.map(({ it, limites }) => {
+    const [w, h] = dimensoes(it);
+    const esquerda = (w - (limites.direita - limites.x) * escala) / 2;
+    const topo = (h - (limites.baixo - limites.y) * escala) / 2;
+    const ajustar = ([x, y]) => [esquerda + (x - limites.x) * escala, topo + (y - limites.y) * escala];
+    const dobraPts = Array.isArray(it.dobra) ? it.dobra : [];
+    return {
+      nome: it.nome,
+      larga: it.larga,
+      largura: w,
+      altura: h,
+      quantidade: it.quantidade,
+      fundo: it.fundo,
+      tinta: it.tinta,
+      sigla: it.sigla ?? '',
+      contorno: it.contorno.map(ajustar),
+      corteNaDobra: Boolean(it.corteNaDobra),
+      dobra: dobraPts.map(ajustar),
+    };
+  });
+}
+
+export function renderizarPranchaPecas(figuras, { largura = 106, altura = 118, colunas = null } = {}) {
+  const cols = colunas ?? Math.max(2, Math.min(5, figuras.filter(peca => !peca.larga).length));
+  const itens = figuras.map(peca => `<li${peca.larga ? ' class="peca-larga"' : ''}>
+    <svg viewBox="0 0 ${peca.largura ?? largura} ${peca.altura ?? altura}" aria-hidden="true" focusable="false">
+      <path d="${caminhoSvg(peca.contorno, true)}" fill="${peca.fundo}"/>
+      <path d="${caminhoSvg(peca.contorno, !peca.corteNaDobra)}" fill="none" stroke="${peca.tinta}" stroke-width="1.1" stroke-linejoin="round"/>
+      ${peca.dobra.length ? `<path d="${caminhoSvg(peca.dobra)}" fill="none" stroke="${peca.tinta}" stroke-width="1.2" stroke-dasharray="3 2"/>` : ''}
+    </svg>
+    <strong>${esc(peca.nome)}</strong><small>${esc(peca.quantidade)}</small>
+  </li>`).join('');
+  return `<figure class="prancha-pecas">
+    <figcaption>Peças do molde <small>Vista reduzida com escala comum a partir dos contornos reais</small></figcaption>
+    <ul style="--cols:${cols}">${itens}</ul>
+  </figure>`;
+}
+
+export function renderizarComoCosturar(titulo, pontos, quadro = '') {
+  if (!pontos?.length) return '';
+  const itens = pontos.map(p => `<li>${esc(p)}</li>`).join('');
+  return `<details class="como-costurar">
+    <summary>${esc(titulo)}</summary>
+    <ul>${itens}</ul>
+    ${quadro ? `<div class="desenho">${quadro}</div>` : ''}
+  </details>`;
+}
+
+export function renderizarVideoEtapa(referencia) {
+  const trecho = localizarTrechoYoutube(referencia);
+  if (!trecho) {
+    return '';
+  }
+  return `<p class="video-etapa">
+     <a href="${esc(trecho.url)}" target="_blank" rel="noopener">Filmagem · YouTube · ${trecho.tempo} · ${esc(trecho.titulo)}</a>
+     <small>${esc(trecho.observar)}</small>
+  </p>`;
+}
+
+function dicaTextil(tecido) {
+  const dados = descreverTecidoParaBancada(tecido);
+  const perfil = identificarPerfilTecido(tecido);
+  const dica = dados.conferir || {
+    viscose: 'Apoie todo o pano na mesa. Use pesos no papel e teste o giz num retalho. Se as duas faces parecerem iguais, faça um sinal no avesso dentro da margem.',
+    crepe: 'Teste o ferro pelo avesso. Compare o direito com um retalho intacto. Se aparecer brilho ou se o relevo achatar, reduza o calor ou a pressão e reteste.',
+    tricoline: 'Antes de vincar cós ou barra, faça a mesma dobra num retalho. Levante o ferro entre pressões e deixe esfriar. Confira a largura da dobra com a régua.',
+  }[perfil.id] || 'Teste lavagem e ferro em um retalho de acordo com a etiqueta. Compare o tamanho e as duas faces antes e depois.';
+  return `<details class="como-costurar"${dados.usarPerfilGenerico ? ' open' : ''}><summary>Prepare seu tecido</summary>
+    <p>${esc(dica)}</p>
+  </details>`;
+}
+
+export function finalizarFrancesa(prefixo, alvo, margem, quadro) {
+  return [
+    {
+      id: prefixo + '-conferir', titulo: 'Confira a linha final antes de aparar',
+      acao: `Apoie ${alvo} na mesa. Localize no molde a linha tracejada da costura pronta. Se precisar testar a folga, prenda só esse trecho na linha final com alfinetes de segurança fechados. ${margem}`,
+      confira: 'A união acompanha a linha do molde e a sobra ainda está inteira. Se a largura precisar mudar, corrija esse trecho antes da tesoura.',
+    },
+    {
+      id: prefixo + '-aparar', titulo: 'Apare a borda da primeira passada',
+      acao: 'Apoie o tecido na mesa. Com a tesoura, deixe 3 mm entre os pontos e a nova borda.',
+      confira: 'Os pontos estão inteiros e a faixa aparada tem largura uniforme.',
+      quadro: quadro('aparar'),
+    },
+    {
+      id: prefixo + '-virar', titulo: 'Vire direito com direito e vinque a dobra',
+      acao: 'Role a primeira costura com os dedos até ela ficar na quina. Assente a dobra com o ferro.',
+      confira: 'O avesso está à vista e a borda aparada ficou dentro da dobra.',
+      quadro: quadro('dobrar'),
+    },
+    {
+      id: prefixo + '-fechar', titulo: 'Faça a segunda passada a 1 cm da dobra',
+      acao: 'Ponha a dobra junto à guia de 1 cm. Costure acompanhando a dobra do começo ao fim.',
+      confira: 'Abra a peça e olhe pelo avesso. A borda cortada ficou inteira guardada dentro da costura.',
+      quadro: quadro('fechar'),
+      maquina: { cota: '1 cm', origem: 'dobra externa', guia: 'Acompanhe a dobra vincada.' },
+    },
+  ];
+}
+
+export function renderizarEtapas(etapas, ilustracao, { videosShort = false, tecido = null } = {}) {
+  const atalhos = etapas.filter(etapa => etapa.grupo).map(({ id, grupo }) => `<a href="#etapa-${esc(id)}">${esc(grupo)}</a>`).join('');
+  const primeiraCostura = etapas.find(etapa => etapa.maquina?.cota || etapa.maquina?.guias);
+  const lista = etapas.map((etapa, i) => {
+    const { id, maquina, animacao } = etapa;
+    const seguinte = etapas[i + 1];
+    const videoLocal = (videosShort || etapa.videoGerado) ? `<details class="video-gesto">
+      <summary>Ver vídeo deste passo <small>· demonstração animada</small></summary>
+      <video controls playsinline preload="none" aria-label="${esc(etapa.titulo)}">
+        <source src="./videos/${esc(id)}.mp4" type="video/mp4">
+        <a href="./videos/${esc(id)}.mp4">Abrir vídeo deste passo</a>
+      </video>
+    </details>` : '';
+    const videos = [etapa.video, ...(etapa.videos ?? [])].map(renderizarVideoEtapa).join('');
+    const midia = videoLocal || videos ? `<div class="midia-etapa">${videoLocal}${videos}</div>` : '';
+    const cotas = maquina?.guias ?? (maquina?.cota ? [maquina] : []);
+    const chapa = cotas.map(({ cota, origem, trecho }, i) => amostraDaChapa({
+      guia: cota, origem: esc(origem ?? 'borda do tecido'), id: `${id}-${i}`, trecho: esc(trecho),
+    })).join('');
+    const treino = etapa === primeiraCostura ? `<details class="como-costurar treino">
+      <summary>Primeira vez na máquina? Treine no retalho</summary>
+      <ol>
+        <li>Junte o mesmo número de camadas da peça. Com a máquina parada, ponha o retalho sob a sapatilha levantada. Use a borda ou dobra e a distância mostradas abaixo. Abaixe a sapatilha.</li>
+        <li>Costure devagar olhando a borda passar junto à marca da chapa. Apoie o tecido sobre a mesa e deixe os dentes levarem o pano. Retire cada alfinete antes de chegar à sapatilha.</li>
+        <li>Abra o retalho e compare os pontos nos dois lados. Meça da borda aos pontos no início, no meio e no fim. Se variar, ajuste a posição e tente em outro trecho. Se houver laçadas, confira a passagem das linhas e a bobina antes de mexer na tensão.</li>
+      </ol>
+      ${chapa}
+      <figure class="imagem-chapa">
+        <svg viewBox="0 0 310 107" role="img" aria-label="Dois retalhos. No primeiro, os pontos ficam à mesma distância da borda. No segundo, a costura desvia.">
+          <rect x="12" y="8" width="136" height="67" rx="5" fill="#abc6ba"/>
+          <rect x="162" y="8" width="136" height="67" rx="5" fill="#abc6ba"/>
+          <path d="M12 70H148M162 70H298" stroke="#315648" stroke-width="2"/>
+          <path d="M23 51H137M173 52Q224 52 285 24" fill="none" stroke="#884630" stroke-width="2.5" stroke-dasharray="5 3"/>
+          <path d="M33 54v14M77 54v14M121 54v14M186 54v14M230 47v21M274 32v36" stroke="#38584d" stroke-width="1.2"/>
+          <text x="80" y="95" text-anchor="middle">Distância uniforme</text>
+          <text x="230" y="95" text-anchor="middle">Costura desviou</text>
+        </svg>
+      </figure>
+      ${renderizarVideoEtapa(VIDEO_PRIMEIRO_PONTO)}
+      <p><a href="https://pt.support.singer.com/manuals" target="_blank" rel="noopener">Manual da Singer HD6805C</a></p>
+    </details>` : '';
+    const dica = i === 0 && tecido ? dicaTextil(tecido) : '';
+    const visualMaquina = maquina?.visual === 'sapatilha-d' ? amostraDaSapatilhaD() : chapa;
+    const quadro = etapa.quadro || (id !== 'corte' && ilustracao(etapa.figura ?? id, etapa.face));
+    return `<li><article class="etapa${quadro ? '' : ' etapa-corte'}" id="etapa-${id}" tabindex="-1">
+      <div class="instrucao">
+        <h2><span aria-hidden="true">${i + 1}.</span> ${esc(etapa.titulo)}</h2>
+        <p>${esc(etapa.acao)}</p>
+        ${quadro ? `<div class="desenho">${quadro}</div>` : ''}
+        ${midia}
+        ${dica}
+        ${treino}
+        ${maquina ? `<div class="maquina"><dl><div><dt>Ponto</dt><dd>${esc(maquina.ponto ?? 'Reto central · tecla 1')}</dd></div><div><dt>Sapatilha</dt><dd>${esc(maquina.sapatilha ?? 'T · uso geral')}</dd></div><div><dt>O que seguir na chapa</dt><dd>${esc(maquina.guia)}</dd></div></dl>
+          ${visualMaquina}</div>` : ''}
+        ${demonstracaoEspacial(animacao, id)}
+        <p class="confira"><strong>Confira antes de seguir</strong> ${esc(etapa.confira)}</p>
+        ${renderizarComoCosturar(etapa.comoTitulo, etapa.comoPontos, etapa.quadroExtra)}
+        ${etapa.leitura ? `<details class="leitura"><summary>Consultar no livro</summary><p>${esc(etapa.leitura.observar)}</p><cite data-obra="${esc(etapa.leitura.obra)}" data-pagina="${etapa.leitura.pdf}">${esc(LIVROS_DE_BANCADA[etapa.leitura.obra].titulo)} · PDF p. ${etapa.leitura.pdf}</cite></details>` : ''}
+        ${seguinte && atalhos ? `<a class="proxima-etapa" href="#etapa-${esc(seguinte.id)}">A seguir · ${esc(seguinte.titulo)}</a>` : ''}
+      </div>
+    </article></li>`;
+  }).join('\n');
+  return `${atalhos ? `<nav class="atalhos-etapas" aria-label="Ir para um trecho da montagem">${atalhos}</nav>` : ''}
+    <ol aria-label="Sequência de corte e montagem">${lista}</ol>`;
+}
+
+const quadrantes = {
+  short: ['esquerda', 'superior', 'Short de linho soltinho com cós elástico em uma mulher em pé'],
+  blusinha: ['direita', 'superior', 'Blusinha abotoada com decote redondo e mangas franzidas no punho'],
+  vestido: ['esquerda', 'inferior', 'Vestido midi de gola alta e mangas inteiriças em uma mulher em pé'],
+  kimono: ['direita', 'inferior', 'Kimono aberto com faixa contínua e mangas amplas sobre uma roupa clara'],
+};
+
+const pranchasEditoriais = ['colecao-bancada.png', 'colecao-bancada-costas.png'];
+
+export async function escreverBancada(pasta, html, { colecaoVideos = 'short-francesa' } = {}) {
+  const copiarPranchas = pranchasEditoriais.filter(arquivo => html.includes(`src="./${arquivo}"`)).map(arquivo =>
+    copyFile(new URL(`../assets/croquis/${arquivo}`, import.meta.url), path.join(pasta, arquivo)),
+  );
+  const nomesVideos = [...html.matchAll(/<source src="\.\/videos\/([a-z][a-z-]*\.mp4)" type="video\/mp4">/g)].map(([, nome]) => nome);
+  const pastaVideos = path.join(pasta, 'videos');
+  if (nomesVideos.length) await mkdir(pastaVideos, { recursive: true });
+  await Promise.all([
+    ...copiarPranchas,
+    ...nomesVideos.map(nome => copyFile(new URL(`../assets/videos/${colecaoVideos}/${nome}`, import.meta.url), path.join(pastaVideos, nome))),
+  ]);
+  // Os guias em output/ usam a biblioteca irmã do projeto quando ela está disponível.
+  // Uma cópia portátil conserva título e página mesmo sem os livros no computador.
+  for (let dir = path.resolve(pasta); dir !== path.dirname(dir); dir = path.dirname(dir)) {
+    const biblioteca = path.join(dir, 'referencias', 'livros');
+    if (!existsSync(biblioteca)) continue;
+    html = html.replace(/<cite data-obra="([a-z]+)" data-pagina="(\d+)">([^<]+)<\/cite>/g, (original, obra, pagina, titulo) => {
+      const arquivo = path.join(biblioteca, LIVROS_DE_BANCADA[obra].arquivo);
+      if (!existsSync(arquivo)) return original;
+      const href = path.relative(pasta, arquivo).split(path.sep).map(encodeURIComponent).join('/');
+      return `<cite><a href="${esc(href)}#page=${pagina}">${titulo}</a></cite>`;
+    });
+    break;
+  }
+  await writeFile(path.join(pasta, 'index.html'), html, 'utf8');
+}
+
+function croquiEditorial(tipo) {
+  const [horizontal, vertical, descricao] = quadrantes[tipo];
+  const vistas = ['Frente', 'Costas'];
+  return `<figure class="croqui editorial">
+    <div class="vistas-croqui">${pranchasEditoriais.map((arquivo, i) => `<div>
+      <div class="janela-croqui ${horizontal} ${vertical}"><img src="./${arquivo}" alt="${vistas[i]} · ${esc(descricao)}"></div>
+      <span>${vistas[i]}</span></div>`).join('')}
+    </div><figcaption>Ilustração da silhueta. Confira a geometria e as medidas no molde desta versão.</figcaption>
+  </figure>`;
+}
+
+function renderizarMedidas(tipo, medidas) {
+  if (!medidas.length) return '';
+  return `<section class="medidas" aria-labelledby="onde-medir"><h2 id="onde-medir">Onde medir na peça</h2>
+    <dl>${medidas.map(({ nome, como, valor, etapa, linha }) => `<div><dt>${esc(nome)}${valor ? ` <strong>${esc(valor)}</strong>` : ''}</dt>
+      <dd>${linha ? imagemMedida(tipo, linha) : ''}${esc(como)}${etapa ? ` <a href="#etapa-${esc(etapa)}">Ver na montagem</a>` : ''}</dd></div>`).join('')}</dl></section>`;
+}
+
+export function renderizarGuiaLinhas(lateral) {
+  const { instrucoes } = guiaDeLinhasDoMolde(lateral);
+  const itens = instrucoes.map(passo => `<li>
+    <span class="amostra-linha ${esc(passo.linha)}" aria-hidden="true"></span>
+    <div><strong>${esc(passo.titulo)}</strong> ${esc(passo.texto)}</div>
+  </li>`).join('');
+  return `<section class="guia-linhas" aria-labelledby="onde-cortar">
+    <h2 id="onde-cortar">Onde cortar e onde costurar</h2>
+    <ul>${itens}</ul>
+    <p>A chapa é a placa de metal embaixo da agulha. Ao costurar com a agulha no centro, alinhe a borda do tecido à marca indicada na etapa. Se faltar essa marca na chapa, meça com uma régua a partir da agulha e cole uma fita nessa distância.</p>
+  </section>`;
+}
+
+export const CSS_GUIA_LINHAS = `
+  .guia-linhas { padding: .9rem 1rem; margin: 1.2rem 0 .4rem; border: 1px solid #c8d4ca; border-radius: .6rem; background: #fff; }
+  .guia-linhas ul { list-style: none; padding: 0; margin: .55rem 0; }
+  .guia-linhas li { display: grid; grid-template-columns: 2rem minmax(0, 1fr); gap: .6rem; align-items: start; margin-bottom: .45rem; }
+  .guia-linhas p { font-size: .9rem; color: #344f43; }
+  .amostra-linha { margin-top: .77em; border-top: 2px solid #203a31; }
+  .amostra-linha.costura { border-top-style: dashed; }
+  .amostra-linha.margemTecnica { border-top-style: dotted; }
+  @media print { .guia-linhas { break-inside: avoid; } }
+`;
+
+export function montarPaginaBancada({
+  tipo,
+  tituloPagina,
+  estado,
+  titulo,
+  subtitulo,
+  linkMolde,
+  linkBriefing = '',
+  textoBotaoMolde = 'Imprimir molde A4',
+  croquiHtml = '',
+  pranchaHtml,
+  medidas = [],
+  imagensMedicao = '',
+  lateral,
+  etapasHtml,
+  rodapeTitulo = 'Briefing, portões G0–G7 e detalhes técnicos',
+  rodapeHtml,
+}) {
+  return `<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(tituloPagina)}</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f8f6f0; color: #203a31; font: 1rem/1.6 "Segoe UI", system-ui, sans-serif; }
+  main { width: min(850px, 100% - 2rem); margin: 0 auto; padding: 2.3rem 0 3rem; }
+  header { padding: 0 0 1.5rem; border-bottom: 1px solid #c8d4ca; }
+  .abertura-com-croqui { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: 1.5rem; align-items: center; }
+  .croqui { margin: 0; overflow: hidden; border: 1px solid #d9ded4; border-radius: .65rem; background: #fff; }
+  .croqui img { display: block; width: 100%; height: auto; }
+  .croqui figcaption { padding: .55rem .75rem; font-size: .81rem; color: #4c6259; }
+  .vistas-croqui { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .vistas-croqui > div + div { border-left: 1px solid #d9ded4; }
+  .vistas-croqui span { display: block; padding: .2rem .4rem; text-align: center; font-size: .79rem; }
+  .janela-croqui { overflow: hidden; position: relative; aspect-ratio: 1199 / 1312; }
+  .janela-croqui img { position: absolute; width: 200%; height: 200%; max-width: none; }
+  .janela-croqui.direita img { right: 0; }
+  .janela-croqui.esquerda img { left: 0; }
+  .janela-croqui.superior img { top: 0; }
+  .janela-croqui.inferior img { bottom: 0; }
+  .croqui-duplo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; padding: .5rem; }
+  .navegacao { display: flex; gap: .6rem; flex-wrap: wrap; margin: 0 0 1.45rem; }
+  .navegacao a { border: 1px solid #c8d4ca; border-radius: 2rem; color: #225844; padding: .45rem .95rem; font-weight: 650; text-decoration: none; }
+  .navegacao a[aria-current="page"] { background: #225844; color: white; border-color: #225844; }
+  .medidas { margin: 1.5rem 0; }
+  .medidas dl { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 14rem),1fr)); gap: .7rem; margin: 0; }
+  .medidas dl div { background: #fffdf7; border: 1px solid #d9ded4; padding: .7rem .85rem; border-radius: .55rem; }
+  .medidas dt, .maquina dt { font-weight: 650; }
+  .medidas dd, .maquina dd { margin: 0; }
+  .medidas a { display: inline-block; color: #225844; }
+  .imagem-medida { display: block; width: 7rem; margin: .25rem auto; max-height: 105px; }
+  h1, h2 { font-family: Georgia, serif; line-height: 1.14; }
+  h1 { font-size: clamp(2.3rem, 7vw, 4.2rem); letter-spacing: -.045em; margin: .4rem 0; }
+  .abertura-com-croqui h1 { font-size: clamp(2.2rem, 4.6vw, 3.2rem); }
+  h2 { font-size: clamp(1.32rem, 1.1rem + 1.25vw, 1.75rem); margin: 0 0 .45rem; }
+  h2 span { color: #865035; }
+  p { margin: .4rem 0; }
+  .estado { color: #813d23; font-size: .92rem; font-weight: 650; }
+  .imprimir { display: inline-block; margin-top: .8rem; padding: .65rem 1.05rem; border-radius: .45rem; background: #225844; color: white; text-decoration: none; font-weight: 680; }
+  a:focus-visible, summary:focus-visible { outline: 3px solid #a24c2e; outline-offset: 3px; }
+  ol { margin: 0; padding: 0; list-style: none; }
+  .etapa { padding: 1.45rem 0; border-bottom: 1px solid #c8d4ca; scroll-margin-top: 1rem; }
+  .etapa:focus { outline: none; }
+  .etapa:focus-visible h2 { text-decoration: underline; text-decoration-color: #bb9b7c; text-decoration-thickness: 2px; text-underline-offset: .18em; }
+  .etapa-corte { display: block; }
+  .prancha-pecas { margin: 1rem 0 0; padding: .75rem .9rem .85rem; border: 1px solid #d9ded4; border-radius: .65rem; background: #fcfbf7; }
+  .prancha-pecas figcaption { display: flex; gap: .4rem .75rem; flex-wrap: wrap; align-items: baseline; font-weight: 650; }
+  .prancha-pecas small { display: block; color: #4c6259; font-size: .8rem; line-height: 1.35; font-weight: 400; }
+  .prancha-pecas ul { display: grid; grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)); gap: .4rem; list-style: none; padding: 0; margin: .45rem 0 0; }
+  .prancha-pecas li { text-align: center; font-size: .86rem; line-height: 1.25; }
+  .prancha-pecas svg { display: block; width: 100%; max-width: 106px; margin: 0 auto .3rem; }
+  .prancha-pecas .peca-larga { grid-column: 1/-1; }
+  .prancha-pecas .peca-larga svg { max-width: 300px; }
+  .desenho { width: min(100%, 430px); margin: .65rem 0; background: #ecf1e9; border-radius: .6rem; }
+  .desenho svg { display: block; width: 100%; }
+  .atalhos-etapas { display: flex; gap: .55rem 1rem; flex-wrap: wrap; padding: .65rem 0 1rem; }
+  .atalhos-etapas a { color: #225844; text-underline-offset: .18em; }
+  .proxima-etapa { display: inline-block; margin-top: .8rem; font-size: .85rem; color: #225844; text-underline-offset: .17em; }
+  .confira { margin-top: .65rem; }
+  .confira strong { display: block; font-size: .9rem; }
+  .como-costurar { margin-top: .7rem; padding: .5rem .75rem; border-left: 3px solid #3c6254; border-radius: 0 .45rem .45rem 0; background: #f1f4ee; font-size: .92rem; }
+  .como-costurar summary { cursor: pointer; font-weight: 650; color: #225844; }
+  .como-costurar ul { margin: .45rem 0 .2rem; padding-left: 1.15rem; }
+  .como-costurar li { margin: .28rem 0; }
+  .video-etapa { margin-top: .7rem; font-size: .88rem; }
+  .video-etapa a { color: #225844; font-weight: 650; text-underline-offset: .17em; }
+  .video-etapa small { display: block; font-size: .84rem; color: #4c6259; }
+  .video-gesto { width: min(100%, 610px); margin: .8rem 0; border: 1px solid #a7bbac; border-radius: .55rem; background: #edf2e9; }
+  .video-gesto summary { padding: .55rem .75rem; color: #225844; font-weight: 650; cursor: pointer; }
+  .video-gesto summary small { font-weight: 400; white-space: nowrap; }
+  .video-gesto video { width: 100%; display: block; aspect-ratio: 16/9; border-radius: 0 0 .5rem .5rem; background: #263c33; }
+  .maquina, .demonstracao { margin: .9rem 0; padding: .75rem; border: 1px solid #c8d4ca; border-radius: .7rem; background: #fcfbf7; }
+  .maquina dl { display: grid; gap: .45rem; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; font-size: .92rem; }
+  .maquina dl div:last-child { grid-column: 1/-1; }
+  .imagem-chapa { margin: .65rem 0 0; color: #4c6259; font-size: .82rem; }
+  .imagem-chapa svg { display: block; width: min(100%, 310px); }
+  .imagem-chapa text, .demonstracao text { font: 12px "Segoe UI", sans-serif; fill: #233d34; }
+  .imagem-chapa .cota { font-weight: 700; }
+  .demonstracao svg { display: block; width: 100%; margin-top: .5rem; }
+  .demonstracao .costura-gesto { fill: none; stroke: #416557; stroke-width: 1.8; stroke-dasharray: 4 4; }
+  .demonstracao [data-gesto] { transform-box: fill-box; transform-origin: 50% 70%; }
+  .demonstracao .fixo-esquerda { transform-origin: left center; }
+  .demonstracao button { margin-top: .65rem; color: #225844; border: 1px solid #9bb1a5; background: #eef3eb; border-radius: .4rem; padding: .4rem .7rem; font: inherit; cursor: pointer; }
+  details.rodape-tecnico { margin-top: 1.35rem; color: #344f43; }
+  details.rodape-tecnico > summary { cursor: pointer; font-weight: 650; }
+  details.rodape-tecnico a { color: #225844; }
+  @media (max-width: 520px) {
+    main { padding: 1.15rem 0 2rem; }
+    .abertura-com-croqui { grid-template-columns: 1fr; gap: 1rem; }
+    .prancha-pecas ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .etapa { padding: 1.15rem 0; }
+    .etapa-corte { display: block; }
+    .prancha-pecas { padding-inline: .55rem; }
+  }
+  @media print {
+    body { background: white; font-size: 10.5pt; }
+    main { width: 100%; padding: 0; }
+    h1 { font-size: 26pt; }
+    h2 { font-size: 14pt; }
+    .imprimir, .navegacao, .atalhos-etapas, .proxima-etapa, .demonstracao button, .video-gesto, details.rodape-tecnico { display: none; }
+    .etapa { break-inside: avoid; padding: 3mm 0; }
+    .etapa-corte { display: block; }
+    #croqui-molde[hidden], #como-costurar[hidden] { display: block; }
+  }
+${CSS_GUIA_LINHAS}
+</style>
+</head>
+<body>
+<main>
+  <nav class="navegacao" aria-label="Guia da peça">
+    <a id="ir-croqui" href="#croqui-molde">Croqui / Molde</a>
+    <a id="ir-costura" href="#como-costurar">Como costurar</a>
+  </nav>
+  <section id="croqui-molde" aria-labelledby="nome-peca">
+  <header class="abertura-com-croqui">
+    <div>
+      <p class="estado">${esc(estado)}</p>
+      <h1 id="nome-peca">${esc(titulo)}</h1>
+      <p>${esc(subtitulo)}</p>
+      ${linkBriefing ? `<p><a href="${esc(linkBriefing)}">Leia o briefing da peça</a></p>` : ''}
+      <a class="imprimir" href="${esc(linkMolde)}">${esc(textoBotaoMolde)}</a>
+    </div>
+    ${croquiHtml || croquiEditorial(tipo)}
+  </header>
+  ${pranchaHtml}
+  ${renderizarMedidas(tipo, medidas)}
+  ${imagensMedicao}
+  ${renderizarGuiaLinhas(lateral)}
+  </section>
+  <section id="como-costurar" aria-labelledby="titulo-costura">
+  <p class="estado">${esc(estado)}</p>
+  <h1 id="titulo-costura">Como costurar</h1>
+  <p>${esc(titulo)} · Versão ${esc(tituloPagina.match(/\(([^)]*)\)/)?.[1] ?? '')}</p>
+  <p>As teclas e sapatilhas indicadas são da Singer HD6805C.</p>
+  <p><strong>Direito</strong> é o lado do tecido que vai ficar à vista na peça pronta. <strong>Avesso</strong> é o lado de dentro.</p>
+  ${etapasHtml}
+  </section>
+  <details class="rodape-tecnico">
+    <summary>${esc(rodapeTitulo)}</summary>
+    ${rodapeHtml}
+  </details>
+</main>
+<script>
+  const croqui = document.getElementById('croqui-molde');
+  const costura = document.getElementById('como-costurar');
+  function mostrarTela() {
+    const ancora = location.hash.slice(1);
+    const verCostura = ancora === costura.id || ancora.startsWith('etapa-');
+    croqui.hidden = verCostura;
+    costura.hidden = !verCostura;
+    document.getElementById('ir-croqui').setAttribute('aria-current', verCostura ? 'false' : 'page');
+    document.getElementById('ir-costura').setAttribute('aria-current', verCostura ? 'page' : 'false');
+    if (ancora.startsWith('etapa-')) {
+      const etapa = document.getElementById(ancora);
+      etapa?.focus({ preventScroll: true });
+      etapa?.scrollIntoView();
+    }
+  }
+  addEventListener('hashchange', mostrarTela);
+  mostrarTela();
+  const reduzir = matchMedia('(prefers-reduced-motion: reduce)');
+  for (const botao of document.querySelectorAll('[data-reproduzir]')) {
+    botao.hidden = false;
+    botao.addEventListener('click', () => {
+      for (const camada of botao.closest('figure').querySelectorAll('[data-gesto]')) {
+        camada.getAnimations().forEach(movimento => movimento.cancel());
+        const quadros = camada.dataset.gesto.split('|').map(transform => ({ transform }));
+        camada.animate(quadros, { duration: reduzir.matches ? 1 : 1650, easing: 'ease-in-out', fill: 'forwards' });
+      }
+      botao.textContent = 'Repetir animação';
+    });
+  }
+</script>
+</body>
+</html>
+`;
+}

@@ -694,22 +694,20 @@ export function auditarKimonoIndependente({
     reservaDisponivelMm: Math.max(0, reservaFaixaDisponivelMm),
   });
 
-  if (experiencia === 'iniciante') {
-    if (margemLateralCorteMedidaMm < 19.5) {
-      addFinding('RESERVA_LATERAL_KIMONO_INSUFICIENTE', 'CRITICA', 'G4_CONFECCAO_REVISADA',
-        'Reserva lateral obrigatória para iniciante ausente no contorno cortado das Costas',
-        `${margemLateralCorteMedidaMm} mm`, '>= 20 mm (10 mm técnica + 10 mm reserva)');
-    }
-    if (margemBarraCorteMedidaMm < 34.5) {
-      addFinding('RESERVA_BARRA_KIMONO_INSUFICIENTE', 'CRITICA', 'G4_CONFECCAO_REVISADA',
-        'Reserva de barra obrigatória para iniciante ausente no contorno de corte',
-        `${margemBarraCorteMedidaMm} mm`, '>= 35 mm (20 mm técnica + 15 mm reserva)');
-    }
-    if (!orcamentoFaixa.conforme || reservaFaixaDisponivelMm < env.reservaMinimaFaixaInicianteMm) {
-      addFinding('RESERVA_FAIXA_KIMONO_INSUFICIENTE', 'CRITICA', 'G4_CONFECCAO_REVISADA',
-        'Faixa frontal contínua sem reserva suficiente contra estiramento/erro acumulado',
-        `+${reservaFaixaDisponivelMm} mm`, `>= +${Math.max(env.reservaMinimaFaixaInicianteMm, orcamentoFaixa.minimoRecomendadoMm)} mm`);
-    }
+  if (Math.abs(margemLateralCorteMedidaMm - politicasReserva.lateral.distanciaTotalCorteMm) > 0.5) {
+    addFinding('RESERVA_LATERAL_KIMONO_INSUFICIENTE', 'CRITICA', 'G4_CONFECCAO_REVISADA',
+      'Margem lateral medida diverge da política declarada no contorno cortado das Costas',
+      `${margemLateralCorteMedidaMm} mm`, `${politicasReserva.lateral.distanciaTotalCorteMm} mm`);
+  }
+  if (Math.abs(margemBarraCorteMedidaMm - politicasReserva.barra_e_punho.distanciaTotalCorteMm) > 0.5) {
+    addFinding('RESERVA_BARRA_KIMONO_INSUFICIENTE', 'CRITICA', 'G4_CONFECCAO_REVISADA',
+      'Margem de barra medida diverge da política declarada no contorno de corte',
+      `${margemBarraCorteMedidaMm} mm`, `${politicasReserva.barra_e_punho.distanciaTotalCorteMm} mm`);
+  }
+  if (!orcamentoFaixa.conforme || (experiencia === 'iniciante' && reservaFaixaDisponivelMm < env.reservaMinimaFaixaInicianteMm)) {
+    addFinding('RESERVA_FAIXA_KIMONO_INSUFICIENTE', 'CRITICA', 'G4_CONFECCAO_REVISADA',
+      'Faixa frontal contínua sem reserva suficiente contra estiramento/erro acumulado',
+      `+${reservaFaixaDisponivelMm} mm`, `>= +${Math.max(env.reservaMinimaFaixaInicianteMm, orcamentoFaixa.minimoRecomendadoMm)} mm`);
   }
 
   const criticas = achados.filter(a => a.severidade === 'CRITICA' || a.severidade === 'ALTA');

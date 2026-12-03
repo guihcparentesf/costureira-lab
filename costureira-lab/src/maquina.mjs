@@ -3,6 +3,11 @@
  * extraidas do manual oficial (HD6800C_EN.pdf), e macetes praticos de alfinete e conducao.
  */
 
+export const DICAS_CALCADOR_CHULEIO = [
+  'Se o seu calcador de chuleio tiver guia na direita e for compatível com a máquina, encoste a beirada crua nessa guia. Selecione um zigue-zague permitido pelo calcador.',
+  'No retalho, abaixe a sapatilha e gire o volante devagar em sua direção antes de usar o pedal. Confira a passagem da agulha nos dois lados. O ponto pega tecido à esquerda, envolve a beirada à direita e deixa a margem plana.',
+];
+
 export const MAQUINA_ATELIE = Object.freeze({
   nome: 'Singer Heavy Duty HD6805 / HD6805C',
   menuPadrao: 'Menu 1 (selecao direta ao ligar a maquina)',
@@ -124,13 +129,13 @@ export const MACETES_ALFINETE_E_CONDUCAO = Object.freeze([
   }),
   Object.freeze({
     titulo: 'Distancia REAL da agulha na chapa + Fita crepe + Agulha Embaixo (Botao 11)',
-    regra: 'Na Prova Reversivel (Estagio 2), a borda cortada fica a Margem Tecnica + Reserva (ex.: 2,0 cm na lateral, 1,5 cm na entreperna/ombro, 1,0 cm no gancho/cava): NUNCA encoste a borda com reserva em fita fixa de 1,0 cm! So apos aprovar no corpo (G7) e aparar na linha pontilhada, cole fita crepe em 1,0 cm (ou 1,5 cm) na chapa e ative a Parada Embaixo.',
+    regra: 'Meça da agulha até a borda ou dobra indicada na etapa. Com reserva no corte, use a distância total indicada para a união simples. Na francesa, siga a guia da borda na primeira passada e a guia da dobra na segunda.',
     porque: 'Se voce guiar uma borda que tem +1,0 cm de reserva numa marca de 1,0 cm, vai costurar sobre a reserva em vez da linha nominal e perder a folga.',
   }),
 ]);
 
 export const QUANDO_ALINHAVAR = Object.freeze({
-  resumoRegraDeOuro: 'Alfinete perpendicular basta em costuras retas estáveis; alinhavar (à máquina em ponto longo 4,0 mm ou à mão em linha contrastante) evita desmanchar costura apertada e impede tecidos fluidos de escorregarem em curvas, encontros e provas.',
+  resumoRegraDeOuro: 'Alfinete e costure diretamente as uniões estáveis. Use alinhavo só no trecho que desliza ou precisa de um ajuste provisório.',
   modos: Object.freeze({
     maquina: Object.freeze({
       id: 'maquina',
@@ -148,12 +153,12 @@ export const QUANDO_ALINHAVAR = Object.freeze({
   ocasioes: Object.freeze([
     Object.freeze({
       id: 'prova-reversivel',
-      ocasiao: 'Prova física reversível com reservas (Estágio 2 — antes de aparar)',
+      ocasiao: 'Trecho que precisa de ajuste provisório antes de aparar',
       modo: 'maquina',
       regulagem: 'HD6805C Menu 1 · Tecla 1 · Comprimento 4,0 mm · SEM retrocesso na linha nominal',
-      pecasAplicaveis: 'Todas as peças (shorts, blusinha, vestido)',
-      porQueImporta: 'Permite vestir, sentar e testar folgas mantendo as reservas intactas; se precisar soltar, desmancha em 1 minuto sem furar o tecido.',
-      quandoDispensavel: 'Apenas se você já aprovou exatamente esta mesma modelagem no mesmo tecido em prova anterior (G7).',
+      pecasAplicaveis: 'União localizada em qualquer peça',
+      porQueImporta: 'Mantém a região de ajuste no lugar durante a prova, com a sobra disponível.',
+      quandoDispensavel: 'Se as camadas assentam com alfinetes ou se a união pode ser costurada diretamente.',
     }),
     Object.freeze({
       id: 'cruz-gancho-encontros',
@@ -162,7 +167,7 @@ export const QUANDO_ALINHAVAR = Object.freeze({
       regulagem: 'Alinhavo à mão (pontos de 5 mm) nos 3 cm centrais ao redor da junção',
       pecasAplicaveis: 'Shorts (cruz do gancho), blusinha (ombros/cava), vestido (ponta da fenda)',
       porQueImporta: 'Camadas espessas deslocam milímetros quando a sapatilha sobe na emenda; o alinhavo trava o encontro exato antes de ir para a máquina.',
-      quandoDispensavel: 'Não pular em tecidos escorregadios como viscose ou cetim.',
+      quandoDispensavel: 'Se o encontro continuar alinhado com alfinetes.',
     }),
     Object.freeze({
       id: 'viscose-curvas',
@@ -177,10 +182,10 @@ export const QUANDO_ALINHAVAR = Object.freeze({
       id: 'cabeca-manga',
       ocasiao: 'Embebimento e encaixe da cabeça da manga na cava',
       modo: 'maquina',
-      regulagem: '2 carreiras paralelas à máquina (4,0 mm sem retrocesso) para embeber + alinhavo à mão (5 mm) na cava',
+      regulagem: 'Alfinete entre os piques. Se uma curva deslizar, dê pontos largos à mão só nesse trecho.',
       pecasAplicaveis: 'Blusinha e peças com manga anatômica embutida',
       porQueImporta: 'Distribui os 4 mm extras da cabeça da manga entre os piques da cava sem formar nenhuma preguinha visível.',
-      quandoDispensavel: 'Nunca pule na primeira montagem de manga em tecido plano.',
+      quandoDispensavel: 'Se a curva assentar lisa com os alfinetes.',
     }),
     Object.freeze({
       id: 'acabamento-vala-revel',
@@ -198,7 +203,7 @@ export const QUANDO_ALINHAVAR = Object.freeze({
       regulagem: 'Vincar no ferro na reserva de prova e alinhavar à mão (pontos largos de 10 mm)',
       pecasAplicaveis: 'Shorts, vestido midi, barra reta ou curva da blusinha',
       porQueImporta: 'Permite caminhar, sentar e olhar a altura no espelho com o caimento real da dobra sem se espetar com alfinetes.',
-      quandoDispensavel: 'Apenas se quiser testar rapidamente parado em frente ao espelho com 4 alfinetes horizontais (sem sentar).',
+      quandoDispensavel: 'Se a dobra fica no lugar com o ferro e alfinetes de segurança fechados.',
     }),
   ]),
 });

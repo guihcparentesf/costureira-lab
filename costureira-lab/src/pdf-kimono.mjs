@@ -1,11 +1,12 @@
 import { listarVideosDoNivel, NOTA_TRANSPARENCIA_VIDEOS } from './catalogo-videos.mjs';
-import { caixa, meio } from './geometria.mjs';
+import { caixa, d, meio } from './geometria.mjs';
 import { ESTILO, FOLHA, paginar, posicionar, seta, tabuleiro } from './layout.mjs';
 import { box, criarPdf, janelaImpressa, pagina, traco, txt } from './pdf.mjs';
 import { MACETES_ALFINETE_E_CONDUCAO, MAQUINA_ATELIE, QUANDO_ALINHAVAR } from './maquina.mjs';
 import { AVISO_DEMO_KIMONO } from './kimono.mjs';
 import { desenharCroquiModeloVestido } from './v2/pedagogy/croqui-vestido-pdf.mjs';
-import { desenharDiagramaReservasEAlinhavo } from './v2/pedagogy/diagramas-pdf.mjs';
+import { desenharGuiaDeLinhas } from './v2/pedagogy/diagramas-pdf.mjs';
+import { pranchaPecasKimono } from './prancha-pecas-kimono.mjs';
 
 const FOLHA_KIMONO = { ...FOLHA, x: 11, y: 28, recorteW: 191, recorteH: 247, sobreposicao: 5, rotulosNoCabecalho: true, montagemFacilitada: true };
 const VERDE = '#205b59';
@@ -63,14 +64,22 @@ function mapa(doc, grupo, x, primeira, larguraCol = 42) {
   }
 }
 
-function legenda(doc, y, completa = false) {
-  for (const [x, tipo, titulo] of [
-    [15, 'corte', 'Corte (contínua c/ reserva)'],
-    [66, 'margemTecnica', 'Margem pós-prova'],
-    [110, 'costura', 'Costura nominal'],
+function legenda(doc, y, completa = false, previaBancada = false) {
+  const tracos = previaBancada ? [
+    [15, 'corte', 'Corte com margem incluída'],
+    [98, 'dobra', 'Dobra'],
+    [144, 'pique', 'Marcas a giz'],
+  ] : [
+    [15, 'corte', 'Corte pela linha lisa'],
+    [66, 'margemTecnica', 'Apare depois da prova'],
+    [110, 'costura', 'Linha da costura'],
     [152, 'dobra', 'Dobra / Pique'],
-  ]) {
-    traco(doc, [[x, y], [x + 9, y]], ESTILO[tipo]);
+  ];
+  for (const [x, tipo, titulo] of tracos) {
+    const amostra = previaBancada && tipo === 'pique'
+      ? [[x + 3, y - 1.35], [x + 7, y + 1.35]]
+      : [[x, y], [x + 9, y]];
+    traco(doc, amostra, ESTILO[tipo]);
     txt(doc, titulo, x + 10.8, y - 1.7, { tamanho: 2.65 });
   }
   if (!completa) return;
@@ -107,7 +116,8 @@ function corteNaFolhaKimono(doc, grupo, folha) {
       const [c, d] = ps[(i + 1) % ps.length];
       return s + a * d - b * c;
     }, 0));
-    const lados = ps.map((a, i) => {
+    const inicios = peca.corteNaDobra ? ps.slice(0, -1) : ps;
+    const lados = inicios.map((a, i) => {
       const b = ps[(i + 1) % ps.length];
       return { a, b, tamanho: Math.hypot(b[0] - a[0], b[1] - a[1]) };
     }).filter(({ tamanho }) => tamanho >= 18).sort((a, b) => b.tamanho - a.tamanho);
@@ -128,9 +138,9 @@ function corteNaFolhaKimono(doc, grupo, folha) {
   }
 }
 
-function cabecalhoFolhaMolde(doc, id, folha, nomeGrupo, demo, nivelRotulo) {
+function cabecalhoFolhaMolde(doc, id, folha, nomeGrupo, demo, nivelRotulo, corGrupo = VERDE) {
   pagina(doc);
-  txt(doc, `${id} · ${nomeGrupo.toUpperCase()} · FOLHA ${folha.id}`, 11, 10, { cor: VERDE, tamanho: 3.7, negrito: true });
+  txt(doc, `${id} · ${nomeGrupo.toUpperCase()} · FOLHA ${folha.id}`, 11, 10, { cor: corGrupo, tamanho: 3.7, negrito: true });
   doc.save().fillColor(demo ? VINHO : SUB).font(demo ? 'Helvetica-Bold' : 'Helvetica').fontSize(2.75)
     .text(`${demo ? 'DEMO · ' : ''}${nivelRotulo} · 100% A4`, 108, 10.2, { width: 92, align: 'right', lineBreak: false }).restore();
   const instrucoes = [
@@ -142,10 +152,40 @@ function cabecalhoFolhaMolde(doc, id, folha, nomeGrupo, demo, nivelRotulo) {
   txt(doc, instrucoes, 11, 16.5, { cor: SUB, tamanho: 2.65 });
 }
 
+function desenharPranchaPecas(doc, figuras) {
+  txt(doc, 'Peças do molde · vista reduzida', 15, 207, { cor: VERDE, tamanho: 3.55, negrito: true });
+  figuras.forEach((figura, indice) => {
+    const x = 15 + 45 * indice;
+    const y = 214;
+    doc.save().translate(x, y).lineWidth(.35);
+    doc.path(d(figura.contorno, true)).fill(figura.fundo);
+    doc.path(d(figura.contorno, !figura.corteNaDobra)).stroke(figura.tinta);
+    if (figura.dobra.length) traco(doc, figura.dobra, { cor: figura.tinta, largura: .34, traco: [1.4, .95] });
+    doc.restore();
+    doc.font('Helvetica-Bold').fontSize(3.15).fillColor(figura.tinta)
+      .text(figura.nome, x, 247, { width: 45, align: 'center', lineBreak: false });
+    doc.font('Helvetica').fontSize(2.7).fillColor(SUB)
+      .text(figura.quantidade, x, 252, { width: 45, align: 'center', lineBreak: false });
+  });
+}
+
 export function imprimirMoldeKimono(arquivo, id, modelo, opcoes = {}) {
   const m = modelo.medidas;
   const e = modelo.entradas;
-  const [costas, frente, manga, faixa, ...extras] = modelo.pecas;
+  const modoBancada = opcoes.previaBancada === true || !e.incluirReservasEstruturais;
+  const nivelRotulo = opcoes.previaBancada === true ? 'Prévia de bancada' : m.nivelRotulo;
+  const usaFrancesa = modelo.perfilNivel?.usaFrancesa !== false && m.margemEstruturalCm >= 1.5;
+  const pecas = modoBancada ? modelo.pecas.map(peca => ({
+    ...peca,
+    corteNaDobra: peca.id === 'costas',
+    margemTecnica: undefined,
+    marcas: peca.marcas.filter(marca => marca.tipo !== 'costura').map(marca =>
+      marca.id === 'dobra-centro-costas'
+        ? { ...marca, pontos: [peca.corte[0], peca.corte.at(-1)] }
+        : marca,
+    ),
+  })) : modelo.pecas;
+  const [costas, frente, manga, faixa, ...extras] = pecas;
 
   const tCostas = tabuleiro('C', 'Costas (dobra)', [posicionar(costas, 15, 22)], 15);
   const tFrente = tabuleiro('F', 'Frente (×2 esp.)', [posicionar(frente, 15, 22)], 15);
@@ -162,6 +202,7 @@ export function imprimirMoldeKimono(arquivo, id, modelo, opcoes = {}) {
 
   const grupos = [tCostas, tFrente, tManga, tFaixa].map(g => paginar(g, FOLHA_KIMONO));
   const total = 1 + grupos.reduce((s, g) => s + g.paginas.length, 0);
+  const figuras = modoBancada ? pranchaPecasKimono(pecas, 45, 31) : [];
 
   return criarPdf(arquivo, `Molde A4 do kimono / ${id}`, doc => {
     cabecalho(
@@ -170,7 +211,7 @@ export function imprimirMoldeKimono(arquivo, id, modelo, opcoes = {}) {
       'Molde em tamanho real · Kimono Drop-Shoulder',
       'Costas (dobra), Frente (×2), Manga Drop (×2) e Faixa (+reserva).',
       Boolean(e.demo),
-      m.nivelRotulo,
+      nivelRotulo,
     );
 
     const textoCal = '1. Imprima SÓ esta página em A4 a 100% (Tamanho real, sem "ajustar à página") e confira o quadrado 5×5 cm ao lado. 2. Monte um grupo por vez: apare bordas tracejadas vermelhas (ESQ/TOPO) e cole alinhando os círculos (A+A) sobre a faixa verde de 5 mm.';
@@ -206,46 +247,59 @@ export function imprimirMoldeKimono(arquivo, id, modelo, opcoes = {}) {
       cursorPag += g.paginas.length;
     }
 
-    box(doc, 15, 173, 180, 21.5, '#fdf6ec');
-    traco(doc, [[15, 173], [195, 173], [195, 194.5], [15, 194.5]], { cor: '#9e5a10', largura: 0.35 }, true);
-    txt(doc, 'ALERTA OBRIGATÓRIO · SENTIDO DO FIO E PROVA ANTES DE APARAR', 19, 176.2,
-      { cor: '#8a4a05', tamanho: 3.05, negrito: true });
-    doc.fillColor('#5d3607').font('Helvetica').fontSize(2.72).text(
-      'Costas na DOBRA CENTRAL; demais peças com seta paralela à ourela. Corte na LINHA CONTÍNUA EXTERNA (c/ degrau na axila!) e faça prova reversível (4,0 mm sem retrocesso) ANTES de aparar reservas ou finalizar!',
-      19, 181.0, { width: 172, lineGap: 0.45 },
-    );
+    if (modoBancada) {
+      txt(doc, 'Corte pela linha lisa de fora. A margem já está incluída.', 15, 171, { cor: VERDE, tamanho: 4.0, negrito: true });
+      blocoCompacto(doc, 15, 181, 86, 'Ombros, sob-manga e laterais',
+        usaFrancesa
+          ? `Francesa com ${fmt(m.margemEstruturalCm)} cm de margem total. Primeira passada a 5 mm da borda. Após aparar e virar, segunda passada a 1 cm da dobra.`
+          : `Costura simples com ${fmt(m.margemEstruturalCm)} cm de margem total (direito com direito) e acabamento em zigue-zague 3 pontinhos (Tecla 6).`);
+      blocoCompacto(doc, 109, 181, 86, 'Cava, barras e faixa',
+        `Cava a ${fmt(m.margemCavaCm)} cm. Barra e punho com 2 dobras de 1 cm. Faixa e decote com 1 cm de margem, mais ${fmt(m.reservaFaixaCm / 2)} cm em cada ponta inferior para medir na peça.`);
+      desenharPranchaPecas(doc, figuras);
+      if (e.demo) {
+        box(doc, 15, 256.5, 180, 7.5, '#f8eaec');
+        txt(doc, 'AVISO: DEMONSTRAÇÃO — NÃO USAR PARA CORTAR — confirme busto, quadril e pré-lavagem antes do corte.',
+          19, 258.9, { cor: VINHO, tamanho: 2.55, negrito: true });
+      }
+    } else {
+      box(doc, 15, 173, 180, 21.5, '#fdf6ec');
+      traco(doc, [[15, 173], [195, 173], [195, 194.5], [15, 194.5]], { cor: '#9e5a10', largura: 0.35 }, true);
+      txt(doc, 'ALERTA OBRIGATÓRIO · SENTIDO DO FIO E PROVA ANTES DE APARAR', 19, 176.2,
+        { cor: '#8a4a05', tamanho: 3.05, negrito: true });
+      doc.fillColor('#5d3607').font('Helvetica').fontSize(2.72).text(
+        'Costas na DOBRA CENTRAL; demais peças com seta paralela à ourela. Corte na LINHA CONTÍNUA EXTERNA (c/ degrau na axila!) e confira a região antes de aparar e faça a prova antes da faixa e das barras.',
+        19, 181.0, { width: 172, lineGap: 0.45 },
+      );
 
-    txt(doc,
-      `${m.nivelRotulo} · Lat/Sob-manga ${fmt(m.margemLateralCorteCm)} cm (${fmt(m.margemEstruturalCm)} + ${fmt(m.reservaLateralCm)}), Ombro ${fmt(m.margemOmbroCorteCm)} cm, Cava ${fmt(m.margemCavaCm)} cm, Barra/Punho ${fmt(m.margemBarraCorteCm)} cm, Faixa +${fmt(m.reservaFaixaCm)} cm reserva.`,
-      15, 197.5, { cor: TEXTO, tamanho: 2.7 });
+      txt(doc,
+        `${m.nivelRotulo} · Lat/Sob-manga ${fmt(m.margemLateralCorteCm)} cm (${fmt(m.margemEstruturalCm)} + ${fmt(m.reservaLateralCm)}), Ombro ${fmt(m.margemOmbroCorteCm)} cm, Cava ${fmt(m.margemCavaCm)} cm, Barra/Punho ${fmt(m.margemBarraCorteCm)} cm, Faixa +${fmt(m.reservaFaixaCm)} cm reserva.`,
+        15, 197.5, { cor: TEXTO, tamanho: 2.7 });
 
-    desenharDiagramaReservasEAlinhavo(doc, {
-      x: 15,
-      y: 205,
-      w: 180,
-      h: 43,
-      distanciaLateralCm: m.margemLateralCorteCm,
-      margemTecnicaCm: m.margemEstruturalCm,
-      reservaCm: m.reservaLateralCm,
-      resumoRegioes: `Lat/Manga ${fmt(m.margemLateralCorteCm)} cm | Ombro ${fmt(m.margemOmbroCorteCm)} cm | Cava ${fmt(m.margemCavaCm)} cm | Barra ${fmt(m.margemBarraCorteCm)} cm`,
-    });
+      desenharGuiaDeLinhas(doc, {
+        x: 15,
+        y: 205,
+        w: 180,
+        h: 43,
+        lateral: modelo.politicasReserva?.lateral,
+      });
 
-    if (e.demo) {
-      box(doc, 15, 251, 180, 10, '#f8eaec');
-      txt(doc, 'AVISO: DEMONSTRAÇÃO — NÃO USAR PARA CORTAR — confirme busto, quadril e pré-lavagem antes do corte.',
-        19, 254.2, { cor: VINHO, tamanho: 2.75, negrito: true });
+      if (e.demo) {
+        box(doc, 15, 251, 180, 10, '#f8eaec');
+        txt(doc, 'AVISO: DEMONSTRAÇÃO — NÃO USAR PARA CORTAR — confirme busto, quadril e pré-lavagem antes do corte.',
+          19, 254.2, { cor: VINHO, tamanho: 2.75, negrito: true });
+      }
     }
 
-    legenda(doc, 267, true);
-    rodape(doc, `Folha de calibração e montagem · 100% · ${m.nivelRotulo}`, 1, total);
+    legenda(doc, 267, true, modoBancada);
+    rodape(doc, `Folha de calibração e montagem · 100% · ${nivelRotulo}`, 1, total);
 
     let numero = 2;
     for (const g of grupos) {
       for (const folha of g.paginas) {
-        cabecalhoFolhaMolde(doc, id, folha, g.nome, Boolean(e.demo), m.nivelRotulo);
+        cabecalhoFolhaMolde(doc, id, folha, g.nome, Boolean(e.demo), nivelRotulo, figuras.find(figura => figura.sigla === g.id)?.tinta);
         janelaImpressa(doc, g, folha, FOLHA_KIMONO);
         corteNaFolhaKimono(doc, g, folha);
-        legenda(doc, 279, false);
+        legenda(doc, 279, false, modoBancada);
         rodape(doc, `${id} · ${g.nome} · Folha ${folha.id}`, numero++, total);
       }
     }
@@ -313,7 +367,7 @@ export function imprimirGuiaKimono(arquivo, id, modelo) {
     rodape(doc, 'Página 2 · Plano de corte e tecido', 2, total);
 
     // Pág 3: Estágio 2 - Montagem reversível
-    cabecalho(doc, id, 'Etapa 2 · Montagem Reversível (Ponto 4,0 mm)', 'Monte ombros, manga plana na cava aberta e lateral contínua sem aparar reservas!', Boolean(e.demo), m.nivelRotulo);
+    cabecalho(doc, id, 'Etapa 2 · Montagem do corpo e das mangas', 'Costure ombros, encaixe a manga com o corpo aberto e feche do punho à barra.', Boolean(e.demo), m.nivelRotulo);
     let y3 = 42;
     for (const op of modelo.operationGraph.slice(1, 4)) {
       box(doc, 15, y3, 180, 62, PAPEL);
@@ -324,37 +378,36 @@ export function imprimirGuiaKimono(arquivo, id, modelo) {
         `• Confira & Recuperação: ${op.inspecao} | Se der errado: ${op.eSeDerErrado}`, VERDE);
       y3 += 67;
     }
-    rodape(doc, 'Página 3 · Montagem reversível (Estágio 2)', 3, total);
+    rodape(doc, 'Página 3 · Montagem direta', 3, total);
 
-    // Pág 4: Checkpoint G6 -> G7 + Diagrama das 3 Linhas e Alinhavo
-    cabecalho(doc, id, 'Checkpoint G6 -> G7 · Prova no Corpo e Diagrama', 'Confirme ombros, braços, barra e faixa ANTES de aparar qualquer reserva.', Boolean(e.demo), m.nivelRotulo);
+    // Pág 4: Prova no corpo e leitura das linhas do molde
+    cabecalho(doc, id, 'Vista o kimono e confira o caimento', 'Confira se os ombros assentam e se você consegue levantar e cruzar os braços.', Boolean(e.demo), m.nivelRotulo);
     let y4 = 42;
     box(doc, 15, y4, 180, 96, FUNDO);
-    y4 = blocoCompacto(doc, 19, y4 + 3, 172, 'CHECKLIST OBRIGATÓRIO DE PROVA REVERSÍVEL (G7)',
-      '1. Vista o kimono com a Faixa Frontal e barras alinhavadas provisoriamente (à mão, pontos de 8–10 mm).\n' +
-      '2. Olhe os ombros: o decote das Costas assenta sem escorregar para trás? (Se precisar, ajuste usando a reserva de +0,5 cm no ombro.)\n' +
-      '3. Levante e cruze os braços à frente: a cava drop-shoulder está livre? A cruz da axila está plana? (Se apertar, solte usando +1,0 cm de reserva na lateral/sob-manga.)\n' +
-      '4. Confira no espelho a altura da barra inferior e do punho (+1,5 cm de reserva disponível).\n' +
+    const sobraNaLateral = modelo.politicasReserva.lateral.reservaAjusteMm > 0;
+    y4 = blocoCompacto(doc, 19, y4 + 3, 172, 'O que conferir no espelho',
+      '1. Vista o kimono montado. Dobre as barras para conferir a altura e marque com giz.\n' +
+      '2. Olhe os ombros. A gola das costas fica no lugar ou escorrega para trás?\n' +
+      '3. Levante e cruze os braços à frente. O tecido repuxa embaixo do braço?' +
+      (sobraNaLateral ? ' Se apertar, use a sobra na lateral ou embaixo da manga.\n' : ' Se apertar, marque onde repuxa para ajustar o molde.\n') +
+      '4. Confira no espelho onde terminam a barra e o punho.\n' +
       '5. Marque no kimono o ponto exato onde as pontas da Faixa Frontal encontram a barra pronta ANTES de cortar a sobra da faixa!') + 8;
 
     const diagY = 148;
-    desenharDiagramaReservasEAlinhavo(doc, {
+    desenharGuiaDeLinhas(doc, {
       x: 15,
       y: diagY,
       w: 180,
       h: 44,
-      distanciaLateralCm: m.margemLateralCorteCm,
-      margemTecnicaCm: m.margemEstruturalCm,
-      reservaCm: m.reservaLateralCm,
-      resumoRegioes: `Lat/Manga ${fmt(m.margemLateralCorteCm)} cm | Ombro ${fmt(m.margemOmbroCorteCm)} cm | Cava ${fmt(m.margemCavaCm)} cm`,
+      lateral: modelo.politicasReserva?.lateral,
     });
     box(doc, 15, diagY + 48, 180, 28, PAPEL);
-    blocoCompacto(doc, 19, diagY + 51, 172, 'RESUMO ALINHAVO · HD6805C',
-      `• Máquina (${QUANDO_ALINHAVAR.modos.maquina.regulagem.replace(/\.$/, '')}) na prova reversível · À mão (5–10 mm): cruz da axila, dobra da Faixa Frontal, curva do decote em viscose e barra provisória no espelho.`, VERDE);
+    blocoCompacto(doc, 19, diagY + 51, 172, 'Se precisar prender um trecho para provar',
+      `• Máquina (${QUANDO_ALINHAVAR.modos.maquina.regulagem.replace(/\.$/, '')}) apenas no trecho que precisa ficar preso. À mão, dê pontos largos na axila ou nas dobras que saem do lugar.`, VERDE);
     rodape(doc, 'Página 4 · Prova física e diagrama de reservas', 4, total);
 
     // Pág 5: Estágio 3 - Acabamento definitivo e Faixa Frontal
-    cabecalho(doc, id, 'Etapa 3 · Acabamento e Faixa Frontal Contínua (Pós-G7)', 'Somente após aprovar a prova física (G7), apare as reservas e feche definitivo.', Boolean(e.demo), m.nivelRotulo);
+    cabecalho(doc, id, 'Etapa 3 · Acabamento e Faixa Frontal Contínua (Pós-G7)', 'Depois da prova, acabe as bordas e meça a faixa sobre a peça montada.', Boolean(e.demo), m.nivelRotulo);
     let y5 = 42;
     for (const op of modelo.operationGraph.slice(5)) {
       box(doc, 15, y5, 180, 82, PAPEL);

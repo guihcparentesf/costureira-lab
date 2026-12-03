@@ -85,7 +85,7 @@ function larguraNaAltura(pontos, y) {
 export function modelar(dados, opcoes = {}) {
   const valores = entrada.parse(dados);
   const { perfil: p, corte: c, estilo: e } = valores;
-  const perfilNivel = obterPerfilNivel(e.nivel ?? NIVEL_PADRAO);
+  const perfilNivel = obterPerfilNivel(e.nivel ?? 'intermediario');
   const experienciaPerfil = resolverPerfilExperiencia(e.experiencia ?? EXPERIENCIA_PADRAO);
   const perfilTecido = identificarPerfilTecido(e.tecido ?? 'Tecido plano leve a médio');
   const margemLateral = perfilNivel.id === 'iniciante' ? margem.lateral : 15;
@@ -321,7 +321,7 @@ export function modelar(dados, opcoes = {}) {
       evidenceIds: ['aldrich-6ed-easy-trouser-2015'],
       prevention: `Reserva lateral +${politicasReserva.lateral.reservaAjusteMm / 10} cm e +${(politicasReserva.gola_comprimento.reservaCorteMm ?? 0) / 10} cm na tira da gola com checkpoint G6->G7.`,
       detection: 'Auditor independente (abertura cabeça + orçamento gola) e iniciante virtual G4/G5.',
-      recovery: 'Soltar ponto longo 4,0 mm nas laterais e reajustar pontas da gola antes de aparar.',
+      recovery: 'Abrir só o trecho que repuxou e reajustar as pontas da gola antes de aparar.',
       irreversible: true,
       gate: 'G4_CONFECCAO_REVISADA',
       owner: 'vestido-v2',

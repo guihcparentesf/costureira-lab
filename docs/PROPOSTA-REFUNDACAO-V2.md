@@ -37,7 +37,7 @@ No solver, medidas anatômicas e passagem funcional têm prioridade sobre corres
 
 ## 5. Montagem como modelo computacional
 
-SeamGraph: cada aresta possui peça, face, orientação, comprimento real, piques, margem técnica, reserva, correspondência, embebimento intencional e técnica. OperationGraph: pré-condições, estados de peças, faces em contato, camadas, acesso da máquina, direção, ferramentas, ação, inspeção e recuperação. A sequência é derivada/validada antes de gerar manual. Representar abertura, desviramento, fechamento de tubos e cruzamento de costuras. Não exigir simulador físico completo para verificar precedências, mas reconhecer limites do modelo. Costura francesa pode ser recomendada a iniciante quando mais fácil no tecido, sem retirar reservas. Cós, punhos, golas, reveles e demais componentes dependentes de medição real têm checkpoint antes do corte ou fechamento definitivo. Mostrar operação com as próprias peças do molde.
+SeamGraph: cada aresta possui peça, face, orientação, comprimento real, piques, margem técnica, reserva, correspondência, embebimento intencional e técnica. OperationGraph: pré-condições, estados de peças, faces em contato, camadas, acesso da máquina, direção, ferramentas, ação, inspeção e recuperação. A sequência é derivada/validada antes de gerar manual. Representar abertura, desviramento, fechamento de tubos e cruzamento de costuras. Não exigir simulador físico completo para verificar precedências, mas reconhecer limites do modelo. Aplicar a preferência por costura francesa do briefing às uniões compatíveis e validar as duas passadas, a margem e a linha final. Dimensionar reservas e alinhavo conforme a necessidade concreta de cada união. Cós, punhos, golas, reveles e demais componentes dependentes de medição real têm checkpoint antes do corte ou fechamento definitivo. Mostrar operação com as próprias peças do molde.
 
 ## 6. Qualidade como serviço obrigatório e não opção
 
@@ -47,6 +47,8 @@ Implementar norma e anexo como gates executáveis: evidência, entradas, geometr
 
 Separar operações públicas: pesquisar/selecionar método, coletar medidas, validar briefing, gerar protótipo, auditar, montar guia, registrar prova, diagnosticar, revisar e comparar versões. Nomes concretos a definir após inventário. Não exigir que usuário domine CAD, Blender ou terminal para usar fluxo normal. Mostrar claramente o que está pendente e o que pode ser feito agora. Perguntas focadas apenas nas medidas necessárias, com imagens explicativas. Oferecer acabamento por região e nível de experiência separado. Todo manual deve ensinar micro-operações, com estado inicial/final, posição sob sapatilha, mãos, orientação, erros e recuperação. Toda roupa destinada a iniciante possui política de reserva explícita por região. Usar Singer HD6805C como perfil verificável, não como dependência universal.  
 Ajustes de bancada são comandos semânticos (ex.: aumentar folga traseira, ajustar cintura, reduzir barra), com diagnóstico e invariantes, não edição cega de coordenadas. Mostrar antes/depois e impactos. Fotos e medidas privadas nunca entram no repositório público, logs públicos ou fixtures.
+
+O site de cada peça abre no guia de bancada da Norma Geral, com impressão do molde e sequência contínua de corte e montagem. O roteiro principal oferece a instrução e a margem junto ao desenho da etapa.
 
 ## 8. Plano de migração incremental
 

@@ -5,6 +5,7 @@ import path from 'node:path';
 import test from 'node:test';
 import { inflateSync } from 'node:zlib';
 import { listarVideosDoNivel } from '../src/catalogo-videos.mjs';
+import { paginaDeBancadaShort } from '../src/guia-bancada-short.mjs';
 import { diagnosticarProvaShort, gerarShort, registrarProvaShort, revisarShort } from '../src/prova-short.mjs';
 import { roteiroShort } from '../src/roteiro-short-3d.mjs';
 import { modelarShort } from '../src/short.mjs';
@@ -12,6 +13,52 @@ import { planoDeCorteShortSvg } from '../src/svg-short.mjs';
 import { identificarPerfilTecido } from '../src/tecidos.mjs';
 
 const exemplo = JSON.parse(await readFile(new URL('../exemplos/short.json', import.meta.url), 'utf8'));
+
+test('Guia do cós ensina a prender e costurar o tecido antes de introduzir o elástico', () => {
+  const variantes = [
+    ['cos_aplicado_reto', 'iniciante', ['cos-anel', 'cos-dobra', 'cos-encaixar', 'cos-alfinetar', 'cos-vao', 'cos-pregar', 'cos-virar']],
+    ['cos_integrado', 'intermediario', ['cos-dobra', 'cos-vao', 'cos-costurar-canal']],
+    ['cos_embutido_vala', 'avancado', ['cos-anel', 'cos-dobra', 'cos-encaixar', 'cos-alfinetar', 'cos-pregar', 'cos-cobrir', 'cos-costurar-canal']],
+  ];
+  for (const [construcaoCos, nivel, passos] of variantes) {
+    const modelo = modelarShort({ ...exemplo, construcaoCos, nivel, demo: true });
+    const html = paginaDeBancadaShort({ id: 'guia-cos', modelo });
+    const marcadores = ['cos', ...passos, 'elastico-passar', 'elastico-provar', 'elastico-fechar', 'cos-fechar-vao'];
+    let anterior = -1;
+    for (const passo of marcadores) {
+      const atual = html.indexOf(`id="etapa-${passo}"`);
+      assert.ok(atual > anterior, `${construcaoCos}: lugar da etapa ${passo}`);
+      const painel = html.slice(atual, html.indexOf('</article>', atual));
+      assert.match(painel, /<svg[^>]*role="img"/);
+      anterior = atual;
+    }
+    if (construcaoCos === 'cos_aplicado_reto') {
+      const encaixe = html.slice(html.indexOf('id="etapa-cos-encaixar"'), html.indexOf('id="etapa-cos-alfinetar"'));
+      assert.match(encaixe, /Direito da tira à vista/);
+      assert.match(encaixe, /Direito do short/);
+      assert.match(encaixe, /3 bordas juntas/);
+      assert.doesNotMatch(encaixe, /Passe o elástico/);
+    }
+    if (construcaoCos === 'cos_integrado') assert.doesNotMatch(html, /id="etapa-cos-anel"/);
+  }
+});
+
+test('Os 28 passos da francesa com cós aplicado abrem um MP4 local próprio', async () => {
+  const medidas = { ...exemplo, demo: true, nivel: 'intermediario', construcaoCos: 'cos_aplicado_reto', sequenciaMontagem: 'tubos_primeiro' };
+  const modelo = modelarShort(medidas);
+  const html = paginaDeBancadaShort({ id: 'com-videos', modelo });
+  const passos = [...html.matchAll(/<article class="etapa[^"]*" id="etapa-([\w-]+)"[\s\S]*?<\/article>/g)];
+  assert.equal(passos.length, 28);
+  for (const [cartao, id] of passos) {
+    const fontes = [...cartao.matchAll(/<source src="\.\/videos\/([\w-]+)\.mp4" type="video\/mp4">/g)];
+    assert.deepEqual(fontes.map(([, nome]) => nome), [id]);
+    const video = await readFile(new URL(`../assets/videos/short-francesa/${id}.mp4`, import.meta.url));
+    assert.equal(video.toString('ascii', 4, 8), 'ftyp');
+    assert.ok(video.indexOf('moov') > 0 && video.indexOf('moov') < video.indexOf('mdat'), `${id}: MP4 com metadados para iniciar a reprodução`);
+  }
+  const integrado = modelarShort({ ...medidas, construcaoCos: 'cos_integrado' });
+  assert.doesNotMatch(paginaDeBancadaShort({ id: 'integrado', modelo: integrado }), /<source src="\.\/videos\//);
+});
 
 function extrairTextoPdf(bufferPdf) {
   const raw = bufferPdf.toString('latin1');
@@ -28,17 +75,20 @@ function extrairTextoPdf(bufferPdf) {
   return linhas.join('\n');
 }
 
-test('Nível padrão é iniciante, inclui reservas obrigatórias e Modo Corpo modela sem pijama', () => {
+test('Nível padrão é intermediario (francesa) c/ reservas obrigatórias de iniciante e Modo Corpo modela sem pijama', () => {
   const padrao = modelarShort(exemplo);
-  assert.equal(padrao.medidas.nivel, 'iniciante');
+  assert.equal(padrao.medidas.nivel, 'intermediario');
   assert.equal(padrao.medidas.experiencia, 'iniciante');
-  assert.equal(padrao.medidas.margemTecnicaLateralCm, 1);
+  assert.equal(padrao.medidas.margemTecnicaLateralCm, 1.5);
   assert.equal(padrao.medidas.reservaLateralCm, 1);
-  assert.equal(padrao.medidas.margemLateralCm, 2);
+  assert.equal(padrao.medidas.margemLateralCm, 2.5);
   assert.equal(padrao.medidas.reservaComprimentoTiraCosCm, 7);
   assert.equal(padrao.qualidade.gatesTecnicosOk, true);
 
-  assert.equal(modelarShort({ ...exemplo, acabamentoInterno: 'padrao' }).medidas.nivel, 'iniciante');
+  const simples = modelarShort({ ...exemplo, acabamentoInterno: 'padrao' });
+  assert.equal(simples.medidas.nivel, 'iniciante');
+  assert.equal(simples.medidas.margemTecnicaLateralCm, 1);
+  assert.equal(simples.medidas.margemLateralCm, 2);
   assert.equal(modelarShort({ ...exemplo, acabamentoInterno: 'medio' }).medidas.nivel, 'intermediario');
   assert.equal(modelarShort({ ...exemplo, acabamentoInterno: 'alta_costura' }).medidas.nivel, 'avancado');
 
@@ -101,7 +151,7 @@ test('deltaComprimentoCm +2 alonga barra preservando gancho e cós; troca de ní
       demo: true,
     },
   });
-  assert.equal(v1.nivel, 'iniciante');
+  assert.equal(v1.nivel, 'intermediario');
   assert.equal(v1.demo, true);
   assert.match(v1.statusMolde, /DEMONSTRAÇÃO/);
 
@@ -119,19 +169,19 @@ test('deltaComprimentoCm +2 alonga barra preservando gancho e cós; troca de ní
   assert.equal(v2.medidas.aberturaAntesDoElasticoCm, v1.medidas.aberturaAntesDoElasticoCm);
   assert.equal(v2.medidas.comprimentoTiraCosCm, v1.medidas.comprimentoTiraCosCm);
 
-  // Troca de nível via revisarShort para intermediario mantendo experiência iniciante
-  const vMed = await revisarShort(raiz, {
+  // Troca de nível via revisarShort para iniciante (costura simples) mantendo reservas de iniciante
+  const vSimples = await revisarShort(raiz, {
     anterior: 'base-v1',
-    nova: 'rev-intermediario',
-    ajustes: { nivel: 'intermediario' },
+    nova: 'rev-iniciante',
+    ajustes: { nivel: 'iniciante' },
     preservarCos: true,
-    pedido: 'Gerar versão com Costura Francesa nas pernas após prova',
+    pedido: 'Gerar versão com costura simples e chuleado mantendo reservas',
   });
-  assert.equal(vMed.medidas.nivel, 'intermediario');
-  assert.equal(vMed.medidas.margemTecnicaLateralCm, 1.5);
-  assert.equal(vMed.medidas.reservaLateralCm, 1);
-  assert.equal(vMed.medidas.margemLateralCm, 2.5);
-  assert.equal(vMed.medidas.margemGanchoCm, 1);
+  assert.equal(vSimples.medidas.nivel, 'iniciante');
+  assert.equal(vSimples.medidas.margemTecnicaLateralCm, 1);
+  assert.equal(vSimples.medidas.reservaLateralCm, 1);
+  assert.equal(vSimples.medidas.margemLateralCm, 2);
+  assert.equal(vSimples.medidas.margemGanchoCm, 1);
 
   // Nível avancado inclui +3 mm na tira do cós embutido + reserva de 7 cm e gera 2 tiras de viés a 45° no SVG
   const vAv = await gerarShort(raiz, {
@@ -168,7 +218,7 @@ test('Isolamento estrito de nível (iniciante sem contaminação) e entrega comp
   assert.equal(feitos.length, 1, resultados.filter(r => r.status === 'rejected').map(r => r.reason.message).join('\n'));
   const { value } = feitos[0];
 
-  assert.equal(value.nivel, 'iniciante');
+  assert.equal(value.nivel, 'intermediario');
   assert.equal(value.clo, null);
   assert.equal(value.paginaCalibracao, 1);
   assert.equal(value.totalPaginasGuia, 8);
@@ -185,7 +235,9 @@ test('Isolamento estrito de nível (iniciante sem contaminação) e entrega comp
   assert.ok(registroGerado.folhas[2].paginas.length >= 1, 'Tira do Cós deve ser impressa como grupo T');
 
   const textoMolde = extrairTextoPdf(await readFile(value.moldeA4));
-  assert.match(textoMolde, /ALERTA OBRIGATÓRIO · SENTIDO DO FIO/);
+  assert.match(textoMolde, /Alinhe o molde no tecido e prove antes de tirar a sobra/);
+  assert.match(textoMolde, /Onde cortar e onde costurar/);
+  assert.match(textoMolde, /2,5 cm antes de aparar/);
   assert.match(textoMolde, /TIRA DO CÓS/);
   assert.match(textoMolde, /T1\.1/);
   assert.match(textoMolde, /APARAR BORDA TRACEJADA E COLAR EM/);
@@ -194,31 +246,30 @@ test('Isolamento estrito de nível (iniciante sem contaminação) e entrega comp
   assert.match(textoMolde, /PIQUE 2 · Centro Frente/);
   assert.match(textoMolde, /PIQUE 3 · Lateral/);
   assert.doesNotMatch(textoMolde, /!'/);
-  assert.doesNotMatch(textoMolde, /Costura Francesa|Hong Kong|Cós Embutido/);
 
-  const modeloIni = modelarShort(exemplo);
+  const kitMd = await readFile(value.kitDeProva, 'utf8');
+  const siteHtml = await readFile(value.siteHtml, 'utf8');
+  assert.match(siteHtml, /prancha-pecas/);
+  assert.match(siteHtml, /como-costurar/);
+  assert.match(siteHtml, /Costura Francesa/i);
+  assert.match(siteHtml, /Singer HD6805C/);
+  assert.match(siteHtml, /Imprimir molde A4/);
+  assert.match(siteHtml, /G0_EVIDENCIA_TECNICA/);
+  assert.doesNotMatch(siteHtml, /abrir o CLO/i);
+
+  // Isolamento estrito quando o usuário escolhe explicitamente nivel: 'iniciante' (costura simples)
+  const simplesOut = await gerarShort(raiz, { id: 'simples-v1', medidas: { ...exemplo, nivel: 'iniciante' } });
+  const textoMoldeIni = extrairTextoPdf(await readFile(simplesOut.moldeA4));
+  assert.doesNotMatch(textoMoldeIni, /Costura Francesa|Hong Kong|Cós Embutido/);
+  const modeloIni = modelarShort({ ...exemplo, nivel: 'iniciante' });
   const roteiroIni = roteiroShort(modeloIni);
   const etapasIni = roteiroIni.flatMap(c => c.etapas);
   const animacoesIni = etapasIni.filter(et => et.midia === 'animacao');
   assert.ok(animacoesIni.length <= 3, 'Animações devem ficar restritas às manobras espaciais');
-  const kitMd = await readFile(value.kitDeProva, 'utf8');
-  const kitCorpo = kitMd.split('## 6. Referências')[0];
-  const siteHtml = await readFile(value.siteHtml, 'utf8');
-  assert.match(siteHtml, /id="stitch-zoom-box"/);
-  assert.match(siteHtml, /id="svg-zoom-ponto"/);
-  assert.match(siteHtml, /Singer Heavy Duty HD6805/);
-  assert.match(siteHtml, /Zigue-Zague 3 Pontinhos/);
-  assert.match(siteHtml, /"clo":null/);
-  const scriptsSite = [...siteHtml.matchAll(/<script(?:[^>]*)>([\s\S]*?)<\/script>/g)]
-    .filter(m => !/id="programa"/.test(m[0]))
-    .map(m => m[1])
-    .join('\n');
-  assert.doesNotThrow(() => new Function(scriptsSite), 'Script do site/index.html deve compilar sem erros de sintaxe');
-
-  const programaMatch = siteHtml.match(/<script id="programa" type="application\/json">([\s\S]*?)<\/script>/);
-  const programaSiteJson = programaMatch[1];
+  const kitCorpoIni = (await readFile(simplesOut.kitDeProva, 'utf8')).split('## 6. Referências')[0];
+  const siteHtmlIni = await readFile(simplesOut.siteHtml, 'utf8');
   const videosIni = listarVideosDoNivel('iniciante');
-  for (const textoPublico of [JSON.stringify(roteiroIni), kitCorpo, programaSiteJson, JSON.stringify(videosIni)]) {
+  for (const textoPublico of [JSON.stringify(roteiroIni), kitCorpoIni, siteHtmlIni, JSON.stringify(videosIni)]) {
     assert.doesNotMatch(textoPublico, /Costura Francesa/i);
     assert.doesNotMatch(textoPublico, /Hong Kong/i);
     assert.doesNotMatch(textoPublico, /Cós Embutido/i);
@@ -238,7 +289,7 @@ test('Isolamento estrito de nível (iniciante sem contaminação) e entrega comp
   const benchTxt = await readFile(value.benchmarkFormasReaisSvg, 'utf8');
   assert.match(benchTxt, /FreeSewing Titan/);
   assert.match(benchTxt, /G0:PASS/);
-  assert.deepEqual(await readdir(path.dirname(value.pasta)), ['v-prova']);
+  assert.deepEqual((await readdir(path.dirname(value.pasta))).sort(), ['v-prova', 'v-simples-v1']);
 });
 
 test('short inclui fontes técnicas verificadas dos livros locais e catálogo v2', () => {
