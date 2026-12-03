@@ -766,6 +766,8 @@ export function modelarShortV2(entradas, opcoes = {}) {
     quadrilCm: m.quadrilCm,
     alturaGanchoSentadaCm: m.alturaGanchoSentadaCm,
     comprimentoAbaixoCosMm: corpoLateralMm,
+    coxaCm: m.coxaCm,
+    entrepernaCm: medidas.entrepernaCm,
     folgaQuadrilCm: m.folgaQuadrilCm,
   });
 

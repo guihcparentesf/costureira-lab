@@ -393,7 +393,7 @@ function paginaGlossarioECorte(doc, id, modelo, total) {
         '• Fio e Piques curtos (máx. 3 mm): 1 pique = lateral; 2 piques = entreperna.'
       : '• Direito e Avesso: direito é o lado bonito/estampado que fica para fora; avesso é o lado interno. "Direito com direito" significa encostar as duas faces bonitas juntas para costurar pelo avesso.\n' +
         '• Ourela e Fio do tecido: ourela é a borda de fábrica que não desfia. A seta do fio no molde deve ficar à mesma distância da ourela nas duas pontas para o shorts não torcer na perna.\n' +
-        '• Margem de costura (1 cm) e Piques: margem é a faixa entre a borda cortada e a linha tracejada onde você costura. Piques são risquinhos curtos: 1 pique = lateral; 2 piques = entreperna.\n' +
+        '• Margem e piques: para a prova, a distância da borda cortada até o tracejado inclui a reserva. Não use 1 cm como guia de prova. Piques são risquinhos curtos: 1 pique = lateral; 2 piques = entreperna.\n' +
         '• Alinhavo, Ponto Atrás e Retrocesso: alinhavo é costura provisória frouxa para testar antes da costura definitiva. Ponto atrás é costura firme à mão. Retrocesso são 3 pontinhos para frente e para trás na máquina para não descosturar.';
   y = blocoCompacto(doc, 15, y, 180, 'Termos que você vai usar neste nível', textoTermos) + 4;
 
@@ -408,97 +408,70 @@ function paginaGlossarioECorte(doc, id, modelo, total) {
 
 function paginaPernas(doc, id, modelo, total) {
   const m = modelo.medidas;
-  const usaFrancesa = m.nivel === 'intermediario' || m.nivel === 'avancado';
-  cabecalho(doc, id,
-    usaFrancesa ? 'Etapa 1 · Costura Francesa nas duas pernas (1,5 cm)' : 'Etapa 1 · Costure as duas pernas (1,0 cm)',
-    usaFrancesa ? 'Avesso limpo nas laterais (1 pique) e entrepernas (2 piques) em duas passadas.' : 'Feche a lateral (1 pique) e a entreperna (2 piques) de cada par separadamente.',
+  const op = modelo.operationGraph[2];
+  const borboleta = modelo.entradas.sequenciaMontagem === 'ganchos_primeiro';
+  cabecalho(doc, id, 'Parte A · Comece pelo alinhavo',
+    borboleta ? 'Sequência Borboleta: primeiro, os dois ganchos separados.' : 'Sequência Tubos: primeiro, monte as duas pernas separadas.',
     Boolean(modelo.entradas.demo), m.nivelRotulo);
-  box(doc, 15, 42, 180, 74, FUNDO);
-  const [p, q] = modelo.pecas;
-  const b = caixa(q.linha);
-  const escala = Math.min(46 / (b.baixo - b.y), 44 / (b.direita - b.x));
-  const y0 = 56 - b.y * escala;
-  for (const [i, espelho] of [false, true].entries()) {
-    const x = i ? 168 : 42;
-    txt(doc, 'PERNA ' + (i + 1) + (usaFrancesa ? ' (1º Avesso c/ Avesso)' : ' (Direito com direito)'), i ? 118 : 30, 47, { cor: VERDE, tamanho: 3.1, negrito: true });
-    const costas = q.linha.map(([px, py]) => [x + (espelho ? -px : px) * escala, y0 + py * escala]);
-    traco(doc, costas, CONTORNO, true);
-    silhueta(doc, p, x, y0, escala, espelho, true);
-  }
-  txt(doc, 'Linhas verdes grossas = laterais (1 pique) e entrepernas (2 piques). Topo, gancho e barra ficam ABERTOS.', 22, 108, { tamanho: 2.95, negrito: true });
-
-  let y = 122;
-  if (usaFrancesa) {
-    y = blocoCompacto(doc, 15, y, 180, 'Passo 1 · PROVA REVERSÍVEL primeiro (ponto 3,8 mm na linha nominal, SEM aparar!)',
-      'Antes de fazer Costura Francesa: junte Direito c/ Direito, alinhe 1 pique lateral / 2 entreperna e passe ponto reto longo (3,8 mm) EXATAMENTE na linha nominal riscada a giz. Una o gancho em U também em ponto longo e PROVE NO CORPO (em pé e sentada).') + 3.5;
-    y = blocoCompacto(doc, 15, y, 180, 'Passo 2 · Após aprovar na prova: Costura Francesa (0,5 cm direito -> apara 3 mm -> 1,0 cm avesso)',
-      'Só depois da prova aprovada: desmanche o ponto longo das pernas, apare a reserva deixando exatos 1,5 cm, costure Avesso c/ Avesso a 0,5 cm pelo direito, apare para 3 mm, vire Direito c/ Direito, vinque no ferro e feche a 1,0 cm pelo avesso.') + 3.5;
-    y = blocoCompacto(doc, 15, y, 180, 'Regulagem HD6805C (Menu 1 · Tecla 1)',
-      '• Prova: ponto 3,8–4,0 mm sem retrocesso (fácil de soltar). • Definitivo: ponto 2,2 mm com retrocesso nas pontas; não precisa zigue-zague nas pernas.') + 3.5;
-    box(doc, 15, y, 180, 29, PAPEL);
-    blocoCompacto(doc, 19, y + 3, 172, 'Confira antes de aparar a reserva',
-      'Se apertar nas coxas ou bumbum na prova, você tem +1,0 cm de reserva em cada borda lateral para soltar até +4,0 cm na volta antes de fazer a Costura Francesa!', VINHO);
-  } else {
-    y = blocoCompacto(doc, 15, y, 180, '1. Montagem de Prova (REVERSÍVEL): costurar na linha nominal com ponto longo (3,8 mm)',
-      'Junte 1 Frente + 1 Costas Direito com Direito (alinhando 1 pique lateral e 2 piques entreperna). Passe ponto reto longo (3,8 mm) na LINHA NOMINAL riscada a giz. NÃO faça zigue-zague nem apare a sobra da reserva lateral ainda!') + 3.5;
-    y = blocoCompacto(doc, 15, y, 180, '2. Após provar o shorts no corpo: costura definitiva e acabamento',
-      `Depois de unir o gancho em ponto longo e aprovar no corpo (em pé e sentada), passe a costura definitiva (2,2–2,4 mm). Só então apare o excesso da reserva deixando ${fmt(m.margemTecnicaLateralCm ?? 1)} cm e passe Tecla 6 (Zigue-Zague 3 Pontinhos 4,0×1,0 mm).`) + 3.5;
-    y = blocoCompacto(doc, 15, y, 180, 'Por que manter a reserva intacta até a prova?',
-      'A reserva lateral (+1,0 cm por borda) permite soltar até +4,0 cm no quadril/coxa se você sentir qualquer aperto ao provar. Se aparar antes de vestir, perde a margem de recuperação.') + 3.5;
-    box(doc, 15, y, 180, 29, PAPEL);
-    blocoCompacto(doc, 19, y + 3, 172, 'Confira antes de seguir (e erro mais provável)',
-      'Conferência: os dois tubos de perna têm o mesmo comprimento na barra e as reservas seguem inteiras pelo avesso. Erro mais provável: aparar a borda antes de vestir a prova.', VINHO);
-  }
-  rodape(doc, 'Página 3 · Etapa 1: Costura das pernas', 3, total);
+  desenharDiagramaReservasEAlinhavo(doc, { y: 46, h: 50, distanciaLateralCm: m.margemLateralCm, margemTecnicaCm: m.margemTecnicaLateralCm, reservaCm: m.reservaLateralCm, resumoRegioes: `Lateral ${fmt(m.margemLateralCm)} cm | Entreperna ${fmt(m.margemEntrepernaCm)} cm | Gancho ${fmt(m.margemGanchoCm)} cm` });
+  let y = 110;
+  y = blocoCompacto(doc, 15, y, 180, 'Teste em retalho do mesmo tecido dobrado em duas camadas',
+    'Com a máquina parada, posicione a ponta da agulha sobre o risco. Abaixe a sapatilha. Use ponto reto longo (3,8–4,0 mm), sem retrocesso para a prova. Faça os primeiros pontos devagar. Retire cada alfinete antes da agulha e não puxe o tecido.') + 6;
+  y = blocoCompacto(doc, 15, y, 180, 'Se embolar linha por baixo: pare, não force',
+    'Não acione o cortador com a costura presa. Desligue a máquina e não puxe o tecido. Se conseguir soltar sem forçar, corte os fios acessíveis com uma tesourinha. Confira a passagem da linha com a sapatilha levantada, a bobina e a agulha; só retome após um teste limpo no retalho.') + 6;
+  y = blocoCompacto(doc, 15, y, 180, 'Onde a agulha passa (a partir da borda cortada)',
+    borboleta ? `Gancho: ${fmt(m.margemGanchoCm)} cm, exatamente no risco tracejado.`
+      : `Lateral: ${fmt(m.margemLateralCm)} cm. Entreperna: ${fmt(m.margemEntrepernaCm)} cm. Siga o risco tracejado, não a margem de acabamento.`) + 6;
+  y = blocoCompacto(doc, 15, y, 180, 'Monte sem aparar', op.acao) + 6;
+  blocoCompacto(doc, 15, y, 180, 'Confira', op.inspecao);
+  rodape(doc, 'Página 3 · Prova: primeira montagem', 3, total);
 }
 
 function paginaGancho(doc, id, modelo, total) {
   const m = modelo.medidas;
-  const nivel = m.nivel;
-  const couture = nivel === 'avancado';
-  const vh = m.viesHongKongGancho;
-  cabecalho(doc, id,
-    couture ? 'Etapa 2 · Gancho em U (1,5 cm) + Viés Fino Hong Kong' : 'Etapa 2 · Una as pernas pelo gancho em U (1,0 cm)',
-    'O gancho é a curva central que liga frente, fundo entrepernas e costas.',
+  const op = modelo.operationGraph[3];
+  const checkpoint = modelo.operationGraph[4];
+  const borboleta = modelo.entradas.sequenciaMontagem === 'ganchos_primeiro';
+  cabecalho(doc, id, 'Parte A · Termine de montar e prove',
+    'Mantenha as reservas inteiras. Ainda não reforce, não apare e não faça acabamento.',
     Boolean(modelo.entradas.demo), m.nivelRotulo);
-  box(doc, 15, 42, 180, 74, FUNDO);
-  txt(doc, '1. VIRE SÓ UMA PERNA PARA O DIREITO', 21, 47, { cor: VERDE, tamanho: 3, negrito: true });
-  traco(doc, [[26, 61], [48, 61], [48, 72], [43, 78], [43, 94], [28, 94]], CONTORNO, true);
-  traco(doc, [[76, 59], [90, 59], [91, 105], [60, 105], [60, 81], [69, 75], [73, 75]], CONTORNO, true);
-  for (const pts of seta([[49, 68], [67, 81]])) traco(doc, pts, DESTAQUE);
-  txt(doc, 'Direito', 27, 97, { tamanho: 2.8 });
-  txt(doc, 'Avesso', 69, 108, { tamanho: 2.8 });
-
-  txt(doc, couture ? '2. CURVA EM U (1,5 cm) + HONG KONG' : '2. COSTURE A CURVA EM U (1,0 cm)', 113, 47, { cor: VERDE, tamanho: 3, negrito: true });
-  txt(doc, 'Topo Frente', 111, 61, { tamanho: 2.7 });
-  txt(doc, 'Topo Costas', 165, 60, { tamanho: 2.7 });
-  traco(doc, [[120, 66], [122, 79], [128, 90], [137, 96], [147, 99], [157, 95], [165, 86], [170, 75], [173, 64]], DESTAQUE);
-  traco(doc, [[147, 94], [147, 103]], CONTORNO);
-  txt(doc, 'Encontro exato das entrepernas', 124, 106, { tamanho: 2.7, negrito: true });
-
-  let y = 122;
-  if (couture && vh) {
-    y = blocoCompacto(doc, 15, y, 180, 'Como posicionar e costurar o U a 1,5 cm (Palmer PDF pp. 40–42 & Reader\'s Digest p. 96)',
-      'Deixe a Perna 1 pelo AVESSO e vista a Perna 2 (pelo DIREITO) dentro dela. Tombe uma Costura Francesa da entreperna para a esquerda e a outra para a direita formando a cruz exata. Costure a curva em U a 1,5 cm (ponto 2,0 mm) e passe uma 2ª COSTURA DE REFORÇO a 2 mm nos 12 cm do fundo. NUNCA dê piques no fundo!') + 3.2;
-    y = blocoCompacto(doc, 15, y, 180, `Acabamento com Viés Fino Hong Kong (${fmt(vh.larguraCorteCm)} cm a 45° — Shaeffer PDF p. 400)`,
-      'Abra as duas margens de 1,5 cm do gancho separadamente: (1) Alinhe uma tira de viés Direito c/ Direito sobre a borda de cada margem e costure a 6 mm (0,6 cm); (2) Vire o viés envolvendo a borda crua para trás (sem dobrar a ponta de trás p/ não engrossar!); (3) Costure pelo lado bonito do viés na vala da 1ª costura e apare rente atrás.') + 3.2;
-    y = blocoCompacto(doc, 15, y, 180, 'Por que Hong Kong no gancho em vez de Costura Francesa?',
-      'Na curva fechada em U, a Costura Francesa cria um túnel rígido que pode repuxar; o Viés Hong Kong em tecido leve acompanha a curva a 45° perfeitamente macio e preserva a resistência ao sentar.') + 3.2;
-    box(doc, 15, y, 180, 29, PAPEL);
-    blocoCompacto(doc, 19, y + 3, 172, 'Confira puxando a perna (e erro mais provável)',
-      'Desvire o short: as entrepernas formam uma cruz (+) exata e por dentro você vê duas margens encapadas pelo viés macio. Erro mais provável: costurar o viés prendendo o corpo do short junto (passe só na aba da margem de 1,5 cm!).', VINHO);
-  } else {
-    y = blocoCompacto(doc, 15, y, 180, 'Como posicionar (um tubo dentro do outro — Palmer PDF p. 40)',
-      'Deixe a Perna 1 pelo AVESSO. Vire APENAS a Perna 2 para o lado DIREITO (estampa para fora) e enfie-a inteira por dentro da Perna 1. Assim, as estampas das duas pernas se encostam por dentro e só o avesso fica à vista por fora.') + 3.5;
-    y = blocoCompacto(doc, 15, y, 180, 'Travar a cruz e costurar o U em ponto de prova (3,8 mm) ANTES do reforço',
-      `1º Alfinete: junte as duas costuras da entreperna no fundo do U, tombando uma margem para a esquerda e a outra para a direita. Prenda topo Frente e Costas. Costure a curva em U na linha nominal com ponto longo (3,8 mm), desvire e PROVE NO CORPO (em pé e sentada) ANTES de passar o reforço ou zigue-zague!`) + 3.5;
-    y = blocoCompacto(doc, 15, y, 180, 'Após aprovar a prova: reforço duplo no fundo do U e PROIBIÇÃO de piques',
-      'Aprovada a prova: passe a costura definitiva (2,0 mm) e uma 2ª COSTURA DE REFORÇO a 2 mm dentro da margem nos 12 cm do fundo da curva. NUNCA dê piques de tesoura na curva inferior do gancho! Acabe as duas margens juntas com Tecla 6 (Zigue-Zague 3 Pontinhos).') + 3.5;
-    box(doc, 15, y, 180, 31, PAPEL);
-    blocoCompacto(doc, 19, y + 3, 172, 'Confira puxando a perna (e erro mais provável)',
-      'Puxe a perna de dentro para fora e olhe pelo direito: as laterais ficam para fora e as entrepernas formam uma cruz (+) perfeita sem degrau. Erro mais provável: costurar as 4 camadas juntas (fechando a boca do short) ou dar piques no fundo da curva.', VINHO);
+  let y = 45;
+  if (!borboleta) {
+    box(doc, 15, 42, 180, 74, FUNDO);
+    txt(doc, 'VIRE SÓ UMA PERNA PARA O DIREITO', 21, 47, { cor: VERDE, tamanho: 3, negrito: true });
+    traco(doc, [[26, 61], [48, 61], [48, 72], [43, 78], [43, 94], [28, 94]], CONTORNO, true);
+    traco(doc, [[76, 59], [90, 59], [91, 105], [60, 105], [60, 81], [69, 75], [73, 75]], CONTORNO, true);
+    for (const pts of seta([[49, 68], [67, 81]])) traco(doc, pts, DESTAQUE);
+    txt(doc, 'Direito', 27, 97, { tamanho: 2.8 });
+    txt(doc, 'Avesso', 69, 108, { tamanho: 2.8 });
+    txt(doc, 'SIGA O U NO RISCO TRACEJADO', 113, 47, { cor: VERDE, tamanho: 3, negrito: true });
+    traco(doc, [[120, 66], [122, 79], [128, 90], [137, 96], [147, 99], [157, 95], [165, 86], [170, 75], [173, 64]], DESTAQUE);
+    txt(doc, 'Encontro das entrepernas', 124, 106, { tamanho: 2.7 });
+    y = 121;
   }
-  rodape(doc, 'Página 4 · Etapa 2: União do gancho em U', 4, total);
+  y = blocoCompacto(doc, 15, y, 180, 'Posicione as camadas e costure em ponto longo', op.acao) + 5;
+  y = blocoCompacto(doc, 15, y, 180, 'O que não deve passar embaixo da agulha', op.camadasLivres) + 5;
+  y = blocoCompacto(doc, 15, y, 180, 'PARE AQUI E VISTA A PROVA', checkpoint.acao, VINHO) + 5;
+  y = blocoCompacto(doc, 15, y, 180, 'Use alfinetes de segurança fechados ou alinhavo', checkpoint.alfinetes) + 5;
+  blocoCompacto(doc, 15, y, 180, 'Se repuxar ou a barra não agradar, ajuste e prove de novo',
+    'Se apertar na coxa/quadril, use a reserva e alinhave novamente. Se repuxar no gancho, não corte a curva: marque e revise. Compare as duas pernas em pé e observe a barra ao caminhar. Vá para a Parte B só se a prova estiver confortável.');
+  rodape(doc, 'Página 4 · Prova: segunda montagem e prova no corpo', 4, total);
+}
+
+function paginaAcabamento(doc, id, modelo, total) {
+  const m = modelo.medidas;
+  const op = modelo.operationGraph[5];
+  cabecalho(doc, id, 'Parte B · Só depois de aprovar a prova',
+    'Se ajustou a largura ou altura, marque a nova linha e prove novamente antes de aparar.',
+    Boolean(modelo.entradas.demo), m.nivelRotulo);
+  let y = blocoCompacto(doc, 15, 47, 180, 'Verifique antes de começar',
+    'Passa pelo quadril sem forçar? Dá para sentar, caminhar e agachar? A barra ficou na altura esperada? Se alguma resposta for não, volte à Parte A.', VINHO) + 9;
+  y = blocoCompacto(doc, 15, y, 180, 'Siga a linha que foi aprovada no corpo',
+    'A posição da agulha é a linha ajustada na prova. Só depois a margem externa é aparada. Se mudou a linha, meça a margem a partir da NOVA linha.') + 7;
+  y = blocoCompacto(doc, 15, y, 180, 'Costure e finalize o interior', op.acao) + 7;
+  y = blocoCompacto(doc, 15, y, 180, 'Confira', op.inspecao) + 7;
+  blocoCompacto(doc, 15, y, 180, 'Depois', 'Siga para o cós, elástico e barra nas próximas páginas. Teste cada regulagem em retalho antes.');
+  rodape(doc, 'Página 5 · Acabamento após a prova', 5, total);
 }
 
 function paginaCos(doc, id, modelo, total) {
@@ -564,7 +537,7 @@ function paginaCos(doc, id, modelo, total) {
     blocoCompacto(doc, 19, y + 3, 172, 'Conferência antes do elástico',
       `O elástico de ${fmt(e.larguraElasticoCm)} cm deve correr liso no canal de ${fmt(m.cosUtilCm)} cm. Abertura de ${fmt(m.aberturaAntesDoElasticoCm)} cm com passagem garantida pelo quadril.`, VINHO);
   }
-  rodape(doc, 'Página 5 · Etapa 3: Canal do cós', 5, total);
+  rodape(doc, 'Página 6 · Etapa 3: Canal do cós', 6, total);
 }
 
 function paginaElastico(doc, id, modelo, total) {
@@ -590,7 +563,7 @@ function paginaElastico(doc, id, modelo, total) {
   box(doc, 15, y, 180, 29, PAPEL);
   blocoCompacto(doc, 19, y + 3, 172, 'Conferência e dica para não vestir ao contrário (Palmer PDF p. 115)',
     `Prenda uma fitinha/etiqueta na costura interna das costas do cós (o gancho traseiro tem ${fmt(m.ganchoCostasComCosCm)} cm e o dianteiro ${fmt(m.ganchoFrenteComCosCm)} cm). Erro mais provável: torcer meia volta dentro do canal ou esquecer as 4 travas verticais.`, VINHO);
-  rodape(doc, 'Página 6 · Etapa 4: Elástico e ajuste', 6, total);
+  rodape(doc, 'Página 7 · Etapa 4: Elástico e ajuste', 7, total);
 }
 
 function paginaBarraEProva(doc, id, modelo, total) {
@@ -635,7 +608,7 @@ function paginaBarraEProva(doc, id, modelo, total) {
     blocoCompacto(doc, 19, yQ + 2.2, 172, 'RESUMO ALINHAVO · HD6805C',
       `• Máquina (${QUANDO_ALINHAVAR.modos.maquina.regulagem.replace(/\.$/, '')}) na prova reversível · À mão (5–10 mm): cruz do gancho, curvas fluidas, dobra do canal do cós e barra no espelho.`, VERDE);
   }
-  rodape(doc, 'Página 7 · Etapa 5: Barra e Prova Costurada', 7, total);
+  rodape(doc, 'Página 8 · Etapa 5: Barra e Prova Costurada', 8, total);
 }
 
 function paginaVideosEAulas(doc, id, modelo, total) {
@@ -676,16 +649,17 @@ function paginaVideosEAulas(doc, id, modelo, total) {
   doc.fillColor(TEXTO).font('Helvetica').fontSize(2.58)
     .text(textoFontes, 19, y + 8.0, { width: 172, lineGap: 0.32 });
 
-  rodape(doc, `Página 8 · Vídeos (${m.nivelRotulo}), site HTML e engenharia v2`, 8, total);
+  rodape(doc, `Página 9 · Vídeos (${m.nivelRotulo}), site HTML e engenharia v2`, 9, total);
 }
 
 export async function imprimirGuiaShort(arquivo, id, modelo) {
-  const total = 8;
+  const total = 9;
   await criarPdf(arquivo, 'Guia ilustrado e manual do short / ' + id, doc => {
     paginaOndeMedir(doc, id, modelo, total);
     paginaGlossarioECorte(doc, id, modelo, total);
     paginaPernas(doc, id, modelo, total);
     paginaGancho(doc, id, modelo, total);
+    paginaAcabamento(doc, id, modelo, total);
     paginaCos(doc, id, modelo, total);
     paginaElastico(doc, id, modelo, total);
     paginaBarraEProva(doc, id, modelo, total);

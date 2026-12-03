@@ -1,6 +1,6 @@
 {
   "name": "costureira-lab",
-  "version": "2.0.0-alpha.1",
+  "version": "2.0.0-alpha.2",
   "description": "Costureira Lab 2.0 (alpha): modelagem paramétrica de short, blusinha, vestido e kimono com portões G0–G7 fail-closed, reserva obrigatória de segurança do iniciante, croqui vestido, briefing visual c/ imagens, auditoria geométrica independente, benchmark FreeSewing/Aldrich, PDF A4 1:1 e guia offline.",
   "interface": {
     "displayName": "Costureira Lab",

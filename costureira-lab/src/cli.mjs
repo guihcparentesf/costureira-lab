@@ -1,5 +1,6 @@
 import { parseArgs } from 'node:util';
 import path from 'node:path';
+import { readFile } from 'node:fs/promises';
 import { comparar, piloto, provaPessoal, raizPadrao, registrarProva, revisar } from './laboratorio.mjs';
 import { gerarBlusinhaDeArquivo } from './prova-blusinha.mjs';
 import { gerarAulasBlusinha } from './aula-blusinha.mjs';
@@ -15,15 +16,15 @@ import {
 import { simularShortAB } from './simulacao-short.mjs';
 
 const ajuda = [
-  'Costureira Lab · comandos no Windows (v2.0.0-alpha.1)',
+  'Costureira Lab · comandos no Windows (v2.0.0-alpha.2)',
   'piloto',
   'comparar A B',
   'pessoal v1 [--pedido "Descrição do corte registrado"]',
   'blusinha v1 ARQUIVO-DE-MEDIDAS.json [--nivel iniciante|intermediario|avancado] [--tecido "Viscose plana"]',
   'validar-short [ARQUIVO-DE-MEDIDAS.json]',
-  'short v1 [ARQUIVO-DE-MEDIDAS.json] [--nivel iniciante|intermediario|avancado] [--tecido "Viscose plana"]',
+  'short v1 [ARQUIVO-DE-MEDIDAS.json] [--nivel iniciante|intermediario|avancado] [--tecido "Viscose plana"] --confirmar-briefing CODIGO',
   'auditar-short ID',
-  'revisar-short ANTERIOR NOVA DELTA_COMPRIMENTO_CM [--nivel iniciante|intermediario|avancado] [--pedido "Mais dois centímetros sem mudar o cós"]',
+  'revisar-short ANTERIOR NOVA DELTA_COMPRIMENTO_CM [--nivel iniciante|intermediario|avancado] [--pedido "Mais dois centímetros sem mudar o cós"] [--confirmar-briefing CODIGO]',
   'diagnosticar-short ID --relato "Repuxa quando sento" [--etapa "prova"]',
   'prova-short ID --data AAAA-MM-DD --tecido "Viscose plana" --relato "Observação" [--aprovado]',
   'aula-3d v1',
@@ -40,7 +41,7 @@ async function main() {
     options: {
       raiz: { type: 'string' }, pedido: { type: 'string' }, data: { type: 'string' },
       tecido: { type: 'string' }, nivel: { type: 'string' }, relato: { type: 'string' },
-      etapa: { type: 'string' }, aprovado: { type: 'boolean' }, help: { type: 'boolean' },
+      etapa: { type: 'string' }, 'confirmar-briefing': { type: 'string' }, aprovado: { type: 'boolean' }, help: { type: 'boolean' },
     },
   });
   if (v.help || !cmd) {
@@ -57,9 +58,15 @@ async function main() {
     resultado = await gerarBlusinhaDeArquivo(raiz, a, b, { nivel: v.nivel, tecido: v.tecido });
   } else if (cmd === 'aula-3d' && params.length === 1) resultado = await gerarAulasBlusinha(raiz, a);
   else if (cmd === 'validar-short' && params.length <= 1) {
-    resultado = await validarBriefingShort(raiz, {});
+    let medidas = a ? JSON.parse((await readFile(a, 'utf8')).replace(/^\uFEFF/, '')) : undefined;
+    if (v.nivel !== undefined || v.tecido !== undefined) {
+      medidas ??= JSON.parse((await readFile(path.join(raiz, 'privado', 'short.json'), 'utf8')).replace(/^\uFEFF/, ''));
+      if (v.nivel !== undefined) { medidas.nivel = v.nivel; delete medidas.acabamentoInterno; }
+      if (v.tecido !== undefined) medidas.tecido = v.tecido;
+    }
+    resultado = await validarBriefingShort(raiz, { medidas });
   } else if (cmd === 'short' && (params.length === 1 || params.length === 2)) {
-    resultado = await gerarShortDeArquivo(raiz, a, b, { nivel: v.nivel, tecido: v.tecido });
+    resultado = await gerarShortDeArquivo(raiz, a, b, { nivel: v.nivel, tecido: v.tecido, confirmacaoBriefing: v['confirmar-briefing'] });
   } else if (cmd === 'auditar-short' && params.length === 1) {
     resultado = await auditarPecaShort(raiz, { id: a });
   } else if (cmd === 'revisar-short' && params.length === 3) {
@@ -69,7 +76,7 @@ async function main() {
         deltaComprimentoCm: Number(c.replace(',', '.')),
         ...(v.nivel ? { nivel: v.nivel } : {}),
       },
-      preservarCos: true, pedido: v.pedido ?? `Ajuste de ${c} cm no comprimento`,
+      preservarCos: true, confirmacaoBriefing: v['confirmar-briefing'], pedido: v.pedido ?? `Ajuste de ${c} cm no comprimento`,
     });
   } else if (cmd === 'diagnosticar-short' && params.length === 1) {
     resultado = await diagnosticarProvaShort(raiz, { id: a, relato: v.relato ?? '', etapaAtual: v.etapa });

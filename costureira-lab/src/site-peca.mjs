@@ -11,6 +11,39 @@ import { QUADROS_POR_SEGUNDO_SHORT, roteiroShort, SEGUNDOS_POR_PASSO_SHORT } fro
 const templateUrl = new URL('../assets/tutorial/index.html', import.meta.url);
 const fmt = v => Number(v).toLocaleString('pt-BR', { maximumFractionDigits: 2 });
 
+function aulasShortDaBancada(modelo) {
+  const [preparar, cortar, montar, unir, provar, acabar, cos, barra] = modelo.operationGraph;
+  const borboleta = modelo.entradas.sequenciaMontagem === 'ganchos_primeiro';
+  const passo = (op, diagramaId, pagina, extra = {}) => ({
+    id: op.id, titulo: op.titulo, estagio: op.estagio, midia: 'diagrama',
+    contexto: op.estadoInicial, ladoTecido: op.facesContato, margem: op.linhaCosturaNominal,
+    passos: [op.acao, op.camadasLivres, op.alfinetes], confira: op.inspecao,
+    seDerErrado: op.eSeDerErrado, maquina: op.maquinaConfig, pagina,
+    diagramaId, marcoProvaShort: op.requerCheckpointProvaG7, ...extra,
+  });
+  return [
+    { id: 'corte', titulo: '1. Prepare e corte', etapas: [passo(preparar, 'corte-pecas', 1), passo(cortar, 'corte-espelho', 2)] },
+    { id: 'monte-e-prove', titulo: '2. Monte e prove', etapas: [
+      { ...passo(montar, 'padrao-empilhar', 3), id: 'teste-retalho', titulo: 'Primeiro, teste a Singer em um retalho',
+        margem: 'Alinhe a ponta da agulha sobre o risco, não a borda do tecido.',
+        passos: [
+          'Dobre um retalho do mesmo tecido em duas camadas. Risque uma linha e posicione a ponta da agulha sobre ela com a máquina parada.',
+          'Abaixe a sapatilha. Faça os primeiros pontos devagar, em ponto reto longo, sem puxar o tecido nem costurar por cima de alfinetes.',
+          'Vire o retalho e confira o avesso antes de passar para a peça.',
+        ],
+        confira: 'As duas faces têm pontos regulares, sem linha embolada?',
+        seDerErrado: 'Pare e desligue a máquina. Não puxe o retalho nem acione o cortador se a agulha ou a linha estiver presa. Solte os fios acessíveis sem forçar; confira passagem da linha, bobina e agulha. Retome só depois de um teste limpo.',
+      },
+      passo(montar, borboleta ? 'corte-espelho' : 'padrao-empilhar', 3),
+      passo(unir, borboleta ? 'corte-espelho' : 'gancho-tubos', 4),
+      passo(provar, 'prova-final', 4),
+    ] },
+    { id: 'acabamento-pos-prova', titulo: '3. Só depois: acabamento', requerProvaShort: true, etapas: [
+      passo(acabar, 'padrao-costura-perna', 5), passo(cos, 'cos-elastico', 7), passo(barra, 'barra-dupla', 8),
+    ] },
+  ];
+}
+
 export function construirProgramaSiteShort({
   id,
   modelo,
@@ -30,7 +63,8 @@ export function construirProgramaSiteShort({
     { label: 'Desenho Técnico (SVG)', href: '../03-desenho-tecnico-short.svg' },
     { label: 'Onde Medir (SVG)', href: '../05-onde-medir-short.svg' },
     { label: 'Plano de Corte (SVG)', href: '../06-plano-de-corte-short.svg' },
-    { label: 'Benchmark Formas Reais (SVG)', href: '../07-benchmark-formas-reais.svg' },
+    { label: 'Benchmark anatômico (SVG)', href: '../07-benchmark-formas-reais.svg' },
+    { label: 'Barra original × Shale (SVG)', href: '../08-comparacao-barra-shale.svg' },
     { label: 'Briefing & Kit de Prova (MD)', href: '../kit-de-prova.md' },
   ];
 
@@ -79,7 +113,7 @@ export function construirProgramaSiteShort({
     pecas: modelo.pecas,
     medidas: m,
     entradas: e,
-    aulas: roteiroShort(modelo).map(cap => ({
+    aulas: !temBlender ? aulasShortDaBancada(modelo) : roteiroShort(modelo).map(cap => ({
       ...cap,
       estagio: cap.id === 'corte'
         ? 'estagio_1_corte'

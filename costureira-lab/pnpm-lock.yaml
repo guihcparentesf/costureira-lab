@@ -4,7 +4,7 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
-packageExtensionsChecksum: sha256-e3h65DrqzkI5jpcljKTOf+QC8mdbHseKDuEO4s3pA5c=
+packageExtensionsChecksum: sha256-XCI/uN37unNXVQraFc6OvvylTdSlCLGxYKZMrJMZP58=
 
 importers:
 
@@ -22,6 +22,9 @@ importers:
       '@freesewing/paco':
         specifier: 4.10.2
         version: 4.10.2(@freesewing/core@4.10.2)(@freesewing/snapseries@4.10.2)(@freesewing/titan@4.10.2(@freesewing/core@4.10.2)(@freesewing/snapseries@4.10.2))
+      '@freesewing/shale':
+        specifier: 4.10.2
+        version: 4.10.2(@freesewing/core@4.10.2)
       '@freesewing/titan':
         specifier: 4.10.2
         version: 4.10.2(@freesewing/core@4.10.2)(@freesewing/snapseries@4.10.2)
@@ -232,6 +235,10 @@ packages:
     resolution: {integrity: sha512-sq1uNV7jAx0ox3YHvlhPQvYviWq9SToF88ckSNBDBHoPRO+a2xRo5lgkIAatNzu6zk5j3D0lMZr35trUgJ8ajw==}
     engines: {node: '>= 20'}
 
+  '@freesewing/i18n@4.10.2':
+    resolution: {integrity: sha512-7e4NC47SsrhbmMjGHEqu4WFszfINeUy8hkjr+m03BYWzgBMIpJ7TR0HTu9RX6/PpHCbK0OBI4R8tP0CwFy0GXw==}
+    engines: {node: '>= 20'}
+
   '@freesewing/library@4.10.2':
     resolution: {integrity: sha512-8NG6l6YP8HTrltGHXuSE4MoY2x9ICPgTT56CHh4Gs01K/HFRnecQLZpuZbU29UGLVnRUlcxRER8EBEIGxL3FDA==}
     engines: {node: '>= 20'}
@@ -276,6 +283,18 @@ packages:
     peerDependencies:
       '@freesewing/core': 4.10.2
 
+  '@freesewing/plugin-path-utils@4.10.2':
+    resolution: {integrity: sha512-nPOB5qg+7ZpGT3uu7LWOBCH7YnGrWgmufGCUlUuyRi3fsw7NM9G6XlBL3nFyuyJY8/+LaqNNGN+3cJid3m4NZg==}
+    engines: {node: '>= 20'}
+    peerDependencies:
+      '@freesewing/core': 4.10.2
+
+  '@freesewing/plugin-ringsector@4.10.2':
+    resolution: {integrity: sha512-NsKMplVECc8u39mfgGLEYU7NbNCD60070w0VqGE5LDqe9JgtWCcEXJZbkDswM30Q921yl1tUwgE6/W9KS9pOAw==}
+    engines: {node: '>= 20'}
+    peerDependencies:
+      '@freesewing/core': 4.10.2
+
   '@freesewing/plugin-round@4.10.2':
     resolution: {integrity: sha512-AmJuAWMr2pqmpQy/wUd8I7dVJluU74eLcN8fIysqSc1p4ll0ecARJMp2uVe+xzPBtv8tqnmtPG6mJDuTS8C3NA==}
     engines: {node: '>= 20'}
@@ -290,6 +309,12 @@ packages:
 
   '@freesewing/plugin-transform@4.10.2':
     resolution: {integrity: sha512-yRLp7iYDNkb1WdSJWhLltfNFUrj4F90YgnKpGrosz808CsVOh+ye+PpC8dnFG+j5BM5aXH3rJHAnChS9jVZOuA==}
+    engines: {node: '>= 20'}
+    peerDependencies:
+      '@freesewing/core': 4.10.2
+
+  '@freesewing/shale@4.10.2':
+    resolution: {integrity: sha512-P49dwOZlb3Dtzr01ua3EFFCwPn9rGa5gMlpcfkOMLmSVe0KyH5tCbC7CeEug/gzHCPcqGatM1W/T91RJwMx6ow==}
     engines: {node: '>= 20'}
     peerDependencies:
       '@freesewing/core': 4.10.2
@@ -879,6 +904,8 @@ snapshots:
       lodash.set: 4.3.2
       lodash.unset: 4.5.2
 
+  '@freesewing/i18n@4.10.2': {}
+
   '@freesewing/library@4.10.2(@freesewing/core@4.10.2)':
     dependencies:
       '@freesewing/core': 4.10.2
@@ -910,6 +937,14 @@ snapshots:
     dependencies:
       '@freesewing/core': 4.10.2
 
+  '@freesewing/plugin-path-utils@4.10.2(@freesewing/core@4.10.2)':
+    dependencies:
+      '@freesewing/core': 4.10.2
+
+  '@freesewing/plugin-ringsector@4.10.2(@freesewing/core@4.10.2)':
+    dependencies:
+      '@freesewing/core': 4.10.2
+
   '@freesewing/plugin-round@4.10.2(@freesewing/core@4.10.2)':
     dependencies:
       '@freesewing/core': 4.10.2
@@ -921,6 +956,14 @@ snapshots:
   '@freesewing/plugin-transform@4.10.2(@freesewing/core@4.10.2)':
     dependencies:
       '@freesewing/core': 4.10.2
+
+  '@freesewing/shale@4.10.2(@freesewing/core@4.10.2)':
+    dependencies:
+      '@freesewing/core': 4.10.2
+      '@freesewing/i18n': 4.10.2
+      '@freesewing/plugin-path-utils': 4.10.2(@freesewing/core@4.10.2)
+      '@freesewing/plugin-ringsector': 4.10.2(@freesewing/core@4.10.2)
+      '@freesewing/snapseries': 4.10.2
 
   '@freesewing/snapseries@4.10.2': {}
 

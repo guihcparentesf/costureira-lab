@@ -1,6 +1,7 @@
 import { Bella } from '@freesewing/bella';
 import { Breanna } from '@freesewing/breanna';
 import { Paco } from '@freesewing/paco';
+import { Shale } from '@freesewing/shale';
 import { Titan } from '@freesewing/titan';
 
 /**
@@ -96,6 +97,8 @@ export function gerarBenchmarkFreeSewingShorts({
   alturaGanchoSentadaCm,
   comprimentoAbaixoCosMm = 310,
   folgaQuadrilCm = 11,
+  coxaCm,
+  entrepernaCm,
 }) {
   const cinturaMm = cinturaCm * 10;
   const quadrilMm = quadrilCm * 10;
@@ -120,13 +123,19 @@ export function gerarBenchmarkFreeSewingShorts({
     ankle: 280,
   };
 
+  const easePedido = folgaQuadrilCm / quadrilCm;
+  const folgas = { pedidaCm: folgaQuadrilCm,
+    titanPct: Math.min(0.10, easePedido), pacoPct: Math.min(0.15, easePedido),
+    shalePct: Math.min(0.20, easePedido) };
   const titan = new Titan({
     measurements,
+    options: { seatEase: folgas.titanPct },
   }).draft();
 
   const paco = new Paco({
     measurements,
     options: {
+      seatEase: folgas.pacoPct,
       frontPockets: false,
       backPockets: false,
       elasticatedCuff: false,
@@ -138,9 +147,56 @@ export function gerarBenchmarkFreeSewingShorts({
   const pacoFront = normalizarPecaTitan(paco.parts[0]['paco.front'], false, comprimentoAbaixoCosMm);
   const pacoBack = normalizarPecaTitan(paco.parts[0]['paco.back'], true, comprimentoAbaixoCosMm);
 
+  // Shale é um shorts real; não recortar, redimensionar nem endireitar sua barra.
+  const medidasShale = {
+    ...measurements, waist: cinturaMm, upperLeg: (coxaCm ?? quadrilCm * 0.5) * 10,
+    crotchDepth: ganchoSentadaMm,
+  };
+  // Evita uma terceira estimativa derivada de duas medidas não aferidas.
+  delete medidasShale.inseam;
+  delete medidasShale.waistToFloor;
+  const proporcaoEntreperna = Math.max(0.10, Math.min(0.75, (entrepernaCm ?? 12) * 10 / ganchoSentadaMm));
+  function varianteShale(fitLegs) {
+    const { parts: [partes] } = new Shale({ measurements: medidasShale, options: {
+      pocket: 'none', splitParts: true, elasticOnlyOnBack: false, waistReduction: 0,
+      stretch: 0, ease: folgas.shalePct, fitLegs, inseam: proporcaoEntreperna,
+    } }).draft();
+    const normalizar = (part, costas) => {
+      const p = part.points;
+      const { x, y } = p.styleWaistOut;
+      const normalizarPath = path => amostrarPathParaPoligono(path)
+        .map(([px, py]) => [(costas ? -1 : 1) * (px - x), py - y])
+        .filter(([px, py]) => Number.isFinite(px) && Number.isFinite(py));
+      const sufixo = costas ? 'Back' : 'Front';
+      const barra = normalizarPath(part.paths['leg' + sufixo]);
+      const contorno = normalizarPath(part.paths['seam' + sufixo]);
+      return { contornoMm: contorno, barraMm: barra, desnívelBarraMm: p['leg' + sufixo].y - p.legOut.y };
+    };
+    if (!partes?.['shale.front']?.points?.styleWaistOut || !partes?.['shale.back']?.points?.styleWaistOut) return null;
+    const frente = normalizar(partes['shale.front'], false);
+    const costas = normalizar(partes['shale.back'], true);
+    if (![frente, costas].every(p => p.contornoMm.length > 2 && p.barraMm.length > 2 && Number.isFinite(p.desnívelBarraMm))) return null;
+    return { fitLegs, frente, costas };
+  }
+  let variantesShale = [];
+  let avisoShale = null;
+  try {
+    variantesShale = [varianteShale(0), varianteShale(1)].filter(Boolean);
+  } catch {
+    avisoShale = 'As medidas/proporções não produziram um contorno comparável nesta referência.';
+  }
+  if (variantesShale.length !== 2) avisoShale ??= 'Comparação parcial: o Shale não gerou as duas variantes.';
   return {
     origem: '@freesewing/titan@4.10.2 & @freesewing/paco@4.10.2 (MIT)',
     medidasUsadasMm: measurements,
+    folgas,
+    aviso: 'Titan e Paco são referências anatômicas recortadas, não referência de barra. Folga externa limitada ao intervalo de cada método.',
+    shale: { origem: '@freesewing/shale@4.10.2 (MIT)', medidasUsadasMm: medidasShale, proporcaoEntreperna,
+      estimadas: ['seatBack', 'knee', 'hips', 'waistToKnee', 'waistToSeat', 'waistToHips', 'crossSeam', 'crossSeamFront',
+        ...(coxaCm == null ? ['upperLeg'] : [])],
+      aproximadas: ['crotchDepth', 'waistToUpperLeg'],
+      variantes: variantesShale, aviso: avisoShale,
+    },
     titan: {
       frente: titanFront,
       costas: titanBack,

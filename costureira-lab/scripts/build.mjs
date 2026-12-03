@@ -74,7 +74,7 @@ await Promise.all([
 ]);
 
 // Sincroniza de forma limpa para .agents/plugins/costureira-lab e para o plugin global do usuário
-const destinosSync = [
+const destinosSync = process.argv.includes('--no-sync') ? [] : [
   path.join(raiz, '.agents', 'plugins', 'costureira-lab'),
   path.join(os.homedir(), '.gemini', 'config', 'plugins', 'costureira-lab'),
 ];
@@ -95,4 +95,4 @@ for (const destino of destinosSync) {
   await gravar(destino, 'mcp_config.json', gerarMcpConfig(destino));
 }
 
-console.log('Pacote local preparado em ' + dist + ' e sincronizado para ' + destinosSync.join(', '));
+console.log('Pacote local preparado em ' + dist + (destinosSync.length ? ' e sincronizado para ' + destinosSync.join(', ') : ' (sem modificar instalações).'));

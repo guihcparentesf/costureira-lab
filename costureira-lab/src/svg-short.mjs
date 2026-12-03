@@ -503,7 +503,7 @@ export function benchmarkFormasReaisShortSvg(modelo, id = 'peca') {
     cab(w, h, `Benchmark com Formas Reais — Short ${id}`),
     `<rect width="${w}" height="96" fill="${FUNDO}"/>`,
     texto(36, 30, `COSTUREIRA LAB 2.0  /  BENCHMARK CONTRA MODELOS REAIS (${id.toUpperCase()})`, 13, VERDE, 'bold'),
-    texto(36, 58, 'Sobreposição normalizada: Costureira Lab 2.0 vs. FreeSewing Titan & Paco v4.10.2 (MIT)', 20, TEXTO, 'bold'),
+    texto(36, 58, 'Titan/Paco: referência anatômica recortada, não referência de barra', 20, TEXTO, 'bold'),
     texto(36, 82, `Portões: ${gatesTxt}`, 11.5, SUB, 'bold'),
 
     // Legenda
@@ -524,6 +524,51 @@ export function benchmarkFormasReaisShortSvg(modelo, id = 'peca') {
     texto(56, 655, `Profundidade vertical sentada (c/ cós): ${fmt((dg?.profundidadeTotalComCosMm ?? 0) / 10)} cm (folga dinâmica +${fmt((dg?.folgaVerticalSentarMm ?? 0) / 10)} cm sobre sentada)  |  Truing cruz: ${dg?.somaBicosGanchoGraus ?? '-'}°`, 12, TEXTO),
     texto(56, 681, `Cintura F/C: desnível Frente ${fmt((ind?.pecasMedicoes?.frente?.desnivelCinturaMm ?? 0) / 10)} cm / Costas ${fmt((ind?.pecasMedicoes?.costas?.desnivelCinturaMm ?? 0) / 10)} cm  |  Reserva Tira Cós: +${fmt((dg?.reservaTiraCosMm ?? 0) / 10)} cm`, 12, TEXTO),
     texto(56, 709, `Status da Entrega: ${modelo.statusMolde}  |  Maturidade: ${modelo.qualidade?.maturidade?.nivel ?? 'M3'}`, 12.5, modelo.entradas.demo ? VINHO : VERDE, 'bold'),
+    '</svg>\n',
+  ].join('\n');
+}
+
+/** Compara a linha nominal, incluindo as barras originais (sem recorte). */
+export function benchmarkBarraShaleSvg(modelo, id = 'peca') {
+  const shale = modelo.benchmarkFreeSewing?.shale;
+  const variantes = shale?.variantes ?? [];
+  const w = 1080, h = 670;
+  const cores = ['#205b59', '#1d5fa7', '#964100'];
+  const nomes = ['Costureira Lab', 'Shale · Fit legs 0%', 'Shale · Fit legs 100%'];
+  const dados = ['frente', 'costas'].map((lado, i) => {
+    const lab = modelo.pecas[i];
+    const [ox, oy] = lab.bordas.cintura[0];
+    const normalizar = pts => pts.map(([x, y]) => [x - ox, y - oy]);
+    return [{ contornoMm: normalizar(lab.linha), barraMm: normalizar(lab.bordas.barra) },
+      ...variantes.map(v => v[lado])];
+  });
+  const pts = dados.flatMap(grupo => grupo.flatMap(p => p.contornoMm));
+  const minX = Math.min(0, ...pts.map(p => p[0])), maxX = Math.max(1, ...pts.map(p => p[0]));
+  const minY = Math.min(0, ...pts.map(p => p[1])), maxY = Math.max(1, ...pts.map(p => p[1]));
+  const escala = Math.min(420 / (maxX - minX), 320 / (maxY - minY));
+  return [
+    cab(w, h, `Comparação de barra e entreperna — ${id}`),
+    `<rect width="${w}" height="${h}" fill="#fff"/>`,
+    texto(35, 38, 'BARRA ORIGINAL · COSTUREIRA LAB × FREESEWING SHALE', 23, TEXTO, 'bold'),
+    texto(35, 65, 'Escala comum, alinhamento pelo topo lateral do corpo da peça. Linhas grossas = barras sem margem.', 14, SUB),
+    ...nomes.slice(0, 1 + variantes.length).map((nome, i) => texto(35 + i * 285, 96, nome, 15, cores[i], 'bold')),
+    ...dados.flatMap((grupo, i) => {
+      const x0 = 50 + i * 520, y0 = 167;
+      const tr = ps => ps.map(([x, y]) => [x0 + (x - minX) * escala, y0 + (y - minY) * escala]);
+      return [
+        texto(x0, 133, i ? 'COSTAS' : 'FRENTE', 17, VERDE, 'bold'),
+        ...grupo.flatMap((p, j) => [
+          linha(tr(p.contornoMm), { cor: cores[j], largura: 1.35, traco: j ? [j * 3, 4] : [] }, true),
+          linha(tr(p.barraMm), { cor: cores[j], largura: 3.0, traco: j ? [j * 3, 4] : [] }, false),
+        ]),
+      ];
+    }),
+    ...variantes.map((v, i) => texto(35, 525 + i * 24,
+      `Shale ${v.fitLegs * 100}%: diferença vertical do lado interno ao externo da barra · frente ${fmt(v.frente.desnívelBarraMm)} mm · costas ${fmt(v.costas.desnívelBarraMm)} mm.`,
+      13, SUB)),
+    texto(35, 581, `Folga de quadril solicitada: ${fmt(modelo.benchmarkFreeSewing?.folgas?.pedidaCm)} cm. Shale: ${fmt((modelo.benchmarkFreeSewing?.folgas?.shalePct ?? 0) * 100)}% sobre o quadril (limite de 20%).`, 13, SUB),
+    texto(35, 605, 'A referência usa medidas estimadas de gancho e perna. Não é uma promessa de equivalência nem aprovação de caimento.', 13, SUB),
+    texto(35, 633, shale?.aviso || 'Use a prova alinhavada para decidir o comprimento, o formato da barra e a mobilidade do gancho.', 13, VINHO),
     '</svg>\n',
   ].join('\n');
 }

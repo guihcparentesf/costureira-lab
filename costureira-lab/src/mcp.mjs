@@ -94,10 +94,10 @@ ferramenta('gerar_prova', 'Gera uma versão de prova parcial do vestido usando o
 }, false, ({ id, pedido }) => provaPessoal(raiz, id, pedido));
 ferramenta('gerar_blusinha', 'Gera protótipo da blusinha de tecido plano (molde A4 1:1 com guia ilustrado e site HTML interativo).', pedidoBlusinha.shape, false, args => gerarBlusinha(raiz, args));
 ferramenta('gerar_aulas_blusinha', 'Gera o simulador didático 3D no Blender para uma versão existente da blusinha.', { id: idVersao }, false, ({ id }) => gerarAulasBlusinha(raiz, id));
-ferramenta('validar_briefing_short', 'Valida medidas, conflitos com peça de referência de malha, reservas do iniciante, portões G0–G5 e compara Cós Aplicado c/ Reserva (+7 cm) vs. Cós Integrado antes de gerar arquivos.', {
-  medidas: medidasShort.optional(),
+ferramenta('validar_briefing_short', 'Faz prévia sem gerar arquivos: mostre fichaParaConfirmar ao usuário, esclareça pendencias, peça confirmação explícita e só então passe confirmacaoBriefing a gerar_short.', {
+  medidas: medidasShort.partial().optional(),
 }, true, args => validarBriefingShort(raiz, args));
-ferramenta('gerar_short', 'Gera o protótipo v2 completo do short de tecido plano (fail-closed pelos portões G0–G5): molde A4 1:1 com reservas de segurança, guia 8 páginas, SVGs 03–07 (incluindo 07-benchmark-formas-reais.svg vs FreeSewing/Aldrich), site HTML offline e kit-de-prova.md.', pedidoShort.shape, false, args => gerarShort(raiz, args));
+ferramenta('gerar_short', 'Gera o protótipo v2 completo do short de tecido plano (fail-closed pelos portões G0–G5): molde A4 1:1 com reservas de segurança, guia de prova e acabamento, SVGs 03–07 (incluindo 07-benchmark-formas-reais.svg vs FreeSewing/Aldrich), site HTML offline e kit-de-prova.md.', pedidoShort.shape, false, args => gerarShort(raiz, args));
 ferramenta('auditar_peca', 'Executa auditoria geométrica e anatômica independente, benchmark FreeSewing/Aldrich, FMEA e simulação de iniciante virtual sobre qualquer peça gerada (short, blusinha, vestido ou kimono).', {
   id: idVersao,
   tipoPeca: z.enum(['short', 'blusinha', 'vestido', 'kimono']).default('short'),
@@ -136,7 +136,7 @@ ferramenta('auditar_peca', 'Executa auditoria geométrica e anatômica independe
     fmea: modelo.fmea,
   };
 });
-ferramenta('revisar_short', 'Cria nova revisão versionada do short preservando a versão anterior, aplicando ajustes semânticos (barra preservando gancho, folga de quadril/coxa, troca de cós ou acabamento) e gerando comparação A/B.', revisaoShortSchema.shape, false, args => revisarShort(raiz, args));
+ferramenta('revisar_short', 'Prévia de revisão do short sem gravar arquivos quando o código está ausente. Mostre fichaParaConfirmar e, só com aceite explícito, chame novamente com o mesmo pedido e confirmacaoBriefing para gerar a revisão e comparação A/B.', revisaoShortSchema.shape, false, args => revisarShort(raiz, args));
 ferramenta('diagnosticar_prova_short', 'Investiga sintomas relatados na prova costurada do short (ex.: "repuxa quando sento", "apertado na coxa/bumbum", "parei aqui") antes de alterar o molde.', diagnosticoShortSchema.shape, true, args => diagnosticarProvaShort(raiz, args));
 ferramenta('diagnosticar_prova', 'Biblioteca de diagnóstico diferencial (Anexo A.6) para qualquer peça (short, blusinha, vestido ou kimono): lista causas alternativas, teste reversível para confirmar e contraindicações antes de cortar.', {
   tipoPeca: z.enum(['short', 'blusinha', 'vestido', 'kimono']),

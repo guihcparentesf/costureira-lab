@@ -1107,6 +1107,8 @@
         </div>
 
         <div class="lesson-steps" id="lesson-cards"></div>
+        <label id="prova-short-controle" hidden><input id="prova-short-confirmada" type="checkbox"> Provei no corpo: passa pelo quadril, consigo sentar e caminhar sem repuxar e conferi a barra.</label>
+        <p id="prova-short-aviso" role="status" hidden>O acabamento só aparece depois da prova física. Confirme a prova em “Monte e prove”.</p>
 
         <div class="calc-box" id="calc-elastico-box" hidden>
           <h4>Calculadora do Corte do Elástico (depois da prova no corpo)</h4>
@@ -2187,6 +2189,7 @@ el('modal-glossario').addEventListener('click', ev => {
 });
 
 // Checklist localStorage + progresso
+const provaShortConfirmada = () => dados.qualidade?.gates?.some(g => g.id === 'G7_PROVA_FISICA_APROVADA' && g.status === 'PASS') || Boolean(passosFeitos.__provaShortConfirmada);
 const STORAGE_KEY = `costureira-lab:${dados.tipoPeca || 'peca'}:${dados.id}:${dados.nivel || 'iniciante'}`;
 let passosFeitos = {};
 try {
@@ -2328,6 +2331,9 @@ function passoAtual(i) {
       pill.hidden = true;
     }
   }
+  el('prova-short-controle').hidden = !p.marcoProvaShort;
+  el('prova-short-confirmada').checked = provaShortConfirmada();
+  if (!p.marcoProvaShort) el('prova-short-aviso').hidden = true;
   el('nome-passo').textContent = p.titulo;
   el('chip-lado').textContent = p.ladoTecido || '';
   el('chip-margem').textContent = p.margem || '';
@@ -2390,7 +2396,10 @@ function passoAtual(i) {
 }
 
 function selecionar(id, passoIni = 0) {
-  aula = aulas.find(a => a.id === id) || aulas[0];
+  const desejada = aulas.find(a => a.id === id) || aulas[0];
+  const bloqueada = desejada.requerProvaShort && !provaShortConfirmada();
+  aula = bloqueada ? aulas.find(a => a.id === 'monte-e-prove') : desejada;
+  if (bloqueada) passoIni = aula.etapas.length - 1;
   el('passos').replaceChildren(...aula.etapas.map((_, i) => {
     const b = document.createElement('button');
     b.type = 'button';
@@ -2400,7 +2409,15 @@ function selecionar(id, passoIni = 0) {
   }));
   Array.from(el('aulas').children).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.id === aula.id)));
   passoAtual(passoIni);
+  el('prova-short-aviso').hidden = !bloqueada;
+  if (bloqueada) history.replaceState(null, '', '#monte-e-prove');
 }
+
+el('prova-short-confirmada').onchange = ev => {
+  passosFeitos.__provaShortConfirmada = ev.target.checked;
+  salvarPassosFeitos();
+  el('prova-short-aviso').hidden = true;
+};
 
 el('aulas').replaceChildren(...aulas.map(a => {
   const b = document.createElement('button');

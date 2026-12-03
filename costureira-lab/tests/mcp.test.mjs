@@ -89,10 +89,10 @@ test('Contrato real stdio do servidor MCP costureira-local (initialize, tools/li
   const init = await mcp.call('initialize', {
     protocolVersion: '2024-11-05',
     capabilities: {},
-    clientInfo: { name: 'costureira-test', version: '2.0.0-alpha.1' },
+    clientInfo: { name: 'costureira-test', version: '2.0.0-alpha.2' },
   }, 1);
   assert.equal(init.serverInfo.name, 'costureira-local');
-  assert.equal(init.serverInfo.version, '2.0.0-alpha.1');
+  assert.equal(init.serverInfo.version, '2.0.0-alpha.2');
 
   mcp.notify('notifications/initialized', {});
 
@@ -105,7 +105,7 @@ test('Contrato real stdio do servidor MCP costureira-local (initialize, tools/li
 
   const estado = await mcp.call('tools/call', { name: 'estado_local', arguments: {} }, 3);
   const dadosEstado = JSON.parse(estado.content.find(c => c.type === 'text').text);
-  assert.equal(dadosEstado.versao, '2.0.0-alpha.1');
+  assert.equal(dadosEstado.versao, '2.0.0-alpha.2');
   assert.equal(path.resolve(dadosEstado.projeto), path.resolve(raizTemp));
 
   const resBriefing = await mcp.call('tools/call', {
@@ -117,9 +117,14 @@ test('Contrato real stdio do servidor MCP costureira-local (initialize, tools/li
   assert.equal(dadosBriefing.qualidade.gatesTecnicosOk, true);
   assert.equal(dadosBriefing.comparativoConstrucaoCos.opcoes.length, 2);
 
+  const semConfirmacao = await mcp.call('tools/call', {
+    name: 'gerar_short', arguments: { id: 'sem-ok', medidas: { ...exemploShort, demo: true } },
+  }, 33);
+  assert.equal(semConfirmacao.isError, true);
+  assert.match(semConfirmacao.content[0].text, /Confirme a ficha atual/);
   const resShort = await mcp.call('tools/call', {
     name: 'gerar_short',
-    arguments: { id: 'mcp-v1', medidas: { ...exemploShort, demo: true } },
+    arguments: { id: 'mcp-v1', medidas: { ...exemploShort, demo: true }, confirmacaoBriefing: dadosBriefing.confirmacaoBriefing },
   }, 5);
   assert.notEqual(resShort.isError, true, resShort.content?.[0]?.text);
   const dadosShort = JSON.parse(resShort.content.find(c => c.type === 'text').text);

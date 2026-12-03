@@ -8,3 +8,11 @@ packageExtensions:
   "@freesewing/plugin-annotations@4.10.2":
     dependencies:
       "@freesewing/config": "4.10.2"
+
+  # Shale 4.10.2 omits these runtime imports in its published manifest.
+  '@freesewing/shale@4.10.2':
+    dependencies:
+      '@freesewing/i18n': 4.10.2
+      '@freesewing/plugin-path-utils': 4.10.2
+      '@freesewing/plugin-ringsector': 4.10.2
+      '@freesewing/snapseries': 4.10.2

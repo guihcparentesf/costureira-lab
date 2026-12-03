@@ -14,7 +14,7 @@ import { imprimirGuiaShort, imprimirMoldeShort } from './pdf-short.mjs';
 import { AVISO_DEMO_SHORT, CONSTRUCOES_COS, medidasShort, modelarShort, STATUS_CONFERIDO_SHORT } from './short.mjs';
 import { construirProgramaSiteShort, escreverSitePeca } from './site-peca.mjs';
 import { diagnosticarProvaUnificado } from './v2/pedagogy/diagnostico-diferencial.mjs';
-import { benchmarkFormasReaisShortSvg,
+import { benchmarkBarraShaleSvg, benchmarkFormasReaisShortSvg,
   comparacaoShortSvg,
   desenhoTecnicoShortSvg,
   moldeVetorialShortSvg,
@@ -23,9 +23,12 @@ import { benchmarkFormasReaisShortSvg,
 } from './svg-short.mjs';
 import { EXPERIENCIAS } from './v2/domain/contracts.mjs';
 
+const codigoBriefing = z.string().regex(/^[a-f0-9]{64}$/);
+
 export const pedidoShort = z.object({
   id: idVersao,
-  medidas: medidasShort.optional().describe('Quando ausente, usa as medidas salvas em privado/short.json.'),
+  medidas: medidasShort.partial().optional().describe('Dados do briefing. Quando ausente, usa privado/short.json.'),
+  confirmacaoBriefing: codigoBriefing.optional().describe('Código produzido por validar_briefing_short, apenas após aprovação explícita da ficha pelo usuário.'),
 }).strict();
 
 const nivelAjusteSchema = z.preprocess(normalizarNivel, z.enum(NIVEIS).optional());
@@ -50,6 +53,7 @@ export const revisaoShortSchema = z.object({
     nivel: nivelAjusteSchema,
   }).strict(),
   preservarCos: z.boolean().default(true),
+  confirmacaoBriefing: codigoBriefing.optional(),
   pedido: z.string().trim().min(1).max(2000),
 }).strict();
 
@@ -221,6 +225,7 @@ function construirKitProvaMd(id, modelo) {
     '- `02-guia-ilustrado-short.pdf`: manual ilustrado em 8 páginas adaptado ao nível.',
     '- `06-plano-de-corte-short.svg`: mapa de encaixe econômico sobre o tecido com ourelas, reservas de segurança e consumo estimado.',
     '- `07-benchmark-formas-reais.svg`: sobreposição visual do molde sobre FreeSewing Titan/Paco v4.10.2 (MIT) e métricas Aldrich.',
+    '- `08-comparacao-barra-shale.svg`: FreeSewing Shale com ajuste de perna a 0% e 100%, sem recortar a barra. Comparação com medidas estimadas, não validação de caimento.',
     '- `site/index.html`: bancada offline completa no navegador (`1. Briefing & Preditiva` + `2. Costura Passo a Passo`).',
     '',
     '### Portões de Liberação Fail-Closed (G0–G7) & Maturidade',
@@ -266,20 +271,71 @@ function construirKitProvaMd(id, modelo) {
   ].join('\n');
 }
 
-export async function gerarShort(raiz, pedido) {
-  const { id, medidas } = pedidoShort.parse(pedido);
-  const arquivoPrivado = path.join(raiz, 'privado', 'short.json');
-  const entradas = medidas ?? await lerJson(arquivoPrivado).catch(err => {
+async function lerEntradasShort(raiz, medidas) {
+  return medidas ?? await lerJson(path.join(raiz, 'privado', 'short.json')).catch(err => {
     if (err.code === 'ENOENT') throw new Error('Preencha privado/short.json ou forneça as medidas na chamada.');
     throw err;
   });
-  const modelo = modelarShort(entradas);
+}
+
+function prepararBriefingShort(entradas) {
+  const parsed = medidasShort.safeParse(entradas);
+  const pendencias = parsed.success ? [] : parsed.error.issues.map(
+    issue => `${issue.path.join('.') || 'medidas'}: ${issue.message}`,
+  );
+  if (!entradas.tecido?.trim()) pendencias.push('Informe o tecido real, sem assumir viscose.');
+  if (typeof entradas.tecido === 'string' &&
+      /\b(malha|jersey|moletom|ribana|tric[oô]|interlock|suplex)\b/i.test(entradas.tecido))
+    pendencias.push('O tecido final é malha. Este molde é para tecido plano (malha só como referência de estilo).');
+  if (entradas.comprimentoLateralDesejadoCm != null && entradas.acrescimoLateralCm)
+    pendencias.push('Escolha só um: comprimento lateral final OU acréscimo sobre a referência.');
+  if (entradas.acrescimoLateralCm && entradas.lateralPijamaCm == null && entradas.comprimentoLateralDesejadoCm == null)
+    pendencias.push('O acréscimo precisa de uma lateral de referência. Ou informe o comprimento final sem acréscimo.');
+  if (pendencias.length) return { pendencias, modelo: null, confirmacaoBriefing: null, fichaParaConfirmar: null };
+  const modelo = modelarShort(parsed.data);
+  const m = modelo.medidas;
+  const fichaParaConfirmar = {
+    tecido: parsed.data.tecido,
+    larguraUtilTecidoCm: parsed.data.larguraUtilTecidoCm ?? null,
+    larguraElasticoCm: parsed.data.larguraElasticoCm,
+    preLavado: parsed.data.preLavado,
+    lateralTotalCmDoTopoDoCos: m.lateralProntaCm,
+    alturaCosProntoCm: m.cosUtilCm,
+    entrepernaPrevistaCm: m.entrepernaCm,
+    folgaQuadrilSolicitadaCm: parsed.data.folgaQuadrilCm,
+    folgaQuadrilMedidaNoMoldeCm: modelo.auditoria.independente.dimensoesGlobaisObservadasMm.folgaQuadrilMedidaMm / 10,
+    folgaCoxaSolicitadaCm: parsed.data.folgaCoxaCm,
+    folgaCoxaMedidaNoMoldeCm: modelo.auditoria.independente.dimensoesGlobaisObservadasMm.folgaCoxaMedidaMm / 10,
+    construcaoCos: m.construcaoCos,
+    experiencia: m.experiencia,
+    nivelAcabamento: m.nivel,
+    sequenciaMontagem: parsed.data.sequenciaMontagem,
+    demonstracao: parsed.data.demo,
+  };
+  const confirmacaoBriefing = modelo.qualidade?.gatesTecnicosOk
+    ? createHash('sha256').update(JSON.stringify(['briefing-short-v2.1', parsed.data, fichaParaConfirmar])).digest('hex')
+    : null;
+  return { modelo, fichaParaConfirmar, confirmacaoBriefing, pendencias };
+}
+
+export async function gerarShort(raiz, pedido) {
+  const { id, medidas, confirmacaoBriefing } = pedidoShort.parse(pedido);
+  const entradas = await lerEntradasShort(raiz, medidas);
+  const briefing = prepararBriefingShort(entradas);
+  if (briefing.pendencias.length) throw new Error(`Briefing incompleto: ${briefing.pendencias.join(' | ')}`);
+  const modelo = briefing.modelo;
   if (!modelo.qualidade?.gatesTecnicosOk) {
     const falhas = (modelo.qualidade?.gates ?? [])
       .filter(g => g.status === 'FAIL')
       .flatMap(g => g.bloqueios.length ? g.bloqueios : [g.resumo]);
-    throw new Error(`Geração bloqueada pelos portões de engenharia (fail-closed): ${falhas.join(' | ')}`);
+    throw new Error(`Geração bloqueada pelos portões de engenharia: ${falhas.join(' | ')}`);
   }
+  if (confirmacaoBriefing !== briefing.confirmacaoBriefing)
+    throw new Error('Confirme a ficha atual com o usuário antes de gerar. Use validar_briefing_short para obter o código.');
+  return publicarShortConfirmado(raiz, id, modelo);
+}
+
+async function publicarShortConfirmado(raiz, id, modelo) {
   const destino = pastaShort(raiz, id);
   const nomeMolde = '01-molde-short-a4.pdf';
   const nomeGuia = '02-guia-ilustrado-short.pdf';
@@ -288,6 +344,7 @@ export async function gerarShort(raiz, pedido) {
   const nomeOndeMedir = '05-onde-medir-short.svg';
   const nomePlanoCorte = '06-plano-de-corte-short.svg';
   const nomeBenchmark = '07-benchmark-formas-reais.svg';
+  const nomeBenchmarkBarra = '08-comparacao-barra-shale.svg';
 
   return publicar(destino, async pasta => {
     const [folhas, guiaInfo, pngsTemp] = await Promise.all([
@@ -311,6 +368,7 @@ export async function gerarShort(raiz, pedido) {
       writeFile(path.join(pasta, nomeOndeMedir), ondeMedirShortSvg(modelo), 'utf8'),
       writeFile(path.join(pasta, nomePlanoCorte), planoDeCorteShortSvg(modelo, id), 'utf8'),
       writeFile(path.join(pasta, nomeBenchmark), benchmarkFormasReaisShortSvg(modelo, id), 'utf8'),
+      writeFile(path.join(pasta, nomeBenchmarkBarra), benchmarkBarraShaleSvg(modelo, id), 'utf8'),
       writeFile(path.join(pasta, 'geometria.json'), JSON.stringify({
         schemaVersion: '2.0.0',
         unidade: 'mm',
@@ -359,6 +417,7 @@ export async function gerarShort(raiz, pedido) {
       qualidade: modelo.qualidade,
       conflitosEntrada: modelo.conflitosEntrada,
       benchmarkResumo: modelo.benchmarkFreeSewing?.resumoComparativo ?? null,
+    referenciaBarra: { origem: modelo.benchmarkFreeSewing?.shale?.origem, aviso: modelo.benchmarkFreeSewing?.shale?.aviso, estimadas: modelo.benchmarkFreeSewing?.shale?.estimadas, aproximadas: modelo.benchmarkFreeSewing?.shale?.aproximadas, folgas: modelo.benchmarkFreeSewing?.folgas },
       folhas,
       totalPaginasGuia: guiaInfo.totalPaginasGuia,
     };
@@ -380,6 +439,7 @@ export async function gerarShort(raiz, pedido) {
       ondeMedirSvg: path.join(destino, nomeOndeMedir),
       planoDeCorteSvg: path.join(destino, nomePlanoCorte),
       benchmarkFormasReaisSvg: path.join(destino, nomeBenchmark),
+      comparacaoBarraShaleSvg: path.join(destino, nomeBenchmarkBarra),
       briefingPngs: {
         pasta: path.join(destino, 'briefing'),
         emPe: path.join(destino, 'briefing', path.basename(pngsTemp.emPe)),
@@ -422,22 +482,31 @@ export async function gerarShortDeArquivo(raiz, id, arquivo, overrides = {}) {
       medidas.tecido = overrides.tecido;
     }
   }
-  return gerarShort(raiz, { id, medidas });
+  return gerarShort(raiz, { id, medidas, confirmacaoBriefing: overrides.confirmacaoBriefing });
 }
 
 export async function revisarShort(raiz, args) {
-  const { anterior, nova, ajustes, preservarCos, pedido } = revisaoShortSchema.parse(args);
+  const { anterior, nova, ajustes, preservarCos, pedido, confirmacaoBriefing } = revisaoShortSchema.parse(args);
   const regAnterior = await lerJson(path.join(pastaShort(raiz, anterior), 'registro.json'));
   const modeloAnterior = modelarShort(regAnterior.entradas);
   const entradasNovas = { ...regAnterior.entradas };
 
   if (ajustes.deltaComprimentoCm !== undefined) {
-    entradasNovas.acrescimoLateralCm = (entradasNovas.acrescimoLateralCm ?? 0) + ajustes.deltaComprimentoCm;
+    entradasNovas.comprimentoLateralDesejadoCm = modeloAnterior.medidas.lateralProntaCm + ajustes.deltaComprimentoCm;
+    entradasNovas.acrescimoLateralCm = 0;
   }
   if (ajustes.nivel !== undefined) {
     entradasNovas.nivel = ajustes.nivel;
     delete entradasNovas.acabamentoInterno;
   }
+  if (ajustes.comprimentoLateralDesejadoCm !== undefined && ajustes.acrescimoLateralCm === undefined) {
+    entradasNovas.acrescimoLateralCm = 0;
+  }
+  if (ajustes.deltaComprimentoCm !== undefined &&
+      (ajustes.comprimentoLateralDesejadoCm !== undefined || ajustes.acrescimoLateralCm !== undefined)) {
+    throw new Error('Escolha um só modo de alterar o comprimento na revisão.');
+  }
+
   for (const campo of [
     'acrescimoLateralCm', 'comprimentoLateralDesejadoCm', 'entrepernaPijamaCm', 'folgaQuadrilCm', 'folgaCoxaCm',
     'folgaDinamicaSentarCm', 'ganchoCostasPijamaCm', 'ganchoFrentePijamaCm', 'larguraElasticoCm', 'folgaAberturaCm',
@@ -454,8 +523,9 @@ export async function revisarShort(raiz, args) {
     }
   }
 
-  const saidaNova = await gerarShort(raiz, { id: nova, medidas: entradasNovas });
-  const modeloNovo = modelarShort(entradasNovas);
+  const briefingNovo = prepararBriefingShort(entradasNovas);
+  if (!briefingNovo.confirmacaoBriefing) throw new Error(`Revisão bloqueada: ${briefingNovo.pendencias.join(" | ") || "falha nos portões técnicos."}`);
+  const modeloNovo = briefingNovo.modelo;
 
   if (preservarCos) {
     const cosIgual = modeloNovo.medidas.cosUtilCm === modeloAnterior.medidas.cosUtilCm &&
@@ -463,6 +533,17 @@ export async function revisarShort(raiz, args) {
       modeloNovo.medidas.comprimentoTiraCosCm === modeloAnterior.medidas.comprimentoTiraCosCm;
     if (!cosIgual) throw new Error('A revisão alterou as dimensões do cós mesmo com preservarCos=true.');
   }
+
+  const codigoRevisao = createHash('sha256').update(JSON.stringify([
+    'revisao-short-v2.2', anterior, nova, regAnterior.geometriaSha256, briefingNovo.confirmacaoBriefing,
+  ])).digest('hex');
+  if (!confirmacaoBriefing) return {
+    statusMolde: 'REVISAO_AGUARDANDO_CONFIRMACAO',
+    fichaParaConfirmar: briefingNovo.fichaParaConfirmar,
+    confirmacaoBriefing: codigoRevisao,
+  };
+  if (confirmacaoBriefing !== codigoRevisao) throw new Error('O briefing da revisão mudou. Confirme a ficha atual antes de gerar.');
+  const saidaNova = await publicarShortConfirmado(raiz, nova, modeloNovo);
 
   const difs = Object.keys(modeloAnterior.medidas)
     .filter(k => typeof modeloAnterior.medidas[k] === 'number' && typeof modeloNovo.medidas[k] === 'number')
@@ -636,13 +717,11 @@ export async function registrarProvaShort(raiz, args) {
 }
 
 export async function validarBriefingShort(raiz, args = {}) {
-  const arquivoPrivado = path.join(raiz, 'privado', 'short.json');
-  const entradas = args.medidas ?? await lerJson(arquivoPrivado).catch(err => {
-    if (err.code === 'ENOENT') throw new Error('Preencha privado/short.json ou forneça as medidas na chamada.');
-    throw err;
-  });
-  const modelo = modelarShort(entradas);
+  const entradas = await lerEntradasShort(raiz, args.medidas);
+  const { modelo, ...briefing } = prepararBriefingShort(entradas);
+  if (!modelo) return { schemaVersion: '2.0.0', statusMolde: 'BRIEFING_INCOMPLETO', ...briefing };
   return {
+    ...briefing,
     schemaVersion: '2.0.0',
     statusMolde: modelo.statusMolde,
     conflitosEntrada: modelo.conflitosEntrada,
@@ -651,6 +730,7 @@ export async function validarBriefingShort(raiz, args = {}) {
     qualidade: modelo.qualidade,
     separacaoMedidas: modelo.separacaoMedidas,
     benchmarkResumo: modelo.benchmarkFreeSewing?.resumoComparativo ?? null,
+    referenciaBarra: { origem: modelo.benchmarkFreeSewing?.shale?.origem, aviso: modelo.benchmarkFreeSewing?.shale?.aviso, estimadas: modelo.benchmarkFreeSewing?.shale?.estimadas, aproximadas: modelo.benchmarkFreeSewing?.shale?.aproximadas, folgas: modelo.benchmarkFreeSewing?.folgas },
   };
 }
 

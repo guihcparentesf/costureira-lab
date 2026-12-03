@@ -2050,7 +2050,7 @@ var require_fast_deep_equal = __commonJS({
       if (a === b) return true;
       if (a && b && typeof a == "object" && typeof b == "object") {
         if (a.constructor !== b.constructor) return false;
-        var length, i, keys;
+        var length, i, keys2;
         if (Array.isArray(a)) {
           length = a.length;
           if (length != b.length) return false;
@@ -2061,13 +2061,13 @@ var require_fast_deep_equal = __commonJS({
         if (a.constructor === RegExp) return a.source === b.source && a.flags === b.flags;
         if (a.valueOf !== Object.prototype.valueOf) return a.valueOf() === b.valueOf();
         if (a.toString !== Object.prototype.toString) return a.toString() === b.toString();
-        keys = Object.keys(a);
-        length = keys.length;
+        keys2 = Object.keys(a);
+        length = keys2.length;
         if (length !== Object.keys(b).length) return false;
         for (i = length; i-- !== 0; )
-          if (!Object.prototype.hasOwnProperty.call(b, keys[i])) return false;
+          if (!Object.prototype.hasOwnProperty.call(b, keys2[i])) return false;
         for (i = length; i-- !== 0; ) {
-          var key = keys[i];
+          var key = keys2[i];
           if (!equal(a[key], b[key])) return false;
         }
         return true;
@@ -4330,7 +4330,7 @@ var require_core = __commonJS({
     var util_1 = require_util();
     var $dataRefSchema = require_data();
     var uri_1 = require_uri();
-    var defaultRegExp = (str, flags) => new RegExp(str, flags);
+    var defaultRegExp = (str, flags2) => new RegExp(str, flags2);
     defaultRegExp.code = "new RegExp";
     var META_IGNORE_OPTIONS = ["removeAdditional", "useDefaults", "coerceTypes"];
     var EXT_SCOPE_NAMES = /* @__PURE__ */ new Set([
@@ -8553,7 +8553,7 @@ var require_lodash4 = __commonJS({
       return -1;
     }
     function baseAssign(object3, source) {
-      return object3 && copyObject(source, keys(source), object3);
+      return object3 && copyObject(source, keys2(source), object3);
     }
     function baseClone(value, isDeep, isFull, customizer, key, object3, stack) {
       var result;
@@ -8599,7 +8599,7 @@ var require_lodash4 = __commonJS({
       }
       stack.set(value, result);
       if (!isArr) {
-        var props = isFull ? getAllKeys(value) : keys(value);
+        var props = isFull ? getAllKeys(value) : keys2(value);
       }
       arrayEach(props || value, function(subValue, key2) {
         if (props) {
@@ -8698,7 +8698,7 @@ var require_lodash4 = __commonJS({
       return copyObject(source, getSymbols(source), object3);
     }
     function getAllKeys(object3) {
-      return baseGetAllKeys(object3, keys, getSymbols);
+      return baseGetAllKeys(object3, keys2, getSymbols);
     }
     function getMapData(map, key) {
       var data = map.__data__;
@@ -8833,7 +8833,7 @@ var require_lodash4 = __commonJS({
     function isObjectLike(value) {
       return !!value && typeof value == "object";
     }
-    function keys(object3) {
+    function keys2(object3) {
       return isArrayLike(object3) ? arrayLikeKeys(object3) : baseKeys(object3);
     }
     function stubArray() {
@@ -11350,19 +11350,19 @@ udieresis     yacute         thorn          ydieresis`.split(/\s+/);
                 }
                 fontFile.end(this.subset.encode());
                 const familyClass = ((this.font["OS/2"] != null ? this.font["OS/2"].sFamilyClass : void 0) || 0) >> 8;
-                let flags = 0;
+                let flags2 = 0;
                 if (this.font.post.isFixedPitch) {
-                  flags |= 1 << 0;
+                  flags2 |= 1 << 0;
                 }
                 if (1 <= familyClass && familyClass <= 7) {
-                  flags |= 1 << 1;
+                  flags2 |= 1 << 1;
                 }
-                flags |= 1 << 2;
+                flags2 |= 1 << 2;
                 if (familyClass === 10) {
-                  flags |= 1 << 3;
+                  flags2 |= 1 << 3;
                 }
                 if (this.font.head.macStyle.italic) {
-                  flags |= 1 << 6;
+                  flags2 |= 1 << 6;
                 }
                 const tag = [1, 2, 3, 4, 5, 6].map((i) => String.fromCharCode((this.id.charCodeAt(i) || 73) + 17)).join("");
                 const name = tag + "+" + this.font.postscriptName?.replaceAll(" ", "_");
@@ -11372,7 +11372,7 @@ udieresis     yacute         thorn          ydieresis`.split(/\s+/);
                 const descriptor = this.document.ref({
                   Type: "FontDescriptor",
                   FontName: name,
-                  Flags: flags,
+                  Flags: flags2,
                   FontBBox: [bbox.minX * this.scale, bbox.minY * this.scale, bbox.maxX * this.scale, bbox.maxY * this.scale],
                   ItalicAngle: this.font.italicAngle,
                   Ascent: this.ascender,
@@ -15169,11 +15169,11 @@ end`);
             });
             assert2.strict.strict = assert2.strict;
             var objectKeys = Object.keys || function(obj) {
-              var keys = [];
+              var keys2 = [];
               for (var key in obj) {
-                if (hasOwn.call(obj, key)) keys.push(key);
+                if (hasOwn.call(obj, key)) keys2.push(key);
               }
-              return keys;
+              return keys2;
             };
           }).call(this);
         }).call(this, typeof global !== "undefined" ? global : typeof self !== "undefined" ? self : typeof window !== "undefined" ? window : {});
@@ -15369,15 +15369,15 @@ end`);
               if (primitive) {
                 return primitive;
               }
-              var keys = Object.keys(value);
-              var visibleKeys = arrayToHash(keys);
+              var keys2 = Object.keys(value);
+              var visibleKeys = arrayToHash(keys2);
               if (ctx.showHidden) {
-                keys = Object.getOwnPropertyNames(value);
+                keys2 = Object.getOwnPropertyNames(value);
               }
-              if (isError(value) && (keys.indexOf("message") >= 0 || keys.indexOf("description") >= 0)) {
+              if (isError(value) && (keys2.indexOf("message") >= 0 || keys2.indexOf("description") >= 0)) {
                 return formatError2(value);
               }
-              if (keys.length === 0) {
+              if (keys2.length === 0) {
                 if (isFunction(value)) {
                   var name = value.name ? ": " + value.name : "";
                   return ctx.stylize("[Function" + name + "]", "special");
@@ -15410,7 +15410,7 @@ end`);
               if (isError(value)) {
                 base2 = " " + formatError2(value);
               }
-              if (keys.length === 0 && (!array2 || value.length == 0)) {
+              if (keys2.length === 0 && (!array2 || value.length == 0)) {
                 return braces[0] + base2 + braces[1];
               }
               if (recurseTimes < 0) {
@@ -15423,9 +15423,9 @@ end`);
               ctx.seen.push(value);
               var output;
               if (array2) {
-                output = formatArray(ctx, value, recurseTimes, visibleKeys, keys);
+                output = formatArray(ctx, value, recurseTimes, visibleKeys, keys2);
               } else {
-                output = keys.map(function(key) {
+                output = keys2.map(function(key) {
                   return formatProperty(ctx, value, recurseTimes, visibleKeys, key, array2);
                 });
               }
@@ -15449,7 +15449,7 @@ end`);
             function formatError2(value) {
               return "[" + Error.prototype.toString.call(value) + "]";
             }
-            function formatArray(ctx, value, recurseTimes, visibleKeys, keys) {
+            function formatArray(ctx, value, recurseTimes, visibleKeys, keys2) {
               var output = [];
               for (var i = 0, l = value.length; i < l; ++i) {
                 if (hasOwnProperty(value, String(i))) {
@@ -15465,7 +15465,7 @@ end`);
                   output.push("");
                 }
               }
-              keys.forEach(function(key) {
+              keys2.forEach(function(key) {
                 if (!key.match(/^\d+$/)) {
                   output.push(formatProperty(
                     ctx,
@@ -15638,10 +15638,10 @@ end`);
             exports3.inherits = require2("inherits");
             exports3._extend = function(origin, add) {
               if (!add || !isObject2(add)) return origin;
-              var keys = Object.keys(add);
-              var i = keys.length;
+              var keys2 = Object.keys(add);
+              var i = keys2.length;
               while (i--) {
-                origin[keys[i]] = add[keys[i]];
+                origin[keys2[i]] = add[keys2[i]];
               }
               return origin;
             };
@@ -25106,11 +25106,11 @@ end`);
               }
               clone3.__isRegExp = __isRegExp;
               function __getRegExpFlags(re) {
-                var flags = "";
-                if (re.global) flags += "g";
-                if (re.ignoreCase) flags += "i";
-                if (re.multiline) flags += "m";
-                return flags;
+                var flags2 = "";
+                if (re.global) flags2 += "g";
+                if (re.ignoreCase) flags2 += "i";
+                if (re.multiline) flags2 += "m";
+                return flags2;
               }
               clone3.__getRegExpFlags = __getRegExpFlags;
               return clone3;
@@ -31942,10 +31942,10 @@ end`);
             return this;
           }
           if (arguments.length === 0) {
-            var keys = Object.keys(events);
+            var keys2 = Object.keys(events);
             var key;
-            for (i = 0; i < keys.length; ++i) {
-              key = keys[i];
+            for (i = 0; i < keys2.length; ++i) {
+              key = keys2[i];
               if (key === "removeListener") continue;
               this.removeAllListeners(key);
             }
@@ -32041,21 +32041,21 @@ end`);
             }
           });
         }
-        function addErrorHandlerIfEventEmitter(emitter, handler, flags) {
+        function addErrorHandlerIfEventEmitter(emitter, handler, flags2) {
           if (typeof emitter.on === "function") {
-            eventTargetAgnosticAddListener(emitter, "error", handler, flags);
+            eventTargetAgnosticAddListener(emitter, "error", handler, flags2);
           }
         }
-        function eventTargetAgnosticAddListener(emitter, name, listener, flags) {
+        function eventTargetAgnosticAddListener(emitter, name, listener, flags2) {
           if (typeof emitter.on === "function") {
-            if (flags.once) {
+            if (flags2.once) {
               emitter.once(name, listener);
             } else {
               emitter.on(name, listener);
             }
           } else if (typeof emitter.addEventListener === "function") {
             emitter.addEventListener(name, function wrapListener(arg) {
-              if (flags.once) {
+              if (flags2.once) {
                 emitter.removeEventListener(name, wrapListener);
               }
               listener(arg);
@@ -32070,7 +32070,7 @@ end`);
           if (a === b) return true;
           if (a && b && typeof a == "object" && typeof b == "object") {
             if (a.constructor !== b.constructor) return false;
-            var length, i, keys;
+            var length, i, keys2;
             if (Array.isArray(a)) {
               length = a.length;
               if (length != b.length) return false;
@@ -32081,13 +32081,13 @@ end`);
             if (a.constructor === RegExp) return a.source === b.source && a.flags === b.flags;
             if (a.valueOf !== Object.prototype.valueOf) return a.valueOf() === b.valueOf();
             if (a.toString !== Object.prototype.toString) return a.toString() === b.toString();
-            keys = Object.keys(a);
-            length = keys.length;
+            keys2 = Object.keys(a);
+            length = keys2.length;
             if (length !== Object.keys(b).length) return false;
             for (i = length; i-- !== 0; )
-              if (!Object.prototype.hasOwnProperty.call(b, keys[i])) return false;
+              if (!Object.prototype.hasOwnProperty.call(b, keys2[i])) return false;
             for (i = length; i-- !== 0; ) {
-              var key = keys[i];
+              var key = keys2[i];
               if (!equal(a[key], b[key])) return false;
             }
             return true;
@@ -38658,20 +38658,20 @@ end`);
               // Features should be in the form of {featureType:{featureSetting:boolean}}
               process(glyphs, features = {}) {
                 for (let chain of this.morx.chains) {
-                  let flags = chain.defaultFlags;
+                  let flags2 = chain.defaultFlags;
                   for (let feature of chain.features) {
                     let f;
                     if (f = features[feature.featureType]) {
                       if (f[feature.featureSetting]) {
-                        flags &= feature.disableFlags;
-                        flags |= feature.enableFlags;
+                        flags2 &= feature.disableFlags;
+                        flags2 |= feature.enableFlags;
                       } else if (f[feature.featureSetting] === false) {
-                        flags |= ~feature.disableFlags;
-                        flags &= ~feature.enableFlags;
+                        flags2 |= ~feature.disableFlags;
+                        flags2 &= ~feature.enableFlags;
                       }
                     }
                   }
-                  for (let subtable of chain.subtables) if (subtable.subFeatureFlags & flags) this.processSubtable(subtable, glyphs);
+                  for (let subtable of chain.subtables) if (subtable.subFeatureFlags & flags2) this.processSubtable(subtable, glyphs);
                 }
                 let index = glyphs.length - 1;
                 while (index >= 0) {
@@ -38818,8 +38818,8 @@ end`);
               generateInputCache() {
                 this.inputCache = {};
                 for (let chain of this.morx.chains) {
-                  let flags = chain.defaultFlags;
-                  for (let subtable of chain.subtables) if (subtable.subFeatureFlags & flags) this.generateInputsForSubtable(subtable);
+                  let flags2 = chain.defaultFlags;
+                  for (let subtable of chain.subtables) if (subtable.subFeatureFlags & flags2) this.generateInputsForSubtable(subtable);
                 }
               }
               generateInputsForSubtable(subtable) {
@@ -42160,29 +42160,29 @@ end`);
                 glyph.points = [];
                 let endPtsOfContours = new $gfJaN$restructure.Array($gfJaN$restructure.uint16, glyph.numberOfContours).decode(stream);
                 glyph.instructions = new $gfJaN$restructure.Array($gfJaN$restructure.uint8, $gfJaN$restructure.uint16).decode(stream);
-                let flags = [];
+                let flags2 = [];
                 let numCoords = endPtsOfContours[endPtsOfContours.length - 1] + 1;
-                while (flags.length < numCoords) {
+                while (flags2.length < numCoords) {
                   var flag2 = stream.readUInt8();
-                  flags.push(flag2);
+                  flags2.push(flag2);
                   if (flag2 & $f680320fa07ef53d$var$REPEAT) {
                     let count = stream.readUInt8();
-                    for (let j = 0; j < count; j++) flags.push(flag2);
+                    for (let j = 0; j < count; j++) flags2.push(flag2);
                   }
                 }
-                for (var i = 0; i < flags.length; i++) {
-                  var flag2 = flags[i];
+                for (var i = 0; i < flags2.length; i++) {
+                  var flag2 = flags2[i];
                   let point = new $f680320fa07ef53d$export$baf26146a414f24a(!!(flag2 & $f680320fa07ef53d$var$ON_CURVE), endPtsOfContours.indexOf(i) >= 0, 0, 0);
                   glyph.points.push(point);
                 }
                 let px = 0;
-                for (var i = 0; i < flags.length; i++) {
-                  var flag2 = flags[i];
+                for (var i = 0; i < flags2.length; i++) {
+                  var flag2 = flags2[i];
                   glyph.points[i].x = px = this._parseGlyphCoord(stream, px, flag2 & $f680320fa07ef53d$var$X_SHORT_VECTOR, flag2 & $f680320fa07ef53d$var$SAME_X);
                 }
                 let py = 0;
-                for (var i = 0; i < flags.length; i++) {
-                  var flag2 = flags[i];
+                for (var i = 0; i < flags2.length; i++) {
+                  var flag2 = flags2[i];
                   glyph.points[i].y = py = this._parseGlyphCoord(stream, py, flag2 & $f680320fa07ef53d$var$Y_SHORT_VECTOR, flag2 & $f680320fa07ef53d$var$SAME_Y);
                 }
                 if (this._font._variationProcessor) {
@@ -42196,13 +42196,13 @@ end`);
               _decodeComposite(glyph, stream, offset = 0) {
                 glyph.components = [];
                 let haveInstructions = false;
-                let flags = $f680320fa07ef53d$var$MORE_COMPONENTS;
-                while (flags & $f680320fa07ef53d$var$MORE_COMPONENTS) {
-                  flags = stream.readUInt16BE();
+                let flags2 = $f680320fa07ef53d$var$MORE_COMPONENTS;
+                while (flags2 & $f680320fa07ef53d$var$MORE_COMPONENTS) {
+                  flags2 = stream.readUInt16BE();
                   let gPos = stream.pos - offset;
                   let glyphID = stream.readUInt16BE();
-                  if (!haveInstructions) haveInstructions = (flags & $f680320fa07ef53d$var$WE_HAVE_INSTRUCTIONS) !== 0;
-                  if (flags & $f680320fa07ef53d$var$ARG_1_AND_2_ARE_WORDS) {
+                  if (!haveInstructions) haveInstructions = (flags2 & $f680320fa07ef53d$var$WE_HAVE_INSTRUCTIONS) !== 0;
+                  if (flags2 & $f680320fa07ef53d$var$ARG_1_AND_2_ARE_WORDS) {
                     var dx = stream.readInt16BE();
                     var dy = stream.readInt16BE();
                   } else {
@@ -42211,12 +42211,12 @@ end`);
                   }
                   var component = new $f680320fa07ef53d$var$Component(glyphID, dx, dy);
                   component.pos = gPos;
-                  if (flags & $f680320fa07ef53d$var$WE_HAVE_A_SCALE)
+                  if (flags2 & $f680320fa07ef53d$var$WE_HAVE_A_SCALE)
                     component.scaleX = component.scaleY = (stream.readUInt8() << 24 | stream.readUInt8() << 16) / 1073741824;
-                  else if (flags & $f680320fa07ef53d$var$WE_HAVE_AN_X_AND_Y_SCALE) {
+                  else if (flags2 & $f680320fa07ef53d$var$WE_HAVE_AN_X_AND_Y_SCALE) {
                     component.scaleX = (stream.readUInt8() << 24 | stream.readUInt8() << 16) / 1073741824;
                     component.scaleY = (stream.readUInt8() << 24 | stream.readUInt8() << 16) / 1073741824;
-                  } else if (flags & $f680320fa07ef53d$var$WE_HAVE_A_TWO_BY_TWO) {
+                  } else if (flags2 & $f680320fa07ef53d$var$WE_HAVE_A_TWO_BY_TWO) {
                     component.scaleX = (stream.readUInt8() << 24 | stream.readUInt8() << 16) / 1073741824;
                     component.scale01 = (stream.readUInt8() << 24 | stream.readUInt8() << 16) / 1073741824;
                     component.scale10 = (stream.readUInt8() << 24 | stream.readUInt8() << 16) / 1073741824;
@@ -43248,7 +43248,7 @@ end`);
                 let endPtsOfContours = [];
                 let xPoints = [];
                 let yPoints = [];
-                let flags = [];
+                let flags2 = [];
                 let same = 0;
                 let lastX = 0, lastY = 0, lastFlag = 0;
                 let pointCount = 0;
@@ -43270,14 +43270,14 @@ end`);
                     flag2 = this._encodePoint(x, lastX, xPoints, flag2, $2784eedf0b35a048$var$X_SHORT_VECTOR, $2784eedf0b35a048$var$SAME_X);
                     flag2 = this._encodePoint(y, lastY, yPoints, flag2, $2784eedf0b35a048$var$Y_SHORT_VECTOR, $2784eedf0b35a048$var$SAME_Y);
                     if (flag2 === lastFlag && same < 255) {
-                      flags[flags.length - 1] |= $2784eedf0b35a048$var$REPEAT;
+                      flags2[flags2.length - 1] |= $2784eedf0b35a048$var$REPEAT;
                       same++;
                     } else {
                       if (same > 0) {
-                        flags.push(same);
+                        flags2.push(same);
                         same = 0;
                       }
-                      flags.push(flag2);
+                      flags2.push(flag2);
                       lastFlag = flag2;
                     }
                     lastX = x;
@@ -43296,7 +43296,7 @@ end`);
                   yMax: bbox.maxY,
                   endPtsOfContours,
                   instructions,
-                  flags,
+                  flags: flags2,
                   xPoints,
                   yPoints
                 };
@@ -44263,13 +44263,13 @@ end`);
             function $333fb94547d9fb5c$var$withSign(flag2, baseval) {
               return flag2 & 1 ? baseval : -baseval;
             }
-            function $333fb94547d9fb5c$var$decodeTriplet(flags, glyphs, nPoints) {
+            function $333fb94547d9fb5c$var$decodeTriplet(flags2, glyphs, nPoints) {
               let y;
               let x = y = 0;
               let res = [];
               for (let i = 0; i < nPoints; i++) {
                 let dx = 0, dy = 0;
-                let flag2 = flags.readUInt8();
+                let flag2 = flags2.readUInt8();
                 let onCurve = !(flag2 >> 7);
                 flag2 &= 127;
                 if (flag2 < 10) {
@@ -47299,7 +47299,7 @@ end`);
               return false;
             }
           };
-          keysShim = function keys(object3) {
+          keysShim = function keys2(object3) {
             var isObject2 = object3 !== null && typeof object3 === "object";
             var isFunction = toStr.call(object3) === "[object Function]";
             var isArguments = isArgs(object3);
@@ -47342,7 +47342,7 @@ end`);
         var slice = Array.prototype.slice;
         var isArgs = require2("./isArguments");
         var origKeys = Object.keys;
-        var keysShim = origKeys ? function keys(o) {
+        var keysShim = origKeys ? function keys2(o) {
           return origKeys(o);
         } : require2("./implementation");
         var originalKeys = Object.keys;
@@ -47353,7 +47353,7 @@ end`);
               return args && args.length === arguments.length;
             })(1, 2);
             if (!keysWorksWithArguments) {
-              Object.keys = function keys(object3) {
+              Object.keys = function keys2(object3) {
                 if (isArgs(object3)) {
                   return originalKeys(slice.call(object3));
                 }
@@ -47396,19 +47396,19 @@ end`);
           }
           for (var s = 1; s < arguments.length; ++s) {
             var from = $Object(arguments[s]);
-            var keys = objectKeys(from);
+            var keys2 = objectKeys(from);
             var getSymbols = hasSymbols && ($Object.getOwnPropertySymbols || originalGetSymbols);
             if (getSymbols) {
               var syms = getSymbols(from);
               for (var j = 0; j < syms.length; ++j) {
                 var key = syms[j];
                 if ($propIsEnumerable(from, key)) {
-                  $push(keys, key);
+                  $push(keys2, key);
                 }
               }
             }
-            for (var i = 0; i < keys.length; ++i) {
-              var nextKey = keys[i];
+            for (var i = 0; i < keys2.length; ++i) {
+              var nextKey = keys2[i];
               if ($propIsEnumerable(from, nextKey)) {
                 var propValue = from[nextKey];
                 to[nextKey] = propValue;
@@ -48375,10 +48375,10 @@ end`);
           }
         }
         class $3def237a34a226b5$export$96b43b8a49f688ea extends (0, $8d21f7fa58802901$export$ef88aa0d34c34520) {
-          constructor(type, flags = []) {
+          constructor(type, flags2 = []) {
             super();
             this.type = type;
-            this.flags = flags;
+            this.flags = flags2;
           }
           decode(stream) {
             const val = this.type.decode(stream);
@@ -48392,12 +48392,12 @@ end`);
           size() {
             return this.type.size();
           }
-          encode(stream, keys) {
+          encode(stream, keys2) {
             let val = 0;
             for (let i = 0; i < this.flags.length; i++) {
               const flag2 = this.flags[i];
               if (flag2 != null) {
-                if (keys[flag2]) val |= 1 << i;
+                if (keys2[flag2]) val |= 1 << i;
               }
             }
             return this.type.encode(stream, val);
@@ -49163,18 +49163,18 @@ end`);
           (function() {
             "use strict";
             var objectKeys = Object.keys || function(obj) {
-              var keys2 = [];
-              for (var key in obj) keys2.push(key);
-              return keys2;
+              var keys3 = [];
+              for (var key in obj) keys3.push(key);
+              return keys3;
             };
             module3.exports = Duplex;
             var Readable = require2("./_stream_readable");
             var Writable = require2("./_stream_writable");
             require2("inherits")(Duplex, Readable);
             {
-              var keys = objectKeys(Writable.prototype);
-              for (var v = 0; v < keys.length; v++) {
-                var method = keys[v];
+              var keys2 = objectKeys(Writable.prototype);
+              for (var v = 0; v < keys2.length; v++) {
+                var method = keys2[v];
                 if (!Duplex.prototype[method]) Duplex.prototype[method] = Writable.prototype[method];
               }
             }
@@ -50730,14 +50730,14 @@ end`);
       }, { "./end-of-stream": 152, "_process": 137 }], 150: [function(require2, module3, exports3) {
         "use strict";
         function ownKeys(object3, enumerableOnly) {
-          var keys = Object.keys(object3);
+          var keys2 = Object.keys(object3);
           if (Object.getOwnPropertySymbols) {
             var symbols = Object.getOwnPropertySymbols(object3);
             enumerableOnly && (symbols = symbols.filter(function(sym) {
               return Object.getOwnPropertyDescriptor(object3, sym).enumerable;
-            })), keys.push.apply(keys, symbols);
+            })), keys2.push.apply(keys2, symbols);
           }
-          return keys;
+          return keys2;
         }
         function _objectSpread(target) {
           for (var i = 1; i < arguments.length; i++) {
@@ -52738,10 +52738,10 @@ end`);
         (function(process3) {
           (function() {
             var getOwnPropertyDescriptors = Object.getOwnPropertyDescriptors || function getOwnPropertyDescriptors2(obj) {
-              var keys = Object.keys(obj);
+              var keys2 = Object.keys(obj);
               var descriptors = {};
-              for (var i = 0; i < keys.length; i++) {
-                descriptors[keys[i]] = Object.getOwnPropertyDescriptor(obj, keys[i]);
+              for (var i = 0; i < keys2.length; i++) {
+                descriptors[keys2[i]] = Object.getOwnPropertyDescriptor(obj, keys2[i]);
               }
               return descriptors;
             };
@@ -52910,15 +52910,15 @@ end`);
               if (primitive) {
                 return primitive;
               }
-              var keys = Object.keys(value);
-              var visibleKeys = arrayToHash(keys);
+              var keys2 = Object.keys(value);
+              var visibleKeys = arrayToHash(keys2);
               if (ctx.showHidden) {
-                keys = Object.getOwnPropertyNames(value);
+                keys2 = Object.getOwnPropertyNames(value);
               }
-              if (isError(value) && (keys.indexOf("message") >= 0 || keys.indexOf("description") >= 0)) {
+              if (isError(value) && (keys2.indexOf("message") >= 0 || keys2.indexOf("description") >= 0)) {
                 return formatError2(value);
               }
-              if (keys.length === 0) {
+              if (keys2.length === 0) {
                 if (isFunction(value)) {
                   var name = value.name ? ": " + value.name : "";
                   return ctx.stylize("[Function" + name + "]", "special");
@@ -52951,7 +52951,7 @@ end`);
               if (isError(value)) {
                 base2 = " " + formatError2(value);
               }
-              if (keys.length === 0 && (!array2 || value.length == 0)) {
+              if (keys2.length === 0 && (!array2 || value.length == 0)) {
                 return braces[0] + base2 + braces[1];
               }
               if (recurseTimes < 0) {
@@ -52964,9 +52964,9 @@ end`);
               ctx.seen.push(value);
               var output;
               if (array2) {
-                output = formatArray(ctx, value, recurseTimes, visibleKeys, keys);
+                output = formatArray(ctx, value, recurseTimes, visibleKeys, keys2);
               } else {
-                output = keys.map(function(key) {
+                output = keys2.map(function(key) {
                   return formatProperty(ctx, value, recurseTimes, visibleKeys, key, array2);
                 });
               }
@@ -52990,7 +52990,7 @@ end`);
             function formatError2(value) {
               return "[" + Error.prototype.toString.call(value) + "]";
             }
-            function formatArray(ctx, value, recurseTimes, visibleKeys, keys) {
+            function formatArray(ctx, value, recurseTimes, visibleKeys, keys2) {
               var output = [];
               for (var i = 0, l = value.length; i < l; ++i) {
                 if (hasOwnProperty(value, String(i))) {
@@ -53006,7 +53006,7 @@ end`);
                   output.push("");
                 }
               }
-              keys.forEach(function(key) {
+              keys2.forEach(function(key) {
                 if (!key.match(/^\d+$/)) {
                   output.push(formatProperty(
                     ctx,
@@ -53183,10 +53183,10 @@ end`);
             exports3.inherits = require2("inherits");
             exports3._extend = function(origin, add) {
               if (!add || !isObject2(add)) return origin;
-              var keys = Object.keys(add);
-              var i = keys.length;
+              var keys2 = Object.keys(add);
+              var i = keys2.length;
               while (i--) {
-                origin[keys[i]] = add[keys[i]];
+                origin[keys2[i]] = add[keys2[i]];
               }
               return origin;
             };
@@ -53556,13 +53556,13 @@ var util;
     });
   };
   util2.objectKeys = typeof Object.keys === "function" ? (obj) => Object.keys(obj) : (object3) => {
-    const keys = [];
+    const keys2 = [];
     for (const key in object3) {
       if (Object.prototype.hasOwnProperty.call(object3, key)) {
-        keys.push(key);
+        keys2.push(key);
       }
     }
-    return keys;
+    return keys2;
   };
   util2.find = (arr, checker) => {
     for (const item of arr) {
@@ -55790,8 +55790,8 @@ var ZodObject = class _ZodObject extends ZodType {
     if (this._cached !== null)
       return this._cached;
     const shape = this._def.shape();
-    const keys = util.objectKeys(shape);
-    this._cached = { shape, keys };
+    const keys2 = util.objectKeys(shape);
+    this._cached = { shape, keys: keys2 };
     return this._cached;
   }
   _parse(input) {
@@ -57653,12 +57653,12 @@ function getElementAtPath(obj, path13) {
   return path13.reduce((acc, key) => acc?.[key], obj);
 }
 function promiseAllObject(promisesObj) {
-  const keys = Object.keys(promisesObj);
-  const promises = keys.map((key) => promisesObj[key]);
+  const keys2 = Object.keys(promisesObj);
+  const promises = keys2.map((key) => promisesObj[key]);
   return Promise.all(promises).then((results) => {
     const resolvedObj = {};
-    for (let i = 0; i < keys.length; i++) {
-      resolvedObj[keys[i]] = results[i];
+    for (let i = 0; i < keys2.length; i++) {
+      resolvedObj[keys2[i]] = results[i];
     }
     return resolvedObj;
   });
@@ -59177,8 +59177,8 @@ function handleOptionalObjectResult(result, final, key, input) {
 var $ZodObject = /* @__PURE__ */ $constructor("$ZodObject", (inst, def) => {
   $ZodType.init(inst, def);
   const _normalized = cached(() => {
-    const keys = Object.keys(def.shape);
-    for (const k of keys) {
+    const keys2 = Object.keys(def.shape);
+    for (const k of keys2) {
       if (!(def.shape[k] instanceof $ZodType)) {
         throw new Error(`Invalid element at key "${k}": expected a Zod schema`);
       }
@@ -59186,9 +59186,9 @@ var $ZodObject = /* @__PURE__ */ $constructor("$ZodObject", (inst, def) => {
     const okeys = optionalKeys(def.shape);
     return {
       shape: def.shape,
-      keys,
-      keySet: new Set(keys),
-      numKeys: keys.length,
+      keys: keys2,
+      keySet: new Set(keys2),
+      numKeys: keys2.length,
       optionalKeys: new Set(okeys)
     };
   });
@@ -61900,11 +61900,11 @@ var ZodEnum2 = /* @__PURE__ */ $constructor("ZodEnum", (inst, def) => {
   ZodType2.init(inst, def);
   inst.enum = def.entries;
   inst.options = Object.values(def.entries);
-  const keys = new Set(Object.keys(def.entries));
+  const keys2 = new Set(Object.keys(def.entries));
   inst.extract = (values, params) => {
     const newEntries = {};
     for (const value of values) {
-      if (keys.has(value)) {
+      if (keys2.has(value)) {
         newEntries[value] = def.entries[value];
       } else
         throw new Error(`Key ${value} not found in enum`);
@@ -61919,7 +61919,7 @@ var ZodEnum2 = /* @__PURE__ */ $constructor("ZodEnum", (inst, def) => {
   inst.exclude = (values, params) => {
     const newEntries = { ...def.entries };
     for (const value of values) {
-      if (keys.has(value)) {
+      if (keys2.has(value)) {
         delete newEntries[value];
       } else
         throw new Error(`Key ${value} not found in enum`);
@@ -64255,13 +64255,13 @@ function stringifyRegExpWithFlags(regex, refs) {
   if (!refs.applyRegexFlags || !regex.flags) {
     return regex.source;
   }
-  const flags = {
+  const flags2 = {
     i: regex.flags.includes("i"),
     m: regex.flags.includes("m"),
     s: regex.flags.includes("s")
     // `.` matches newlines
   };
-  const source = flags.i ? regex.source.toLowerCase() : regex.source;
+  const source = flags2.i ? regex.source.toLowerCase() : regex.source;
   let pattern = "";
   let isEscaped = false;
   let inCharGroup = false;
@@ -64272,7 +64272,7 @@ function stringifyRegExpWithFlags(regex, refs) {
       isEscaped = false;
       continue;
     }
-    if (flags.i) {
+    if (flags2.i) {
       if (inCharGroup) {
         if (source[i].match(/[a-z]/)) {
           if (inCharRange) {
@@ -64292,7 +64292,7 @@ function stringifyRegExpWithFlags(regex, refs) {
         continue;
       }
     }
-    if (flags.m) {
+    if (flags2.m) {
       if (source[i] === "^") {
         pattern += `(^|(?<=[\r
 ]))`;
@@ -64303,7 +64303,7 @@ function stringifyRegExpWithFlags(regex, refs) {
         continue;
       }
     }
-    if (flags.s && source[i] === ".") {
+    if (flags2.s && source[i] === ".") {
       pattern += inCharGroup ? `${source[i]}\r
 ` : `[${source[i]}\r
 ]`;
@@ -64384,7 +64384,7 @@ function parseMapDef(def, refs) {
   if (refs.mapStrategy === "record") {
     return parseRecordDef(def, refs);
   }
-  const keys = parseDef(def.keyType._def, {
+  const keys2 = parseDef(def.keyType._def, {
     ...refs,
     currentPath: [...refs.currentPath, "items", "items", "0"]
   }) || parseAnyDef(refs);
@@ -64397,7 +64397,7 @@ function parseMapDef(def, refs) {
     maxItems: 125,
     items: {
       type: "array",
-      items: [keys, values],
+      items: [keys2, values],
       minItems: 2,
       maxItems: 2
     }
@@ -67979,17 +67979,17 @@ var utils = {
     });
     return intersections;
   },
-  makeshape: function(forward, back5, curveIntersectionThreshold) {
-    const bpl = back5.points.length;
+  makeshape: function(forward, back6, curveIntersectionThreshold) {
+    const bpl = back6.points.length;
     const fpl = forward.points.length;
-    const start = utils.makeline(back5.points[bpl - 1], forward.points[0]);
-    const end = utils.makeline(forward.points[fpl - 1], back5.points[0]);
+    const start = utils.makeline(back6.points[bpl - 1], forward.points[0]);
+    const end = utils.makeline(forward.points[fpl - 1], back6.points[0]);
     const shape = {
       startcap: start,
       forward,
-      back: back5,
+      back: back6,
       endcap: end,
-      bbox: utils.findbbox([start, forward, back5, end])
+      bbox: utils.findbbox([start, forward, back6, end])
     };
     shape.intersections = function(s2) {
       return utils.shapeintersections(
@@ -70805,25 +70805,25 @@ function lineIntersectsCurve(start, end, from, cp1, cp2, to) {
   else if (intersections.length === 1) return intersections[0];
   else return intersections;
 }
-function mergeI18n(designs, options) {
-  const i18n13 = {};
-  for (const design of designs) {
+function mergeI18n(designs2, options) {
+  const i18n14 = {};
+  for (const design of designs2) {
     for (const lang in design) {
       const obj = design[lang];
-      if (typeof i18n13[lang] === "undefined") i18n13[lang] = {};
-      if (obj.t) i18n13[lang].t = obj.t;
-      if (obj.d) i18n13[lang].d = obj.d;
+      if (typeof i18n14[lang] === "undefined") i18n14[lang] = {};
+      if (obj.t) i18n14[lang].t = obj.t;
+      if (obj.d) i18n14[lang].d = obj.d;
       for (const section of "spo") {
         if (obj[section]) {
-          if (typeof i18n13[lang][section] === "undefined") i18n13[lang][section] = {};
+          if (typeof i18n14[lang][section] === "undefined") i18n14[lang][section] = {};
           for (const [key, val] of Object.entries(obj[section])) {
-            if (__keepTranslation(key, options?.[section])) i18n13[lang][section][key] = val;
+            if (__keepTranslation(key, options?.[section])) i18n14[lang][section][key] = val;
           }
         }
       }
     }
   }
-  return i18n13;
+  return i18n14;
 }
 function mergeOptions(settings = {}, optionsConfig) {
   let merged = {};
@@ -70842,8 +70842,8 @@ function mergeOptions(settings = {}, optionsConfig) {
 }
 function pctBasedOn(measurement) {
   return {
-    toAbs: (val, { measurements: measurements2 }) => measurements2[measurement] * val,
-    fromAbs: (val, { measurements: measurements2 }) => Math.round(1e4 * val / measurements2[measurement]) / 1e4
+    toAbs: (val, { measurements: measurements3 }) => measurements3[measurement] * val,
+    fromAbs: (val, { measurements: measurements3 }) => Math.round(1e4 * val / measurements3[measurement]) / 1e4
   };
 }
 function pctBasedOnSa() {
@@ -70855,11 +70855,11 @@ function pctBasedOnSa() {
 function snappedPctOption(measurement, config2) {
   return {
     ...config2,
-    toAbs: (val, { measurements: measurements2, units: units2 }) => {
-      const abs3 = measurements2[measurement] * val;
+    toAbs: (val, { measurements: measurements3, units: units2 }) => {
+      const abs3 = measurements3[measurement] * val;
       return getSnappedPercentageValue(abs3, config2, units2);
     },
-    fromAbs: (val, { measurements: measurements2 }) => Math.round(1e4 * val / measurements2[measurement]) / 1e4
+    fromAbs: (val, { measurements: measurements3 }) => Math.round(1e4 * val / measurements3[measurement]) / 1e4
   };
 }
 function pointOnBeam(from, to, check2, precision = 1e6) {
@@ -71187,10 +71187,10 @@ function Store(methods = []) {
     }
   };
   this.logs = logs;
-  this.generateMacroIds = function(keys, id, macro = false) {
+  this.generateMacroIds = function(keys2, id, macro = false) {
     if (!macro) macro = this.get("activeMacro");
     const ids = {};
-    for (const key of keys) ids[key] = `__macro_${macro}_${id}_${key}`;
+    for (const key of keys2) ids[key] = `__macro_${macro}_${id}_${key}`;
     return ids;
   };
   this.storeMacroIds = function(id, ids, macro = false, part = false) {
@@ -71335,14 +71335,14 @@ function Hooks() {
   };
 }
 
-// node_modules/.pnpm/@freesewing+plugin-annotati_b423a20d534d11b9fdfbcdeffffa5a62/node_modules/@freesewing/plugin-annotations/about.json
+// node_modules/.pnpm/@freesewing+plugin-annotations@4.10.2_@freesewing+core@4.10.2/node_modules/@freesewing/plugin-annotations/about.json
 var about_default = {
   id: "plugin-annotations",
   description: "A FreeSewing plugin that provides pattern annotations",
   version: "4.10.2"
 };
 
-// node_modules/.pnpm/@freesewing+plugin-annotati_b423a20d534d11b9fdfbcdeffffa5a62/node_modules/@freesewing/plugin-annotations/src/buttons.mjs
+// node_modules/.pnpm/@freesewing+plugin-annotations@4.10.2_@freesewing+core@4.10.2/node_modules/@freesewing/plugin-annotations/src/buttons.mjs
 var buttonsDefs = [
   {
     name: "button",
@@ -71609,7 +71609,7 @@ var topToBottomMeasurements = [
 ];
 var measurements = topToBottomMeasurements.toSorted();
 
-// node_modules/.pnpm/@freesewing+plugin-annotati_b423a20d534d11b9fdfbcdeffffa5a62/node_modules/@freesewing/plugin-annotations/src/logo.mjs
+// node_modules/.pnpm/@freesewing+plugin-annotations@4.10.2_@freesewing+core@4.10.2/node_modules/@freesewing/plugin-annotations/src/logo.mjs
 var logoDefs = [
   {
     name: "logo",
@@ -71617,7 +71617,7 @@ var logoDefs = [
   }
 ];
 
-// node_modules/.pnpm/@freesewing+plugin-annotati_b423a20d534d11b9fdfbcdeffffa5a62/node_modules/@freesewing/plugin-annotations/src/notches.mjs
+// node_modules/.pnpm/@freesewing+plugin-annotations@4.10.2_@freesewing+core@4.10.2/node_modules/@freesewing/plugin-annotations/src/notches.mjs
 var notchesDefs = [
   {
     name: "notch",
@@ -71637,7 +71637,7 @@ var notchesDefs = [
   }
 ];
 
-// node_modules/.pnpm/@freesewing+plugin-annotati_b423a20d534d11b9fdfbcdeffffa5a62/node_modules/@freesewing/plugin-annotations/src/banner.mjs
+// node_modules/.pnpm/@freesewing+plugin-annotations@4.10.2_@freesewing+core@4.10.2/node_modules/@freesewing/plugin-annotations/src/banner.mjs
 var macroDefaults = {
   classes: "center",
   dy: -1,
@@ -71660,7 +71660,7 @@ var banner = function(config2, { paths, store: store2, complete }) {
 };
 var bannerMacros = { banner, rmbanner };
 
-// node_modules/.pnpm/@freesewing+plugin-annotati_b423a20d534d11b9fdfbcdeffffa5a62/node_modules/@freesewing/plugin-annotations/src/bannerbox.mjs
+// node_modules/.pnpm/@freesewing+plugin-annotations@4.10.2_@freesewing+core@4.10.2/node_modules/@freesewing/plugin-annotations/src/bannerbox.mjs
 var macroDefaults2 = {
   classes: {
     text: "text-xs fill-note",
@@ -71712,7 +71712,7 @@ var bannerbox = function(config2, { Point: Point2, paths, Path: Path2, macro, lo
 };
 var bannerboxMacros = { bannerbox, rmbannerbox };
 
-// node_modules/.pnpm/@freesewing+plugin-annotati_b423a20d534d11b9fdfbcdeffffa5a62/node_modules/@freesewing/plugin-annotations/src/bartack.mjs
+// node_modules/.pnpm/@freesewing+plugin-annotations@4.10.2_@freesewing+core@4.10.2/node_modules/@freesewing/plugin-annotations/src/bartack.mjs
 var macroDefaults3 = {
   anchor: false,
   angle: 0,
@@ -71832,7 +71832,7 @@ var bartackMacros = {
   rmbartackFractionAlong
 };
 
-// node_modules/.pnpm/@freesewing+plugin-annotati_b423a20d534d11b9fdfbcdeffffa5a62/node_modules/@freesewing/plugin-annotations/src/crossbox.mjs
+// node_modules/.pnpm/@freesewing+plugin-annotations@4.10.2_@freesewing+core@4.10.2/node_modules/@freesewing/plugin-annotations/src/crossbox.mjs
 var macroDefaults4 = {
   classes: {
     box: "lining dotted stroke-sm",
@@ -71881,7 +71881,7 @@ var crossbox = function(config2, { points, Point: Point2, paths, Path: Path2, co
 };
 var crossboxMacros = { crossbox, rmcrossbox };
 
-// node_modules/.pnpm/@freesewing+plugin-annotati_b423a20d534d11b9fdfbcdeffffa5a62/node_modules/@freesewing/plugin-annotations/src/cutlist.mjs
+// node_modules/.pnpm/@freesewing+plugin-annotations@4.10.2_@freesewing+core@4.10.2/node_modules/@freesewing/plugin-annotations/src/cutlist.mjs
 var cutlistStores = [
   ["cutlist.addCut", addCut],
   ["cutlist.setCut", setCut],
@@ -71989,7 +71989,7 @@ function getCutFabrics(store2, settings) {
   return fabrics;
 }
 
-// node_modules/.pnpm/@freesewing+plugin-annotati_b423a20d534d11b9fdfbcdeffffa5a62/node_modules/@freesewing/plugin-annotations/src/scalebox.mjs
+// node_modules/.pnpm/@freesewing+plugin-annotations@4.10.2_@freesewing+core@4.10.2/node_modules/@freesewing/plugin-annotations/src/scalebox.mjs
 var macroDefaults5 = {
   classes: {
     lead: "text-xs bold",
@@ -72199,7 +72199,7 @@ var scaleboxMacros = {
   rmminiscale: (id, props) => removeScaleAnnotation(id, props, "miniscale")
 };
 
-// node_modules/.pnpm/@freesewing+plugin-annotati_b423a20d534d11b9fdfbcdeffffa5a62/node_modules/@freesewing/plugin-annotations/src/title.mjs
+// node_modules/.pnpm/@freesewing+plugin-annotations@4.10.2_@freesewing+core@4.10.2/node_modules/@freesewing/plugin-annotations/src/title.mjs
 var capitalize2 = (string3) => typeof string3 === "string" ? string3.charAt(0).toUpperCase() + string3.slice(1) : "";
 var macroDefaults6 = {
   align: "left",
@@ -72308,7 +72308,7 @@ var titleMacros = {
   rmtitle: (id = macroDefaults6.id, { store: store2, part }) => store2.removeMacroNodes(id, "title", part)
 };
 
-// node_modules/.pnpm/@freesewing+plugin-annotati_b423a20d534d11b9fdfbcdeffffa5a62/node_modules/@freesewing/plugin-annotations/src/cutonfold.mjs
+// node_modules/.pnpm/@freesewing+plugin-annotations@4.10.2_@freesewing+core@4.10.2/node_modules/@freesewing/plugin-annotations/src/cutonfold.mjs
 var macroDefaults7 = {
   classes: {
     line: "note",
@@ -72373,7 +72373,7 @@ var cutonfold = function(config2, { paths, Path: Path2, complete, store: store2,
 };
 var cutonfoldMacros = { cutonfold, rmcutonfold };
 
-// node_modules/.pnpm/@freesewing+plugin-annotati_b423a20d534d11b9fdfbcdeffffa5a62/node_modules/@freesewing/plugin-annotations/src/dimensions.mjs
+// node_modules/.pnpm/@freesewing+plugin-annotations@4.10.2_@freesewing+core@4.10.2/node_modules/@freesewing/plugin-annotations/src/dimensions.mjs
 var dimensionsDefs = [
   {
     name: "dimensionFrom",
@@ -72503,7 +72503,7 @@ var dimensionsMacros = {
   rmad: (config2, props) => removeAllDimensions(props)
 };
 
-// node_modules/.pnpm/@freesewing+plugin-annotati_b423a20d534d11b9fdfbcdeffffa5a62/node_modules/@freesewing/plugin-annotations/src/grainline.mjs
+// node_modules/.pnpm/@freesewing+plugin-annotations@4.10.2_@freesewing+core@4.10.2/node_modules/@freesewing/plugin-annotations/src/grainline.mjs
 var macroDefaults9 = {
   classes: {
     line: "note",
@@ -72559,7 +72559,7 @@ var grainline = function(config2 = {}, { paths, Path: Path2, Point: Point2, comp
 };
 var grainlineMacros = { grainline, rmgrainline };
 
-// node_modules/.pnpm/@freesewing+plugin-annotati_b423a20d534d11b9fdfbcdeffffa5a62/node_modules/@freesewing/plugin-annotations/src/pleat.mjs
+// node_modules/.pnpm/@freesewing+plugin-annotations@4.10.2_@freesewing+core@4.10.2/node_modules/@freesewing/plugin-annotations/src/pleat.mjs
 var macroDefaults10 = {
   classes: {
     arrow: "note",
@@ -72612,7 +72612,7 @@ var pleat = function(config2, { paths, Path: Path2, log, Point: Point2, complete
 };
 var pleatMacros = { pleat, rmpleat };
 
-// node_modules/.pnpm/@freesewing+plugin-annotati_b423a20d534d11b9fdfbcdeffffa5a62/node_modules/@freesewing/plugin-annotations/src/sewtogether.mjs
+// node_modules/.pnpm/@freesewing+plugin-annotations@4.10.2_@freesewing+core@4.10.2/node_modules/@freesewing/plugin-annotations/src/sewtogether.mjs
 var macroDefaults11 = {
   classes: {
     curve: "dotted note stroke-sm",
@@ -72680,7 +72680,7 @@ var sewtogether = function(config2, { paths, Path: Path2, log, Point: Point2, co
 };
 var sewtogetherMacros = { sewtogether, rmsewtogether };
 
-// node_modules/.pnpm/@freesewing+plugin-annotati_b423a20d534d11b9fdfbcdeffffa5a62/node_modules/@freesewing/plugin-annotations/src/flag.mjs
+// node_modules/.pnpm/@freesewing+plugin-annotations@4.10.2_@freesewing+core@4.10.2/node_modules/@freesewing/plugin-annotations/src/flag.mjs
 var storeRoot = ["plugins", "plugin-annotations", "flags"];
 var flagStores = [
   ["flag.info", (store2, data) => flag("info", store2, data)],
@@ -72748,7 +72748,7 @@ var presets = {
   }
 };
 
-// node_modules/.pnpm/@freesewing+plugin-annotati_b423a20d534d11b9fdfbcdeffffa5a62/node_modules/@freesewing/plugin-annotations/src/index.mjs
+// node_modules/.pnpm/@freesewing+plugin-annotations@4.10.2_@freesewing+core@4.10.2/node_modules/@freesewing/plugin-annotations/src/index.mjs
 var plugin = {
   name: about_default.id,
   version: about_default.version,
@@ -72792,14 +72792,14 @@ var plugin = {
 };
 var annotationsPlugin = plugin;
 
-// node_modules/.pnpm/@freesewing+plugin-measurem_b1a54318405f8444ff2a31e209e617a1/node_modules/@freesewing/plugin-measurements/about.json
+// node_modules/.pnpm/@freesewing+plugin-measurements@4.10.2_@freesewing+core@4.10.2/node_modules/@freesewing/plugin-measurements/about.json
 var about_default2 = {
   id: "plugin-measurements",
   description: "A FreeSewing plugin that adds additional measurements that can be calculated from existing ones",
   version: "4.10.2"
 };
 
-// node_modules/.pnpm/@freesewing+plugin-measurem_b1a54318405f8444ff2a31e209e617a1/node_modules/@freesewing/plugin-measurements/src/index.mjs
+// node_modules/.pnpm/@freesewing+plugin-measurements@4.10.2_@freesewing+core@4.10.2/node_modules/@freesewing/plugin-measurements/src/index.mjs
 var plugin2 = {
   name: about_default2.id,
   version: about_default2.version,
@@ -73243,26 +73243,26 @@ var bundledPlugins = [
 var hooks = {};
 var macros = {};
 var store = [];
-function bundleHooks(plugin9) {
-  for (const i in plugin9.hooks) {
+function bundleHooks(plugin11) {
+  for (const i in plugin11.hooks) {
     if (typeof hooks[i] === "undefined") hooks[i] = [];
-    const hook = plugin9.hooks[i];
+    const hook = plugin11.hooks[i];
     if (typeof hook === "function") hooks[i].push(hook);
     else if (typeof hook === "object") {
       for (let method of hook) hooks[i].push(method);
     }
   }
 }
-function bundleMacros(plugin9) {
-  for (const i in plugin9.macros) macros[i] = plugin9.macros[i];
+function bundleMacros(plugin11) {
+  for (const i in plugin11.macros) macros[i] = plugin11.macros[i];
 }
-function bundleStore(plugin9) {
-  if (plugin9.store) store.push(...plugin9.store);
+function bundleStore(plugin11) {
+  if (plugin11.store) store.push(...plugin11.store);
 }
-for (const plugin9 of bundledPlugins) {
-  bundleHooks(plugin9);
-  bundleMacros(plugin9);
-  bundleStore(plugin9);
+for (const plugin11 of bundledPlugins) {
+  bundleHooks(plugin11);
+  bundleMacros(plugin11);
+  bundleStore(plugin11);
 }
 var plugin8 = {
   name: about_default8.id,
@@ -73274,8 +73274,8 @@ var plugin8 = {
 var corePlugins = plugin8;
 
 // node_modules/.pnpm/@freesewing+core@4.10.2/node_modules/@freesewing/core/src/pattern/pattern-plugins.mjs
-function getPluginName(plugin9) {
-  const toCheck = Array.isArray(plugin9) ? plugin9[0] : plugin9;
+function getPluginName(plugin11) {
+  const toCheck = Array.isArray(plugin11) ? plugin11[0] : plugin11;
   return toCheck.name || toCheck.plugin?.name || false;
 }
 function PatternPlugins(pattern) {
@@ -73288,8 +73288,8 @@ function PatternPlugins(pattern) {
 }
 PatternPlugins.prototype.loadConfigPlugins = function(config2, settings) {
   if (!config2.plugins) return this;
-  for (const plugin9 in config2.plugins)
-    this.use(config2.plugins[plugin9], config2.plugins[plugin9]?.data, settings);
+  for (const plugin11 in config2.plugins)
+    this.use(config2.plugins[plugin11], config2.plugins[plugin11]?.data, settings);
   return this;
 };
 PatternPlugins.prototype.on = function(hook, method, data) {
@@ -73299,44 +73299,44 @@ PatternPlugins.prototype.on = function(hook, method, data) {
   this.hooks[hook].push({ method, data });
   return this;
 };
-PatternPlugins.prototype.use = function(plugin9, data, settings = [{}]) {
-  const name = getPluginName(plugin9);
+PatternPlugins.prototype.use = function(plugin11, data, settings = [{}]) {
+  const name = getPluginName(plugin11);
   if (!this.plugins?.[name])
-    return plugin9.plugin && plugin9.condition ? this.__useIf(plugin9, data, settings) : this.__loadPlugin(plugin9, data);
+    return plugin11.plugin && plugin11.condition ? this.__useIf(plugin11, data, settings) : this.__loadPlugin(plugin11, data);
   this.store.log.info(`Plugin \`${name}\` was requested, but it's already loaded. Skipping.`);
   return this;
 };
-PatternPlugins.prototype.__loadPlugin = function(plugin9, data) {
-  const name = getPluginName(plugin9);
-  this.plugins[name] = plugin9;
-  if (plugin9.hooks) this.__loadPluginHooks(plugin9, data);
-  if (plugin9.macros) this.__loadPluginMacros(plugin9);
-  if (plugin9.store) this.__loadPluginStoreMethods(plugin9);
-  this.store.log.info(`Loaded plugin \`${plugin9.name}:${plugin9.version}\``);
+PatternPlugins.prototype.__loadPlugin = function(plugin11, data) {
+  const name = getPluginName(plugin11);
+  this.plugins[name] = plugin11;
+  if (plugin11.hooks) this.__loadPluginHooks(plugin11, data);
+  if (plugin11.macros) this.__loadPluginMacros(plugin11);
+  if (plugin11.store) this.__loadPluginStoreMethods(plugin11);
+  this.store.log.info(`Loaded plugin \`${plugin11.name}:${plugin11.version}\``);
   return this;
 };
-PatternPlugins.prototype.__loadPluginHooks = function(plugin9, data) {
+PatternPlugins.prototype.__loadPluginHooks = function(plugin11, data) {
   for (let hook of Object.keys(this.hooks)) {
-    if (typeof plugin9.hooks[hook] === "function") {
-      this.on(hook, plugin9.hooks[hook], data);
-    } else if (Array.isArray(plugin9.hooks[hook])) {
-      for (let method of plugin9.hooks[hook]) {
+    if (typeof plugin11.hooks[hook] === "function") {
+      this.on(hook, plugin11.hooks[hook], data);
+    } else if (Array.isArray(plugin11.hooks[hook])) {
+      for (let method of plugin11.hooks[hook]) {
         this.on(hook, method, data);
       }
     }
   }
   return this;
 };
-PatternPlugins.prototype.__loadPluginMacros = function(plugin9) {
-  for (let macro in plugin9.macros) {
-    if (typeof plugin9.macros[macro] === "function") {
-      this.__macro(macro, plugin9.macros[macro]);
+PatternPlugins.prototype.__loadPluginMacros = function(plugin11) {
+  for (let macro in plugin11.macros) {
+    if (typeof plugin11.macros[macro] === "function") {
+      this.__macro(macro, plugin11.macros[macro]);
     }
   }
 };
-PatternPlugins.prototype.__loadPluginStoreMethods = function(plugin9) {
-  if (Array.isArray(plugin9.store)) {
-    for (const method of plugin9.store) this.__storeMethods.add(method);
+PatternPlugins.prototype.__loadPluginStoreMethods = function(plugin11) {
+  if (Array.isArray(plugin11.store)) {
+    for (const method of plugin11.store) this.__storeMethods.add(method);
   } else this.store.log.warn(`Plugin store methods should be an Array`);
   return this;
 };
@@ -73344,19 +73344,19 @@ PatternPlugins.prototype.__macro = function(key, method) {
   this.macros[key.toLowerCase()] = method;
   return this;
 };
-PatternPlugins.prototype.__useIf = function(plugin9, data, settings = [{}]) {
+PatternPlugins.prototype.__useIf = function(plugin11, data, settings = [{}]) {
   let load = 0;
   for (const set2 of settings) {
-    if (plugin9.condition(set2)) load++;
+    if (plugin11.condition(set2)) load++;
   }
   if (load > 0) {
     this.store.log.info(
-      `Condition met: Loaded plugin \`${plugin9.plugin.name}:${plugin9.plugin.version}\``
+      `Condition met: Loaded plugin \`${plugin11.plugin.name}:${plugin11.plugin.version}\``
     );
-    this.__loadPlugin(plugin9.plugin, data);
+    this.__loadPlugin(plugin11.plugin, data);
   } else {
     this.store.log.info(
-      `Condition not met: Skipped loading plugin \`${plugin9.plugin.name}:${plugin9.plugin.version}\``
+      `Condition not met: Skipped loading plugin \`${plugin11.plugin.name}:${plugin11.plugin.version}\``
     );
   }
   return this;
@@ -73503,24 +73503,24 @@ PatternConfig.prototype.__addPartPlugins = function(part) {
   const plugins = this.plugins;
   let partPlugins = part.plugins;
   if (!Array.isArray(partPlugins)) partPlugins = [partPlugins];
-  for (let plugin9 of partPlugins) {
-    const name = getPluginName(plugin9);
+  for (let plugin11 of partPlugins) {
+    const name = getPluginName(plugin11);
     this.store.log.debug(
-      plugin9.plugin ? `\u{1F50C}  Resolved __${name}__ conditional plugin in \`${part.name}\`` : `\u{1F50C}  Resolved __${name}__ plugin in \`${part.name}\``
+      plugin11.plugin ? `\u{1F50C}  Resolved __${name}__ conditional plugin in \`${part.name}\`` : `\u{1F50C}  Resolved __${name}__ plugin in \`${part.name}\``
     );
-    if (Array.isArray(plugin9)) {
-      const pluginObj = { ...plugin9[0], data: plugin9[1] };
-      plugin9 = pluginObj;
+    if (Array.isArray(plugin11)) {
+      const pluginObj = { ...plugin11[0], data: plugin11[1] };
+      plugin11 = pluginObj;
     }
     if (!plugins[name]) {
-      plugins[name] = plugin9;
+      plugins[name] = plugin11;
       this.store.log.info(
-        plugin9.condition ? `New plugin conditionally added: \`${name}\`` : `New plugin added: \`${name}\``
+        plugin11.condition ? `New plugin conditionally added: \`${name}\`` : `New plugin added: \`${name}\``
       );
     } else {
-      if (plugin9.plugin && plugin9.condition) {
+      if (plugin11.plugin && plugin11.condition) {
         if (plugins[name]?.condition) {
-          plugins[name + "_"] = plugin9;
+          plugins[name + "_"] = plugin11;
           this.store.log.info(
             `Plugin \`${name}\` was conditionally added again. Renaming to ${name}_.`
           );
@@ -73529,7 +73529,7 @@ PatternConfig.prototype.__addPartPlugins = function(part) {
             `Plugin \`${name}\` was requested conditionally, but is already added explicitly. Not loading.`
           );
       } else if (plugins[name].condition) {
-        plugins[name] = plugin9;
+        plugins[name] = plugin11;
         this.store.log.info(`Plugin \`${name}\` was explicitly added. Changing from conditional.`);
       }
     }
@@ -73732,14 +73732,14 @@ Part.prototype.shorthand = function() {
     snippetsProxy(self2.snippets, self2.context.store.log)
   );
   shorthand.measurements = new Proxy(this.context.settings.measurements, {
-    get: function(measurements2, name) {
-      if (typeof measurements2[name] === "undefined")
+    get: function(measurements3, name) {
+      if (typeof measurements3[name] === "undefined")
         self2.context.store.log.warn(
           `${self2.name} tried to access \`measurements.${name}\` but it is \`undefined\``
         );
       return Reflect.get(...arguments);
     },
-    set: (measurements2, name, value) => self2.context.settings.measurements[name] = value
+    set: (measurements3, name, value) => self2.context.settings.measurements[name] = value
   });
   shorthand.options = new Proxy(this.context.settings.options, {
     get: function(options, name, receiver) {
@@ -74116,10 +74116,10 @@ PatternSampler.prototype.__modelSets = function(models, focus = false) {
     run++;
     delete models[focus];
   }
-  for (const measurements2 of Object.values(models)) {
+  for (const measurements3 of Object.values(models)) {
     sets.push({
       ...base2,
-      measurements: measurements2,
+      measurements: measurements3,
       idPrefix: `sample-${run}`,
       partClasses: `sample-${run}`
     });
@@ -74745,8 +74745,8 @@ Pattern.prototype.on = function(hook, method, data) {
   this.plugins.on(hook, method, data);
   return this;
 };
-Pattern.prototype.use = function(plugin9, data) {
-  this.plugins.use(plugin9, data, this.settings);
+Pattern.prototype.use = function(plugin11, data) {
+  this.plugins.use(plugin11, data, this.settings);
   return this;
 };
 Pattern.prototype.draft = function() {
@@ -77408,7 +77408,11 @@ function auditarInicianteVirtual({ operationGraph, construcaoCos, experiencia = 
     }
     idsVistos.add(op.id);
     if (op.requerCheckpointProvaG7) {
-      indiceCheckpointProva = idx;
+      if (op.estagio !== "estagio_2_prova_reversivel" || op.irreversivel || indiceCheckpointProva >= 0) {
+        bloqueiosPrecedencia.push(`Checkpoint ${op.id} deve ser \xFAnico, revers\xEDvel e estar na etapa de prova.`);
+      } else {
+        indiceCheckpointProva = idx;
+      }
     }
     const estagioProvaOuCorte = op.estagio === "estagio_1_corte" || op.estagio === "estagio_2_prova_reversivel";
     if (estagioProvaOuCorte && op.estagio === "estagio_2_prova_reversivel") {
@@ -77419,7 +77423,7 @@ function auditarInicianteVirtual({ operationGraph, construcaoCos, experiencia = 
         bloqueiosPrecedencia.push(`Opera\xE7\xE3o de prova ${op.id} instrui acabamento ou aparo irrevers\xEDvel antes da prova f\xEDsica.`);
       }
     }
-    if (op.estagio === "estagio_3_acabamento_definitivo" && indiceCheckpointProva < 0) {
+    if (op.estagio === "estagio_3_acabamento_definitivo" && (indiceCheckpointProva < 0 || indiceCheckpointProva >= idx)) {
       bloqueiosPrecedencia.push(`Opera\xE7\xE3o definitiva ${op.id} executada sem checkpoint obrigat\xF3rio de prova f\xEDsica (G6 -> G7).`);
     }
     if (construcaoCos !== "cos_integrado" && op.id === "op-7-cos-medido-no-short-e-elastico") {
@@ -80043,6 +80047,53 @@ function roteiroShort(modelo) {
 // src/site-peca.mjs
 var templateUrl = new URL("../assets/tutorial/index.html", import.meta.url);
 var fmt4 = (v) => Number(v).toLocaleString("pt-BR", { maximumFractionDigits: 2 });
+function aulasShortDaBancada(modelo) {
+  const [preparar, cortar, montar, unir, provar, acabar, cos3, barra] = modelo.operationGraph;
+  const borboleta = modelo.entradas.sequenciaMontagem === "ganchos_primeiro";
+  const passo = (op, diagramaId, pagina2, extra = {}) => ({
+    id: op.id,
+    titulo: op.titulo,
+    estagio: op.estagio,
+    midia: "diagrama",
+    contexto: op.estadoInicial,
+    ladoTecido: op.facesContato,
+    margem: op.linhaCosturaNominal,
+    passos: [op.acao, op.camadasLivres, op.alfinetes],
+    confira: op.inspecao,
+    seDerErrado: op.eSeDerErrado,
+    maquina: op.maquinaConfig,
+    pagina: pagina2,
+    diagramaId,
+    marcoProvaShort: op.requerCheckpointProvaG7,
+    ...extra
+  });
+  return [
+    { id: "corte", titulo: "1. Prepare e corte", etapas: [passo(preparar, "corte-pecas", 1), passo(cortar, "corte-espelho", 2)] },
+    { id: "monte-e-prove", titulo: "2. Monte e prove", etapas: [
+      {
+        ...passo(montar, "padrao-empilhar", 3),
+        id: "teste-retalho",
+        titulo: "Primeiro, teste a Singer em um retalho",
+        margem: "Alinhe a ponta da agulha sobre o risco, n\xE3o a borda do tecido.",
+        passos: [
+          "Dobre um retalho do mesmo tecido em duas camadas. Risque uma linha e posicione a ponta da agulha sobre ela com a m\xE1quina parada.",
+          "Abaixe a sapatilha. Fa\xE7a os primeiros pontos devagar, em ponto reto longo, sem puxar o tecido nem costurar por cima de alfinetes.",
+          "Vire o retalho e confira o avesso antes de passar para a pe\xE7a."
+        ],
+        confira: "As duas faces t\xEAm pontos regulares, sem linha embolada?",
+        seDerErrado: "Pare e desligue a m\xE1quina. N\xE3o puxe o retalho nem acione o cortador se a agulha ou a linha estiver presa. Solte os fios acess\xEDveis sem for\xE7ar; confira passagem da linha, bobina e agulha. Retome s\xF3 depois de um teste limpo."
+      },
+      passo(montar, borboleta ? "corte-espelho" : "padrao-empilhar", 3),
+      passo(unir, borboleta ? "corte-espelho" : "gancho-tubos", 4),
+      passo(provar, "prova-final", 4)
+    ] },
+    { id: "acabamento-pos-prova", titulo: "3. S\xF3 depois: acabamento", requerProvaShort: true, etapas: [
+      passo(acabar, "padrao-costura-perna", 5),
+      passo(cos3, "cos-elastico", 7),
+      passo(barra, "barra-dupla", 8)
+    ] }
+  ];
+}
 function construirProgramaSiteShort({
   id,
   modelo,
@@ -80062,7 +80113,8 @@ function construirProgramaSiteShort({
     { label: "Desenho T\xE9cnico (SVG)", href: "../03-desenho-tecnico-short.svg" },
     { label: "Onde Medir (SVG)", href: "../05-onde-medir-short.svg" },
     { label: "Plano de Corte (SVG)", href: "../06-plano-de-corte-short.svg" },
-    { label: "Benchmark Formas Reais (SVG)", href: "../07-benchmark-formas-reais.svg" },
+    { label: "Benchmark anat\xF4mico (SVG)", href: "../07-benchmark-formas-reais.svg" },
+    { label: "Barra original \xD7 Shale (SVG)", href: "../08-comparacao-barra-shale.svg" },
     { label: "Briefing & Kit de Prova (MD)", href: "../kit-de-prova.md" }
   ];
   const resumoMargens = (m.reservaLateralCm ?? 0) > 0 ? `Corte c/ reserva: Lat ${fmt4(m.margemLateralCm)} cm (${fmt4(m.margemTecnicaLateralCm)} + ${fmt4(m.reservaLateralCm)}) \xB7 Ent ${fmt4(m.margemEntrepernaCm)} cm \xB7 Gancho ${fmt4(m.margemGanchoCm)} cm \xB7 Barra ${fmt4(m.barraCm)} cm` : `Margens: Lat/Ent ${fmt4(m.margemLateralCm)} cm \xB7 Gancho ${fmt4(m.margemGanchoCm)} cm \xB7 C\xF3s ${fmt4(m.margemCinturaCm)} cm \xB7 Barra ${fmt4(m.barraCm)} cm`;
@@ -80107,7 +80159,7 @@ function construirProgramaSiteShort({
     pecas: modelo.pecas,
     medidas: m,
     entradas: e,
-    aulas: roteiroShort(modelo).map((cap) => ({
+    aulas: !temBlender ? aulasShortDaBancada(modelo) : roteiroShort(modelo).map((cap) => ({
       ...cap,
       estagio: cap.id === "corte" ? "estagio_1_corte" : /prova|pernas|gancho/i.test(cap.id) ? "estagio_2_prova_reversivel" : "estagio_3_acabamento_definitivo"
     })),
@@ -81301,32 +81353,32 @@ var back = {
     options,
     macro,
     utils: utils2,
-    measurements: measurements2,
+    measurements: measurements3,
     log,
     part
   }) => {
-    points.cbNeck = new Point2(0, measurements2.neck * options.backNeckCutout);
-    points.hps = new Point2(measurements2.neck * options.neckWidthBack, 0);
+    points.cbNeck = new Point2(0, measurements3.neck * options.backNeckCutout);
+    points.hps = new Point2(measurements3.neck * options.neckWidthBack, 0);
     points.cbNeckCp1 = new Point2(points.hps.x * 0.8, points.cbNeck.y);
-    let slope = measurements2.shoulderSlope * options.shoulderSlopeBack * -1;
+    let slope = measurements3.shoulderSlope * options.shoulderSlopeBack * -1;
     points.shoulder = utils2.beamsIntersect(
-      new Point2(measurements2.shoulderToShoulder * (1 + options.shoulderToShoulderEase) / 2, 0),
-      new Point2(measurements2.shoulderToShoulder * (1 + options.shoulderToShoulderEase) / 2, 100),
+      new Point2(measurements3.shoulderToShoulder * (1 + options.shoulderToShoulderEase) / 2, 0),
+      new Point2(measurements3.shoulderToShoulder * (1 + options.shoulderToShoulderEase) / 2, 100),
       points.hps,
       points.hps.shift(slope, 85)
     );
     points.armholePitch = new Point2(
       points.shoulder.x * options.acrossBackFactor,
-      measurements2.hpsToWaistBack * options.backArmholePitchDepth
+      measurements3.hpsToWaistBack * options.backArmholePitchDepth
     );
     points.dartTip = new Point2(
-      measurements2.underbust * options.backDartLocation,
-      measurements2.hpsToWaistBack * options.backDartHeight
+      measurements3.underbust * options.backDartLocation,
+      measurements3.hpsToWaistBack * options.backDartHeight
     );
-    let backWidth = measurements2.underbust / 4 * (1 + options.chestEase);
-    let waistWidth = measurements2.waistBack / 2 * (1 + options.waistEase);
+    let backWidth = measurements3.underbust / 4 * (1 + options.chestEase);
+    let waistWidth = measurements3.waistBack / 2 * (1 + options.waistEase);
     let reduction = backWidth - waistWidth;
-    points.cbWaist = new Point2(0, measurements2.hpsToWaistBack);
+    points.cbWaist = new Point2(0, measurements3.hpsToWaistBack);
     points.waistCenter = points.cbWaist.shift(0, reduction * options.backCenterWaistReduction);
     points.waistSide = points.waistCenter.shift(
       options.backHemSlope,
@@ -81351,7 +81403,7 @@ var back = {
       points.dartTip.dy(points.dartBottomLeft) / 2
     );
     points.dartRightCp = new Point2(points.dartBottomRight.x, points.dartLeftCp.y);
-    let armholeDepth = measurements2.hpsToWaistBack * options.armholeDepth + points.shoulder.y;
+    let armholeDepth = measurements3.hpsToWaistBack * options.armholeDepth + points.shoulder.y;
     points.cbNeckCp2 = new Point2(0, armholeDepth);
     let dartArmholeDepth = utils2.curveIntersectsY(
       points.dartBottomLeft,
@@ -81373,7 +81425,7 @@ var back = {
       extra = points.dartLeftArmhole.dx(points.dartTip) * 2 + points.cbArmhole.x;
     }
     points.armhole = new Point2(
-      measurements2.underbust / 4 * (1 + options.chestEase) + extra,
+      measurements3.underbust / 4 * (1 + options.chestEase) + extra,
       armholeDepth
     );
     points.waistSideCp2 = points.waistSide.shift(90, points.armhole.dy(points.waistSide) / 2);
@@ -81397,13 +81449,13 @@ var back = {
     if (points.armholePitchCp2.y < points.shoulder.y) {
       points.armholePitchCp2.y = points.shoulder.y + points.shoulder.dy(points.armholePitch) / 2;
     }
-    if (measurements2.hpsToBust < points.waistCenter.y) {
+    if (measurements3.hpsToBust < points.waistCenter.y) {
       points.bustCenter = utils2.curveIntersectsY(
         points.cbNeck,
         points.cbNeckCp2,
         points.waistCenter,
         points.waistCenter,
-        measurements2.hpsToBust
+        measurements3.hpsToBust
       );
     } else {
       log.warn("Unable to place bust above waist on center back seam. Using waist height instead.");
@@ -81417,15 +81469,15 @@ var back = {
       points.bustSide = utils2.beamIntersectsY(
         points.armhole,
         points.sideArmhole,
-        measurements2.hpsToBust
+        measurements3.hpsToBust
       );
-    } else if (measurements2.hpsToBust < points.waistSide.y) {
+    } else if (measurements3.hpsToBust < points.waistSide.y) {
       points.bustSide = utils2.curveIntersectsY(
         points.waistSide,
         points.waistSideCp2,
         points.armhole,
         points.armhole,
-        measurements2.hpsToBust
+        measurements3.hpsToBust
       );
     } else {
       log.warn("Unable to place bust above waist on side back seam. Using waist height instead.");
@@ -81435,13 +81487,13 @@ var back = {
     if (points.bustCenter.y < points.dartTip.y) {
       points.bustDartLeft = points.bustCenter.clone();
       points.bustDartLeft.x = points.dartTip.x;
-    } else if (measurements2.hpsToBust < points.dartBottomLeft.y) {
+    } else if (measurements3.hpsToBust < points.dartBottomLeft.y) {
       points.bustDartLeft = utils2.curveIntersectsY(
         points.dartBottomLeft,
         points.dartLeftCp,
         points.dartTip,
         points.dartTip,
-        measurements2.hpsToBust
+        measurements3.hpsToBust
       );
     } else {
       log.warn("Unable to adjust bottom of dart on back part. Using unadjusted dart instead.");
@@ -81625,16 +81677,16 @@ var frontSideDart = {
     complete,
     macro,
     utils: utils2,
-    measurements: measurements2,
+    measurements: measurements3,
     log,
     part
   }) => {
-    points.cfNeck = new Point2(0, measurements2.neck * options.collarFactor);
-    points.hps = new Point2(measurements2.neck * options.neckWidthFront, 0);
+    points.cfNeck = new Point2(0, measurements3.neck * options.collarFactor);
+    points.hps = new Point2(measurements3.neck * options.neckWidthFront, 0);
     points.cfNeckCp1 = new Point2(points.hps.x * 0.8, points.cfNeck.y);
     points.hpsCp2 = new Point2(points.hps.x, points.cfNeck.y / 2);
-    let slope = measurements2.shoulderSlope * (2 - options.shoulderSlopeBack) * -1;
-    let xShoulder = measurements2.shoulderToShoulder * (1 + options.shoulderToShoulderEase) / 2 * options.frontShoulderWidth;
+    let slope = measurements3.shoulderSlope * (2 - options.shoulderSlopeBack) * -1;
+    let xShoulder = measurements3.shoulderToShoulder * (1 + options.shoulderToShoulderEase) / 2 * options.frontShoulderWidth;
     points.shoulder = utils2.beamsIntersect(
       new Point2(xShoulder, 0),
       new Point2(xShoulder, 100),
@@ -81644,16 +81696,16 @@ var frontSideDart = {
     points.ex = points.shoulder.shift(180, 10);
     points.armholePitch = new Point2(
       points.shoulder.x * options.acrossBackFactor,
-      measurements2.hpsToWaistBack * options.frontArmholePitchDepth
+      measurements3.hpsToWaistBack * options.frontArmholePitchDepth
     );
-    let armholeDepth = measurements2.hpsToWaistBack * options.armholeDepth + points.shoulder.y;
+    let armholeDepth = measurements3.hpsToWaistBack * options.armholeDepth + points.shoulder.y;
     points.armhole = new Point2(
-      measurements2.highBust / 4 * (1 + options.chestEase) * options.highBustWidth,
+      measurements3.highBust / 4 * (1 + options.chestEase) * options.highBustWidth,
       armholeDepth
     );
     points.bust = new Point2(
-      measurements2.bustSpan * 0.5 * (1 + options.bustSpanEase),
-      measurements2.hpsToBust
+      measurements3.bustSpan * 0.5 * (1 + options.bustSpanEase),
+      measurements3.hpsToBust
     );
     points.armholeCp2 = points.armhole.shift(180, 40);
     points.armholePitchCp1 = points.armholePitch.shift(-90, 40);
@@ -81675,9 +81727,9 @@ var frontSideDart = {
     if (points.armholePitchCp2.y < points.shoulder.y) {
       points.armholePitchCp2.y = points.shoulder.y + points.shoulder.dy(points.armholePitch) / 2;
     }
-    points.cfHem = new Point2(0, measurements2.hpsToWaistFront);
+    points.cfHem = new Point2(0, measurements3.hpsToWaistFront);
     points.sideHem = new Point2(points.armhole.x, points.cfHem.y);
-    let target = measurements2.chest * (1 + options.chestEase - options.fullChestEaseReduction) / 2 - store2.get("bustWidthBack");
+    let target = measurements3.chest * (1 + options.chestEase - options.fullChestEaseReduction) / 2 - store2.get("bustWidthBack");
     let rot = ["armhole", "armholeCp2", "armholePitchCp1", "bustB", "sideHem"];
     points.bustA = points.bust.clone();
     points.bustB = points.bust.clone();
@@ -81745,7 +81797,7 @@ var frontSideDart = {
     const belowDart = sideSeamLength - aboveDart;
     points.sideHemInitial = points.bustDartBottom.shift(-90, belowDart).shift(180, store2.get("sideReduction"));
     points.sideHem = points.bustDartBottom.shiftTowards(points.sideHemInitial, belowDart);
-    let hemLen = measurements2.waist / 2 * (1 + options.waistEase) - store2.get("backHemLength");
+    let hemLen = measurements3.waist / 2 * (1 + options.waistEase) - store2.get("backHemLength");
     let reduce = points.cfHem.dist(points.sideHemInitial) - hemLen;
     let includeWaistDart = true;
     if (reduce <= 0) {
@@ -82230,7 +82282,7 @@ var rectangle = {
     Path: Path2,
     paths,
     log,
-    measurements: measurements2,
+    measurements: measurements3,
     part
   }) => {
     if (!ensureStoreValues(rectangle, "mockRectangle", store2, options)) return part;
@@ -82290,18 +82342,18 @@ function sleevecapAdjust(store2) {
   store2.pset("__sleevecapFactor", factor);
 }
 function draftSleevecap(part, run) {
-  let { store: store2, measurements: measurements2, options, Point: Point2, points, Path: Path2, paths } = part.shorthand();
+  let { store: store2, measurements: measurements3, options, Point: Point2, points, Path: Path2, paths } = part.shorthand();
   points.centerBiceps = new Point2(0, 0);
   if (options.legacyArmholeDepth) {
     points.centerCap = points.centerBiceps.shift(
       90,
-      options.sleevecapTopFactorY * (measurements2.biceps * (1 + (options.bicepsEase || 0.15)) * // Option from block, defaults to 0.15 if not set
+      options.sleevecapTopFactorY * (measurements3.biceps * (1 + (options.bicepsEase || 0.15)) * // Option from block, defaults to 0.15 if not set
       options.armholeDepthFactor * store2.pget("__sleevecapFactor"))
     );
   } else {
     points.centerCap = points.centerBiceps.shift(
       90,
-      options.sleevecapTopFactorY * (measurements2.hpsToWaistBack - measurements2.waistToArmpit) * /*
+      options.sleevecapTopFactorY * (measurements3.hpsToWaistBack - measurements3.waistToArmpit) * /*
        * We are multiplying by 0.75 here to allow
        * the armholeDept option to remain similar values
        * after fixing #651
@@ -82312,7 +82364,7 @@ function draftSleevecap(part, run) {
       (1 + (options.armholeDepth || 0)) * 0.75 * store2.pget("__sleevecapFactor")
     );
   }
-  let halfWidth = measurements2.biceps * (1 + (options.bicepsEase || 0.15)) / 2;
+  let halfWidth = measurements3.biceps * (1 + (options.bicepsEase || 0.15)) / 2;
   points.bicepsLeft = points.centerBiceps.shift(
     180,
     halfWidth * options.sleeveWidthGuarantee + halfWidth * (1 - options.sleeveWidthGuarantee) * store2.pget("__sleevecapFactor")
@@ -82338,7 +82390,7 @@ function draftSleevecap(part, run) {
   points.capQ2Base = points.frontPitch.shiftFractionTowards(points.centerCap, 0.5);
   points.capQ3Base = points.backPitch.shiftFractionTowards(points.centerCap, 0.5);
   points.capQ4Base = points.backPitch.shiftFractionTowards(points.bicepsLeft, 0.5);
-  let baseOffset = measurements2.biceps * (1 + (options.bicepsEase || 0.15));
+  let baseOffset = measurements3.biceps * (1 + (options.bicepsEase || 0.15));
   points.capQ1 = points.capQ1Base.shift(
     points.bicepsRight.angle(points.frontPitch) + 90,
     baseOffset * options.sleevecapQ1Offset
@@ -82441,7 +82493,7 @@ var sleeve = {
     Path: Path2,
     paths,
     log,
-    measurements: measurements2,
+    measurements: measurements3,
     part
   }) => {
     if (!ensureStoreValues(sleeve, "mockSleeve", store2, options)) return part;
@@ -82455,13 +82507,13 @@ var sleeve = {
       run++;
     } while ((options.mockSleeve || options.libraryFitSleeve === true) && run < 50 && Math.abs(sleevecapDelta(store2)) > 2);
     paths.sleevecap.attr("class", "fabric");
-    store2.pset("sleeveLength", measurements2.shoulderToWrist * (1 + options.sleeveLengthBonus));
+    store2.pset("sleeveLength", measurements3.shoulderToWrist * (1 + options.sleeveLengthBonus));
     points.sleeveTip = paths.sleevecap.edge("top");
     points.sleeveTop = new Point2(0, points.sleeveTip.y);
     points.centerWrist = points.sleeveTop.shift(-90, store2.pget("sleeveLength"));
     points.wristRight = points.centerWrist.shift(
       0,
-      measurements2.wrist * (1 + options.cuffEase) / 2
+      measurements3.wrist * (1 + options.cuffEase) / 2
     );
     points.wristLeft = points.wristRight.rotate(180, points.centerWrist);
     points.gridAnchor = new Point2(0, 0);
@@ -82542,24 +82594,24 @@ var sleeve = {
 // node_modules/.pnpm/@freesewing+library@4.10.2_@freesewing+core@4.10.2/node_modules/@freesewing/library/src/two-part-sleeve/shared.mjs
 function draftTwoPartSleeve({ Path: Path2, paths, points, store: store2, options, part }) {
   function draftSleeve(part2, tweak2) {
-    let { Point: Point2, Path: Path3, points: points2, store: store3, options: options2, measurements: measurements2, utils: utils2 } = part2.shorthand();
+    let { Point: Point2, Path: Path3, points: points2, store: store3, options: options2, measurements: measurements3, utils: utils2 } = part2.shorthand();
     points2.top = new Point2(0, 0);
-    const easedQuarterBiceps = measurements2.biceps / 4 * (1 + (options2.bicepsEase || 0.15));
+    const easedQuarterBiceps = measurements3.biceps / 4 * (1 + (options2.bicepsEase || 0.15));
     points2.boxTopRight = points2.top.shift(0, easedQuarterBiceps * tweak2);
     points2.boxTopLeft = points2.boxTopRight.flipX();
     points2.boxBottom = points2.top.shift(
       -90,
-      measurements2.shoulderToWrist * (1 + options2.sleeveLengthBonus)
+      measurements3.shoulderToWrist * (1 + options2.sleeveLengthBonus)
     );
     points2.boxBottomRight = points2.boxBottom.shift(0, points2.boxTopRight.x);
     points2.boxBottomLeft = points2.boxBottomRight.flipX();
     points2.armCenter = points2.top.shift(
       -90,
-      measurements2.biceps * (1 + (options2.bicepsEase || 0.15)) * options2.sleevecapHeight * tweak2
+      measurements3.biceps * (1 + (options2.bicepsEase || 0.15)) * options2.sleevecapHeight * tweak2
     );
     points2.armRight = points2.armCenter.shift(0, points2.boxTopRight.x);
     points2.armLeft = points2.armRight.flipX();
-    points2.elbowCenter = points2.top.shift(-90, measurements2.shoulderToElbow);
+    points2.elbowCenter = points2.top.shift(-90, measurements3.shoulderToElbow);
     points2.elbowRight = points2.elbowCenter.shift(0, points2.boxTopRight.x);
     points2.elbowLeft = points2.elbowRight.flipX();
     let factor = points2.boxTopRight.x;
@@ -82579,7 +82631,7 @@ function draftTwoPartSleeve({ Path: Path2, paths, points, store: store2, options
       points2.boxBottomRight
     );
     points2.usWristRight = points2.tsWristRight.clone();
-    let wristWidth = measurements2.wrist * (1 + options2.cuffEase);
+    let wristWidth = measurements3.wrist * (1 + options2.cuffEase);
     let topWrist = wristWidth / 2 + factor / 5;
     let underWrist = wristWidth / 2 - factor / 5;
     points2.tsWristLeftHelperBottom = points2.tsWristRight.shift(180, topWrist / 2);
@@ -82866,14 +82918,14 @@ var undersleeve = {
 };
 
 // node_modules/.pnpm/@freesewing+library@4.10.2_@freesewing+core@4.10.2/node_modules/@freesewing/library/src/three-part-hood/shared.mjs
-function draftThreePartHood({ store: store2, Point: Point2, points, Path: Path2, paths, measurements: measurements2, part, options }) {
+function draftThreePartHood({ store: store2, Point: Point2, points, Path: Path2, paths, measurements: measurements3, part, options }) {
   if (!ensureStoreValues(threePartHood, "mockThreePartHood", store2, options)) return part;
   const neckFront = store2.pget("neckOpeningLenFront", 150);
   const neckBack = store2.pget("neckOpeningLenBack", 110);
   let neckOpening = neckFront + neckBack;
-  let hoodOpening = measurements2.head;
+  let hoodOpening = measurements3.head;
   let neckCutoutDelta = store2.pget("neckCutoutFront", 80) - store2.pget("neckCutoutBack", 10);
-  store2.pset("hoodCenterWidth", measurements2.head / 10);
+  store2.pset("hoodCenterWidth", measurements3.head / 10);
   let halfCenterPanel = store2.pget("hoodCenterWidth") / 2;
   points.topLeft = new Point2(0, 0);
   points.topRight = new Point2(neckOpening, 0);
@@ -82936,10 +82988,10 @@ function libraryHoodCenter({
   units: units2,
   part,
   options,
-  measurements: measurements2
+  measurements: measurements3
 }) {
   if (!ensureStoreValues(threePartHood, "mockThreePartHood", store2, options)) return part;
-  const width = measurements2.head / 10;
+  const width = measurements3.head / 10;
   const length = paths.hoodCenter.length();
   if (expand) {
     store2.flag.preset("expandIsOn");
@@ -83240,7 +83292,7 @@ var Bella = new Design({
   parts: [back, frontSideDart, sleeve2]
 });
 
-// node_modules/.pnpm/@freesewing+breanna@4.10.2__bda5118c0d03636be6bcd9ec60118640/node_modules/@freesewing/breanna/about.json
+// node_modules/.pnpm/@freesewing+breanna@4.10.2_@freesewing+brian@4.10.2_@freesewing+core@4.10.2_@freesewing_bda5118c0d03636be6bcd9ec60118640/node_modules/@freesewing/breanna/about.json
 var about_default12 = {
   id: "breanna",
   name: "Breanna body block",
@@ -83262,22 +83314,22 @@ var about_default12 = {
   collection: true
 };
 
-// node_modules/.pnpm/@freesewing+breanna@4.10.2__bda5118c0d03636be6bcd9ec60118640/node_modules/@freesewing/breanna/src/base.mjs
-function draftBreannaBase({ store: store2, points, Point: Point2, measurements: measurements2, options, utils: utils2, part }) {
-  points.hps = new Point2(measurements2.neck * (1 + options.collarEase) / options.collarFactor, 0);
-  store2.set("shoulderEase", measurements2.shoulderToShoulder * options.shoulderEase / 2);
+// node_modules/.pnpm/@freesewing+breanna@4.10.2_@freesewing+brian@4.10.2_@freesewing+core@4.10.2_@freesewing_bda5118c0d03636be6bcd9ec60118640/node_modules/@freesewing/breanna/src/base.mjs
+function draftBreannaBase({ store: store2, points, Point: Point2, measurements: measurements3, options, utils: utils2, part }) {
+  points.hps = new Point2(measurements3.neck * (1 + options.collarEase) / options.collarFactor, 0);
+  store2.set("shoulderEase", measurements3.shoulderToShoulder * options.shoulderEase / 2);
   points.shoulder = utils2.beamsIntersect(
     points.hps,
-    points.hps.shift(measurements2.shoulderSlope * -1, 100),
-    new Point2(measurements2.shoulderToShoulder / 2 + store2.get("shoulderEase"), -100),
-    new Point2(measurements2.shoulderToShoulder / 2 + store2.get("shoulderEase"), 100)
+    points.hps.shift(measurements3.shoulderSlope * -1, 100),
+    new Point2(measurements3.shoulderToShoulder / 2 + store2.get("shoulderEase"), -100),
+    new Point2(measurements3.shoulderToShoulder / 2 + store2.get("shoulderEase"), 100)
   );
   points.cbHps = new Point2(0, 0);
-  points.cbNeck = new Point2(0, options.backNeckCutout * measurements2.neck);
-  points.cbWaist = new Point2(0, measurements2.hpsToWaistBack * (1 + options.verticalEase));
+  points.cbNeck = new Point2(0, options.backNeckCutout * measurements3.neck);
+  points.cbWaist = new Point2(0, measurements3.hpsToWaistBack * (1 + options.verticalEase));
   points.cbHips = new Point2(
     0,
-    (measurements2.hpsToWaistBack + measurements2.waistToHips) * (1 + options.verticalEase)
+    (measurements3.hpsToWaistBack + measurements3.waistToHips) * (1 + options.verticalEase)
   );
   points.shoulder.y -= (points.shoulder.y - points.cbHps.y) * options.shoulderSlopeReduction;
   if (points.shoulder.y < points.cbHps.y) points.shoulder = new Point2(points.shoulder.x, 0);
@@ -83287,10 +83339,10 @@ function draftBreannaBase({ store: store2, points, Point: Point2, measurements: 
     points.hps.shiftTowards(points.shoulder, 10).rotate(-90, points.hps),
     points.cbNeck.y
   );
-  points.waist = points.cbWaist.shift(0, measurements2.waist * (1 + options.waistEase) / 4);
+  points.waist = points.cbWaist.shift(0, measurements3.waist * (1 + options.waistEase) / 4);
   points.armhole = new Point2(
-    (measurements2.highBust - measurements2.highBustFront) * (1 + options.chestEase) / 2,
-    (points.shoulder.y + measurements2.biceps * options.armholeDepthBase) * options.armholeDepthFactor * (1 + options.verticalEase) * (1 + options.bicepsEase)
+    (measurements3.highBust - measurements3.highBustFront) * (1 + options.chestEase) / 2,
+    (points.shoulder.y + measurements3.biceps * options.armholeDepthBase) * options.armholeDepthFactor * (1 + options.verticalEase) * (1 + options.bicepsEase)
   );
   points.armholePitch = new Point2(
     points.shoulder.x * options.acrossBackFactor,
@@ -83411,7 +83463,7 @@ var base = {
   draft: draftBreannaBase
 };
 
-// node_modules/.pnpm/@freesewing+breanna@4.10.2__bda5118c0d03636be6bcd9ec60118640/node_modules/@freesewing/breanna/src/back.mjs
+// node_modules/.pnpm/@freesewing+breanna@4.10.2_@freesewing+brian@4.10.2_@freesewing+core@4.10.2_@freesewing_bda5118c0d03636be6bcd9ec60118640/node_modules/@freesewing/breanna/src/back.mjs
 function draftBreannaBack({
   sa,
   points,
@@ -83653,13 +83705,13 @@ var back2 = {
   draft: draftBreannaBack
 };
 
-// node_modules/.pnpm/@freesewing+breanna@4.10.2__bda5118c0d03636be6bcd9ec60118640/node_modules/@freesewing/breanna/src/front-base.mjs
+// node_modules/.pnpm/@freesewing+breanna@4.10.2_@freesewing+brian@4.10.2_@freesewing+core@4.10.2_@freesewing_bda5118c0d03636be6bcd9ec60118640/node_modules/@freesewing/breanna/src/front-base.mjs
 function draftBreannaFrontBase({
   points,
   Path: Path2,
   paths,
   Point: Point2,
-  measurements: measurements2,
+  measurements: measurements3,
   options,
   utils: utils2,
   store: store2,
@@ -83669,9 +83721,9 @@ function draftBreannaFrontBase({
   points.cfNeck = points.hps.rotate(-90, points.cfHps);
   if (options.breannaFitCollar) {
     let collarDelta = 0;
-    let front4 = 0;
-    let back5 = store2.get("backCollarLength");
-    let target = measurements2.neck * (1 + options.collarEase);
+    let front5 = 0;
+    let back6 = store2.get("backCollarLength");
+    let target = measurements3.neck * (1 + options.collarEase);
     do {
       points.cfNeck = points.cfNeck.shift(90, collarDelta / 1.5);
       points.hpsCp2 = utils2.beamIntersectsY(
@@ -83679,8 +83731,8 @@ function draftBreannaFrontBase({
         points.hps.shiftTowards(points.shoulder, 10).rotate(-90, points.hps),
         points.cfNeck.y
       );
-      front4 = new Path2().move(points.hps).curve_(points.hpsCp2, points.cfNeck).length() * 2;
-      collarDelta = front4 + back5 - target;
+      front5 = new Path2().move(points.hps).curve_(points.hpsCp2, points.cfNeck).length() * 2;
+      collarDelta = front5 + back6 - target;
     } while (Math.abs(collarDelta) > 1);
   } else {
     points.hpsCp2 = utils2.beamIntersectsY(
@@ -83691,17 +83743,17 @@ function draftBreannaFrontBase({
   }
   if (options.frontArmholeDeeper > 0) {
     for (let p of ["armholePitch", "armholePitchCp1", "armholePitchCp2"])
-      points[p].x -= measurements2.shoulderToShoulder * options.frontArmholeDeeper / 2;
+      points[p].x -= measurements3.shoulderToShoulder * options.frontArmholeDeeper / 2;
   }
-  points.cfBust = new Point2(0, measurements2.hpsToBust * (1 + options.verticalEase));
+  points.cfBust = new Point2(0, measurements3.hpsToBust * (1 + options.verticalEase));
   points.bustSide = new Point2(
-    measurements2.bustFront * (1 + options.chestEase) / 2,
+    measurements3.bustFront * (1 + options.chestEase) / 2,
     points.cfBust.y
   );
-  points.bustPoint = points.cfBust.shift(0, measurements2.bustSpan / 2);
+  points.bustPoint = points.cfBust.shift(0, measurements3.bustSpan / 2);
   let bustDelta = points.armhole.dx(points.bustSide) * points.armholePitch.dy(points.armhole) / points.armholePitch.dy(points.bustSide);
   points.armhole = points.armhole.shift(0, bustDelta);
-  points.cfWaist = new Point2(0, measurements2.hpsToWaistFront * (1 + options.verticalEase));
+  points.cfWaist = new Point2(0, measurements3.hpsToWaistFront * (1 + options.verticalEase));
   points.waist = utils2.beamIntersectsY(points.armhole, points.bustSide, points.cfWaist.y);
   points.waist = points.armhole.shiftTowards(points.waist, store2.get("backSideSeamLength"));
   for (let p of ["Center", "Tip", "Target", "Left"]) delete points["waistDart" + p];
@@ -83723,7 +83775,7 @@ function draftBreannaFrontBase({
     let angle2 = points.bustPoint.angle(points.armholePitch);
     let isectStart = points.bustPoint.shift(
       angle1 + (angle2 - angle1) / 2,
-      measurements2.highBustFront * 6.66
+      measurements3.highBustFront * 6.66
     );
     let isectEnd = isectStart.shiftFractionTowards(points.bustPoint, 2);
     points.scyeDart1 = utils2.lineIntersectsCurve(
@@ -83734,7 +83786,7 @@ function draftBreannaFrontBase({
       points.armholePitchCp1,
       points.armholePitch
     );
-    let scyeDartWidth = (measurements2.bustFront - measurements2.highBustFront) * options.frontScyeDart;
+    let scyeDartWidth = (measurements3.bustFront - measurements3.highBustFront) * options.frontScyeDart;
     points.scyeDart2 = points.scyeDart1.shiftTowards(points.bustPoint, scyeDartWidth).rotate(90, points.scyeDart1);
     let scyeDartAngle = points.bustPoint.angle(points.scyeDart1) - points.bustPoint.angle(points.scyeDart2);
     let rotateThese = ["armholeCp2", "armhole", "waist", "primaryBustDart2"];
@@ -83769,7 +83821,7 @@ var frontBase = {
   draft: draftBreannaFrontBase
 };
 
-// node_modules/.pnpm/@freesewing+breanna@4.10.2__bda5118c0d03636be6bcd9ec60118640/node_modules/@freesewing/breanna/src/front-primary-only.mjs
+// node_modules/.pnpm/@freesewing+breanna@4.10.2_@freesewing+brian@4.10.2_@freesewing+core@4.10.2_@freesewing_bda5118c0d03636be6bcd9ec60118640/node_modules/@freesewing/breanna/src/front-primary-only.mjs
 function frontWithPrimaryOnly(part) {
   let { points, Path: Path2, store: store2 } = part.shorthand();
   switch (store2.get("primaryBustDartLocation")) {
@@ -83800,7 +83852,7 @@ function frontWithPrimaryOnly(part) {
   }
 }
 
-// node_modules/.pnpm/@freesewing+breanna@4.10.2__bda5118c0d03636be6bcd9ec60118640/node_modules/@freesewing/breanna/src/front-primary-600.mjs
+// node_modules/.pnpm/@freesewing+breanna@4.10.2_@freesewing+brian@4.10.2_@freesewing+core@4.10.2_@freesewing_bda5118c0d03636be6bcd9ec60118640/node_modules/@freesewing/breanna/src/front-primary-600.mjs
 function frontWithPrimaryAt600(part) {
   let { points, Path: Path2, store: store2 } = part.shorthand();
   switch (store2.get("secondaryBustDartLocation")) {
@@ -83833,7 +83885,7 @@ function frontWithPrimaryAt600(part) {
   }
 }
 
-// node_modules/.pnpm/@freesewing+breanna@4.10.2__bda5118c0d03636be6bcd9ec60118640/node_modules/@freesewing/breanna/src/front-primary-700.mjs
+// node_modules/.pnpm/@freesewing+breanna@4.10.2_@freesewing+brian@4.10.2_@freesewing+core@4.10.2_@freesewing_bda5118c0d03636be6bcd9ec60118640/node_modules/@freesewing/breanna/src/front-primary-700.mjs
 function frontWithPrimaryAt700(part) {
   let { points, Path: Path2, store: store2 } = part.shorthand();
   switch (store2.get("secondaryBustDartLocation")) {
@@ -83864,7 +83916,7 @@ function frontWithPrimaryAt700(part) {
   }
 }
 
-// node_modules/.pnpm/@freesewing+breanna@4.10.2__bda5118c0d03636be6bcd9ec60118640/node_modules/@freesewing/breanna/src/front-primary-800.mjs
+// node_modules/.pnpm/@freesewing+breanna@4.10.2_@freesewing+brian@4.10.2_@freesewing+core@4.10.2_@freesewing_bda5118c0d03636be6bcd9ec60118640/node_modules/@freesewing/breanna/src/front-primary-800.mjs
 function frontWithPrimaryAt800(part) {
   let { points, Path: Path2, store: store2 } = part.shorthand();
   switch (store2.get("secondaryBustDartLocation")) {
@@ -83894,7 +83946,7 @@ function frontWithPrimaryAt800(part) {
   }
 }
 
-// node_modules/.pnpm/@freesewing+breanna@4.10.2__bda5118c0d03636be6bcd9ec60118640/node_modules/@freesewing/breanna/src/front-primary-1100.mjs
+// node_modules/.pnpm/@freesewing+breanna@4.10.2_@freesewing+brian@4.10.2_@freesewing+core@4.10.2_@freesewing_bda5118c0d03636be6bcd9ec60118640/node_modules/@freesewing/breanna/src/front-primary-1100.mjs
 function frontWithPrimaryAt1100(part) {
   let { points, Path: Path2, store: store2 } = part.shorthand();
   switch (store2.get("secondaryBustDartLocation")) {
@@ -83919,7 +83971,7 @@ function frontWithPrimaryAt1100(part) {
   }
 }
 
-// node_modules/.pnpm/@freesewing+breanna@4.10.2__bda5118c0d03636be6bcd9ec60118640/node_modules/@freesewing/breanna/src/front-primary-1130.mjs
+// node_modules/.pnpm/@freesewing+breanna@4.10.2_@freesewing+brian@4.10.2_@freesewing+core@4.10.2_@freesewing_bda5118c0d03636be6bcd9ec60118640/node_modules/@freesewing/breanna/src/front-primary-1130.mjs
 function frontWithPrimaryAt1130(part) {
   let { points, Path: Path2, store: store2 } = part.shorthand();
   switch (store2.get("secondaryBustDartLocation")) {
@@ -83942,7 +83994,7 @@ function frontWithPrimaryAt1130(part) {
   }
 }
 
-// node_modules/.pnpm/@freesewing+breanna@4.10.2__bda5118c0d03636be6bcd9ec60118640/node_modules/@freesewing/breanna/src/front-primary-1200.mjs
+// node_modules/.pnpm/@freesewing+breanna@4.10.2_@freesewing+brian@4.10.2_@freesewing+core@4.10.2_@freesewing_bda5118c0d03636be6bcd9ec60118640/node_modules/@freesewing/breanna/src/front-primary-1200.mjs
 function frontWithPrimaryAt1200(part) {
   let { points, Path: Path2, store: store2 } = part.shorthand();
   switch (store2.get("secondaryBustDartLocation")) {
@@ -83963,7 +84015,7 @@ function frontWithPrimaryAt1200(part) {
   }
 }
 
-// node_modules/.pnpm/@freesewing+breanna@4.10.2__bda5118c0d03636be6bcd9ec60118640/node_modules/@freesewing/breanna/src/front-primary-1300.mjs
+// node_modules/.pnpm/@freesewing+breanna@4.10.2_@freesewing+brian@4.10.2_@freesewing+core@4.10.2_@freesewing_bda5118c0d03636be6bcd9ec60118640/node_modules/@freesewing/breanna/src/front-primary-1300.mjs
 function frontWithPrimaryAt1300(part) {
   let { points, Path: Path2, store: store2 } = part.shorthand();
   switch (store2.get("secondaryBustDartLocation")) {
@@ -83980,7 +84032,7 @@ function frontWithPrimaryAt1300(part) {
   }
 }
 
-// node_modules/.pnpm/@freesewing+breanna@4.10.2__bda5118c0d03636be6bcd9ec60118640/node_modules/@freesewing/breanna/src/front-primary-1330.mjs
+// node_modules/.pnpm/@freesewing+breanna@4.10.2_@freesewing+brian@4.10.2_@freesewing+core@4.10.2_@freesewing_bda5118c0d03636be6bcd9ec60118640/node_modules/@freesewing/breanna/src/front-primary-1330.mjs
 function frontWithPrimaryAt1330(part) {
   let { points, Path: Path2, store: store2 } = part.shorthand();
   switch (store2.get("secondaryBustDartLocation")) {
@@ -83995,7 +84047,7 @@ function frontWithPrimaryAt1330(part) {
   }
 }
 
-// node_modules/.pnpm/@freesewing+breanna@4.10.2__bda5118c0d03636be6bcd9ec60118640/node_modules/@freesewing/breanna/src/front-primary-1400.mjs
+// node_modules/.pnpm/@freesewing+breanna@4.10.2_@freesewing+brian@4.10.2_@freesewing+core@4.10.2_@freesewing_bda5118c0d03636be6bcd9ec60118640/node_modules/@freesewing/breanna/src/front-primary-1400.mjs
 function frontWithPrimaryAt1400(part) {
   let { points, Path: Path2, store: store2 } = part.shorthand();
   switch (store2.get("secondaryBustDartLocation")) {
@@ -84009,7 +84061,7 @@ function frontWithPrimaryAt1400(part) {
   }
 }
 
-// node_modules/.pnpm/@freesewing+breanna@4.10.2__bda5118c0d03636be6bcd9ec60118640/node_modules/@freesewing/breanna/src/dart-utils.mjs
+// node_modules/.pnpm/@freesewing+breanna@4.10.2_@freesewing+brian@4.10.2_@freesewing+core@4.10.2_@freesewing_bda5118c0d03636be6bcd9ec60118640/node_modules/@freesewing/breanna/src/dart-utils.mjs
 function getDartInsertionPoint(points, utils2, loc, angle) {
   let tip = points.bustPoint;
   switch (loc) {
@@ -84130,7 +84182,7 @@ function applyBustDarts(points, options, utils2) {
   }
 }
 
-// node_modules/.pnpm/@freesewing+breanna@4.10.2__bda5118c0d03636be6bcd9ec60118640/node_modules/@freesewing/breanna/src/front.mjs
+// node_modules/.pnpm/@freesewing+breanna@4.10.2_@freesewing+brian@4.10.2_@freesewing+core@4.10.2_@freesewing_bda5118c0d03636be6bcd9ec60118640/node_modules/@freesewing/breanna/src/front.mjs
 function draftBreannaFront({
   options,
   store: store2,
@@ -84314,7 +84366,7 @@ var front = {
   draft: draftBreannaFront
 };
 
-// node_modules/.pnpm/@freesewing+breanna@4.10.2__bda5118c0d03636be6bcd9ec60118640/node_modules/@freesewing/breanna/src/sleevecap.mjs
+// node_modules/.pnpm/@freesewing+breanna@4.10.2_@freesewing+brian@4.10.2_@freesewing+core@4.10.2_@freesewing_bda5118c0d03636be6bcd9ec60118640/node_modules/@freesewing/breanna/src/sleevecap.mjs
 function sleevecapDelta2(store2, twoBacks = false, options = null) {
   return twoBacks ? store2.get("sleevecapLength") - store2.get("backArmholeLength") * 2 * (1 + options.sleevecapEase) : store2.get("sleevecapLength") - store2.get("sleevecapTarget");
 }
@@ -84327,13 +84379,13 @@ function sleevecapAdjust2(store2, twoBacks = false, options = null) {
   store2.set("sleeveFactor", factor);
 }
 function draftSleevecap2(params, run) {
-  const { store: store2, measurements: measurements2, options, Point: Point2, points, Path: Path2, paths, part } = params;
+  const { store: store2, measurements: measurements3, options, Point: Point2, points, Path: Path2, paths, part } = params;
   points.centerBiceps = new Point2(0, 0);
   points.centerCap = points.centerBiceps.shift(
     90,
-    options.sleevecapTopFactorY * (measurements2.biceps / 2 * (1 + options.bicepsEase) * store2.get("sleeveFactor"))
+    options.sleevecapTopFactorY * (measurements3.biceps / 2 * (1 + options.bicepsEase) * store2.get("sleeveFactor"))
   );
-  let halfWidth = measurements2.biceps * (1 + options.bicepsEase) / 2;
+  let halfWidth = measurements3.biceps * (1 + options.bicepsEase) / 2;
   points.bicepsLeft = points.centerBiceps.shift(
     180,
     halfWidth * options.sleeveWidthGuarantee + halfWidth * (1 - options.sleeveWidthGuarantee) * store2.get("sleeveFactor")
@@ -84359,7 +84411,7 @@ function draftSleevecap2(params, run) {
   points.capQ2Base = points.frontPitch.shiftFractionTowards(points.centerCap, 0.5);
   points.capQ3Base = points.backPitch.shiftFractionTowards(points.centerCap, 0.5);
   points.capQ4Base = points.backPitch.shiftFractionTowards(points.bicepsLeft, 0.5);
-  let baseOffset = measurements2.biceps * (1 + options.bicepsEase);
+  let baseOffset = measurements3.biceps * (1 + options.bicepsEase);
   points.capQ1 = points.capQ1Base.shift(
     points.bicepsRight.angle(points.frontPitch) + 90,
     baseOffset * options.sleevecapQ1Offset
@@ -84490,12 +84542,12 @@ var sleevecap = {
   draft: draftBreannaSleevecap
 };
 
-// node_modules/.pnpm/@freesewing+breanna@4.10.2__bda5118c0d03636be6bcd9ec60118640/node_modules/@freesewing/breanna/src/sleeve.mjs
+// node_modules/.pnpm/@freesewing+breanna@4.10.2_@freesewing+brian@4.10.2_@freesewing+core@4.10.2_@freesewing_bda5118c0d03636be6bcd9ec60118640/node_modules/@freesewing/breanna/src/sleeve.mjs
 function draftBreannaSleeve(params) {
   const {
     store: store2,
     sa,
-    measurements: measurements2,
+    measurements: measurements3,
     options,
     Point: Point2,
     points,
@@ -84509,9 +84561,9 @@ function draftBreannaSleeve(params) {
   let top = paths.sleevecap.edge("topLeft").y;
   points.centerWrist = new Point2(
     0,
-    top + measurements2.shoulderToWrist * (1 + options.sleeveLengthBonus) * (1 + options.verticalEase)
+    top + measurements3.shoulderToWrist * (1 + options.sleeveLengthBonus) * (1 + options.verticalEase)
   );
-  points.wristRight = points.centerWrist.shift(0, measurements2.wrist * (1 + options.cuffEase) / 2);
+  points.wristRight = points.centerWrist.shift(0, measurements3.wrist * (1 + options.cuffEase) / 2);
   points.wristLeft = points.wristRight.rotate(180, points.centerWrist);
   points.sleeveTip = paths.sleevecap.shiftFractionAlong(0.5);
   points.wristRight = points.bicepsRight.shiftTowards(
@@ -84598,13 +84650,13 @@ var sleeve3 = {
   draft: draftBreannaSleeve
 };
 
-// node_modules/.pnpm/@freesewing+breanna@4.10.2__bda5118c0d03636be6bcd9ec60118640/node_modules/@freesewing/breanna/src/index.mjs
+// node_modules/.pnpm/@freesewing+breanna@4.10.2_@freesewing+brian@4.10.2_@freesewing+core@4.10.2_@freesewing_bda5118c0d03636be6bcd9ec60118640/node_modules/@freesewing/breanna/src/index.mjs
 var Breanna = new Design({
   data: about_default12,
   parts: [back2, front, sleeve3, base, frontBase, sleevecap]
 });
 
-// node_modules/.pnpm/@freesewing+paco@4.10.2_@fr_5570d723d66da94ff2d8256aeb04692c/node_modules/@freesewing/paco/about.json
+// node_modules/.pnpm/@freesewing+paco@4.10.2_@freesewing+core@4.10.2_@freesewing+snapseries@4.10.2_@freesewi_5570d723d66da94ff2d8256aeb04692c/node_modules/@freesewing/paco/about.json
 var about_default13 = {
   id: "paco",
   name: "Paco pants",
@@ -84628,7 +84680,7 @@ var about_default13 = {
   collection: true
 };
 
-// node_modules/.pnpm/@freesewing+titan@4.10.2_@f_ec89110138300c5be538e87ef03620b9/node_modules/@freesewing/titan/about.json
+// node_modules/.pnpm/@freesewing+titan@4.10.2_@freesewing+core@4.10.2_@freesewing+snapseries@4.10.2/node_modules/@freesewing/titan/about.json
 var about_default14 = {
   id: "titan",
   name: "Titan trouser block",
@@ -84650,7 +84702,7 @@ var about_default14 = {
   collection: true
 };
 
-// node_modules/.pnpm/@freesewing+titan@4.10.2_@f_ec89110138300c5be538e87ef03620b9/node_modules/@freesewing/titan/i18n/en.json
+// node_modules/.pnpm/@freesewing+titan@4.10.2_@freesewing+core@4.10.2_@freesewing+snapseries@4.10.2/node_modules/@freesewing/titan/i18n/en.json
 var en_default8 = {
   t: "Titan trouser block",
   d: "Titan is a dartless trouser block.",
@@ -84768,7 +84820,7 @@ var en_default8 = {
   }
 };
 
-// node_modules/.pnpm/@freesewing+titan@4.10.2_@f_ec89110138300c5be538e87ef03620b9/node_modules/@freesewing/titan/i18n/index.mjs
+// node_modules/.pnpm/@freesewing+titan@4.10.2_@freesewing+core@4.10.2_@freesewing+snapseries@4.10.2/node_modules/@freesewing/titan/i18n/index.mjs
 var i18n10 = { en: en_default8 };
 
 // node_modules/.pnpm/@freesewing+snapseries@4.10.2/node_modules/@freesewing/snapseries/src/index.mjs
@@ -84852,13 +84904,13 @@ var smallSteps = {
   // 1/32 inch
 };
 
-// node_modules/.pnpm/@freesewing+titan@4.10.2_@f_ec89110138300c5be538e87ef03620b9/node_modules/@freesewing/titan/src/back.mjs
+// node_modules/.pnpm/@freesewing+titan@4.10.2_@freesewing+core@4.10.2_@freesewing+snapseries@4.10.2/node_modules/@freesewing/titan/src/back.mjs
 function titanBack({
   points,
   Point: Point2,
   paths,
   Path: Path2,
-  measurements: measurements2,
+  measurements: measurements3,
   options,
   complete,
   store: store2,
@@ -84891,7 +84943,7 @@ function titanBack({
     let waistIn = points.styleWaistIn || points.waistIn;
     return drawInseam().line(points.floorOut).join(drawOutseam()).line(waistIn).line(points.crossSeamCurveStart).curve(points.crossSeamCurveCp1, points.crossSeamCurveCp2, points.fork).close();
   };
-  const crossSeamDelta = () => new Path2().move(points.waistIn).line(points.crossSeamCurveStart).curve(points.crossSeamCurveCp1, points.crossSeamCurveCp2, points.fork).length() - measurements2.crossSeamBack;
+  const crossSeamDelta = () => new Path2().move(points.waistIn).line(points.crossSeamCurveStart).curve(points.crossSeamCurveCp1, points.crossSeamCurveCp2, points.fork).length() - measurements3.crossSeamBack;
   const drawCrossSeam = () => {
     points.crossSeamCurveStart = points.waistIn.shiftFractionTowards(
       points.cbSeat,
@@ -84909,29 +84961,29 @@ function titanBack({
     );
     points.crossSeamCurveCp2 = points.fork.shiftFractionTowards(points.crossSeamCurveMax, options.crossSeamCurveBend).rotate(options.crossSeamCurveAngle, points.fork);
   };
-  points.waistX = new Point2(-1 * measurements2.waistBackArc * (1 + options.waistEase), 0);
-  points.upperLegY = new Point2(0, measurements2.waistToUpperLeg);
-  points.seatX = new Point2(-1 * measurements2.seatBackArc * (1 + options.seatEase), 0);
-  points.seatY = new Point2(0, measurements2.waistToSeat);
+  points.waistX = new Point2(-1 * measurements3.waistBackArc * (1 + options.waistEase), 0);
+  points.upperLegY = new Point2(0, measurements3.waistToUpperLeg);
+  points.seatX = new Point2(-1 * measurements3.seatBackArc * (1 + options.seatEase), 0);
+  points.seatY = new Point2(0, measurements3.waistToSeat);
   points.seatOut = points.seatY;
   points.cbSeat = new Point2(points.seatX.x, points.seatY.y);
   points.fork = new Point2(
-    measurements2.seatBackArc * (1 + options.seatEase) * -1.25,
+    measurements3.seatBackArc * (1 + options.seatEase) * -1.25,
     points.upperLegY.y * (1 + options.crotchDrop)
   );
   points.grainlineTop = points.upperLegY.shiftFractionTowards(
     points.fork,
     options.grainlinePosition
   );
-  points.knee = new Point2(points.grainlineTop.x, measurements2.waistToKnee);
+  points.knee = new Point2(points.grainlineTop.x, measurements3.waistToKnee);
   points.floor = new Point2(
     points.grainlineTop.x,
-    measurements2.waistToFloor * (1 + options.lengthBonus)
+    measurements3.waistToFloor * (1 + options.lengthBonus)
   );
   points.grainlineBottom = points.floor;
-  let kneeTotal = measurements2.knee * (1 + options.kneeEase);
+  let kneeTotal = measurements3.knee * (1 + options.kneeEase);
   if (!options.fitKnee) {
-    let altKneeTotal = measurements2.seatFront;
+    let altKneeTotal = measurements3.seatFront;
     if (altKneeTotal > kneeTotal) kneeTotal = altKneeTotal;
   }
   store2.set("kneeTotal", kneeTotal);
@@ -84989,7 +85041,7 @@ function titanBack({
   store2.set("outseamBack", drawOutseam().length());
   if (options.waistHeight < 1 || absoluteOptions.waistbandWidth > 0) {
     points.styleWaistOut = drawOutseam().reverse().shiftAlong(
-      measurements2.waistToHips * (1 - options.waistHeight) + absoluteOptions.waistbandWidth
+      measurements3.waistToHips * (1 - options.waistHeight) + absoluteOptions.waistbandWidth
     );
     points.styleWaistIn = utils2.beamsIntersect(
       points.styleWaistOut,
@@ -85194,13 +85246,13 @@ var back3 = {
   draft: titanBack
 };
 
-// node_modules/.pnpm/@freesewing+titan@4.10.2_@f_ec89110138300c5be538e87ef03620b9/node_modules/@freesewing/titan/src/front.mjs
+// node_modules/.pnpm/@freesewing+titan@4.10.2_@freesewing+core@4.10.2_@freesewing+snapseries@4.10.2/node_modules/@freesewing/titan/src/front.mjs
 function titanFront({
   points,
   Point: Point2,
   paths,
   Path: Path2,
-  measurements: measurements2,
+  measurements: measurements3,
   options,
   complete,
   store: store2,
@@ -85234,7 +85286,7 @@ function titanFront({
     let waistOut = points.styleWaistOut || points.waistOut;
     return drawOutseam().line(points.floorIn).join(drawInseam()).curve(points.crotchSeamCurveCp1, points.crotchSeamCurveCp2, points.crotchSeamCurveStart).line(waistIn).line(waistOut).close();
   };
-  const crotchSeamDelta = () => new Path2().move(points.waistIn).line(points.crotchSeamCurveStart).curve(points.crotchSeamCurveCp2, points.crotchSeamCurveCp1, points.fork).length() - measurements2.crossSeamFront;
+  const crotchSeamDelta = () => new Path2().move(points.waistIn).line(points.crotchSeamCurveStart).curve(points.crotchSeamCurveCp2, points.crotchSeamCurveCp1, points.fork).length() - measurements3.crossSeamFront;
   const drawCrotchSeam = () => {
     points.crotchSeamCurveStart = points.waistIn.shiftFractionTowards(
       points.cfSeat,
@@ -85307,24 +85359,24 @@ function titanFront({
   };
   const adaptOutseam = () => adaptSeam("out");
   const adaptInseam = () => adaptSeam("in");
-  points.waistX = new Point2(measurements2.waistFrontArc * (1 + options.waistEase), 0);
-  points.upperLegY = new Point2(0, measurements2.waistToUpperLeg);
-  points.seatX = new Point2(measurements2.seatFrontArc * (1 + options.seatEase), 0);
-  points.seatY = new Point2(0, measurements2.waistToSeat);
+  points.waistX = new Point2(measurements3.waistFrontArc * (1 + options.waistEase), 0);
+  points.upperLegY = new Point2(0, measurements3.waistToUpperLeg);
+  points.seatX = new Point2(measurements3.seatFrontArc * (1 + options.seatEase), 0);
+  points.seatY = new Point2(0, measurements3.waistToSeat);
   points.seatOut = points.seatY;
   points.cfSeat = new Point2(points.seatX.x, points.seatY.y);
   points.fork = new Point2(
-    measurements2.seatFrontArc * (1 + options.seatEase) * 1.25,
+    measurements3.seatFrontArc * (1 + options.seatEase) * 1.25,
     points.upperLegY.y * (1 + options.crotchDrop)
   );
   points.grainlineTop = points.upperLegY.shiftFractionTowards(
     points.fork,
     options.grainlinePosition
   );
-  points.knee = new Point2(points.grainlineTop.x, measurements2.waistToKnee);
+  points.knee = new Point2(points.grainlineTop.x, measurements3.waistToKnee);
   points.floor = new Point2(
     points.grainlineTop.x,
-    measurements2.waistToFloor * (1 + options.lengthBonus)
+    measurements3.waistToFloor * (1 + options.lengthBonus)
   );
   points.grainlineBottom = points.floor;
   let halfKnee = store2.get("kneeFront") / 2;
@@ -85336,7 +85388,7 @@ function titanFront({
   points.kneeOutCp1 = points.kneeOut.shift(90, points.fork.dy(points.knee) / 3);
   points.seatOutCp1 = points.seatOut.shift(
     90,
-    measurements2.waistToHips * options.waistHeight + absoluteOptions.waistbandWidth
+    measurements3.waistToHips * options.waistHeight + absoluteOptions.waistbandWidth
   );
   points.seatOutCp2 = points.seatOut.shift(-90, points.seatOut.dy(points.knee) / 3);
   let delta = points.waistX.dx(points.cfSeat);
@@ -85384,7 +85436,7 @@ function titanFront({
   adaptInseam();
   if (options.waistHeight < 1 || absoluteOptions.waistbandWidth > 0) {
     points.styleWaistOut = drawOutseam().shiftAlong(
-      measurements2.waistToHips * (1 - options.waistHeight) + absoluteOptions.waistbandWidth
+      measurements3.waistToHips * (1 - options.waistHeight) + absoluteOptions.waistbandWidth
     );
     points.styleWaistIn = utils2.beamsIntersect(
       points.styleWaistOut,
@@ -85525,13 +85577,13 @@ var front2 = {
   draft: titanFront
 };
 
-// node_modules/.pnpm/@freesewing+titan@4.10.2_@f_ec89110138300c5be538e87ef03620b9/node_modules/@freesewing/titan/src/index.mjs
+// node_modules/.pnpm/@freesewing+titan@4.10.2_@freesewing+core@4.10.2_@freesewing+snapseries@4.10.2/node_modules/@freesewing/titan/src/index.mjs
 var Titan = new Design({
   data: about_default14,
   parts: [back3, front2]
 });
 
-// node_modules/.pnpm/@freesewing+paco@4.10.2_@fr_5570d723d66da94ff2d8256aeb04692c/node_modules/@freesewing/paco/i18n/en.json
+// node_modules/.pnpm/@freesewing+paco@4.10.2_@freesewing+core@4.10.2_@freesewing+snapseries@4.10.2_@freesewi_5570d723d66da94ff2d8256aeb04692c/node_modules/@freesewing/paco/i18n/en.json
 var en_default9 = {
   t: "Paco pants",
   d: "Paco are casual yet stylish summer pants.",
@@ -85609,10 +85661,10 @@ var en_default9 = {
   }
 };
 
-// node_modules/.pnpm/@freesewing+paco@4.10.2_@fr_5570d723d66da94ff2d8256aeb04692c/node_modules/@freesewing/paco/i18n/index.mjs
+// node_modules/.pnpm/@freesewing+paco@4.10.2_@freesewing+core@4.10.2_@freesewing+snapseries@4.10.2_@freesewi_5570d723d66da94ff2d8256aeb04692c/node_modules/@freesewing/paco/i18n/index.mjs
 var i18n11 = { en: en_default9 };
 
-// node_modules/.pnpm/@freesewing+paco@4.10.2_@fr_5570d723d66da94ff2d8256aeb04692c/node_modules/@freesewing/paco/src/back.mjs
+// node_modules/.pnpm/@freesewing+paco@4.10.2_@freesewing+core@4.10.2_@freesewing+snapseries@4.10.2_@freesewi_5570d723d66da94ff2d8256aeb04692c/node_modules/@freesewing/paco/src/back.mjs
 function pacoBack({
   store: store2,
   sa,
@@ -85620,7 +85672,7 @@ function pacoBack({
   Path: Path2,
   paths,
   options,
-  measurements: measurements2,
+  measurements: measurements3,
   complete,
   macro,
   absoluteOptions,
@@ -85642,7 +85694,7 @@ function pacoBack({
     let waistIn = points.styleWaistIn || points.waistIn;
     return drawInseam().line(points.floorOut).join(drawOutseam()).line(waistIn).line(points.crossSeamCurveStart).curve(points.crossSeamCurveCp1, points.crossSeamCurveCp2, points.fork).close();
   };
-  let quarterHeel = measurements2.heel * (1 + options.heelEase) * options.legBalance / 2;
+  let quarterHeel = measurements3.heel * (1 + options.heelEase) * options.legBalance / 2;
   points.floorOut = points.floor.shift(0, quarterHeel);
   points.floorIn = points.floor.shift(180, quarterHeel);
   points.kneeOut = points.knee.shift(0, quarterHeel);
@@ -85654,7 +85706,7 @@ function pacoBack({
     for (const p of ["floor", "floorIn", "floorOut"])
       points[p] = points[p].shift(90, store2.get("ankleElastic"));
   }
-  let delta = measurements2.seat * options.legBalance / 2 - points.styleWaistIn.dist(points.styleWaistOut);
+  let delta = measurements3.seat * options.legBalance / 2 - points.styleWaistIn.dist(points.styleWaistOut);
   let angle = points.styleWaistInNoAngle.angle(points.styleWaistOut);
   points.styleWaistOut = points.styleWaistOut.shift(angle, delta);
   points.seatOut = points.seatOut.shift(angle, delta);
@@ -85664,7 +85716,7 @@ function pacoBack({
     let outseam = drawOutseam(true).reverse();
     points.pocketFlapTopIn = outseam.shiftAlong(absoluteOptions.frontPocketFlapSize);
     points.pocketFlapBottomIn = outseam.shiftAlong(
-      absoluteOptions.frontPocketFlapSize + measurements2.heel * options.frontPocketHeelRatio
+      absoluteOptions.frontPocketFlapSize + measurements3.heel * options.frontPocketHeelRatio
     );
     points.pocketFlapTopOut = points.pocketFlapTopIn.shiftTowards(points.pocketFlapBottomIn, absoluteOptions.frontPocketFlapSize).rotate(90, points.pocketFlapTopIn);
     points.pocketFlapBottomOut = points.pocketFlapBottomIn.shiftTowards(points.pocketFlapTopIn, absoluteOptions.frontPocketFlapSize).rotate(-90, points.pocketFlapBottomIn);
@@ -85928,7 +85980,7 @@ var back4 = {
   draft: pacoBack
 };
 
-// node_modules/.pnpm/@freesewing+paco@4.10.2_@fr_5570d723d66da94ff2d8256aeb04692c/node_modules/@freesewing/paco/src/front.mjs
+// node_modules/.pnpm/@freesewing+paco@4.10.2_@freesewing+core@4.10.2_@freesewing+snapseries@4.10.2_@freesewi_5570d723d66da94ff2d8256aeb04692c/node_modules/@freesewing/paco/src/front.mjs
 function pacoFront({
   utils: utils2,
   store: store2,
@@ -85938,7 +85990,7 @@ function pacoFront({
   Path: Path2,
   paths,
   options,
-  measurements: measurements2,
+  measurements: measurements3,
   complete,
   macro,
   absoluteOptions,
@@ -85963,7 +86015,7 @@ function pacoFront({
   };
   const inseamDelta = () => drawInseam().length() - store2.get("pacoInseamBack");
   const outseamDelta = () => drawOutseam(true).length() - store2.get("pacoOutseamBack");
-  let quarterHeel = measurements2.heel * (1 + options.heelEase) * (1 - options.legBalance) / 2;
+  let quarterHeel = measurements3.heel * (1 + options.heelEase) * (1 - options.legBalance) / 2;
   points.floorOut = points.floor.shift(180, quarterHeel);
   points.floorIn = points.floor.shift(0, quarterHeel);
   points.kneeOut = points.knee.shift(180, quarterHeel);
@@ -85974,7 +86026,7 @@ function pacoFront({
     for (const p of ["floor", "floorIn", "floorOut"])
       points[p] = points[p].shift(90, options.ankleElastic);
   }
-  let delta = measurements2.seat * (1 - options.legBalance) / 2 - points.styleWaistIn.dist(points.styleWaistOut);
+  let delta = measurements3.seat * (1 - options.legBalance) / 2 - points.styleWaistIn.dist(points.styleWaistOut);
   let angle = points.styleWaistInNoAngle.angle(points.styleWaistOut);
   points.styleWaistOut = points.styleWaistOut.shift(angle, delta);
   points.seatOut = points.seatOut.shift(angle, delta);
@@ -85988,7 +86040,7 @@ function pacoFront({
     let outseam = drawOutseam(true);
     points.pocketFlapTopIn = outseam.shiftAlong(absoluteOptions.frontPocketFlapSize);
     points.pocketFlapBottomIn = outseam.shiftAlong(
-      absoluteOptions.frontPocketFlapSize + measurements2.heel * options.frontPocketHeelRatio
+      absoluteOptions.frontPocketFlapSize + measurements3.heel * options.frontPocketHeelRatio
     );
     points.pocketFlapTopOut = points.pocketFlapTopIn.shiftTowards(points.pocketFlapBottomIn, absoluteOptions.frontPocketFlapSize).rotate(-90, points.pocketFlapTopIn);
     points.pocketFlapBottomOut = points.pocketFlapBottomIn.shiftTowards(points.pocketFlapTopIn, absoluteOptions.frontPocketFlapSize).rotate(90, points.pocketFlapBottomIn);
@@ -86156,7 +86208,7 @@ var front3 = {
   draft: pacoFront
 };
 
-// node_modules/.pnpm/@freesewing+paco@4.10.2_@fr_5570d723d66da94ff2d8256aeb04692c/node_modules/@freesewing/paco/src/cuff.mjs
+// node_modules/.pnpm/@freesewing+paco@4.10.2_@freesewing+core@4.10.2_@freesewing+snapseries@4.10.2_@freesewi_5570d723d66da94ff2d8256aeb04692c/node_modules/@freesewing/paco/src/cuff.mjs
 function pacoCuff({
   store: store2,
   sa,
@@ -86238,7 +86290,7 @@ var cuff = {
   draft: pacoCuff
 };
 
-// node_modules/.pnpm/@freesewing+paco@4.10.2_@fr_5570d723d66da94ff2d8256aeb04692c/node_modules/@freesewing/paco/src/frontpocketbag.mjs
+// node_modules/.pnpm/@freesewing+paco@4.10.2_@freesewing+core@4.10.2_@freesewing+snapseries@4.10.2_@freesewi_5570d723d66da94ff2d8256aeb04692c/node_modules/@freesewing/paco/src/frontpocketbag.mjs
 function pacoFrontPocketBag({ sa, points, Path: Path2, paths, store: store2, snippets, options, macro, part }) {
   if (!options.frontPockets) return part.hide();
   for (const path13 in paths) delete paths[path13];
@@ -86313,7 +86365,7 @@ var frontPocketBag = {
   draft: pacoFrontPocketBag
 };
 
-// node_modules/.pnpm/@freesewing+paco@4.10.2_@fr_5570d723d66da94ff2d8256aeb04692c/node_modules/@freesewing/paco/src/backpocketbag.mjs
+// node_modules/.pnpm/@freesewing+paco@4.10.2_@freesewing+core@4.10.2_@freesewing+snapseries@4.10.2_@freesewi_5570d723d66da94ff2d8256aeb04692c/node_modules/@freesewing/paco/src/backpocketbag.mjs
 function pacoBackPocketBag({
   sa,
   points,
@@ -86426,7 +86478,7 @@ var backPocketBag = {
   draft: pacoBackPocketBag
 };
 
-// node_modules/.pnpm/@freesewing+paco@4.10.2_@fr_5570d723d66da94ff2d8256aeb04692c/node_modules/@freesewing/paco/src/backpocketwelt.mjs
+// node_modules/.pnpm/@freesewing+paco@4.10.2_@freesewing+core@4.10.2_@freesewing+snapseries@4.10.2_@freesewi_5570d723d66da94ff2d8256aeb04692c/node_modules/@freesewing/paco/src/backpocketwelt.mjs
 function pacoBackPocketWelt({
   sa,
   Point: Point2,
@@ -86521,7 +86573,7 @@ var backPocketWelt = {
   draft: pacoBackPocketWelt
 };
 
-// node_modules/.pnpm/@freesewing+paco@4.10.2_@fr_5570d723d66da94ff2d8256aeb04692c/node_modules/@freesewing/paco/src/backpocketweltinterfacing.mjs
+// node_modules/.pnpm/@freesewing+paco@4.10.2_@freesewing+core@4.10.2_@freesewing+snapseries@4.10.2_@freesewi_5570d723d66da94ff2d8256aeb04692c/node_modules/@freesewing/paco/src/backpocketweltinterfacing.mjs
 function pacoBackPocketWeltInterfacing({
   points,
   Path: Path2,
@@ -86599,7 +86651,7 @@ var backPocketWeltInterfacing = {
   draft: pacoBackPocketWeltInterfacing
 };
 
-// node_modules/.pnpm/@freesewing+paco@4.10.2_@fr_5570d723d66da94ff2d8256aeb04692c/node_modules/@freesewing/paco/src/waistband.mjs
+// node_modules/.pnpm/@freesewing+paco@4.10.2_@freesewing+core@4.10.2_@freesewing+snapseries@4.10.2_@freesewi_5570d723d66da94ff2d8256aeb04692c/node_modules/@freesewing/paco/src/waistband.mjs
 function pacoWaistband({
   store: store2,
   sa,
@@ -86692,7 +86744,7 @@ var waistband = {
   draft: pacoWaistband
 };
 
-// node_modules/.pnpm/@freesewing+paco@4.10.2_@fr_5570d723d66da94ff2d8256aeb04692c/node_modules/@freesewing/paco/src/index.mjs
+// node_modules/.pnpm/@freesewing+paco@4.10.2_@freesewing+core@4.10.2_@freesewing+snapseries@4.10.2_@freesewi_5570d723d66da94ff2d8256aeb04692c/node_modules/@freesewing/paco/src/index.mjs
 var Paco = new Design({
   data: about_default13,
   parts: [
@@ -86707,6 +86759,1476 @@ var Paco = new Design({
   ]
 });
 var i18n12 = mergeI18n([i18n10, i18n11]);
+
+// node_modules/.pnpm/@freesewing+shale@4.10.2_@freesewing+core@4.10.2/node_modules/@freesewing/shale/about.json
+var about_default15 = {
+  id: "shale",
+  code: "Jonathan Haas",
+  design: "Jonathan Haas",
+  description: "A FreeSewing pattern for shorts",
+  name: "Shale Shorts",
+  difficulty: 2,
+  tags: [
+    "bottoms",
+    "trousers",
+    "pajamas",
+    "underwear"
+  ],
+  techniques: [
+    "elastic",
+    "pocket",
+    "hem"
+  ],
+  version: "4.10.2",
+  pkg: "@freesewing/shale",
+  collection: true
+};
+
+// node_modules/.pnpm/@freesewing+plugin-path-utils@4.10.2_@freesewing+core@4.10.2/node_modules/@freesewing/plugin-path-utils/about.json
+var about_default16 = {
+  id: "plugin-path-utils",
+  description: "A FreeSewing plugin that adds various path helper macros",
+  version: "4.10.2"
+};
+
+// node_modules/.pnpm/@freesewing+plugin-path-utils@4.10.2_@freesewing+core@4.10.2/node_modules/@freesewing/plugin-path-utils/src/index.mjs
+function insertJoin(result, prev, next, mode, limit, utils2) {
+  if (prev.ops.length < 2) {
+    return;
+  }
+  if (next.ops.length < 2) {
+    return;
+  }
+  if (prev.start().sitsOn(prev.end())) {
+    return;
+  }
+  if (next.start().sitsOn(next.end())) {
+    return;
+  }
+  if (prev.end().sitsOn(next.start())) {
+    return;
+  }
+  if (mode === "cut") {
+    return;
+  }
+  const reversed = prev.reverse();
+  const prevPoint = reversed.ops[0].to;
+  const nextPoint = next.ops[0].to;
+  if (prevPoint.dist(nextPoint) < 1) {
+    return;
+  }
+  let prevCp = reversed.ops[1].cp1 ?? reversed.ops[1].to;
+  let nextCp = next.ops[1].cp1 ?? next.ops[1].to;
+  if (prevPoint.sitsOn(prevCp)) {
+    prevCp = prevPoint.shift(prev.angleAt(prevPoint), -66);
+  }
+  if (nextPoint.sitsOn(nextCp)) {
+    nextCp = nextPoint.shift(next.angleAt(nextPoint), 66);
+  }
+  const intersect = utils2.beamsIntersect(prevCp, prevPoint, nextPoint, nextCp);
+  if (intersect) {
+    const d1 = intersect.dist(prevPoint);
+    const d2 = intersect.dist(nextPoint);
+    if (d1 > intersect.dist(prevCp)) {
+      return;
+    }
+    if (d2 > intersect.dist(nextCp)) {
+      return;
+    }
+    if (mode === "corner") {
+      if (limit) {
+        const min2 = Math.min(d1, d2);
+        if (d1 > limit && d2 > limit) {
+          const p1 = intersect.shiftTowards(prevPoint, min2 - limit);
+          const p2 = intersect.shiftTowards(nextPoint, min2 - limit);
+          result.line(p1).line(p2);
+          return;
+        }
+      }
+      result.line(intersect);
+    }
+  }
+}
+function loadPaths(configuredPaths, allPaths, log) {
+  let result = [];
+  for (const configuredPath of configuredPaths) {
+    if (typeof configuredPath === "string") {
+      const p = allPaths[configuredPath];
+      if (p && p.ops) {
+        result.push(p);
+      } else {
+        log.error(`Path "${configuredPath}" is not a valid path`);
+      }
+    } else if (configuredPath && configuredPath.ops) {
+      result.push(configuredPath);
+    } else if (configuredPath === false) {
+      result.push(false);
+    } else if (configuredPath !== null) {
+      log.error(`Path "${configuredPath}" is not a valid path`);
+    } else {
+      result.push(null);
+    }
+  }
+  return result;
+}
+var joinMacro = function(conf, props) {
+  let { log, Path: Path2 } = props;
+  const paths = loadPaths(conf.paths, props.paths, log);
+  let prevPathIndex = paths.length - 1;
+  let result = new Path2();
+  const mode = conf.mode ?? "corner";
+  paths.forEach(function(path13, index) {
+    if (path13 !== null && path13 !== false) {
+      if (paths[prevPathIndex] !== null && paths[prevPathIndex] !== false) {
+        const intersections = paths[prevPathIndex].intersects(path13);
+        if (intersections.length > 0) {
+          const intersection2 = intersections.pop();
+          const prevHidden = paths[prevPathIndex].hidden;
+          const hidden = path13.hidden;
+          paths[prevPathIndex] = paths[prevPathIndex].split(intersection2)[0] ?? paths[prevPathIndex];
+          paths[index] = path13.split(intersection2).pop() ?? path13;
+          if (prevHidden) paths[prevPathIndex].hide();
+          if (hidden) paths[index].hide();
+        }
+      }
+    }
+    prevPathIndex = index;
+  });
+  paths.forEach(function(path13, index) {
+    if (path13 === false) {
+      return;
+    }
+    if (path13 !== null) {
+      const prevPath = paths[prevPathIndex];
+      if (prevPath !== null) {
+        if (path13.hidden && prevPath.hidden) {
+          prevPathIndex = index;
+          return;
+        }
+        if (result.ops.length === 0) {
+          result.move(prevPath.end());
+        }
+        insertJoin(result, prevPath, path13, mode, conf.limit, props.utils);
+        if (!path13.hidden) {
+          if (prevPath.hidden) {
+            result.move(path13.start());
+          } else {
+            result.line(path13.start());
+          }
+          result.ops.push(...path13.ops.slice(1));
+        }
+      } else if (!path13.hidden) {
+        result.ops.push(...path13.ops);
+      }
+    }
+    prevPathIndex = index;
+  });
+  return result;
+};
+var offsetMacro = function(conf, props) {
+  const segments = [];
+  let prevPath = "unset";
+  let firstPath = "unset";
+  let { log, Path: Path2 } = props;
+  for (const entry of conf.paths) {
+    let paths = entry?.p ?? [null];
+    let offset = entry?.offset ?? 0;
+    let hide = entry?.hidden ?? false;
+    if (!Array.isArray(paths)) {
+      paths = [paths];
+    }
+    paths = loadPaths(paths, props.paths, log);
+    for (const path13 of paths) {
+      if (path13 === false) {
+        segments.push(false);
+        continue;
+      }
+      if (path13 === null) {
+        if (firstPath === "unset") {
+          firstPath = null;
+        }
+        if (prevPath && prevPath.ops) {
+          segments.push(new Path2().move(prevPath.end()).line(prevPath.end()));
+          segments.push(null);
+        }
+        prevPath = null;
+      } else {
+        if (prevPath === null) {
+          segments.push(new Path2().move(path13.start()).line(path13.start()));
+        }
+        const division = path13.divide();
+        let divisionElementAdded = false;
+        for (const divisionElement of division) {
+          if (firstPath === "unset") {
+            firstPath = divisionElement;
+          }
+          if (divisionElement.ops.length === 2 && divisionElement.ops[1].type === "line" && divisionElement.ops[0].to.sitsOn(divisionElement.ops[1].to)) {
+            continue;
+          }
+          const offsetPath = offset === 0 ? divisionElement : divisionElement.offset(offset);
+          if (offsetPath.ops.length > 1) {
+            if (hide) offsetPath.hide();
+            if (divisionElementAdded) segments.push(false);
+            segments.push(offsetPath);
+            divisionElementAdded = true;
+            prevPath = divisionElement;
+          }
+        }
+      }
+    }
+  }
+  if (firstPath === null && prevPath !== null) {
+    segments.push(new Path2().move(prevPath.start()).line(prevPath.start()));
+  }
+  if (firstPath !== null && prevPath === null) {
+    segments.unshift(new Path2().move(firstPath.start()).line(firstPath.start()));
+  }
+  return joinMacro({ ...conf, paths: segments }, props);
+};
+var saMacro = function(conf, props) {
+  let { log } = props;
+  let sa = conf.sa ?? props.sa;
+  if (!sa) {
+    sa = 0;
+  }
+  let offsetConf = { ...conf, paths: [] };
+  for (const entry of conf.paths) {
+    if (entry === null) {
+      offsetConf.paths.push(null);
+    } else if (entry.ops || typeof entry === "string") {
+      offsetConf.paths.push({ p: entry, offset: sa });
+    } else if (entry.p && typeof entry.offset === "number") {
+      offsetConf.paths.push(entry);
+    } else {
+      log.error(`Entry "${entry}" is not a valid seam allowance path specification`);
+    }
+  }
+  let result = offsetMacro(offsetConf, props);
+  result.setClass(conf.class ?? "fabric");
+  result.addClass("sa");
+  return result;
+};
+var hemMacro = function({
+  path1,
+  path2: path22,
+  offset1 = null,
+  offset2 = null,
+  hemWidth,
+  lastFoldWidth = null,
+  folds = 2,
+  prefix = "hemMacro",
+  cssClass = "fabric"
+}, props) {
+  let { sa, utils: utils2, log, paths, Point: Point2, Path: Path2 } = props;
+  const lineValues2 = (start, end) => {
+    const { x: x1, y: y1 } = start;
+    const { x: x2, y: y2 } = end;
+    const [A, B] = [-(y2 - y1), x2 - x1];
+    const C = -(A * x1 + B * y1);
+    return [A, B, C];
+  };
+  const mirrorGen2 = (start, end) => {
+    const [A, B, C] = lineValues2(start, end);
+    return (point) => {
+      const { x, y } = point;
+      const uNom = (B * B - A * A) * x - 2 * A * B * y - 2 * A * C;
+      const vNom = (A * A - B * B) * y - 2 * A * B * x - 2 * B * C;
+      const denom = A * A + B * B;
+      return new Point2(uNom / denom, vNom / denom);
+    };
+  };
+  const mirrorPath = (mirrorPoint2, path13) => {
+    const p = path13.clone();
+    for (const op of p.ops) {
+      switch (op.type) {
+        case "move":
+        case "line":
+          op.to = mirrorPoint2(op.to);
+          break;
+        case "curve":
+          op.to = mirrorPoint2(op.to);
+          op.cp1 = mirrorPoint2(op.cp1);
+          op.cp2 = mirrorPoint2(op.cp2);
+          break;
+        default:
+      }
+    }
+    return p.reverse();
+  };
+  if (!lastFoldWidth) {
+    lastFoldWidth = sa > 0 ? sa : 10;
+  }
+  path1 = loadPaths([path1], paths, log).pop();
+  path22 = loadPaths([path22], paths, log).shift();
+  if (offset1 === null) {
+    offset1 = sa;
+  }
+  if (offset2 === null) {
+    offset2 = sa;
+  }
+  let hemStart = path1.end();
+  let hemEnd = path22.start();
+  let foldStart = hemStart;
+  let foldEnd = hemEnd;
+  let hemAngle = hemStart.angle(hemEnd);
+  let innerBeamStart = hemStart.shift(hemAngle + 90, hemWidth);
+  let innerBeamEnd = hemEnd.shift(hemAngle + 90, hemWidth);
+  if (offset1) {
+    path1 = path1.offset(offset1);
+  }
+  if (offset2) {
+    path22 = path22.offset(offset2);
+  }
+  if (0 === path1.intersectsBeam(innerBeamStart, innerBeamEnd).length) {
+    let p1tmp = utils2.beamsIntersect(
+      path1.end(),
+      path1.end().shift(hemAngle + 90, 10),
+      innerBeamStart,
+      innerBeamEnd
+    );
+    path1 = new Path2().move(p1tmp).join(path1);
+  }
+  if (0 === path22.intersectsBeam(innerBeamStart, innerBeamEnd).length) {
+    let p2tmp = utils2.beamsIntersect(
+      path22.start(),
+      path22.start().shift(hemAngle + 90, 10),
+      innerBeamStart,
+      innerBeamEnd
+    );
+    path22 = path22.clone().line(p2tmp);
+  }
+  function cutPathStart(path13, beamStart, beamEnd) {
+    let path2Intersections = path13.intersectsBeam(beamStart, beamEnd);
+    let path2Tmp = path2Intersections.length === 0 ? path13 : path13.split(path2Intersections.shift()).shift();
+    if (path2Tmp === null) {
+      path2Tmp = path13;
+    }
+    return path2Tmp;
+  }
+  function cutPathEnd(path13, beamStart, beamEnd) {
+    let path1Intersections = path13.intersectsBeam(beamStart, beamEnd);
+    let path1Tmp = path1Intersections.length === 0 ? path13 : path13.split(path1Intersections.pop()).pop();
+    if (path1Tmp === null) {
+      path1Tmp = path13;
+    }
+    return path1Tmp;
+  }
+  let path1End = cutPathStart(cutPathEnd(path1, innerBeamStart, innerBeamEnd), hemStart, hemEnd);
+  let path2Start = cutPathEnd(cutPathStart(path22, innerBeamStart, innerBeamEnd), hemStart, hemEnd);
+  paths[prefix + "Mirror1"] = path1End.clone().hide();
+  paths[prefix + "Mirror2"] = path2Start.clone().hide();
+  let mirrorPoint = mirrorGen2(foldStart, foldEnd);
+  let path1Mirrored = mirrorPath(mirrorPoint, path1End);
+  let path2Mirrored = mirrorPath(mirrorPoint, path2Start);
+  let startSidePaths = [path1Mirrored];
+  let endSidePaths = [path2Mirrored];
+  for (let i = 1; i < folds; i++) {
+    paths[prefix + "Fold" + i] = new Path2().move(path1Mirrored.end()).line(path2Mirrored.start()).setClass(cssClass).addClass("help");
+    foldStart = foldStart.shift(hemAngle - 90, hemWidth);
+    foldEnd = foldEnd.shift(hemAngle - 90, hemWidth);
+    mirrorPoint = mirrorGen2(foldStart, foldEnd);
+    path1Mirrored = mirrorPath(mirrorPoint, path1Mirrored);
+    path2Mirrored = mirrorPath(mirrorPoint, path2Mirrored);
+    startSidePaths.push(path1Mirrored);
+    endSidePaths.unshift(path2Mirrored);
+  }
+  foldStart = foldStart.shift(hemAngle - 90, lastFoldWidth);
+  foldEnd = foldEnd.shift(hemAngle - 90, lastFoldWidth);
+  startSidePaths[startSidePaths.length - 1] = cutPathStart(
+    startSidePaths[startSidePaths.length - 1],
+    foldStart,
+    foldEnd
+  );
+  endSidePaths[0] = cutPathEnd(endSidePaths[0], foldStart, foldEnd);
+  let joinPaths = [
+    ...startSidePaths,
+    new Path2().move(foldStart).line(foldEnd),
+    ...endSidePaths,
+    null
+  ];
+  return joinMacro(
+    {
+      paths: joinPaths
+    },
+    props
+  ).setClass(cssClass).addClass("sa");
+};
+var plugin9 = {
+  name: about_default16.id,
+  version: about_default16.version,
+  macros: {
+    join: joinMacro,
+    offset: offsetMacro,
+    sa: saMacro,
+    hem: hemMacro
+  }
+};
+var pathUtilsPlugin = plugin9;
+
+// node_modules/.pnpm/@freesewing+shale@4.10.2_@freesewing+core@4.10.2/node_modules/@freesewing/shale/src/front.mjs
+function drawShortsPart(id, waist, seat, leg, crossSeam, rotOffset, upperLegTarget, { Point: Point2, points, Path: Path2, paths, measurements: measurements3, options, utils: utils2, store: store2 }) {
+  seat = seat * (1 + options.ease);
+  points.waistOut = new Point2(0, 0);
+  points["waist" + id] = new Point2(waist, 0);
+  points.hipsOut = new Point2(0, measurements3.waistToHips);
+  points.seatOut = new Point2(0, measurements3.waistToSeat);
+  points["seat" + id] = new Point2(seat, measurements3.waistToSeat);
+  points.crotchOut = new Point2(0, store2.get("crotchDepth") * (1 + options.crotchLower));
+  points["crotchCp2" + id] = utils2.beamIntersectsY(
+    points["waist" + id],
+    points["seat" + id],
+    points.crotchOut.y
+  );
+  points.legOut = new Point2(0, points.crotchOut.y + measurements3.waistToUpperLeg * options.inseam);
+  points["leg" + id] = new Point2(leg, points.legOut.y);
+  points["legCenter" + id] = new Point2(seat, points.legOut.y);
+  points["legInner" + id] = new Point2(leg * 0.2, points.legOut.y);
+  points["legInner" + id + "Cp1"] = new Point2(leg * 0.5, points.legOut.y);
+  points["fork" + id] = new Point2(points["leg" + id].x, points.crotchOut.y);
+  points["crotchCp1" + id] = points["seat" + id].shiftFractionTowards(points["crotchCp2" + id], 1);
+  points["crotchCp2" + id] = points["fork" + id].shiftFractionTowards(points["crotchCp2" + id], 0.5);
+  points["splitOut"] = points.seatOut.shiftFractionTowards(
+    points.crotchOut,
+    options.sideSplitOffset
+  );
+  points["splitLeg" + id] = new Point2(measurements3.seat * 0.01 * Math.sign(seat), points.legOut.y);
+  paths.crossSeam = new Path2().move(points["waist" + id]).line(points["seat" + id]).curve(points["crotchCp1" + id], points["crotchCp2" + id], points["fork" + id]).hide();
+  paths.leg = new Path2().move(points["leg" + id]).curve(points["legCenter" + id], points["legInner" + id + "Cp1"], points["legInner" + id]).line(points.legOut).hide();
+  let crossSeamTarget = crossSeam * (1 + options.crossSeamEase);
+  for (let i = 0; i < 10; i++) {
+    let delta = paths.crossSeam.length() - crossSeamTarget;
+    let hemDelta = paths.leg.length() - Math.abs(leg);
+    let upperLegDelta = Math.abs(points["fork" + id].x) - upperLegTarget;
+    if (delta > -0.1 && hemDelta > -0.1) {
+      break;
+    }
+    let deltaShift = (1 - options.fitLegs) * delta;
+    let deltaRot = options.fitLegs * delta;
+    if (hemDelta < 0) {
+      deltaShift += hemDelta;
+      deltaRot -= hemDelta;
+    }
+    if (upperLegDelta < 0) {
+      deltaShift += upperLegDelta;
+    }
+    points["fork" + id] = points["fork" + id].translate(deltaShift * -Math.sign(leg), 0);
+    points["leg" + id] = points["leg" + id].translate(deltaShift * -Math.sign(leg), 0);
+    points["crotchCenter" + id] = new Point2(0, points.crotchOut.y + Math.abs(seat) * rotOffset);
+    let rot = deltaRot / leg * 20;
+    points["fork" + id] = points["fork" + id].rotate(rot, points["crotchCenter" + id]);
+    points["leg" + id] = points["leg" + id].rotate(rot, points["crotchCenter" + id]);
+    points["legCenter" + id] = points["legCenter" + id].rotate(rot, points["crotchCenter" + id]);
+    let tmpPoint = points["fork" + id].shift(points["leg" + id].angle(points["legCenter" + id]), 10);
+    points["crotchCp2" + id] = utils2.beamsIntersect(
+      points["waist" + id],
+      points["seat" + id],
+      points["fork" + id],
+      tmpPoint
+    );
+    points["crotchCp2" + id] = points["fork" + id].shiftFractionTowards(
+      points["crotchCp2" + id],
+      0.5
+    );
+    points["crotchCp1" + id] = utils2.beamsIntersect(
+      points["seat" + id],
+      points["crotchCp1" + id],
+      points["crotchCp2" + id],
+      points["fork" + id]
+    );
+    paths.crossSeam = new Path2().move(points["waist" + id]).line(points["seat" + id]).curve(points["crotchCp1" + id], points["crotchCp2" + id], points["fork" + id]).hide();
+    paths.leg = new Path2().move(points["leg" + id]).curve(points["legCenter" + id], points["legInner" + id + "Cp1"], points["legInner" + id]).line(points.legOut).hide();
+  }
+}
+function getMedian(numbers) {
+  const sorted = numbers.slice().sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  return sorted.length % 2 === 0 ? (sorted[mid - 1] + sorted[mid]) / 2 : sorted[mid];
+}
+function paperlessFront(macro, points, paths) {
+  macro("hd", {
+    id: "width_leg_front",
+    from: points.legFront,
+    to: points.legOut,
+    y: points.legFront.y + 25
+  });
+  macro("pd", {
+    id: "width_leg_front",
+    path: paths.legFront
+  });
+  macro("hd", {
+    id: "width_fork_front",
+    from: points.forkFront,
+    to: points.crotchOut,
+    y: points.forkFront.y + 15
+  });
+  macro("hd", {
+    id: "width_seat_front",
+    from: points.seatFront,
+    to: points.seatOut,
+    y: points.seatOut.y
+  });
+  macro("hd", {
+    id: "width_styleWaist_front",
+    from: points.styleWaistFront,
+    to: points.styleWaistOut,
+    y: points.styleWaistOut.y + 15
+  });
+  macro("vd", {
+    id: "height_out",
+    from: points.styleWaistOut,
+    to: points.legOut,
+    x: points.styleWaistOut.x + 25
+  });
+  macro("vd", {
+    id: "height_seat_out",
+    from: points.styleWaistOut,
+    to: points.seatOut,
+    x: points.styleWaistOut.x + 15
+  });
+  macro("vd", {
+    id: "height_fork_out",
+    from: points.seatOut,
+    to: points.forkFront,
+    x: points.styleWaistOut.x + 15
+  });
+  macro("vd", {
+    id: "height_leg_out",
+    from: points.forkFront,
+    to: points.legOut,
+    x: points.styleWaistOut.x + 15
+  });
+  macro("ld", {
+    id: "height_leg_in",
+    from: points.legFront,
+    to: points.forkFront,
+    d: 15
+  });
+}
+function paperlessBack(macro, points, paths) {
+  macro("hd", {
+    id: "width_leg_back",
+    from: points.legOut,
+    to: points.legBack,
+    y: points.legBack.y + 25
+  });
+  macro("pd", {
+    id: "width_leg_back",
+    path: paths.legBack
+  });
+  macro("hd", {
+    id: "width_fork_back",
+    from: points.crotchOut,
+    to: points.forkBack,
+    y: points.forkFront.y + 15
+  });
+  macro("hd", {
+    id: "width_seat_back",
+    from: points.seatOut,
+    to: points.seatBack,
+    y: points.seatBack.y
+  });
+  macro("hd", {
+    id: "width_styleWaist_back",
+    from: points.styleWaistOut,
+    to: points.styleWaistBack,
+    y: points.styleWaistOut.y + 15
+  });
+  macro("vd", {
+    id: "height_out",
+    to: points.styleWaistOut,
+    from: points.legOut,
+    x: points.styleWaistOut.x - 25
+  });
+  macro("vd", {
+    id: "height_seat_out",
+    to: points.styleWaistOut,
+    from: points.seatOut,
+    x: points.styleWaistOut.x - 15
+  });
+  macro("vd", {
+    id: "height_fork_out",
+    to: points.seatOut,
+    from: points.forkBack,
+    x: points.styleWaistOut.x - 15
+  });
+  macro("vd", {
+    id: "height_leg_out",
+    to: points.forkBack,
+    from: points.legOut,
+    x: points.styleWaistOut.x - 15
+  });
+  macro("ld", {
+    id: "height_leg_in",
+    to: points.legBack,
+    from: points.forkBack,
+    d: 15
+  });
+}
+var front4 = {
+  name: "shale.front",
+  measurements: [
+    "seat",
+    "seatBack",
+    "knee",
+    "hips",
+    "waist",
+    "waistToKnee",
+    "waistToSeat",
+    "waistToHips",
+    "crotchDepth",
+    "waistToUpperLeg",
+    "upperLeg",
+    "crossSeam",
+    "crossSeamFront"
+  ],
+  optionalMeasurements: ["waistToFloor", "inseam"],
+  options: {
+    elasticHeight: snappedPctOption("seat", {
+      pct: 4,
+      min: 2,
+      max: 10,
+      menu: "style",
+      snap: elastics
+    }),
+    legBalance: {
+      pct: 40,
+      min: 25,
+      max: 50,
+      menu: "style"
+    },
+    inseam: {
+      pct: 33,
+      min: 10,
+      max: 75,
+      menu: "style",
+      ...pctBasedOn("waistToUpperLeg")
+    },
+    crotchLower: {
+      pct: 2.5,
+      min: 0,
+      max: 10,
+      menu: "fit"
+    },
+    ease: {
+      pct: 5,
+      min: 0,
+      max: 20,
+      ...pctBasedOn("seat"),
+      menu: "fit"
+    },
+    waistReduction: {
+      pct: 80,
+      min: 0,
+      max: 100,
+      menu: "fit"
+    },
+    backCoverage: {
+      deg: 0,
+      min: -5,
+      max: 10,
+      menu: "fit"
+    },
+    crossSeamEase: {
+      pct: 2.5,
+      min: 0,
+      max: 10,
+      menu: "fit"
+    },
+    waistHeight: {
+      pct: 15,
+      min: 0,
+      max: 100,
+      menu: "style"
+    },
+    fitLegs: {
+      pct: 90,
+      min: 0,
+      max: 100,
+      menu: "fit"
+    },
+    splitParts: {
+      bool: true,
+      menu: "construction"
+    },
+    sideSplitOffset: {
+      pct: 50,
+      min: 0,
+      max: 75,
+      menu: (settings, mergedOptions) => mergedOptions.splitParts && mergedOptions.sideSplit ? "style" : false
+    },
+    sideSplit: false,
+    waistbandExtraWidth: {
+      pct: 20,
+      min: 0,
+      max: 100,
+      menu: "advanced"
+    },
+    stretch: {
+      pct: 0,
+      min: 0,
+      max: 115,
+      menu: "fit"
+    }
+  },
+  plugins: [pathUtilsPlugin],
+  draft: ({
+    Point: Point2,
+    points,
+    Path: Path2,
+    paths,
+    macro,
+    measurements: measurements3,
+    options,
+    absoluteOptions,
+    log,
+    part,
+    store: store2,
+    snippets,
+    utils: utils2,
+    units: units2,
+    sa,
+    complete
+  }) => {
+    let frontSeat = measurements3.seat / 2 * options.legBalance;
+    let waistToCrotchEstimates = [measurements3.crotchDepth, measurements3.waistToUpperLeg];
+    if (measurements3.inseam && measurements3.waistToFloor) {
+      waistToCrotchEstimates.push(measurements3.waistToFloor - measurements3.inseam);
+    }
+    let crotchDepth = getMedian(waistToCrotchEstimates);
+    const estimateMin = Math.min(...waistToCrotchEstimates);
+    const estimateMax = Math.max(...waistToCrotchEstimates);
+    let crotchDepthUncertainty = estimateMax - estimateMin;
+    let upperLegToKnee = measurements3.waistToKnee - measurements3.waistToUpperLeg;
+    let inseam = measurements3.waistToUpperLeg * options.inseam;
+    let alongLeg = inseam / upperLegToKnee;
+    let hemCircumference = measurements3.upperLeg * (1 - alongLeg) + measurements3.knee * alongLeg;
+    let frontLeg = hemCircumference * options.legBalance;
+    log.info("Estimates for crotch depth: " + waistToCrotchEstimates.map(units2).join(", "));
+    log.info("Chosen crotch depth: " + units2(crotchDepth));
+    log.info("Waist-to-seat: " + units2(measurements3.waistToSeat));
+    log.info("Uncertainty: " + crotchDepthUncertainty / crotchDepth);
+    if (crotchDepthUncertainty / crotchDepth > 0.3) {
+      store2.flag.warn({
+        msg: `shale:badCrotchDepth`,
+        replace: {
+          min: units2(estimateMin),
+          max: units2(estimateMax),
+          cur: units2(crotchDepth)
+        }
+      });
+    }
+    if (crotchDepth < measurements3.waistToSeat) {
+      store2.flag.warn({
+        msg: `shale:badCrotchDepth2`,
+        replace: {
+          crotch: units2(crotchDepth),
+          seat: units2(measurements3.waistToSeat)
+        }
+      });
+      crotchDepth = measurements3.waistToSeat;
+    }
+    let waistTarget = measurements3.waist * options.waistHeight + measurements3.hips * (1 - options.waistHeight);
+    if (measurements3.waist > measurements3.hips) {
+      waistTarget = measurements3.hips;
+    }
+    store2.set("crotchDepth", crotchDepth);
+    store2.set("frontLeg", frontLeg);
+    store2.set("frontSeat", frontSeat);
+    store2.set("waistbandWidth", absoluteOptions.elasticHeight * (1 + options.waistbandExtraWidth));
+    store2.set("waistTarget", waistTarget);
+    const frontWaistNonStretch = frontSeat * (1 + options.ease * (1 - options.waistReduction));
+    const frontWaistStretch = measurements3.waist / 2 * options.legBalance;
+    const frontWaist = frontWaistNonStretch * (1 - options.stretch) + frontWaistStretch * options.stretch;
+    drawShortsPart(
+      "Front",
+      -frontWaist,
+      -frontSeat,
+      -frontLeg,
+      measurements3.crossSeamFront,
+      0.5,
+      measurements3.upperLeg * options.legBalance,
+      part.shorthand()
+    );
+    let frontY = points.hipsOut.shiftFractionTowards(points.waistOut, options.waistHeight).y;
+    let backY = frontY;
+    frontY += store2.get("waistbandWidth");
+    backY += store2.get("waistbandWidth");
+    delete points.waistCurveZero;
+    delete points.waistCurveMax;
+    let badWaistbandHeight = false;
+    if (frontY > points.seatOut.y) {
+      frontY = points.seatOut.y;
+      badWaistbandHeight = true;
+    }
+    if (backY > points.seatOut.y) {
+      backY = points.seatOut.y;
+      badWaistbandHeight = true;
+    }
+    if (badWaistbandHeight) {
+      store2.flag.warn({
+        msg: `shale:badWaistbandHeight`
+      });
+    }
+    const backSeat = measurements3.seat / 2 - store2.get("frontSeat");
+    const backWaistNonStretch = backSeat * (1 + options.ease * (1 - options.waistReduction));
+    const backWaistStretch = measurements3.waist / 2 * (1 - options.legBalance);
+    const backWaist = backWaistNonStretch * (1 - options.stretch) + backWaistStretch * options.stretch;
+    drawShortsPart(
+      "Back",
+      backWaist,
+      backSeat,
+      hemCircumference - store2.get("frontLeg"),
+      // we've effectively increased the cross-seam already by raising the waist on the back,
+      // so reduce the cross-seam-back measurement accordingly to compensate for that
+      measurements3.crossSeamBack + (backY - frontY),
+      0.5,
+      measurements3.upperLeg * (1 - options.legBalance),
+      part.shorthand()
+    );
+    points.styleWaistFront = utils2.beamIntersectsY(points.waistFront, points.seatFront, frontY);
+    points.styleWaistFrontCp2 = points.styleWaistFront.shift(
+      points.seatFront.angle(points.waistFront) - 90,
+      points.styleWaistFront.x * -0.2
+    );
+    points.waistFrontAngleTarget = utils2.beamIntersectsY(
+      points.waistBack,
+      points.seatBack,
+      points.waistBack.y - 2 * measurements3.seatBack + measurements3.seat
+    );
+    const waistAngle = Math.max(
+      0,
+      points.waistFront.angle(points.waistFrontAngleTarget) + options.backCoverage
+    );
+    points.waistFrontAngle = points.styleWaistFrontCp2.shift(waistAngle, 10);
+    points.styleWaistOut = utils2.beamIntersectsX(
+      points.styleWaistFrontCp2,
+      points.waistFrontAngle,
+      0
+    );
+    points.styleWaistBackTemp = utils2.beamsIntersect(
+      points.waistBack,
+      points.seatBack,
+      points.styleWaistOut,
+      points.waistFrontAngle
+    );
+    points.styleWaistBack = utils2.beamIntersectsY(
+      points.waistBack,
+      points.seatBack,
+      points.styleWaistBackTemp.y
+    );
+    points.__tmp1 = new Point2(points.styleWaistBack.x * 0.5, points.styleWaistBack.y);
+    points.__tmp2 = points.__tmp1.shift(points.seatBack.angle(points.waistBack) + 90, 10);
+    points.styleWaistBack = utils2.beamsIntersect(
+      points.__tmp1,
+      points.__tmp2,
+      points.seatBack,
+      points.waistBack
+    );
+    points.styleWaistCp1 = points.__tmp1;
+    points.styleWaistCp2 = points.styleWaistOut.shift(waistAngle, points.styleWaistBack.x * 0.3);
+    paths.waistBand = new Path2().move(points.styleWaistBack).curve(points.styleWaistCp1, points.styleWaistCp2, points.styleWaistOut).curve(points.styleWaistFrontCp2, points.styleWaistFront, points.styleWaistFront);
+    let delta = points.styleWaistFront.dy(points.seatFront) * 0.3;
+    points.styleWaistFrontCp1 = points.styleWaistFront.translate(0, delta);
+    points.seatFrontCp1 = points.seatFront.shiftTowards(points.crotchCp1Front, -delta);
+    for (const key of Object.keys(paths)) {
+      paths[key].hide();
+    }
+    let sideSplit = options.sideSplit && options.splitParts;
+    paths.legFront = new Path2().move(points.legFront).curve(points.legCenterFront, points.legInnerFrontCp1, points.legInnerFront).line(sideSplit ? points.splitLegFront : points.legOut).hide();
+    paths.legBack = new Path2().move(sideSplit ? points.splitLegBack : points.legOut).line(points.legInnerBack).curve(points.legInnerBackCp1, points.legCenterBack, points.legBack).hide();
+    log.info(
+      "Leg circumference: " + units2(paths.legFront.length() + paths.legBack.length()) + " (desired: " + units2(hemCircumference * (1 + options.ease)) + ")"
+    );
+    store2.flag.info({
+      msg: "shale:legCircumference",
+      replace: {
+        circ: units2(paths.legFront.length() + paths.legBack.length()),
+        measurement: units2(hemCircumference),
+        pct: Math.round(
+          100 * (paths.legFront.length() + paths.legBack.length()) / hemCircumference - 100
+        ) + "%"
+      }
+    });
+    if (!options.splitParts) {
+      paths.frontSplit = new Path2().move(points.legOut).hide();
+      paths.backSplit = new Path2().move(points.legOut).hide();
+    } else if (sideSplit) {
+      paths.frontSplit = new Path2().move(points.splitLegFront)._curve(points.crotchOut, points.splitOut).line(points.styleWaistOut).hide();
+      paths.backSplit = new Path2().move(points.styleWaistOut).line(points.splitOut).curve_(points.crotchOut, points.splitLegBack).hide();
+    } else {
+      paths.frontSplit = new Path2().move(points.legOut).line(points.styleWaistOut).hide();
+      paths.backSplit = new Path2().move(points.styleWaistOut).line(points.legOut).hide();
+    }
+    if (options.pocket !== "none" && options.splitParts) {
+      const pocketBottom = Math.min(points.legOut.y * 0.85, points.crotchOut.y * 1.25);
+      points.pocketTopLeft = points.styleWaistOut.shiftFractionTowards(points.styleWaistFront, 0.8);
+      points.grainlineTop = points.styleWaistOut.shiftFractionTowards(points.styleWaistFront, 0.75);
+      points.pocketTopRight = points.styleWaistOut.shiftFractionTowards(
+        points.styleWaistFront,
+        0.25
+      );
+      points.pocketTopLeft = paths.waistBand.intersectsX(points.pocketTopLeft.x)[0];
+      points.pocketTopRight = paths.waistBand.intersectsX(points.pocketTopRight.x)[0];
+      paths.pocketTop = paths.waistBand.split(points.pocketTopLeft)[0].split(points.pocketTopRight)[1].hide();
+      points.pocketBottomLeft = new Point2(points.pocketTopLeft.x, pocketBottom);
+      points.grainlineBottom = new Point2(points.grainlineTop.x, points.pocketBottomLeft.y);
+      points.pocketBottomSplit = paths.frontSplit.intersectsY(
+        points.crotchOut.shiftFractionTowards(points.seatOut, 0.8).y
+      )[0];
+      points.pocketCpTarget = new Point2(points.pocketTopRight.x, points.pocketBottomSplit.y);
+      points.pocketTopRightCp1 = points.pocketBottomSplit.shiftFractionTowards(
+        points.pocketCpTarget,
+        0.8
+      );
+      points.pocketTopRightCp2 = points.pocketTopRight.shiftFractionTowards(
+        points.pocketCpTarget,
+        0.8
+      );
+      points.pocketBottomRight = paths.frontSplit.intersectsY(points.pocketBottomLeft.y)[0];
+      paths.reducedSide = paths.frontSplit.split(points.pocketBottomRight)[1].split(points.pocketBottomSplit)[0].hide();
+      paths.pocketSeamBase = new Path2().move(points.pocketBottomSplit).curve(points.pocketTopRightCp1, points.pocketTopRightCp2, points.pocketTopRight).join(paths.pocketTop).line(points.pocketBottomLeft).line(points.pocketBottomRight).hide();
+      paths.pocketSeam = paths.pocketSeamBase.clone().join(paths.reducedSide).addClass("mark dotted");
+      if (sa) {
+        paths.pocketSa = macro("sa", {
+          paths: [paths.pocketSeamBase, { p: paths.reducedSide, offset: sa }]
+        }).setClass("mark sa");
+        if (!complete) {
+          paths.pocketSa.hide();
+        }
+      }
+      if (!complete) {
+        paths.pocketSeam.hide();
+      }
+    }
+    if (options.pocket !== "inset" || !options.splitParts) {
+      paths.seamFront = new Path2().move(points.styleWaistOut).curve(points.styleWaistFrontCp2, points.styleWaistFront, points.styleWaistFront).curve(points.styleWaistFrontCp1, points.seatFrontCp1, points.seatFront).curve(points.crotchCp1Front, points.crotchCp2Front, points.forkFront).join(paths.legFront).join(paths.frontSplit).addClass("fabric").hide();
+    } else {
+      paths.frontSplit2 = paths.frontSplit.split(points.pocketBottomSplit)[0].hide();
+      paths.seamFront = paths.waistBand.split(points.pocketTopRight)[1].curve(points.styleWaistFrontCp1, points.seatFrontCp1, points.seatFront).curve(points.crotchCp1Front, points.crotchCp2Front, points.forkFront).join(paths.legFront).join(paths.frontSplit2).curve(points.pocketTopRightCp1, points.pocketTopRightCp2, points.pocketTopRight).close().addClass("fabric").hide();
+    }
+    paths.seamBack = paths.backSplit.clone().join(paths.legBack).line(points.forkBack).curve(points.crotchCp2Back, points.crotchCp1Back, points.seatBack).line(points.styleWaistBack).curve(points.styleWaistCp1, points.styleWaistCp2, points.styleWaistOut).addClass("fabric").hide();
+    if (options.splitParts) {
+      paths.seamFront.close().unhide();
+    } else {
+      paths.seam = paths.seamFront.join(paths.seamBack).close().unhide().addClass("fabric");
+      if (complete) {
+        paths.side = new Path2().move(points.legOut).line(points.styleWaistOut).setClass("mark");
+      }
+    }
+    if (sa) {
+      let hemWidth = sa;
+      if (options.splitParts) {
+        if (options.pocket !== "inset" || !options.splitParts) {
+          paths.saBase = new Path2().move(points.styleWaistOut).curve(points.styleWaistFrontCp2, points.styleWaistFront, points.styleWaistFront).curve(points.styleWaistFrontCp1, points.seatFrontCp1, points.seatFront).curve(points.crotchCp1Front, points.crotchCp2Front, points.forkFront).line(points.legFront).hide();
+        } else {
+          paths.saBase = new Path2().move(points.pocketBottomSplit).curve(points.pocketTopRightCp1, points.pocketTopRightCp2, points.pocketTopRight).join(paths.waistBand.split(points.pocketTopRight)[1]).curve(points.styleWaistFrontCp1, points.seatFrontCp1, points.seatFront).curve(points.crotchCp1Front, points.crotchCp2Front, points.forkFront).line(points.legFront).hide();
+        }
+        if (complete) {
+          paths.legFold = paths.legFront.offset(sa).setClass("various help");
+        }
+        paths.sa = macro("sa", {
+          paths: [
+            paths.saBase,
+            { p: paths.legFront, offset: sa + hemWidth },
+            // paths.bridge,
+            { p: paths.frontSplit2 ?? paths.frontSplit, offset: sa }
+          ]
+        });
+      } else {
+        paths.saBase = new Path2().move(points.legBack).line(points.forkBack).curve(points.crotchCp2Back, points.crotchCp1Back, points.seatBack).line(points.styleWaistBack).curve(points.styleWaistCp1, points.styleWaistCp2, points.styleWaistOut).curve(points.styleWaistFrontCp2, points.styleWaistFront, points.styleWaistFront).curve(points.styleWaistFrontCp1, points.seatFrontCp1, points.seatFront).curve(points.crotchCp1Front, points.crotchCp2Front, points.forkFront).line(points.legFront).hide();
+        paths.sa = macro("sa", {
+          paths: [
+            paths.saBase,
+            { p: paths.legFront, offset: sa + hemWidth },
+            { p: paths.legBack, offset: sa + hemWidth }
+          ]
+        });
+        if (complete) {
+          paths.foldBack = paths.legFront.join(paths.legBack).offset(sa).setClass("various help");
+        }
+      }
+    }
+    store2.set(
+      "waistbandBack",
+      new Path2().move(points.styleWaistBack).curve(points.styleWaistCp1, points.styleWaistCp2, points.styleWaistOut).length()
+    );
+    store2.set("waistbandFront", points.styleWaistOut.dist(points.styleWaistFront));
+    store2.cutlist.setCut({ cut: 2, from: "fabric" });
+    points.title = points.crotchCp1Front.shiftFractionTowards(points.seatOut, 0.1);
+    macro("title", { at: points.title, nr: 1, title: options.splitParts ? "front" : "leg" });
+    if (options.pocket !== "inset" || !options.splitParts) {
+      macro("grainline", {
+        from: points.styleWaistOut.translate(-15, 0),
+        to: points.legOut.translate(-15, 0)
+      });
+    } else {
+      macro("grainline", {
+        from: points.styleWaistOut.translate(
+          -15 - points.pocketTopRight.dx(points.styleWaistOut),
+          0
+        ),
+        to: points.legOut.translate(-15 - points.pocketTopRight.dx(points.styleWaistOut), 0)
+      });
+    }
+    paperlessFront(macro, points, paths);
+    if (!options.splitParts) {
+      paperlessBack(macro, points, paths);
+    }
+    if (sideSplit) snippets.sideSplitOffset = new Snippet("notch", points.splitOut);
+    return part;
+  }
+};
+
+// node_modules/.pnpm/@freesewing+shale@4.10.2_@freesewing+core@4.10.2/node_modules/@freesewing/shale/src/back.mjs
+var back5 = {
+  name: "shale.back",
+  from: front4,
+  measurements: [],
+  optionalMeasurements: [],
+  options: {},
+  draft: ({ points, Path: Path2, paths, macro, options, part, sa, complete }) => {
+    if (!options.splitParts) {
+      return part.hide();
+    }
+    for (const key of Object.keys(paths)) {
+      paths[key].hide();
+    }
+    paths.seamBack.close().unhide();
+    if (sa) {
+      let hemWidth = sa;
+      paths.saBase = new Path2().move(points.legBack).line(points.forkBack).curve(points.crotchCp2Back, points.crotchCp1Back, points.seatBack).line(points.styleWaistBack).curve(points.styleWaistCp1, points.styleWaistCp2, points.styleWaistOut).line(points.styleWaistOut).hide();
+      if (complete) {
+        paths.legFold = paths.legBack.offset(sa).setClass("various help");
+      }
+      paths.sa = macro("sa", {
+        paths: [
+          paths.saBase,
+          { p: paths.backSplit, offset: sa },
+          // paths.bridge,
+          { p: paths.legBack, offset: sa + hemWidth }
+        ]
+      });
+    }
+    points.title = points.crotchOut.shiftFractionTowards(points.seatBack, 0.1);
+    macro("title", { at: points.title, nr: 2, title: "back" });
+    macro("grainline", {
+      from: points.styleWaistOut.translate(15, 0),
+      to: points.legOut.translate(15, 0)
+    });
+    paperlessBack(macro, points, paths);
+    return part;
+  }
+};
+
+// node_modules/.pnpm/@freesewing+shale@4.10.2_@freesewing+core@4.10.2/node_modules/@freesewing/shale/src/waistband-back.mjs
+var waistbandBack = {
+  name: "shale.waistband-back",
+  after: front4,
+  measurements: [],
+  optionalMeasurements: [],
+  options: {
+    elasticOnlyOnBack: {
+      bool: true,
+      menu: "construction"
+    }
+  },
+  draft: ({
+    Point: Point2,
+    points,
+    Path: Path2,
+    paths,
+    macro,
+    expand,
+    measurements: measurements3,
+    options,
+    scale,
+    complete,
+    sa,
+    units: units2,
+    part,
+    store: store2
+  }) => {
+    let height = store2.get("waistbandWidth");
+    let length = options.elasticOnlyOnBack ? store2.get("waistbandBack") : store2.get("waistbandBack") + store2.get("waistbandFront");
+    let waistTarget = store2.get("waistTarget");
+    let elasticStretch = Math.max(0.5, 1 - 4 / store2.get("waistbandWidth"));
+    const frontWidth = options.elasticOnlyOnBack ? store2.get("waistbandFront") * 2 : 0;
+    let elasticLengthMax = Math.max(measurements3.waist, measurements3.hips) - frontWidth;
+    let elasticLengthEst = waistTarget * elasticStretch - frontWidth;
+    let elasticMinStretch = length * 2 / elasticLengthEst - 1;
+    if (measurements3.hips > measurements3.seat) {
+      store2.flag.warn({
+        msg: `shale:hipsSeatRatio`
+      });
+    } else if (options.waistHeight > 0.2 && (measurements3.waist > measurements3.hips || elasticMinStretch < 0)) {
+      store2.flag.warn({
+        msg: `shale:waistHipsRatio`
+      });
+    }
+    if (elasticMinStretch < 0) {
+      elasticMinStretch = 0;
+    }
+    store2.flag.info({
+      msg: `shale:cutElasticLength`,
+      replace: {
+        length: units2(elasticLengthEst),
+        max: units2(elasticLengthMax),
+        fac: (elasticMinStretch * 100).toFixed(0)
+      }
+    });
+    if (expand) {
+      store2.flag.preset("expandIsOn");
+    } else {
+      const extraSa = sa ? 2 * sa : 0;
+      store2.flag.note({
+        msg: `shale:cut${capitalize(part.name.split(".")[1])}`,
+        notes: [sa ? "flag:saIncluded" : "flag:saExcluded", "flag:partHiddenByExpand"],
+        replace: {
+          w: units2(2 * height + extraSa),
+          l: units2(2 * length + extraSa)
+        },
+        suggest: {
+          text: "flag:show",
+          icon: "expand",
+          update: {
+            settings: ["expand", 1]
+          }
+        }
+      });
+      store2.flag.preset("expandIsOff");
+      return part.hide();
+    }
+    points.topLeft = new Point2(0, 0);
+    points.bottomLeft = new Point2(0, height * 2);
+    points.leftFold = new Point2(0, height);
+    points.topRight = new Point2(length, 0);
+    points.bottomRight = new Point2(length, points.bottomLeft.y);
+    points.rightFold = new Point2(length, points.leftFold.y);
+    paths.seam = new Path2().move(points.bottomLeft).line(points.bottomRight).line(points.topRight).line(points.topLeft).addClass("fabric");
+    if (complete)
+      paths.fold = new Path2().move(points.leftFold).line(points.rightFold).addClass("various help");
+    if (sa) paths.sa = macro("sa", { paths: ["seam", null], class: "fabric" });
+    paths.seam.close();
+    store2.cutlist.setCut({ cut: 1, from: "fabric", onFold: true });
+    points.title = new Point2(30 * scale, points.bottomRight.y * 0.6);
+    macro("title", {
+      at: points.title,
+      nr: 3,
+      title: options.elasticOnlyOnBack ? "waistband-back" : "waistband",
+      scale: Math.min(1, height / 50)
+    });
+    macro("vd", {
+      id: "hFull",
+      from: points.bottomRight,
+      to: points.topRight,
+      x: points.topRight.x + sa + 15
+    });
+    macro("hd", {
+      id: "wFull",
+      from: points.topLeft,
+      to: points.topRight,
+      y: points.topRight.y - sa - 15
+    });
+    macro("cutOnFold", {
+      from: points.topLeft,
+      to: points.bottomLeft,
+      grainline: true
+    });
+    return part;
+  }
+};
+
+// node_modules/.pnpm/@freesewing+plugin-ringsector@4.10.2_@freesewing+core@4.10.2/node_modules/@freesewing/plugin-ringsector/about.json
+var about_default17 = {
+  id: "plugin-ringsector",
+  description: "A FreeSewing plugin to draft a ring sector (think part of a donut)",
+  version: "4.10.2"
+};
+
+// node_modules/.pnpm/@freesewing+plugin-ringsector@4.10.2_@freesewing+core@4.10.2/node_modules/@freesewing/plugin-ringsector/src/index.mjs
+var getIds = (keys2, id) => {
+  const ids = {};
+  for (const key of keys2) ids[key] = `__macro_ringsector_${id}_${key}`;
+  return ids;
+};
+var roundExtended = (radius, angle = 90, utils2) => {
+  const arg = utils2.deg2rad(angle / 2);
+  return radius * 4 * (1 - Math.cos(arg)) / Math.sin(arg) / 3;
+};
+var keys = [
+  "center",
+  "in1",
+  "in1c",
+  "in2",
+  "in2c",
+  "ex1",
+  "ex1c",
+  "ex2",
+  "ex2c",
+  "in2Flipped",
+  "in2cFlipped",
+  "in1cFlipped",
+  "ex1cFlipped",
+  "ex2cFlipped",
+  "ex2Flipped"
+];
+var plugin10 = {
+  name: about_default17.id,
+  version: about_default17.version,
+  macros: {
+    rmringsector: function(id = "ringsector", { points, paths, store: store2, part }) {
+      const storeRoot2 = ["parts", part.name, "macros", "@freesewing/plugin-ringsector", "ids", id];
+      for (const id2 of Object.values(store2.get([...storeRoot2, "paths"]))) delete paths[id2];
+      for (const id2 of Object.values(store2.get([...storeRoot2, "points"]))) delete points[id2];
+    },
+    ringsector: function(mc, { utils: utils2, Point: Point2, points, Path: Path2, paths, store: store2 }) {
+      const {
+        angle,
+        insideRadius,
+        outsideRadius,
+        rotate = false,
+        center = new Point2(0, 0),
+        id = "ringsector"
+      } = mc;
+      const ids = getIds(keys, id);
+      const pathIds = getIds(["path"], id);
+      const distIn = roundExtended(insideRadius, angle / 2, utils2);
+      const distEx = roundExtended(outsideRadius, angle / 2, utils2);
+      points[ids.center] = center.copy();
+      points[ids.in1] = points[ids.center].shift(-90, insideRadius);
+      points[ids.in1c] = points[ids.in1].shift(0, distIn);
+      points[ids.in2] = points[ids.center].shift(angle / 2 - 90, insideRadius);
+      points[ids.in2c] = points[ids.in2].shift(angle / 2 + 180, distIn);
+      points[ids.ex1] = points[ids.center].shift(-90, outsideRadius);
+      points[ids.ex1c] = points[ids.ex1].shift(0, distEx);
+      points[ids.ex2] = points[ids.center].shift(angle / 2 - 90, outsideRadius);
+      points[ids.ex2c] = points[ids.ex2].shift(angle / 2 + 180, distEx);
+      for (const id2 of ["in2", "in2c", "in1c", "ex1c", "ex2c", "ex2"]) {
+        points[ids[id2 + "Flipped"]] = points[ids[id2]].flipX(center);
+      }
+      for (const id2 of keys) {
+        points[ids[id2] + "Rotated"] = points[ids[id2]].rotate(angle / 2, points[ids.center]);
+        ids[id2 + "Rotated"] = ids[id2] + "Rotated";
+      }
+      if (rotate) {
+        const deg = 270 - points[ids.in2Flipped].angle(points[ids.ex2Flipped]);
+        for (const id2 of keys) {
+          points[ids[id2]] = points[ids[id2]].rotate(deg, points[ids.in2Flipped]);
+          points[ids[id2] + "Rotated"].rotate(deg, points[ids.in2Flipped]);
+        }
+      }
+      paths[pathIds.path] = new Path2().move(points[ids.ex2Flipped]).curve(points[ids.ex2cFlipped], points[ids.ex1cFlipped], points[ids.ex1]).curve(points[ids.ex1c], points[ids.ex2c], points[ids.ex2]).line(points[ids.in2]).curve(points[ids.in2c], points[ids.in1c], points[ids.in1]).curve(points[ids.in1cFlipped], points[ids.in2cFlipped], points[ids.in2Flipped]).line(points[ids.ex2Flipped]).close();
+      store2.storeMacroIds(mc.id, {
+        paths: pathIds,
+        points: ids
+      });
+      return store2.getMacroIds(mc.id);
+    }
+  }
+};
+var ringsectorPlugin = plugin10;
+
+// node_modules/.pnpm/@freesewing+shale@4.10.2_@freesewing+core@4.10.2/node_modules/@freesewing/shale/src/waistband-front.mjs
+var waistbandFront = {
+  name: "shale.waistband-front",
+  after: front4,
+  measurements: [],
+  optionalMeasurements: [],
+  options: {
+    waistbandFrontAngle: {
+      deg: 25,
+      min: 1,
+      max: 60,
+      menu: "fit"
+    }
+  },
+  plugins: [ringsectorPlugin],
+  draft: ({ points, Path: Path2, paths, macro, measurements: measurements3, options, sa, part, store: store2 }) => {
+    if (!options.elasticOnlyOnBack) {
+      return part.hide();
+    }
+    let height = store2.get("waistbandWidth");
+    let length = store2.get("waistbandFront") * 2;
+    const angle = Math.min(90, Math.max(1, options.waistbandFrontAngle));
+    const radius = length / (angle * Math.PI) * 180;
+    macro("ringsector", {
+      id: "waistbandFront",
+      angle,
+      insideRadius: radius - height,
+      outsideRadius: radius,
+      rotate: false
+    });
+    let waistTarget = store2.get("waistTarget");
+    let slope = (measurements3.hips - measurements3.waist) / measurements3.waistToHips;
+    const frontPart = length / waistTarget;
+    let idealAngle = Math.max(1, frontPart * slope * 180 / Math.PI);
+    if (Math.abs(idealAngle - angle) >= 1) {
+      store2.flag.info({
+        msg: `shale:waistbandAngle`,
+        notes: ["shale:waistbandAngleNotes"],
+        replace: {
+          angle: "" + Math.round(idealAngle)
+        },
+        suggest: {
+          text: "shale:setWaistAngle",
+          icon: "fixme",
+          update: {
+            settings: ["options.waistbandFrontAngle", Math.round(idealAngle)]
+          }
+        }
+      });
+    }
+    paths.__macro_ringsector_waistbandFront_path.setClass("fabric");
+    if (sa)
+      paths.sa = macro("sa", { paths: ["__macro_ringsector_waistbandFront_path"], class: "fabric" });
+    store2.cutlist.setCut({ cut: 2, from: "fabric" });
+    paths.ex = new Path2().move(points.__macro_ringsector_waistbandFront_ex2Flipped).curve(
+      points.__macro_ringsector_waistbandFront_ex2cFlipped,
+      points.__macro_ringsector_waistbandFront_ex1cFlipped,
+      points.__macro_ringsector_waistbandFront_ex1
+    ).curve(
+      points.__macro_ringsector_waistbandFront_ex1c,
+      points.__macro_ringsector_waistbandFront_ex2c,
+      points.__macro_ringsector_waistbandFront_ex2
+    ).hide();
+    paths.in = new Path2().move(points.__macro_ringsector_waistbandFront_in2).curve(
+      points.__macro_ringsector_waistbandFront_in2c,
+      points.__macro_ringsector_waistbandFront_in1c,
+      points.__macro_ringsector_waistbandFront_in1
+    ).curve(
+      points.__macro_ringsector_waistbandFront_in1cFlipped,
+      points.__macro_ringsector_waistbandFront_in2cFlipped,
+      points.__macro_ringsector_waistbandFront_in2Flipped
+    ).hide();
+    points.title = points.__macro_ringsector_waistbandFront_ex2Flipped.shiftFractionTowards(
+      points.__macro_ringsector_waistbandFront_in1,
+      0.4
+    );
+    macro("title", {
+      at: points.title,
+      nr: 4,
+      title: "waistband-front",
+      scale: Math.min(1, height / 100)
+    });
+    macro("grainline", {
+      from: points.__macro_ringsector_waistbandFront_in1,
+      to: points.__macro_ringsector_waistbandFront_ex1
+    });
+    macro("pd", {
+      id: "in",
+      path: paths.in,
+      d: sa + 15
+    });
+    macro("pd", {
+      id: "ex",
+      path: paths.ex,
+      d: sa + 15
+    });
+    macro("ld", {
+      id: "ex",
+      from: points.__macro_ringsector_waistbandFront_ex2,
+      to: points.__macro_ringsector_waistbandFront_in2,
+      d: sa + 15
+    });
+    points.anchor = points.__macro_ringsector_waistbandFront_in1;
+    return part;
+  }
+};
+
+// node_modules/.pnpm/@freesewing+shale@4.10.2_@freesewing+core@4.10.2/node_modules/@freesewing/shale/src/pocket.mjs
+var pocket = {
+  name: "shale.pocket",
+  from: front4,
+  measurements: [],
+  optionalMeasurements: [],
+  options: {
+    pocket: {
+      dflt: "patch",
+      list: ["none", "patch", "inset"],
+      menu: (settings, mergedOptions) => mergedOptions.splitParts ? "construction" : false
+    }
+  },
+  draft: ({ points, paths, macro, snippets, options, part, store: store2, sa, expand }) => {
+    if (options.pocket === "none" || !options.splitParts || !expand) {
+      return part.hide();
+    }
+    paths.seamFront.hide();
+    paths.pocketSeam.unhide().setClass("fabric");
+    if (sa) {
+      delete paths.sa;
+      paths.pocketSa.unhide().setClass("fabric sa");
+    }
+    delete paths.legFold;
+    macro("grainline", {
+      from: points.grainlineTop,
+      to: points.grainlineBottom
+    });
+    if (options.pocket === "inset") {
+      store2.cutlist.removeCut("fabric");
+      paths.pocketSeam.setClass("lining");
+      if (sa) {
+        paths.pocketSa.setClass("lining sa");
+      }
+    }
+    store2.cutlist.addCut({ cut: 2, from: "lining" });
+    points.title = points.pocketTopRight.shiftFractionTowards(points.grainlineBottom, 0.5);
+    macro("title", {
+      at: points.title,
+      nr: 5,
+      title: options.pocket === "path" ? "pocket" : "pocket-lining",
+      scale: 0.5
+    });
+    macro("rmad");
+    macro("hd", {
+      id: "width_pocket_bottom",
+      from: points.pocketBottomLeft,
+      to: points.pocketBottomRight,
+      y: points.pocketBottomRight.y + 15
+    });
+    macro("hd", {
+      id: "width_pocket_top",
+      from: points.pocketTopLeft,
+      to: points.pocketTopRight,
+      y: points.pocketTopRight.y - 15
+    });
+    macro("vd", {
+      id: "height_pocket",
+      from: points.pocketTopLeft,
+      to: points.pocketBottomLeft,
+      x: points.pocketTopLeft.x - 15
+    });
+    delete snippets.sideSplitOffset;
+    return part;
+  }
+};
+
+// node_modules/.pnpm/@freesewing+shale@4.10.2_@freesewing+core@4.10.2/node_modules/@freesewing/shale/src/pocket-facing.mjs
+var pocketFacing = {
+  name: "shale.pocket-facing",
+  from: pocket,
+  measurements: [],
+  optionalMeasurements: [],
+  draft: ({ Path: Path2, points, paths, macro, options, part, store: store2, sa, expand }) => {
+    if (options.pocket !== "inset" || !options.splitParts || !expand) {
+      return part.hide();
+    }
+    paths.pocketSeam = paths.waistBand.split(points.styleWaistOut)[1].split(points.pocketTopLeft)[0].line(points.pocketBottomLeft).line(points.pocketBottomRight).close().addClass("fabric");
+    if (sa) {
+      paths.pocketSa = macro("sa", {
+        paths: [paths.pocketSeam]
+      });
+    }
+    store2.cutlist.setCut({ cut: 2, from: "fabric" });
+    macro("title", { at: points.title, nr: 6, title: "pocket-facing", scale: 0.5 });
+    return part;
+  }
+};
+
+// node_modules/.pnpm/@freesewing+shale@4.10.2_@freesewing+core@4.10.2/node_modules/@freesewing/shale/src/index.mjs
+var Shale = new Design({
+  data: about_default15,
+  parts: [front4, back5, waistbandBack, waistbandFront, pocket, pocketFacing]
+});
 
 // src/v2/methods/freesewing-benchmarks.mjs
 function amostrarPathParaPoligono(pathObj, passosCurva = 12) {
@@ -86773,12 +88295,14 @@ function gerarBenchmarkFreeSewingShorts({
   quadrilCm,
   alturaGanchoSentadaCm,
   comprimentoAbaixoCosMm = 310,
-  folgaQuadrilCm = 11
+  folgaQuadrilCm = 11,
+  coxaCm,
+  entrepernaCm
 }) {
   const cinturaMm = cinturaCm * 10;
   const quadrilMm = quadrilCm * 10;
   const ganchoSentadaMm = alturaGanchoSentadaCm * 10;
-  const measurements2 = {
+  const measurements3 = {
     waist: Math.max(cinturaMm, quadrilMm * 0.92),
     waistBack: Math.max(cinturaMm, quadrilMm * 0.92) * 0.49,
     hips: quadrilMm * 0.95,
@@ -86796,12 +88320,21 @@ function gerarBenchmarkFreeSewingShorts({
     inseam: Math.max(680, 1020 - ganchoSentadaMm),
     ankle: 280
   };
+  const easePedido = folgaQuadrilCm / quadrilCm;
+  const folgas = {
+    pedidaCm: folgaQuadrilCm,
+    titanPct: Math.min(0.1, easePedido),
+    pacoPct: Math.min(0.15, easePedido),
+    shalePct: Math.min(0.2, easePedido)
+  };
   const titan = new Titan({
-    measurements: measurements2
+    measurements: measurements3,
+    options: { seatEase: folgas.titanPct }
   }).draft();
   const paco = new Paco({
-    measurements: measurements2,
+    measurements: measurements3,
     options: {
+      seatEase: folgas.pacoPct,
       frontPockets: false,
       backPockets: false,
       elasticatedCuff: false
@@ -86811,9 +88344,73 @@ function gerarBenchmarkFreeSewingShorts({
   const titanBack2 = normalizarPecaTitan(titan.parts[0]["titan.back"], true, comprimentoAbaixoCosMm);
   const pacoFront2 = normalizarPecaTitan(paco.parts[0]["paco.front"], false, comprimentoAbaixoCosMm);
   const pacoBack2 = normalizarPecaTitan(paco.parts[0]["paco.back"], true, comprimentoAbaixoCosMm);
+  const medidasShale = {
+    ...measurements3,
+    waist: cinturaMm,
+    upperLeg: (coxaCm ?? quadrilCm * 0.5) * 10,
+    crotchDepth: ganchoSentadaMm
+  };
+  delete medidasShale.inseam;
+  delete medidasShale.waistToFloor;
+  const proporcaoEntreperna = Math.max(0.1, Math.min(0.75, (entrepernaCm ?? 12) * 10 / ganchoSentadaMm));
+  function varianteShale(fitLegs) {
+    const { parts: [partes] } = new Shale({ measurements: medidasShale, options: {
+      pocket: "none",
+      splitParts: true,
+      elasticOnlyOnBack: false,
+      waistReduction: 0,
+      stretch: 0,
+      ease: folgas.shalePct,
+      fitLegs,
+      inseam: proporcaoEntreperna
+    } }).draft();
+    const normalizar = (part, costas2) => {
+      const p = part.points;
+      const { x, y } = p.styleWaistOut;
+      const normalizarPath = (path13) => amostrarPathParaPoligono(path13).map(([px, py]) => [(costas2 ? -1 : 1) * (px - x), py - y]).filter(([px, py]) => Number.isFinite(px) && Number.isFinite(py));
+      const sufixo = costas2 ? "Back" : "Front";
+      const barra = normalizarPath(part.paths["leg" + sufixo]);
+      const contorno2 = normalizarPath(part.paths["seam" + sufixo]);
+      return { contornoMm: contorno2, barraMm: barra, desn\u00EDvelBarraMm: p["leg" + sufixo].y - p.legOut.y };
+    };
+    if (!partes?.["shale.front"]?.points?.styleWaistOut || !partes?.["shale.back"]?.points?.styleWaistOut) return null;
+    const frente = normalizar(partes["shale.front"], false);
+    const costas = normalizar(partes["shale.back"], true);
+    if (![frente, costas].every((p) => p.contornoMm.length > 2 && p.barraMm.length > 2 && Number.isFinite(p.desn\u00EDvelBarraMm))) return null;
+    return { fitLegs, frente, costas };
+  }
+  let variantesShale = [];
+  let avisoShale = null;
+  try {
+    variantesShale = [varianteShale(0), varianteShale(1)].filter(Boolean);
+  } catch {
+    avisoShale = "As medidas/propor\xE7\xF5es n\xE3o produziram um contorno compar\xE1vel nesta refer\xEAncia.";
+  }
+  if (variantesShale.length !== 2) avisoShale ??= "Compara\xE7\xE3o parcial: o Shale n\xE3o gerou as duas variantes.";
   return {
     origem: "@freesewing/titan@4.10.2 & @freesewing/paco@4.10.2 (MIT)",
-    medidasUsadasMm: measurements2,
+    medidasUsadasMm: measurements3,
+    folgas,
+    aviso: "Titan e Paco s\xE3o refer\xEAncias anat\xF4micas recortadas, n\xE3o refer\xEAncia de barra. Folga externa limitada ao intervalo de cada m\xE9todo.",
+    shale: {
+      origem: "@freesewing/shale@4.10.2 (MIT)",
+      medidasUsadasMm: medidasShale,
+      proporcaoEntreperna,
+      estimadas: [
+        "seatBack",
+        "knee",
+        "hips",
+        "waistToKnee",
+        "waistToSeat",
+        "waistToHips",
+        "crossSeam",
+        "crossSeamFront",
+        ...coxaCm == null ? ["upperLeg"] : []
+      ],
+      aproximadas: ["crotchDepth", "waistToUpperLeg"],
+      variantes: variantesShale,
+      aviso: avisoShale
+    },
     titan: {
       frente: titanFront2,
       costas: titanBack2
@@ -86883,7 +88480,7 @@ function gerarBenchmarkFreeSewingBlusinha({
   const ombroCinturaMm = Math.round(ombroAteCinturaCm * 10);
   const cavaMm = profundidadeCavaCm ? Math.round(profundidadeCavaCm * 10) : Math.round(219 * Math.sqrt(bracoCm / 27));
   const sleeveLenMm = Math.max(450, Math.round((mangaDesdePescocoCm - ombroCm) * 10));
-  const measurements2 = {
+  const measurements3 = {
     chest,
     highBust,
     highBustFront: Math.round(highBust * 0.515),
@@ -86905,15 +88502,15 @@ function gerarBenchmarkFreeSewingBlusinha({
     shoulderToWrist: sleeveLenMm,
     wrist: Math.round(punhoCm * 10)
   };
-  const bella = new Bella({ measurements: measurements2 }).draft();
-  const breanna = new Breanna({ measurements: measurements2 }).draft();
+  const bella = new Bella({ measurements: measurements3 }).draft();
+  const breanna = new Breanna({ measurements: measurements3 }).draft();
   const bellaFrente = normalizarPecaCorpinho(bella.parts[0]["bella.frontSideDart"], { originPointKey: "cfNeck", flipX: false });
   const bellaCostas = normalizarPecaCorpinho(bella.parts[0]["bella.back"], { originPointKey: "cbNeck", flipX: false });
   const breannaFrente = normalizarPecaCorpinho(breanna.parts[0]["breanna.front"], { originPointKey: "cfNeck", flipX: false });
   const breannaCostas = normalizarPecaCorpinho(breanna.parts[0]["breanna.back"], { originPointKey: "cbNeck", flipX: false });
   return {
     origem: "@freesewing/bella@4.10.2 & @freesewing/breanna@4.10.2 (MIT)",
-    medidasUsadasMm: measurements2,
+    medidasUsadasMm: measurements3,
     bella: {
       frente: bellaFrente,
       costas: bellaCostas
@@ -86950,7 +88547,7 @@ function gerarBenchmarkFreeSewingKimono({
   const neck = Math.max(320, Math.round(pescocoCm * 10));
   const ombroMm = Math.round(ombroCm * 10);
   const comprimentoTroncoMm = Math.min(460, Math.max(380, Math.round(comprimentoCm2 * 5.2)));
-  const measurements2 = {
+  const measurements3 = {
     chest,
     highBust,
     highBustFront: Math.round(highBust * 0.515),
@@ -86972,12 +88569,12 @@ function gerarBenchmarkFreeSewingKimono({
     shoulderToWrist: 560,
     wrist: 200
   };
-  const breanna = new Breanna({ measurements: measurements2 }).draft();
+  const breanna = new Breanna({ measurements: measurements3 }).draft();
   const breannaFrente = normalizarPecaCorpinho(breanna.parts[0]["breanna.front"], { originPointKey: "cfNeck", flipX: false });
   const breannaCostas = normalizarPecaCorpinho(breanna.parts[0]["breanna.back"], { originPointKey: "cbNeck", flipX: false });
   return {
     origem: "@freesewing/breanna@4.10.2 (MIT)",
-    medidasUsadasMm: measurements2,
+    medidasUsadasMm: measurements3,
     breanna: {
       frente: breannaFrente,
       costas: breannaCostas
@@ -90160,6 +91757,8 @@ function modelarShortV2(entradas, opcoes = {}) {
     quadrilCm: m.quadrilCm,
     alturaGanchoSentadaCm: m.alturaGanchoSentadaCm,
     comprimentoAbaixoCosMm: corpoLateralMm,
+    coxaCm: m.coxaCm,
+    entrepernaCm: medidas.entrepernaCm,
     folgaQuadrilCm: m.folgaQuadrilCm
   });
   const auditoriaIndependente = auditarShortIndependente({
@@ -91400,7 +92999,7 @@ function paginaGlossarioECorte(doc, id, modelo, total) {
   legenda2(doc, 104.5);
   let y = 117;
   const vh = m.viesHongKongGancho;
-  const textoTermos = nivel === "avancado" ? "\u2022 Direito e Avesso: direito \xE9 a face externa/estampada; avesso \xE9 a interna. Na Costura Francesa voc\xEA costura 1\xBA pelo Direito (0,5 cm), apara para 3 mm e fecha pelo Avesso (1,0 cm) \u2014 consumindo 1,5 cm e escondendo 100% dos fios!\n\u2022 Vi\xE9s Hong Kong (45\xB0): tira fina a 45\xB0 (2,5 cm) que encapa a margem aberta de 1,5 cm do gancho (Claire Shaeffer PDF p. 400).\n\u2022 C\xF3s Embutido na vala: dobra vincada de 1 cm no c\xF3s (com +3 mm de folga) que cobre a costura interna pelo avesso sem bordas cruas.\n\u2022 Fio e Piques: seta do fio paralela \xE0 ourela. Piques com at\xE9 3 mm: 1 pique = lateral; 2 piques = entreperna." : nivel === "intermediario" ? "\u2022 Direito e Avesso: direito \xE9 o lado bonito/estampado que fica para fora; avesso \xE9 o lado interno.\n\u2022 Costura Francesa (1,5 cm nas pernas): 1\xAA costura com avesso encostado no avesso (0,5 cm pelo direito), apara para 3 mm, vira direito com direito e costura a 1,0 cm pelo avesso \u2014 esconde todos os fios das pernas sem precisar de overloque.\n\u2022 Gancho e C\xF3s Pr\xE1ticos (1,0 cm): o gancho e o c\xF3s mant\xEAm margem simples de 1,0 cm com zigue-zague/chuleado para agilizar a montagem.\n\u2022 Fio e Piques curtos (m\xE1x. 3 mm): 1 pique = lateral; 2 piques = entreperna." : '\u2022 Direito e Avesso: direito \xE9 o lado bonito/estampado que fica para fora; avesso \xE9 o lado interno. "Direito com direito" significa encostar as duas faces bonitas juntas para costurar pelo avesso.\n\u2022 Ourela e Fio do tecido: ourela \xE9 a borda de f\xE1brica que n\xE3o desfia. A seta do fio no molde deve ficar \xE0 mesma dist\xE2ncia da ourela nas duas pontas para o shorts n\xE3o torcer na perna.\n\u2022 Margem de costura (1 cm) e Piques: margem \xE9 a faixa entre a borda cortada e a linha tracejada onde voc\xEA costura. Piques s\xE3o risquinhos curtos: 1 pique = lateral; 2 piques = entreperna.\n\u2022 Alinhavo, Ponto Atr\xE1s e Retrocesso: alinhavo \xE9 costura provis\xF3ria frouxa para testar antes da costura definitiva. Ponto atr\xE1s \xE9 costura firme \xE0 m\xE3o. Retrocesso s\xE3o 3 pontinhos para frente e para tr\xE1s na m\xE1quina para n\xE3o descosturar.';
+  const textoTermos = nivel === "avancado" ? "\u2022 Direito e Avesso: direito \xE9 a face externa/estampada; avesso \xE9 a interna. Na Costura Francesa voc\xEA costura 1\xBA pelo Direito (0,5 cm), apara para 3 mm e fecha pelo Avesso (1,0 cm) \u2014 consumindo 1,5 cm e escondendo 100% dos fios!\n\u2022 Vi\xE9s Hong Kong (45\xB0): tira fina a 45\xB0 (2,5 cm) que encapa a margem aberta de 1,5 cm do gancho (Claire Shaeffer PDF p. 400).\n\u2022 C\xF3s Embutido na vala: dobra vincada de 1 cm no c\xF3s (com +3 mm de folga) que cobre a costura interna pelo avesso sem bordas cruas.\n\u2022 Fio e Piques: seta do fio paralela \xE0 ourela. Piques com at\xE9 3 mm: 1 pique = lateral; 2 piques = entreperna." : nivel === "intermediario" ? "\u2022 Direito e Avesso: direito \xE9 o lado bonito/estampado que fica para fora; avesso \xE9 o lado interno.\n\u2022 Costura Francesa (1,5 cm nas pernas): 1\xAA costura com avesso encostado no avesso (0,5 cm pelo direito), apara para 3 mm, vira direito com direito e costura a 1,0 cm pelo avesso \u2014 esconde todos os fios das pernas sem precisar de overloque.\n\u2022 Gancho e C\xF3s Pr\xE1ticos (1,0 cm): o gancho e o c\xF3s mant\xEAm margem simples de 1,0 cm com zigue-zague/chuleado para agilizar a montagem.\n\u2022 Fio e Piques curtos (m\xE1x. 3 mm): 1 pique = lateral; 2 piques = entreperna." : '\u2022 Direito e Avesso: direito \xE9 o lado bonito/estampado que fica para fora; avesso \xE9 o lado interno. "Direito com direito" significa encostar as duas faces bonitas juntas para costurar pelo avesso.\n\u2022 Ourela e Fio do tecido: ourela \xE9 a borda de f\xE1brica que n\xE3o desfia. A seta do fio no molde deve ficar \xE0 mesma dist\xE2ncia da ourela nas duas pontas para o shorts n\xE3o torcer na perna.\n\u2022 Margem e piques: para a prova, a dist\xE2ncia da borda cortada at\xE9 o tracejado inclui a reserva. N\xE3o use 1 cm como guia de prova. Piques s\xE3o risquinhos curtos: 1 pique = lateral; 2 piques = entreperna.\n\u2022 Alinhavo, Ponto Atr\xE1s e Retrocesso: alinhavo \xE9 costura provis\xF3ria frouxa para testar antes da costura definitiva. Ponto atr\xE1s \xE9 costura firme \xE0 m\xE3o. Retrocesso s\xE3o 3 pontinhos para frente e para tr\xE1s na m\xE1quina para n\xE3o descosturar.';
   y = blocoCompacto(doc, 15, y, 180, "Termos que voc\xEA vai usar neste n\xEDvel", textoTermos) + 4;
   const textoCorte = nivel === "avancado" && vh ? `1) Lave, seque e passe o tecido (${e.tecido}) antes de cortar. 2) Corte pela LINHA CONT\xCDNUA EXTERNA (j\xE1 inclui reservas de prova nas laterais/barra) e risque a giz pelo avesso a LINHA NOMINAL tracejada. 3) ${m.construcaoCos === "cos_integrado" ? "Sem tira separada (c\xF3s integrado)." : `Corte 1 tira do c\xF3s (${fmt10(m.comprimentoTiraCosCm)} \xD7 ${fmt10(m.larguraTiraCosCm)} cm, com reserva para medir no short).`} 4) Corte ${vh.quantidadeTiras} tiras de vi\xE9s a 45\xB0 (${fmt10(vh.larguraCorteCm)} \xD7 ${vh.comprimentoCadaTiraCm} cm).` : `1) Lave, seque e passe a ferro o tecido (${e.tecido}) antes de cortar. 2) Estenda numa camada s\xF3 (ou dobre direito com direito) e corte pela LINHA CONT\xCDNUA EXTERNA (que j\xE1 inclui reservas de seguran\xE7a para ajustar na prova!). 3) Transfira para o avesso a giz a LINHA NOMINAL tracejada e os piques (1 lateral, 2 entreperna). 4) ${m.construcaoCos === "cos_integrado" ? "Sem tira separada: o c\xF3s integrado j\xE1 est\xE1 no topo de Frente e Costas." : `Corte tamb\xE9m 1 tira do c\xF3s de ${fmt10(m.comprimentoTiraCosCm)} \xD7 ${fmt10(m.larguraTiraCosCm)} cm (j\xE1 inclui +${fmt10(m.reservaComprimentoTiraCosCm ?? 7)} cm de sobra!).`}`;
   y = blocoCompacto(doc, 15, y, 180, "Como cortar certo (sem inverter os lados)", textoCorte) + 4;
@@ -91416,201 +93015,119 @@ function paginaGlossarioECorte(doc, id, modelo, total) {
 }
 function paginaPernas(doc, id, modelo, total) {
   const m = modelo.medidas;
-  const usaFrancesa = m.nivel === "intermediario" || m.nivel === "avancado";
+  const op = modelo.operationGraph[2];
+  const borboleta = modelo.entradas.sequenciaMontagem === "ganchos_primeiro";
   cabecalho2(
     doc,
     id,
-    usaFrancesa ? "Etapa 1 \xB7 Costura Francesa nas duas pernas (1,5 cm)" : "Etapa 1 \xB7 Costure as duas pernas (1,0 cm)",
-    usaFrancesa ? "Avesso limpo nas laterais (1 pique) e entrepernas (2 piques) em duas passadas." : "Feche a lateral (1 pique) e a entreperna (2 piques) de cada par separadamente.",
+    "Parte A \xB7 Comece pelo alinhavo",
+    borboleta ? "Sequ\xEAncia Borboleta: primeiro, os dois ganchos separados." : "Sequ\xEAncia Tubos: primeiro, monte as duas pernas separadas.",
     Boolean(modelo.entradas.demo),
     m.nivelRotulo
   );
-  box(doc, 15, 42, 180, 74, FUNDO);
-  const [p, q] = modelo.pecas;
-  const b = caixa(q.linha);
-  const escala2 = Math.min(46 / (b.baixo - b.y), 44 / (b.direita - b.x));
-  const y0 = 56 - b.y * escala2;
-  for (const [i, espelho] of [false, true].entries()) {
-    const x = i ? 168 : 42;
-    txt(doc, "PERNA " + (i + 1) + (usaFrancesa ? " (1\xBA Avesso c/ Avesso)" : " (Direito com direito)"), i ? 118 : 30, 47, { cor: VERDE4, tamanho: 3.1, negrito: true });
-    const costas = q.linha.map(([px, py]) => [x + (espelho ? -px : px) * escala2, y0 + py * escala2]);
-    traco(doc, costas, CONTORNO, true);
-    silhueta2(doc, p, x, y0, escala2, espelho, true);
-  }
-  txt(doc, "Linhas verdes grossas = laterais (1 pique) e entrepernas (2 piques). Topo, gancho e barra ficam ABERTOS.", 22, 108, { tamanho: 2.95, negrito: true });
-  let y = 122;
-  if (usaFrancesa) {
-    y = blocoCompacto(
-      doc,
-      15,
-      y,
-      180,
-      "Passo 1 \xB7 PROVA REVERS\xCDVEL primeiro (ponto 3,8 mm na linha nominal, SEM aparar!)",
-      "Antes de fazer Costura Francesa: junte Direito c/ Direito, alinhe 1 pique lateral / 2 entreperna e passe ponto reto longo (3,8 mm) EXATAMENTE na linha nominal riscada a giz. Una o gancho em U tamb\xE9m em ponto longo e PROVE NO CORPO (em p\xE9 e sentada)."
-    ) + 3.5;
-    y = blocoCompacto(
-      doc,
-      15,
-      y,
-      180,
-      "Passo 2 \xB7 Ap\xF3s aprovar na prova: Costura Francesa (0,5 cm direito -> apara 3 mm -> 1,0 cm avesso)",
-      "S\xF3 depois da prova aprovada: desmanche o ponto longo das pernas, apare a reserva deixando exatos 1,5 cm, costure Avesso c/ Avesso a 0,5 cm pelo direito, apare para 3 mm, vire Direito c/ Direito, vinque no ferro e feche a 1,0 cm pelo avesso."
-    ) + 3.5;
-    y = blocoCompacto(
-      doc,
-      15,
-      y,
-      180,
-      "Regulagem HD6805C (Menu 1 \xB7 Tecla 1)",
-      "\u2022 Prova: ponto 3,8\u20134,0 mm sem retrocesso (f\xE1cil de soltar). \u2022 Definitivo: ponto 2,2 mm com retrocesso nas pontas; n\xE3o precisa zigue-zague nas pernas."
-    ) + 3.5;
-    box(doc, 15, y, 180, 29, PAPEL2);
-    blocoCompacto(
-      doc,
-      19,
-      y + 3,
-      172,
-      "Confira antes de aparar a reserva",
-      "Se apertar nas coxas ou bumbum na prova, voc\xEA tem +1,0 cm de reserva em cada borda lateral para soltar at\xE9 +4,0 cm na volta antes de fazer a Costura Francesa!",
-      VINHO2
-    );
-  } else {
-    y = blocoCompacto(
-      doc,
-      15,
-      y,
-      180,
-      "1. Montagem de Prova (REVERS\xCDVEL): costurar na linha nominal com ponto longo (3,8 mm)",
-      "Junte 1 Frente + 1 Costas Direito com Direito (alinhando 1 pique lateral e 2 piques entreperna). Passe ponto reto longo (3,8 mm) na LINHA NOMINAL riscada a giz. N\xC3O fa\xE7a zigue-zague nem apare a sobra da reserva lateral ainda!"
-    ) + 3.5;
-    y = blocoCompacto(
-      doc,
-      15,
-      y,
-      180,
-      "2. Ap\xF3s provar o shorts no corpo: costura definitiva e acabamento",
-      `Depois de unir o gancho em ponto longo e aprovar no corpo (em p\xE9 e sentada), passe a costura definitiva (2,2\u20132,4 mm). S\xF3 ent\xE3o apare o excesso da reserva deixando ${fmt10(m.margemTecnicaLateralCm ?? 1)} cm e passe Tecla 6 (Zigue-Zague 3 Pontinhos 4,0\xD71,0 mm).`
-    ) + 3.5;
-    y = blocoCompacto(
-      doc,
-      15,
-      y,
-      180,
-      "Por que manter a reserva intacta at\xE9 a prova?",
-      "A reserva lateral (+1,0 cm por borda) permite soltar at\xE9 +4,0 cm no quadril/coxa se voc\xEA sentir qualquer aperto ao provar. Se aparar antes de vestir, perde a margem de recupera\xE7\xE3o."
-    ) + 3.5;
-    box(doc, 15, y, 180, 29, PAPEL2);
-    blocoCompacto(
-      doc,
-      19,
-      y + 3,
-      172,
-      "Confira antes de seguir (e erro mais prov\xE1vel)",
-      "Confer\xEAncia: os dois tubos de perna t\xEAm o mesmo comprimento na barra e as reservas seguem inteiras pelo avesso. Erro mais prov\xE1vel: aparar a borda antes de vestir a prova.",
-      VINHO2
-    );
-  }
-  rodape3(doc, "P\xE1gina 3 \xB7 Etapa 1: Costura das pernas", 3, total);
+  desenharDiagramaReservasEAlinhavo(doc, { y: 46, h: 50, distanciaLateralCm: m.margemLateralCm, margemTecnicaCm: m.margemTecnicaLateralCm, reservaCm: m.reservaLateralCm, resumoRegioes: `Lateral ${fmt10(m.margemLateralCm)} cm | Entreperna ${fmt10(m.margemEntrepernaCm)} cm | Gancho ${fmt10(m.margemGanchoCm)} cm` });
+  let y = 110;
+  y = blocoCompacto(
+    doc,
+    15,
+    y,
+    180,
+    "Teste em retalho do mesmo tecido dobrado em duas camadas",
+    "Com a m\xE1quina parada, posicione a ponta da agulha sobre o risco. Abaixe a sapatilha. Use ponto reto longo (3,8\u20134,0 mm), sem retrocesso para a prova. Fa\xE7a os primeiros pontos devagar. Retire cada alfinete antes da agulha e n\xE3o puxe o tecido."
+  ) + 6;
+  y = blocoCompacto(
+    doc,
+    15,
+    y,
+    180,
+    "Se embolar linha por baixo: pare, n\xE3o force",
+    "N\xE3o acione o cortador com a costura presa. Desligue a m\xE1quina e n\xE3o puxe o tecido. Se conseguir soltar sem for\xE7ar, corte os fios acess\xEDveis com uma tesourinha. Confira a passagem da linha com a sapatilha levantada, a bobina e a agulha; s\xF3 retome ap\xF3s um teste limpo no retalho."
+  ) + 6;
+  y = blocoCompacto(
+    doc,
+    15,
+    y,
+    180,
+    "Onde a agulha passa (a partir da borda cortada)",
+    borboleta ? `Gancho: ${fmt10(m.margemGanchoCm)} cm, exatamente no risco tracejado.` : `Lateral: ${fmt10(m.margemLateralCm)} cm. Entreperna: ${fmt10(m.margemEntrepernaCm)} cm. Siga o risco tracejado, n\xE3o a margem de acabamento.`
+  ) + 6;
+  y = blocoCompacto(doc, 15, y, 180, "Monte sem aparar", op.acao) + 6;
+  blocoCompacto(doc, 15, y, 180, "Confira", op.inspecao);
+  rodape3(doc, "P\xE1gina 3 \xB7 Prova: primeira montagem", 3, total);
 }
 function paginaGancho(doc, id, modelo, total) {
   const m = modelo.medidas;
-  const nivel = m.nivel;
-  const couture = nivel === "avancado";
-  const vh = m.viesHongKongGancho;
+  const op = modelo.operationGraph[3];
+  const checkpoint = modelo.operationGraph[4];
+  const borboleta = modelo.entradas.sequenciaMontagem === "ganchos_primeiro";
   cabecalho2(
     doc,
     id,
-    couture ? "Etapa 2 \xB7 Gancho em U (1,5 cm) + Vi\xE9s Fino Hong Kong" : "Etapa 2 \xB7 Una as pernas pelo gancho em U (1,0 cm)",
-    "O gancho \xE9 a curva central que liga frente, fundo entrepernas e costas.",
+    "Parte A \xB7 Termine de montar e prove",
+    "Mantenha as reservas inteiras. Ainda n\xE3o reforce, n\xE3o apare e n\xE3o fa\xE7a acabamento.",
     Boolean(modelo.entradas.demo),
     m.nivelRotulo
   );
-  box(doc, 15, 42, 180, 74, FUNDO);
-  txt(doc, "1. VIRE S\xD3 UMA PERNA PARA O DIREITO", 21, 47, { cor: VERDE4, tamanho: 3, negrito: true });
-  traco(doc, [[26, 61], [48, 61], [48, 72], [43, 78], [43, 94], [28, 94]], CONTORNO, true);
-  traco(doc, [[76, 59], [90, 59], [91, 105], [60, 105], [60, 81], [69, 75], [73, 75]], CONTORNO, true);
-  for (const pts of seta([[49, 68], [67, 81]])) traco(doc, pts, DESTAQUE);
-  txt(doc, "Direito", 27, 97, { tamanho: 2.8 });
-  txt(doc, "Avesso", 69, 108, { tamanho: 2.8 });
-  txt(doc, couture ? "2. CURVA EM U (1,5 cm) + HONG KONG" : "2. COSTURE A CURVA EM U (1,0 cm)", 113, 47, { cor: VERDE4, tamanho: 3, negrito: true });
-  txt(doc, "Topo Frente", 111, 61, { tamanho: 2.7 });
-  txt(doc, "Topo Costas", 165, 60, { tamanho: 2.7 });
-  traco(doc, [[120, 66], [122, 79], [128, 90], [137, 96], [147, 99], [157, 95], [165, 86], [170, 75], [173, 64]], DESTAQUE);
-  traco(doc, [[147, 94], [147, 103]], CONTORNO);
-  txt(doc, "Encontro exato das entrepernas", 124, 106, { tamanho: 2.7, negrito: true });
-  let y = 122;
-  if (couture && vh) {
-    y = blocoCompacto(
-      doc,
-      15,
-      y,
-      180,
-      "Como posicionar e costurar o U a 1,5 cm (Palmer PDF pp. 40\u201342 & Reader's Digest p. 96)",
-      "Deixe a Perna 1 pelo AVESSO e vista a Perna 2 (pelo DIREITO) dentro dela. Tombe uma Costura Francesa da entreperna para a esquerda e a outra para a direita formando a cruz exata. Costure a curva em U a 1,5 cm (ponto 2,0 mm) e passe uma 2\xAA COSTURA DE REFOR\xC7O a 2 mm nos 12 cm do fundo. NUNCA d\xEA piques no fundo!"
-    ) + 3.2;
-    y = blocoCompacto(
-      doc,
-      15,
-      y,
-      180,
-      `Acabamento com Vi\xE9s Fino Hong Kong (${fmt10(vh.larguraCorteCm)} cm a 45\xB0 \u2014 Shaeffer PDF p. 400)`,
-      "Abra as duas margens de 1,5 cm do gancho separadamente: (1) Alinhe uma tira de vi\xE9s Direito c/ Direito sobre a borda de cada margem e costure a 6 mm (0,6 cm); (2) Vire o vi\xE9s envolvendo a borda crua para tr\xE1s (sem dobrar a ponta de tr\xE1s p/ n\xE3o engrossar!); (3) Costure pelo lado bonito do vi\xE9s na vala da 1\xAA costura e apare rente atr\xE1s."
-    ) + 3.2;
-    y = blocoCompacto(
-      doc,
-      15,
-      y,
-      180,
-      "Por que Hong Kong no gancho em vez de Costura Francesa?",
-      "Na curva fechada em U, a Costura Francesa cria um t\xFAnel r\xEDgido que pode repuxar; o Vi\xE9s Hong Kong em tecido leve acompanha a curva a 45\xB0 perfeitamente macio e preserva a resist\xEAncia ao sentar."
-    ) + 3.2;
-    box(doc, 15, y, 180, 29, PAPEL2);
-    blocoCompacto(
-      doc,
-      19,
-      y + 3,
-      172,
-      "Confira puxando a perna (e erro mais prov\xE1vel)",
-      "Desvire o short: as entrepernas formam uma cruz (+) exata e por dentro voc\xEA v\xEA duas margens encapadas pelo vi\xE9s macio. Erro mais prov\xE1vel: costurar o vi\xE9s prendendo o corpo do short junto (passe s\xF3 na aba da margem de 1,5 cm!).",
-      VINHO2
-    );
-  } else {
-    y = blocoCompacto(
-      doc,
-      15,
-      y,
-      180,
-      "Como posicionar (um tubo dentro do outro \u2014 Palmer PDF p. 40)",
-      "Deixe a Perna 1 pelo AVESSO. Vire APENAS a Perna 2 para o lado DIREITO (estampa para fora) e enfie-a inteira por dentro da Perna 1. Assim, as estampas das duas pernas se encostam por dentro e s\xF3 o avesso fica \xE0 vista por fora."
-    ) + 3.5;
-    y = blocoCompacto(
-      doc,
-      15,
-      y,
-      180,
-      "Travar a cruz e costurar o U em ponto de prova (3,8 mm) ANTES do refor\xE7o",
-      `1\xBA Alfinete: junte as duas costuras da entreperna no fundo do U, tombando uma margem para a esquerda e a outra para a direita. Prenda topo Frente e Costas. Costure a curva em U na linha nominal com ponto longo (3,8 mm), desvire e PROVE NO CORPO (em p\xE9 e sentada) ANTES de passar o refor\xE7o ou zigue-zague!`
-    ) + 3.5;
-    y = blocoCompacto(
-      doc,
-      15,
-      y,
-      180,
-      "Ap\xF3s aprovar a prova: refor\xE7o duplo no fundo do U e PROIBI\xC7\xC3O de piques",
-      "Aprovada a prova: passe a costura definitiva (2,0 mm) e uma 2\xAA COSTURA DE REFOR\xC7O a 2 mm dentro da margem nos 12 cm do fundo da curva. NUNCA d\xEA piques de tesoura na curva inferior do gancho! Acabe as duas margens juntas com Tecla 6 (Zigue-Zague 3 Pontinhos)."
-    ) + 3.5;
-    box(doc, 15, y, 180, 31, PAPEL2);
-    blocoCompacto(
-      doc,
-      19,
-      y + 3,
-      172,
-      "Confira puxando a perna (e erro mais prov\xE1vel)",
-      "Puxe a perna de dentro para fora e olhe pelo direito: as laterais ficam para fora e as entrepernas formam uma cruz (+) perfeita sem degrau. Erro mais prov\xE1vel: costurar as 4 camadas juntas (fechando a boca do short) ou dar piques no fundo da curva.",
-      VINHO2
-    );
+  let y = 45;
+  if (!borboleta) {
+    box(doc, 15, 42, 180, 74, FUNDO);
+    txt(doc, "VIRE S\xD3 UMA PERNA PARA O DIREITO", 21, 47, { cor: VERDE4, tamanho: 3, negrito: true });
+    traco(doc, [[26, 61], [48, 61], [48, 72], [43, 78], [43, 94], [28, 94]], CONTORNO, true);
+    traco(doc, [[76, 59], [90, 59], [91, 105], [60, 105], [60, 81], [69, 75], [73, 75]], CONTORNO, true);
+    for (const pts of seta([[49, 68], [67, 81]])) traco(doc, pts, DESTAQUE);
+    txt(doc, "Direito", 27, 97, { tamanho: 2.8 });
+    txt(doc, "Avesso", 69, 108, { tamanho: 2.8 });
+    txt(doc, "SIGA O U NO RISCO TRACEJADO", 113, 47, { cor: VERDE4, tamanho: 3, negrito: true });
+    traco(doc, [[120, 66], [122, 79], [128, 90], [137, 96], [147, 99], [157, 95], [165, 86], [170, 75], [173, 64]], DESTAQUE);
+    txt(doc, "Encontro das entrepernas", 124, 106, { tamanho: 2.7 });
+    y = 121;
   }
-  rodape3(doc, "P\xE1gina 4 \xB7 Etapa 2: Uni\xE3o do gancho em U", 4, total);
+  y = blocoCompacto(doc, 15, y, 180, "Posicione as camadas e costure em ponto longo", op.acao) + 5;
+  y = blocoCompacto(doc, 15, y, 180, "O que n\xE3o deve passar embaixo da agulha", op.camadasLivres) + 5;
+  y = blocoCompacto(doc, 15, y, 180, "PARE AQUI E VISTA A PROVA", checkpoint.acao, VINHO2) + 5;
+  y = blocoCompacto(doc, 15, y, 180, "Use alfinetes de seguran\xE7a fechados ou alinhavo", checkpoint.alfinetes) + 5;
+  blocoCompacto(
+    doc,
+    15,
+    y,
+    180,
+    "Se repuxar ou a barra n\xE3o agradar, ajuste e prove de novo",
+    "Se apertar na coxa/quadril, use a reserva e alinhave novamente. Se repuxar no gancho, n\xE3o corte a curva: marque e revise. Compare as duas pernas em p\xE9 e observe a barra ao caminhar. V\xE1 para a Parte B s\xF3 se a prova estiver confort\xE1vel."
+  );
+  rodape3(doc, "P\xE1gina 4 \xB7 Prova: segunda montagem e prova no corpo", 4, total);
+}
+function paginaAcabamento(doc, id, modelo, total) {
+  const m = modelo.medidas;
+  const op = modelo.operationGraph[5];
+  cabecalho2(
+    doc,
+    id,
+    "Parte B \xB7 S\xF3 depois de aprovar a prova",
+    "Se ajustou a largura ou altura, marque a nova linha e prove novamente antes de aparar.",
+    Boolean(modelo.entradas.demo),
+    m.nivelRotulo
+  );
+  let y = blocoCompacto(
+    doc,
+    15,
+    47,
+    180,
+    "Verifique antes de come\xE7ar",
+    "Passa pelo quadril sem for\xE7ar? D\xE1 para sentar, caminhar e agachar? A barra ficou na altura esperada? Se alguma resposta for n\xE3o, volte \xE0 Parte A.",
+    VINHO2
+  ) + 9;
+  y = blocoCompacto(
+    doc,
+    15,
+    y,
+    180,
+    "Siga a linha que foi aprovada no corpo",
+    "A posi\xE7\xE3o da agulha \xE9 a linha ajustada na prova. S\xF3 depois a margem externa \xE9 aparada. Se mudou a linha, me\xE7a a margem a partir da NOVA linha."
+  ) + 7;
+  y = blocoCompacto(doc, 15, y, 180, "Costure e finalize o interior", op.acao) + 7;
+  y = blocoCompacto(doc, 15, y, 180, "Confira", op.inspecao) + 7;
+  blocoCompacto(doc, 15, y, 180, "Depois", "Siga para o c\xF3s, el\xE1stico e barra nas pr\xF3ximas p\xE1ginas. Teste cada regulagem em retalho antes.");
+  rodape3(doc, "P\xE1gina 5 \xB7 Acabamento ap\xF3s a prova", 5, total);
 }
 function paginaCos(doc, id, modelo, total) {
   const m = modelo.medidas;
@@ -91742,7 +93259,7 @@ function paginaCos(doc, id, modelo, total) {
       VINHO2
     );
   }
-  rodape3(doc, "P\xE1gina 5 \xB7 Etapa 3: Canal do c\xF3s", 5, total);
+  rodape3(doc, "P\xE1gina 6 \xB7 Etapa 3: Canal do c\xF3s", 6, total);
 }
 function paginaElastico(doc, id, modelo, total) {
   const m = modelo.medidas;
@@ -91790,7 +93307,7 @@ function paginaElastico(doc, id, modelo, total) {
     `Prenda uma fitinha/etiqueta na costura interna das costas do c\xF3s (o gancho traseiro tem ${fmt10(m.ganchoCostasComCosCm)} cm e o dianteiro ${fmt10(m.ganchoFrenteComCosCm)} cm). Erro mais prov\xE1vel: torcer meia volta dentro do canal ou esquecer as 4 travas verticais.`,
     VINHO2
   );
-  rodape3(doc, "P\xE1gina 6 \xB7 Etapa 4: El\xE1stico e ajuste", 6, total);
+  rodape3(doc, "P\xE1gina 7 \xB7 Etapa 4: El\xE1stico e ajuste", 7, total);
 }
 function paginaBarraEProva(doc, id, modelo, total) {
   const m = modelo.medidas;
@@ -91872,7 +93389,7 @@ function paginaBarraEProva(doc, id, modelo, total) {
       VERDE4
     );
   }
-  rodape3(doc, "P\xE1gina 7 \xB7 Etapa 5: Barra e Prova Costurada", 7, total);
+  rodape3(doc, "P\xE1gina 8 \xB7 Etapa 5: Barra e Prova Costurada", 8, total);
 }
 function paginaVideosEAulas(doc, id, modelo, total) {
   const m = modelo.medidas;
@@ -91903,15 +93420,16 @@ function paginaVideosEAulas(doc, id, modelo, total) {
   const fontes = modelo.fontesTecnicas ?? FONTES_TECNICAS_SHORT;
   const textoFontes = fontes.map((f) => `\u2022 ${f.autor} \u2014 ${f.titulo} (${f.edicao}), ${f.paginasLivro} [${f.paginasPdf}]: ${f.aplicacao}`).join("\n");
   doc.fillColor(TEXTO).font("Helvetica").fontSize(2.58).text(textoFontes, 19, y + 8, { width: 172, lineGap: 0.32 });
-  rodape3(doc, `P\xE1gina 8 \xB7 V\xEDdeos (${m.nivelRotulo}), site HTML e engenharia v2`, 8, total);
+  rodape3(doc, `P\xE1gina 9 \xB7 V\xEDdeos (${m.nivelRotulo}), site HTML e engenharia v2`, 9, total);
 }
 async function imprimirGuiaShort(arquivo, id, modelo) {
-  const total = 8;
+  const total = 9;
   await criarPdf(arquivo, "Guia ilustrado e manual do short / " + id, (doc) => {
     paginaOndeMedir(doc, id, modelo, total);
     paginaGlossarioECorte(doc, id, modelo, total);
     paginaPernas(doc, id, modelo, total);
     paginaGancho(doc, id, modelo, total);
+    paginaAcabamento(doc, id, modelo, total);
     paginaCos(doc, id, modelo, total);
     paginaElastico(doc, id, modelo, total);
     paginaBarraEProva(doc, id, modelo, total);
@@ -92665,7 +94183,7 @@ function benchmarkFormasReaisShortSvg(modelo, id = "peca") {
     cab4(w, h, `Benchmark com Formas Reais \u2014 Short ${id}`),
     `<rect width="${w}" height="96" fill="${FUNDO2}"/>`,
     texto3(36, 30, `COSTUREIRA LAB 2.0  /  BENCHMARK CONTRA MODELOS REAIS (${id.toUpperCase()})`, 13, VERDE5, "bold"),
-    texto3(36, 58, "Sobreposi\xE7\xE3o normalizada: Costureira Lab 2.0 vs. FreeSewing Titan & Paco v4.10.2 (MIT)", 20, TEXTO2, "bold"),
+    texto3(36, 58, "Titan/Paco: refer\xEAncia anat\xF4mica recortada, n\xE3o refer\xEAncia de barra", 20, TEXTO2, "bold"),
     texto3(36, 82, `Port\xF5es: ${gatesTxt}`, 11.5, SUB6, "bold"),
     // Legenda
     linha2([[36, 118], [76, 118]], { cor: VERDE5, largura: 2.6 }),
@@ -92686,11 +94204,62 @@ function benchmarkFormasReaisShortSvg(modelo, id = "peca") {
     "</svg>\n"
   ].join("\n");
 }
+function benchmarkBarraShaleSvg(modelo, id = "peca") {
+  const shale = modelo.benchmarkFreeSewing?.shale;
+  const variantes = shale?.variantes ?? [];
+  const w = 1080, h = 670;
+  const cores = ["#205b59", "#1d5fa7", "#964100"];
+  const nomes2 = ["Costureira Lab", "Shale \xB7 Fit legs 0%", "Shale \xB7 Fit legs 100%"];
+  const dados = ["frente", "costas"].map((lado, i) => {
+    const lab = modelo.pecas[i];
+    const [ox, oy] = lab.bordas.cintura[0];
+    const normalizar = (pts2) => pts2.map(([x, y]) => [x - ox, y - oy]);
+    return [
+      { contornoMm: normalizar(lab.linha), barraMm: normalizar(lab.bordas.barra) },
+      ...variantes.map((v) => v[lado])
+    ];
+  });
+  const pts = dados.flatMap((grupo) => grupo.flatMap((p) => p.contornoMm));
+  const minX = Math.min(0, ...pts.map((p) => p[0])), maxX = Math.max(1, ...pts.map((p) => p[0]));
+  const minY = Math.min(0, ...pts.map((p) => p[1])), maxY = Math.max(1, ...pts.map((p) => p[1]));
+  const escala2 = Math.min(420 / (maxX - minX), 320 / (maxY - minY));
+  return [
+    cab4(w, h, `Compara\xE7\xE3o de barra e entreperna \u2014 ${id}`),
+    `<rect width="${w}" height="${h}" fill="#fff"/>`,
+    texto3(35, 38, "BARRA ORIGINAL \xB7 COSTUREIRA LAB \xD7 FREESEWING SHALE", 23, TEXTO2, "bold"),
+    texto3(35, 65, "Escala comum, alinhamento pelo topo lateral do corpo da pe\xE7a. Linhas grossas = barras sem margem.", 14, SUB6),
+    ...nomes2.slice(0, 1 + variantes.length).map((nome, i) => texto3(35 + i * 285, 96, nome, 15, cores[i], "bold")),
+    ...dados.flatMap((grupo, i) => {
+      const x0 = 50 + i * 520, y0 = 167;
+      const tr = (ps) => ps.map(([x, y]) => [x0 + (x - minX) * escala2, y0 + (y - minY) * escala2]);
+      return [
+        texto3(x0, 133, i ? "COSTAS" : "FRENTE", 17, VERDE5, "bold"),
+        ...grupo.flatMap((p, j) => [
+          linha2(tr(p.contornoMm), { cor: cores[j], largura: 1.35, traco: j ? [j * 3, 4] : [] }, true),
+          linha2(tr(p.barraMm), { cor: cores[j], largura: 3, traco: j ? [j * 3, 4] : [] }, false)
+        ])
+      ];
+    }),
+    ...variantes.map((v, i) => texto3(
+      35,
+      525 + i * 24,
+      `Shale ${v.fitLegs * 100}%: diferen\xE7a vertical do lado interno ao externo da barra \xB7 frente ${fmt11(v.frente.desn\u00EDvelBarraMm)} mm \xB7 costas ${fmt11(v.costas.desn\u00EDvelBarraMm)} mm.`,
+      13,
+      SUB6
+    )),
+    texto3(35, 581, `Folga de quadril solicitada: ${fmt11(modelo.benchmarkFreeSewing?.folgas?.pedidaCm)} cm. Shale: ${fmt11((modelo.benchmarkFreeSewing?.folgas?.shalePct ?? 0) * 100)}% sobre o quadril (limite de 20%).`, 13, SUB6),
+    texto3(35, 605, "A refer\xEAncia usa medidas estimadas de gancho e perna. N\xE3o \xE9 uma promessa de equival\xEAncia nem aprova\xE7\xE3o de caimento.", 13, SUB6),
+    texto3(35, 633, shale?.aviso || "Use a prova alinhavada para decidir o comprimento, o formato da barra e a mobilidade do gancho.", 13, VINHO3),
+    "</svg>\n"
+  ].join("\n");
+}
 
 // src/prova-short.mjs
+var codigoBriefing = external_exports.string().regex(/^[a-f0-9]{64}$/);
 var pedidoShort = external_exports.object({
   id: idVersao,
-  medidas: medidasShortV2.optional().describe("Quando ausente, usa as medidas salvas em privado/short.json.")
+  medidas: medidasShortV2.partial().optional().describe("Dados do briefing. Quando ausente, usa privado/short.json."),
+  confirmacaoBriefing: codigoBriefing.optional().describe("C\xF3digo produzido por validar_briefing_short, apenas ap\xF3s aprova\xE7\xE3o expl\xEDcita da ficha pelo usu\xE1rio.")
 }).strict();
 var nivelAjusteSchema = external_exports.preprocess(normalizarNivel, external_exports.enum(NIVEIS).optional());
 var revisaoShortSchema = external_exports.object({
@@ -92713,6 +94282,7 @@ var revisaoShortSchema = external_exports.object({
     nivel: nivelAjusteSchema
   }).strict(),
   preservarCos: external_exports.boolean().default(true),
+  confirmacaoBriefing: codigoBriefing.optional(),
   pedido: external_exports.string().trim().min(1).max(2e3)
 }).strict();
 var diagnosticoShortSchema = external_exports.object({
@@ -92864,6 +94434,7 @@ function construirKitProvaMd(id, modelo) {
     "- `02-guia-ilustrado-short.pdf`: manual ilustrado em 8 p\xE1ginas adaptado ao n\xEDvel.",
     "- `06-plano-de-corte-short.svg`: mapa de encaixe econ\xF4mico sobre o tecido com ourelas, reservas de seguran\xE7a e consumo estimado.",
     "- `07-benchmark-formas-reais.svg`: sobreposi\xE7\xE3o visual do molde sobre FreeSewing Titan/Paco v4.10.2 (MIT) e m\xE9tricas Aldrich.",
+    "- `08-comparacao-barra-shale.svg`: FreeSewing Shale com ajuste de perna a 0% e 100%, sem recortar a barra. Compara\xE7\xE3o com medidas estimadas, n\xE3o valida\xE7\xE3o de caimento.",
     "- `site/index.html`: bancada offline completa no navegador (`1. Briefing & Preditiva` + `2. Costura Passo a Passo`).",
     "",
     "### Port\xF5es de Libera\xE7\xE3o Fail-Closed (G0\u2013G7) & Maturidade",
@@ -92908,18 +94479,63 @@ function construirKitProvaMd(id, modelo) {
     ""
   ].join("\n");
 }
-async function gerarShort(raiz2, pedido) {
-  const { id, medidas } = pedidoShort.parse(pedido);
-  const arquivoPrivado = path9.join(raiz2, "privado", "short.json");
-  const entradas = medidas ?? await lerJson3(arquivoPrivado).catch((err) => {
+async function lerEntradasShort(raiz2, medidas) {
+  return medidas ?? await lerJson3(path9.join(raiz2, "privado", "short.json")).catch((err) => {
     if (err.code === "ENOENT") throw new Error("Preencha privado/short.json ou forne\xE7a as medidas na chamada.");
     throw err;
   });
-  const modelo = modelarShortV2(entradas);
+}
+function prepararBriefingShort(entradas) {
+  const parsed = medidasShortV2.safeParse(entradas);
+  const pendencias = parsed.success ? [] : parsed.error.issues.map(
+    (issue2) => `${issue2.path.join(".") || "medidas"}: ${issue2.message}`
+  );
+  if (!entradas.tecido?.trim()) pendencias.push("Informe o tecido real, sem assumir viscose.");
+  if (typeof entradas.tecido === "string" && /\b(malha|jersey|moletom|ribana|tric[oô]|interlock|suplex)\b/i.test(entradas.tecido))
+    pendencias.push("O tecido final \xE9 malha. Este molde \xE9 para tecido plano (malha s\xF3 como refer\xEAncia de estilo).");
+  if (entradas.comprimentoLateralDesejadoCm != null && entradas.acrescimoLateralCm)
+    pendencias.push("Escolha s\xF3 um: comprimento lateral final OU acr\xE9scimo sobre a refer\xEAncia.");
+  if (entradas.acrescimoLateralCm && entradas.lateralPijamaCm == null && entradas.comprimentoLateralDesejadoCm == null)
+    pendencias.push("O acr\xE9scimo precisa de uma lateral de refer\xEAncia. Ou informe o comprimento final sem acr\xE9scimo.");
+  if (pendencias.length) return { pendencias, modelo: null, confirmacaoBriefing: null, fichaParaConfirmar: null };
+  const modelo = modelarShortV2(parsed.data);
+  const m = modelo.medidas;
+  const fichaParaConfirmar = {
+    tecido: parsed.data.tecido,
+    larguraUtilTecidoCm: parsed.data.larguraUtilTecidoCm ?? null,
+    larguraElasticoCm: parsed.data.larguraElasticoCm,
+    preLavado: parsed.data.preLavado,
+    lateralTotalCmDoTopoDoCos: m.lateralProntaCm,
+    alturaCosProntoCm: m.cosUtilCm,
+    entrepernaPrevistaCm: m.entrepernaCm,
+    folgaQuadrilSolicitadaCm: parsed.data.folgaQuadrilCm,
+    folgaQuadrilMedidaNoMoldeCm: modelo.auditoria.independente.dimensoesGlobaisObservadasMm.folgaQuadrilMedidaMm / 10,
+    folgaCoxaSolicitadaCm: parsed.data.folgaCoxaCm,
+    folgaCoxaMedidaNoMoldeCm: modelo.auditoria.independente.dimensoesGlobaisObservadasMm.folgaCoxaMedidaMm / 10,
+    construcaoCos: m.construcaoCos,
+    experiencia: m.experiencia,
+    nivelAcabamento: m.nivel,
+    sequenciaMontagem: parsed.data.sequenciaMontagem,
+    demonstracao: parsed.data.demo
+  };
+  const confirmacaoBriefing = modelo.qualidade?.gatesTecnicosOk ? createHash2("sha256").update(JSON.stringify(["briefing-short-v2.1", parsed.data, fichaParaConfirmar])).digest("hex") : null;
+  return { modelo, fichaParaConfirmar, confirmacaoBriefing, pendencias };
+}
+async function gerarShort(raiz2, pedido) {
+  const { id, medidas, confirmacaoBriefing } = pedidoShort.parse(pedido);
+  const entradas = await lerEntradasShort(raiz2, medidas);
+  const briefing = prepararBriefingShort(entradas);
+  if (briefing.pendencias.length) throw new Error(`Briefing incompleto: ${briefing.pendencias.join(" | ")}`);
+  const modelo = briefing.modelo;
   if (!modelo.qualidade?.gatesTecnicosOk) {
     const falhas = (modelo.qualidade?.gates ?? []).filter((g) => g.status === "FAIL").flatMap((g) => g.bloqueios.length ? g.bloqueios : [g.resumo]);
-    throw new Error(`Gera\xE7\xE3o bloqueada pelos port\xF5es de engenharia (fail-closed): ${falhas.join(" | ")}`);
+    throw new Error(`Gera\xE7\xE3o bloqueada pelos port\xF5es de engenharia: ${falhas.join(" | ")}`);
   }
+  if (confirmacaoBriefing !== briefing.confirmacaoBriefing)
+    throw new Error("Confirme a ficha atual com o usu\xE1rio antes de gerar. Use validar_briefing_short para obter o c\xF3digo.");
+  return publicarShortConfirmado(raiz2, id, modelo);
+}
+async function publicarShortConfirmado(raiz2, id, modelo) {
   const destino = pastaShort(raiz2, id);
   const nomeMolde = "01-molde-short-a4.pdf";
   const nomeGuia = "02-guia-ilustrado-short.pdf";
@@ -92928,6 +94544,7 @@ async function gerarShort(raiz2, pedido) {
   const nomeOndeMedir = "05-onde-medir-short.svg";
   const nomePlanoCorte = "06-plano-de-corte-short.svg";
   const nomeBenchmark = "07-benchmark-formas-reais.svg";
+  const nomeBenchmarkBarra = "08-comparacao-barra-shale.svg";
   return publicar(destino, async (pasta) => {
     const [folhas, guiaInfo, pngsTemp] = await Promise.all([
       imprimirMoldeShort(path9.join(pasta, nomeMolde), id, modelo),
@@ -92950,6 +94567,7 @@ async function gerarShort(raiz2, pedido) {
       writeFile8(path9.join(pasta, nomeOndeMedir), ondeMedirShortSvg(modelo), "utf8"),
       writeFile8(path9.join(pasta, nomePlanoCorte), planoDeCorteShortSvg(modelo, id), "utf8"),
       writeFile8(path9.join(pasta, nomeBenchmark), benchmarkFormasReaisShortSvg(modelo, id), "utf8"),
+      writeFile8(path9.join(pasta, nomeBenchmarkBarra), benchmarkBarraShaleSvg(modelo, id), "utf8"),
       writeFile8(path9.join(pasta, "geometria.json"), JSON.stringify({
         schemaVersion: "2.0.0",
         unidade: "mm",
@@ -92997,6 +94615,7 @@ async function gerarShort(raiz2, pedido) {
       qualidade: modelo.qualidade,
       conflitosEntrada: modelo.conflitosEntrada,
       benchmarkResumo: modelo.benchmarkFreeSewing?.resumoComparativo ?? null,
+      referenciaBarra: { origem: modelo.benchmarkFreeSewing?.shale?.origem, aviso: modelo.benchmarkFreeSewing?.shale?.aviso, estimadas: modelo.benchmarkFreeSewing?.shale?.estimadas, aproximadas: modelo.benchmarkFreeSewing?.shale?.aproximadas, folgas: modelo.benchmarkFreeSewing?.folgas },
       folhas,
       totalPaginasGuia: guiaInfo.totalPaginasGuia
     };
@@ -93018,6 +94637,7 @@ async function gerarShort(raiz2, pedido) {
       ondeMedirSvg: path9.join(destino, nomeOndeMedir),
       planoDeCorteSvg: path9.join(destino, nomePlanoCorte),
       benchmarkFormasReaisSvg: path9.join(destino, nomeBenchmark),
+      comparacaoBarraShaleSvg: path9.join(destino, nomeBenchmarkBarra),
       briefingPngs: {
         pasta: path9.join(destino, "briefing"),
         emPe: path9.join(destino, "briefing", path9.basename(pngsTemp.emPe)),
@@ -93043,16 +94663,23 @@ async function gerarShort(raiz2, pedido) {
   });
 }
 async function revisarShort(raiz2, args) {
-  const { anterior, nova, ajustes, preservarCos, pedido } = revisaoShortSchema.parse(args);
+  const { anterior, nova, ajustes, preservarCos, pedido, confirmacaoBriefing } = revisaoShortSchema.parse(args);
   const regAnterior = await lerJson3(path9.join(pastaShort(raiz2, anterior), "registro.json"));
   const modeloAnterior = modelarShortV2(regAnterior.entradas);
   const entradasNovas = { ...regAnterior.entradas };
   if (ajustes.deltaComprimentoCm !== void 0) {
-    entradasNovas.acrescimoLateralCm = (entradasNovas.acrescimoLateralCm ?? 0) + ajustes.deltaComprimentoCm;
+    entradasNovas.comprimentoLateralDesejadoCm = modeloAnterior.medidas.lateralProntaCm + ajustes.deltaComprimentoCm;
+    entradasNovas.acrescimoLateralCm = 0;
   }
   if (ajustes.nivel !== void 0) {
     entradasNovas.nivel = ajustes.nivel;
     delete entradasNovas.acabamentoInterno;
+  }
+  if (ajustes.comprimentoLateralDesejadoCm !== void 0 && ajustes.acrescimoLateralCm === void 0) {
+    entradasNovas.acrescimoLateralCm = 0;
+  }
+  if (ajustes.deltaComprimentoCm !== void 0 && (ajustes.comprimentoLateralDesejadoCm !== void 0 || ajustes.acrescimoLateralCm !== void 0)) {
+    throw new Error("Escolha um s\xF3 modo de alterar o comprimento na revis\xE3o.");
   }
   for (const campo of [
     "acrescimoLateralCm",
@@ -93077,12 +94704,27 @@ async function revisarShort(raiz2, args) {
       }
     }
   }
-  const saidaNova = await gerarShort(raiz2, { id: nova, medidas: entradasNovas });
-  const modeloNovo = modelarShortV2(entradasNovas);
+  const briefingNovo = prepararBriefingShort(entradasNovas);
+  if (!briefingNovo.confirmacaoBriefing) throw new Error(`Revis\xE3o bloqueada: ${briefingNovo.pendencias.join(" | ") || "falha nos port\xF5es t\xE9cnicos."}`);
+  const modeloNovo = briefingNovo.modelo;
   if (preservarCos) {
     const cosIgual = modeloNovo.medidas.cosUtilCm === modeloAnterior.medidas.cosUtilCm && modeloNovo.medidas.aberturaAntesDoElasticoCm === modeloAnterior.medidas.aberturaAntesDoElasticoCm && modeloNovo.medidas.comprimentoTiraCosCm === modeloAnterior.medidas.comprimentoTiraCosCm;
     if (!cosIgual) throw new Error("A revis\xE3o alterou as dimens\xF5es do c\xF3s mesmo com preservarCos=true.");
   }
+  const codigoRevisao = createHash2("sha256").update(JSON.stringify([
+    "revisao-short-v2.2",
+    anterior,
+    nova,
+    regAnterior.geometriaSha256,
+    briefingNovo.confirmacaoBriefing
+  ])).digest("hex");
+  if (!confirmacaoBriefing) return {
+    statusMolde: "REVISAO_AGUARDANDO_CONFIRMACAO",
+    fichaParaConfirmar: briefingNovo.fichaParaConfirmar,
+    confirmacaoBriefing: codigoRevisao
+  };
+  if (confirmacaoBriefing !== codigoRevisao) throw new Error("O briefing da revis\xE3o mudou. Confirme a ficha atual antes de gerar.");
+  const saidaNova = await publicarShortConfirmado(raiz2, nova, modeloNovo);
   const difs = Object.keys(modeloAnterior.medidas).filter((k) => typeof modeloAnterior.medidas[k] === "number" && typeof modeloNovo.medidas[k] === "number").map((k) => ({
     medida: k,
     antes: modeloAnterior.medidas[k],
@@ -93239,13 +94881,11 @@ async function registrarProvaShort(raiz2, args) {
   return dados;
 }
 async function validarBriefingShort(raiz2, args = {}) {
-  const arquivoPrivado = path9.join(raiz2, "privado", "short.json");
-  const entradas = args.medidas ?? await lerJson3(arquivoPrivado).catch((err) => {
-    if (err.code === "ENOENT") throw new Error("Preencha privado/short.json ou forne\xE7a as medidas na chamada.");
-    throw err;
-  });
-  const modelo = modelarShortV2(entradas);
+  const entradas = await lerEntradasShort(raiz2, args.medidas);
+  const { modelo, ...briefing } = prepararBriefingShort(entradas);
+  if (!modelo) return { schemaVersion: "2.0.0", statusMolde: "BRIEFING_INCOMPLETO", ...briefing };
   return {
+    ...briefing,
     schemaVersion: "2.0.0",
     statusMolde: modelo.statusMolde,
     conflitosEntrada: modelo.conflitosEntrada,
@@ -93253,7 +94893,8 @@ async function validarBriefingShort(raiz2, args = {}) {
     politicasReserva: modelo.politicasReserva,
     qualidade: modelo.qualidade,
     separacaoMedidas: modelo.separacaoMedidas,
-    benchmarkResumo: modelo.benchmarkFreeSewing?.resumoComparativo ?? null
+    benchmarkResumo: modelo.benchmarkFreeSewing?.resumoComparativo ?? null,
+    referenciaBarra: { origem: modelo.benchmarkFreeSewing?.shale?.origem, aviso: modelo.benchmarkFreeSewing?.shale?.aviso, estimadas: modelo.benchmarkFreeSewing?.shale?.estimadas, aproximadas: modelo.benchmarkFreeSewing?.shale?.aproximadas, folgas: modelo.benchmarkFreeSewing?.folgas }
   };
 }
 async function auditarPecaShort(raiz2, { id }) {
@@ -95614,7 +97255,7 @@ async function registrarProvaKimono(raiz2, args) {
 var plugin_default = {
   $schema: "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   name: "costureira-lab",
-  version: "2.0.0-alpha.1",
+  version: "2.0.0-alpha.2",
   description: "Costureira Lab 2.0 (alpha): modelagem param\xE9trica de short, blusinha, vestido e kimono com port\xF5es G0\u2013G7 fail-closed, reserva obrigat\xF3ria de seguran\xE7a do iniciante, croqui vestido, briefing visual c/ imagens, auditoria geom\xE9trica independente, benchmark FreeSewing/Aldrich, PDF A4 1:1 e guia offline.",
   extensions: {
     "com.openai": {
@@ -95694,10 +97335,10 @@ ferramenta("gerar_prova", "Gera uma vers\xE3o de prova parcial do vestido usando
 }, false, ({ id, pedido }) => provaPessoal(raiz, id, pedido));
 ferramenta("gerar_blusinha", "Gera prot\xF3tipo da blusinha de tecido plano (molde A4 1:1 com guia ilustrado e site HTML interativo).", pedidoBlusinha.shape, false, (args) => gerarBlusinha(raiz, args));
 ferramenta("gerar_aulas_blusinha", "Gera o simulador did\xE1tico 3D no Blender para uma vers\xE3o existente da blusinha.", { id: idVersao }, false, ({ id }) => gerarAulasBlusinha(raiz, id));
-ferramenta("validar_briefing_short", "Valida medidas, conflitos com pe\xE7a de refer\xEAncia de malha, reservas do iniciante, port\xF5es G0\u2013G5 e compara C\xF3s Aplicado c/ Reserva (+7 cm) vs. C\xF3s Integrado antes de gerar arquivos.", {
-  medidas: medidasShortV2.optional()
+ferramenta("validar_briefing_short", "Faz pr\xE9via sem gerar arquivos: mostre fichaParaConfirmar ao usu\xE1rio, esclare\xE7a pendencias, pe\xE7a confirma\xE7\xE3o expl\xEDcita e s\xF3 ent\xE3o passe confirmacaoBriefing a gerar_short.", {
+  medidas: medidasShortV2.partial().optional()
 }, true, (args) => validarBriefingShort(raiz, args));
-ferramenta("gerar_short", "Gera o prot\xF3tipo v2 completo do short de tecido plano (fail-closed pelos port\xF5es G0\u2013G5): molde A4 1:1 com reservas de seguran\xE7a, guia 8 p\xE1ginas, SVGs 03\u201307 (incluindo 07-benchmark-formas-reais.svg vs FreeSewing/Aldrich), site HTML offline e kit-de-prova.md.", pedidoShort.shape, false, (args) => gerarShort(raiz, args));
+ferramenta("gerar_short", "Gera o prot\xF3tipo v2 completo do short de tecido plano (fail-closed pelos port\xF5es G0\u2013G5): molde A4 1:1 com reservas de seguran\xE7a, guia de prova e acabamento, SVGs 03\u201307 (incluindo 07-benchmark-formas-reais.svg vs FreeSewing/Aldrich), site HTML offline e kit-de-prova.md.", pedidoShort.shape, false, (args) => gerarShort(raiz, args));
 ferramenta("auditar_peca", "Executa auditoria geom\xE9trica e anat\xF4mica independente, benchmark FreeSewing/Aldrich, FMEA e simula\xE7\xE3o de iniciante virtual sobre qualquer pe\xE7a gerada (short, blusinha, vestido ou kimono).", {
   id: idVersao,
   tipoPeca: external_exports.enum(["short", "blusinha", "vestido", "kimono"]).default("short")
@@ -95734,7 +97375,7 @@ ferramenta("auditar_peca", "Executa auditoria geom\xE9trica e anat\xF4mica indep
     fmea: modelo.fmea
   };
 });
-ferramenta("revisar_short", "Cria nova revis\xE3o versionada do short preservando a vers\xE3o anterior, aplicando ajustes sem\xE2nticos (barra preservando gancho, folga de quadril/coxa, troca de c\xF3s ou acabamento) e gerando compara\xE7\xE3o A/B.", revisaoShortSchema.shape, false, (args) => revisarShort(raiz, args));
+ferramenta("revisar_short", "Pr\xE9via de revis\xE3o do short sem gravar arquivos quando o c\xF3digo est\xE1 ausente. Mostre fichaParaConfirmar e, s\xF3 com aceite expl\xEDcito, chame novamente com o mesmo pedido e confirmacaoBriefing para gerar a revis\xE3o e compara\xE7\xE3o A/B.", revisaoShortSchema.shape, false, (args) => revisarShort(raiz, args));
 ferramenta("diagnosticar_prova_short", 'Investiga sintomas relatados na prova costurada do short (ex.: "repuxa quando sento", "apertado na coxa/bumbum", "parei aqui") antes de alterar o molde.', diagnosticoShortSchema.shape, true, (args) => diagnosticarProvaShort(raiz, args));
 ferramenta("diagnosticar_prova", "Biblioteca de diagn\xF3stico diferencial (Anexo A.6) para qualquer pe\xE7a (short, blusinha, vestido ou kimono): lista causas alternativas, teste revers\xEDvel para confirmar e contraindica\xE7\xF5es antes de cortar.", {
   tipoPeca: external_exports.enum(["short", "blusinha", "vestido", "kimono"]),

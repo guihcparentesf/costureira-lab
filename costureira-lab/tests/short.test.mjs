@@ -5,13 +5,24 @@ import path from 'node:path';
 import test from 'node:test';
 import { inflateSync } from 'node:zlib';
 import { listarVideosDoNivel } from '../src/catalogo-videos.mjs';
-import { diagnosticarProvaShort, gerarShort, registrarProvaShort, revisarShort } from '../src/prova-short.mjs';
+import { diagnosticarProvaShort, gerarShort, registrarProvaShort, revisarShort, validarBriefingShort } from '../src/prova-short.mjs';
 import { roteiroShort } from '../src/roteiro-short-3d.mjs';
 import { modelarShort } from '../src/short.mjs';
 import { planoDeCorteShortSvg } from '../src/svg-short.mjs';
 import { identificarPerfilTecido } from '../src/tecidos.mjs';
 
 const exemplo = JSON.parse(await readFile(new URL('../exemplos/short.json', import.meta.url), 'utf8'));
+
+async function gerarConfirmado(raiz, pedido) {
+  const { confirmacaoBriefing } = await validarBriefingShort(raiz, { medidas: pedido.medidas });
+  return gerarShort(raiz, { ...pedido, confirmacaoBriefing });
+}
+
+async function revisarConfirmado(raiz, pedido) {
+  const pre = await revisarShort(raiz, pedido);
+  assert.equal(pre.statusMolde, 'REVISAO_AGUARDANDO_CONFIRMACAO');
+  return revisarShort(raiz, { ...pedido, confirmacaoBriefing: pre.confirmacaoBriefing });
+}
 
 function extrairTextoPdf(bufferPdf) {
   const raw = bufferPdf.toString('latin1');
@@ -92,7 +103,7 @@ test('deltaComprimentoCm +2 alonga barra preservando gancho e cós; troca de ní
   const raiz = await mkdtemp(path.join(tmpdir(), 'costureira-short-rev-'));
   t.after(() => rm(raiz, { recursive: true, force: true }));
 
-  const v1 = await gerarShort(raiz, {
+  const v1 = await gerarConfirmado(raiz, {
     id: 'base-v1',
     medidas: {
       ...exemplo,
@@ -105,7 +116,7 @@ test('deltaComprimentoCm +2 alonga barra preservando gancho e cós; troca de ní
   assert.equal(v1.demo, true);
   assert.match(v1.statusMolde, /DEMONSTRAÇÃO/);
 
-  const v2 = await revisarShort(raiz, {
+  const v2 = await revisarConfirmado(raiz, {
     anterior: 'base-v1',
     nova: 'rev-mais2',
     ajustes: { deltaComprimentoCm: 2 },
@@ -120,7 +131,7 @@ test('deltaComprimentoCm +2 alonga barra preservando gancho e cós; troca de ní
   assert.equal(v2.medidas.comprimentoTiraCosCm, v1.medidas.comprimentoTiraCosCm);
 
   // Troca de nível via revisarShort para intermediario mantendo experiência iniciante
-  const vMed = await revisarShort(raiz, {
+  const vMed = await revisarConfirmado(raiz, {
     anterior: 'base-v1',
     nova: 'rev-intermediario',
     ajustes: { nivel: 'intermediario' },
@@ -134,7 +145,7 @@ test('deltaComprimentoCm +2 alonga barra preservando gancho e cós; troca de ní
   assert.equal(vMed.medidas.margemGanchoCm, 1);
 
   // Nível avancado inclui +3 mm na tira do cós embutido + reserva de 7 cm e gera 2 tiras de viés a 45° no SVG
-  const vAv = await gerarShort(raiz, {
+  const vAv = await gerarConfirmado(raiz, {
     id: 'avancado-v1',
     medidas: { ...exemplo, nivel: 'avancado', demo: false },
   });
@@ -160,9 +171,10 @@ test('Isolamento estrito de nível (iniciante sem contaminação) e entrega comp
   await mkdir(path.join(raiz, 'privado'));
   await writeFile(path.join(raiz, 'privado', 'short.json'), JSON.stringify(exemplo));
 
+  const { confirmacaoBriefing } = await validarBriefingShort(raiz);
   const resultados = await Promise.allSettled([
-    gerarShort(raiz, { id: 'prova' }),
-    gerarShort(raiz, { id: 'PROVA' }),
+    gerarShort(raiz, { id: 'prova', confirmacaoBriefing }),
+    gerarShort(raiz, { id: 'PROVA', confirmacaoBriefing }),
   ]);
   const feitos = resultados.filter(r => r.status === 'fulfilled');
   assert.equal(feitos.length, 1, resultados.filter(r => r.status === 'rejected').map(r => r.reason.message).join('\n'));
@@ -171,7 +183,13 @@ test('Isolamento estrito de nível (iniciante sem contaminação) e entrega comp
   assert.equal(value.nivel, 'iniciante');
   assert.equal(value.clo, null);
   assert.equal(value.paginaCalibracao, 1);
-  assert.equal(value.totalPaginasGuia, 8);
+  assert.equal(value.totalPaginasGuia, 9);
+  const textoGuia = extrairTextoPdf(await readFile(value.guia));
+  assert.match(textoGuia, /Lateral: 2 cm/);
+  assert.match(textoGuia, /PARE AQUI E VISTA A PROVA/);
+  assert.match(textoGuia, /Parte B · Só depois de aprovar a prova/);
+  assert.doesNotMatch(textoGuia, /Costure as duas pernas \(1,0 cm\)/);
+  assert.match(await readFile(value.comparacaoBarraShaleSvg, 'utf8'), /Fit legs 100%/);
   for (const [arquivo, paginas] of [[value.moldeA4, value.totalFolhas], [value.guia, value.totalPaginasGuia]]) {
     const pdf = await readFile(arquivo);
     assert.equal(pdf.toString('ascii', 0, 5), '%PDF-');
@@ -283,4 +301,35 @@ test('Briefing Preditivo calcula encolhimento em cm antes da pré-lavagem e libe
 
   const preLavado = modelarShort({ ...exemplo, tecido: 'Viscose plana', preLavado: true });
   assert.equal(preLavado.briefingPreditivo.preLavagem.statusPreditivo, 'LIBERADO');
+});
+
+test('Briefing exige tecido real, resolve comprimento final e invalida código quando as escolhas mudam', async () => {
+  const { tecido, ...semTecido } = exemplo;
+  const falta = await validarBriefingShort('.', { medidas: semTecido });
+  assert.equal(falta.confirmacaoBriefing, null);
+  assert.match(falta.pendencias.join(' '), /Informe o tecido real/);
+  const malha = await validarBriefingShort('.', { medidas: { ...exemplo, tecido: 'jersey de algodão' } });
+  assert.match(malha.pendencias.join(' '), /tecido final é malha/);
+  const duplo = await validarBriefingShort('.', { medidas: { ...exemplo, comprimentoLateralDesejadoCm: 37 } });
+  assert.match(duplo.pendencias.join(' '), /Escolha só um/);
+  const medidas = { ...exemplo, comprimentoLateralDesejadoCm: 37, acrescimoLateralCm: 0 };
+  const valido = await validarBriefingShort('.', { medidas });
+  assert.equal(valido.fichaParaConfirmar.lateralTotalCmDoTopoDoCos, 37);
+  assert.ok(valido.fichaParaConfirmar.entrepernaPrevistaCm > 0);
+  await assert.rejects(() => gerarShort('.', {
+    id: 'nao-gerar', medidas: { ...medidas, tecido: 'tricoline plana' },
+    confirmacaoBriefing: valido.confirmacaoBriefing,
+  }), /Confirme a ficha atual/);
+});
+
+test('Benchmark respeita folgas declaradas e compara Shale com a barra intacta', () => {
+  const a = modelarShort({ ...exemplo, folgaQuadrilCm: 6 }).benchmarkFreeSewing;
+  const b = modelarShort({ ...exemplo, folgaQuadrilCm: 18 }).benchmarkFreeSewing;
+  assert.notEqual(a.resumoComparativo.titanSaidaGanchoFrenteMm, b.resumoComparativo.titanSaidaGanchoFrenteMm);
+  assert.notEqual(a.folgas.shalePct, b.folgas.shalePct);
+  assert.equal(b.folgas.titanPct, 0.10);
+  assert.deepEqual(b.shale.variantes.map(v => v.fitLegs), [0, 1]);
+  assert.ok(Math.abs(b.shale.variantes[0].costas.desnívelBarraMm) < 0.01);
+  assert.ok(Math.abs(b.shale.variantes[1].costas.desnívelBarraMm) > 0.01);
+  assert.ok(b.shale.variantes.every(v => v.frente.barraMm.length > 2));
 });

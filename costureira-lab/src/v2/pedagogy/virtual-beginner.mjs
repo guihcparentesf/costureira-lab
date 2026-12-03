@@ -30,7 +30,11 @@ export function auditarInicianteVirtual({ operationGraph, construcaoCos, experie
     idsVistos.add(op.id);
 
     if (op.requerCheckpointProvaG7) {
-      indiceCheckpointProva = idx;
+      if (op.estagio !== 'estagio_2_prova_reversivel' || op.irreversivel || indiceCheckpointProva >= 0) {
+        bloqueiosPrecedencia.push(`Checkpoint ${op.id} deve ser único, reversível e estar na etapa de prova.`);
+      } else {
+        indiceCheckpointProva = idx;
+      }
     }
 
     // 2. Nenhuma costura definitiva irreversível / aparo / francesa pode ocorrer antes do checkpoint de prova física
@@ -44,7 +48,7 @@ export function auditarInicianteVirtual({ operationGraph, construcaoCos, experie
       }
     }
 
-    if (op.estagio === 'estagio_3_acabamento_definitivo' && indiceCheckpointProva < 0) {
+    if (op.estagio === 'estagio_3_acabamento_definitivo' && (indiceCheckpointProva < 0 || indiceCheckpointProva >= idx)) {
       bloqueiosPrecedencia.push(`Operação definitiva ${op.id} executada sem checkpoint obrigatório de prova física (G6 -> G7).`);
     }
 

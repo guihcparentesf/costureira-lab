@@ -139,6 +139,10 @@ test('Orçamento de tolerâncias acumuladas e auditoria adversarial do iniciante
   });
   assert.equal(audAdulterada.aprovado, false);
   assert.ok(audAdulterada.bloqueiosPrecedencia.length >= 1);
+  const provaTardia = structuredClone(modelo.operationGraph);
+  provaTardia.find(op => op.requerCheckpointProvaG7).requerCheckpointProvaG7 = false;
+  provaTardia.find(op => op.estagio === 'estagio_3_acabamento_definitivo').requerCheckpointProvaG7 = true;
+  assert.equal(auditarInicianteVirtual({ operationGraph: provaTardia }).aprovado, false);
 });
 
 test('Guia Transversal de Alinhavo (QUANDO_ALINHAVAR) cobre Máquina 4,0 mm e Mão sem termos proibidos no modo iniciante', () => {

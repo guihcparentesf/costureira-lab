@@ -18,8 +18,8 @@ description: Use para validar briefing, modelar, auditar (G0–G7 + FreeSewing/A
    - Se faltar algum dado pessoal para corte real, avance com `demo: true` (`DEMONSTRAÇÃO — NÃO USAR PARA CORTAR`).
 
 3. **Fluxo Fail-Closed (`validar_briefing_short` → `gerar_short` → `auditar_peca`)**:
-   - Rode `validar_briefing_short` antes de gerar se houver dúvida sobre tecido, passagem pelo quadril ou conflito com referência.
-   - Chame `gerar_short`: bloqueia automaticamente se qualquer portão `G0–G5` falhar e entrega `01-molde-short-a4.pdf` (calibração `5×5 cm` + 3 linhas: corte c/ reserva, margem pós-prova e costura nominal), `02-guia-ilustrado-short.pdf` (8 págs.), SVGs `03` a **`07-benchmark-formas-reais.svg`** (sobreposição contra FreeSewing Titan & Paco v4.10.2 MIT), `site/index.html` e `kit-de-prova.md`.
+   - Rode sempre `validar_briefing_short`. Responda às pendências sem presumir tecido. Pergunte se o comprimento é total (topo do cós à barra) ou acréscimo sobre o pijama, nunca some ambos. Mostre a ficha em linguagem simples (tecido final, cós, lateral pronta, entreperna prevista e folga na coxa/quadril). Só depois do aceite explícito da pessoa, use o código `confirmacaoBriefing` correspondente em `gerar_short`; se mudar algo, valide e confirme de novo.
+   - Chame `gerar_short`: bloqueia automaticamente se qualquer portão `G0–G5` falhar ou a ficha não estiver confirmada e entrega `01-molde-short-a4.pdf` (calibração `5×5 cm` + 3 linhas: corte c/ reserva, margem pós-prova e costura nominal), `02-guia-ilustrado-short.pdf` (9 págs.; provar antes de acabar), SVGs `03` a `08` (Titan/Paco para anatomia; Shale com barra intacta, ajuste de perna a 0% e 100%, medidas estimadas), `site/index.html` e `kit-de-prova.md`.
    - Toda entrega sem `G7` é **`PROTÓTIPO PARA PROVA FÍSICA`** (sem CLO 3D; `gerar_aulas_short` no Blender 5.2 é opcional apenas para didática espacial).
 
 4. **Montagem Reversível Pré-Prova, Guia de Alinhavo, Diagnóstico e Revisão**:
