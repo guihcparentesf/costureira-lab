@@ -310,8 +310,8 @@ function construirPecaShortV2({
     temReservaLateral
       ? `Linha externa: corte c/ reserva (Lat ${fmt(politicasReserva.lateral.distanciaTotalCorteMm / 10)} cm · Barra ${fmt(politicasReserva.barra.distanciaTotalCorteMm / 10)} cm)`
       : `Margens: Lat ${fmt(politicasReserva.lateral.margemTecnicaMm / 10)} cm · Gancho ${fmt(politicasReserva.gancho.margemTecnicaMm / 10)} cm · Barra ${fmt(politicasReserva.barra.margemTecnicaMm / 10)} cm`,
-    temReservaLateral
-      ? 'Linha tracejada: costura nominal de prova (aparar reserva só após provar)'
+    temReservaLateral && !perfilNivel.usaFrancesa
+      ? 'Linha tracejada: costura nominal (apare a sobra depois de provar)'
       : 'Linha tracejada: costura nominal',
   ];
 

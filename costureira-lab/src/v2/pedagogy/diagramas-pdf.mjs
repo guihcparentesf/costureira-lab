@@ -9,8 +9,8 @@ function medida(doc, esquerda, direita, y, rotulo) {
     .text(rotulo, esquerda, y + 1, { width: direita - esquerda, align: 'center' });
 }
 
-export function desenharGuiaDeLinhas(doc, { x, y, w, h, lateral }) {
-  const guia = guiaDeLinhasDoMolde(lateral);
+export function desenharGuiaDeLinhas(doc, { x, y, w, h, lateral, aparoFrancesa }) {
+  const guia = guiaDeLinhasDoMolde(lateral, { aparoFrancesa });
   const { distanciaDaBorda, margemAposProva, instrucoes } = guia;
 
   box(doc, x, y, w, h, '#f5f7f5');
@@ -35,8 +35,8 @@ export function desenharGuiaDeLinhas(doc, { x, y, w, h, lateral }) {
   traco(doc, [[xCorte, tecidoY], [xCorte, tecidoY + tecidoH]], ESTILO.corte);
 
   if (distanciaDaBorda) {
-    medida(doc, xCostura, xCorte, y + 27, `${distanciaDaBorda} ${margemAposProva ? 'antes de aparar' : 'da borda'}`);
-    if (margemAposProva) medida(doc, xCostura, xAparo, y + 32, `${margemAposProva} depois`);
+    medida(doc, xCostura, xCorte, y + 27, `${distanciaDaBorda} ${margemAposProva && !aparoFrancesa ? 'antes de aparar' : 'da borda'}`);
+    if (margemAposProva) medida(doc, xCostura, xAparo, y + 32, `${margemAposProva}${aparoFrancesa ? ' técnica' : ' depois'}`);
     txt(doc, 'Chapa = placa de metal sob a agulha.', tecidoX, y + h - 4.4, { tamanho: 2.55 });
   } else {
     txt(doc, 'Desenho de exemplo', tecidoX, y + 29, { tamanho: 2.8 });

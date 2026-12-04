@@ -1,5 +1,5 @@
-import { quadroFendaVestido, quadroMargemFrancesa, quadroDasCamadas, legenda } from './quadros-de-costura.mjs';
-import { TRECHOS_YOUTUBE_VESTIDO_BANCADA } from './catalogo-videos.mjs';
+import { ilustrarFendaVestido } from './ilustracoes-bancada.mjs';
+import { quadroMargemFrancesa, quadroDasCamadas, legenda } from './quadros-de-costura.mjs';
 import {
   calcularPranchaPecas,
   finalizarFrancesa,
@@ -79,10 +79,9 @@ function roteiroVestidoBancada(modelo) {
         'Mantenha o fio alinhado à ourela; transfira o V exato da fenda frontal e os piques da cintura e sob o braço com giz ou caneta térmica testada no retalho.',
         'Teste ponto reto, chuleado e temperatura do ferro num retalho do mesmo tecido.',
       ],
-      video: TRECHOS_YOUTUBE_VESTIDO_BANCADA.corte,
     },
     {
-      id: 'montagem', grupo: 'Costurar o corpo',
+      id: 'montagem',
       titulo: usaFrancesa ? 'Faça a primeira passada do corpo até a axila' : 'Una as laterais e a curva sob o braço',
       acao: `Junte ${usaFrancesa ? 'avesso com avesso' : 'direito com direito'}. Transfira do molde a marca sob o braço. Comece pela lateral a ${usaFrancesa ? primeiraLateral : latProvaCm} cm da borda. Ao chegar à curva, reduza a velocidade e acompanhe a linha até ${usaFrancesa ? primeiraSobBraco : sobBracoProvaCm} cm sob o braço. Repita no outro lado.`,
       confira: 'As duas curvas ficam lisas e as bocas das mangas continuam abertas.',
@@ -96,7 +95,6 @@ function roteiroVestidoBancada(modelo) {
       },
       comoTitulo: 'Se o tecido escorregar na curva',
       comoPontos: ['Pare com a agulha no tecido e acerte as camadas. Se o encontro continuar escapando, use um alinhavo curto só naquele trecho.'],
-      video: usaFrancesa ? TRECHOS_YOUTUBE_VESTIDO_BANCADA.acabamento_francesa : TRECHOS_YOUTUBE_VESTIDO_BANCADA.montagem_prova,
     },
     ...(usaFrancesa ? finalizarFrancesa('montagem', 'a lateral e a curva da axila', 'Veja se falta folga onde a costura vira para a manga.', quadroMargemFrancesa) : []),
     {
@@ -108,7 +106,6 @@ function roteiroVestidoBancada(modelo) {
       comoPontos: [
         'Passe a fita pela parte mais larga da cabeça sem apertar. Se prender, revise a fenda e o revel antes de cortar.',
       ],
-      video: TRECHOS_YOUTUBE_VESTIDO_BANCADA.prova,
     },
     {
       id: 'acabamento',
@@ -130,21 +127,19 @@ function roteiroVestidoBancada(modelo) {
         : [
             'Na curva sob o braço, dê pequenos picotes de alívio apenas se a margem repuxar (sem encostar na linha de costura) e sele com Tecla 6 (4,0 × 1,0 mm).',
           ],
-      video: usaFrancesa ? TRECHOS_YOUTUBE_VESTIDO_BANCADA.acabamento_francesa : TRECHOS_YOUTUBE_VESTIDO_BANCADA.acabamento_simples,
     },
     {
-      id: 'gola', grupo: 'Fazer a fenda e a gola', titulo: 'Costure o revel ao redor da marca da fenda',
+      id: 'gola', titulo: 'Costure o revel ao redor da marca da fenda',
       acao: 'Sobreponha o revel ao risco da frente, direito com direito. Costure um lado do V, pare perto da ponta e suba pelo outro. Use o risco como guia.',
       confira: 'O avesso do revel está à vista. As duas linhas do V ficam separadas pelo espaço que será cortado.',
-      quadro: quadroFendaVestido('costurar'),
+      quadro: ilustrarFendaVestido(false),
       maquina: { guia: 'Siga os dois lados do V riscado. Na ponta, reduza a velocidade.' },
-      video: TRECHOS_YOUTUBE_VESTIDO_BANCADA.fenda_gola,
     },
     {
-      id: 'gola-abrir', titulo: 'Corte entre as duas costuras do V',
+      id: 'gola-abrir', aviso: 'Antes da tesoura, confirme a passagem da cabeça com a fita no percurso marcado e confira se o V está simétrico. Afaste as costas do vestido.', titulo: 'Corte entre as duas costuras do V',
       acao: 'Apoie a frente e o revel na mesa. Afaste as costas do vestido. Corte a frente e o revel pelo risco central do V. Pare a 1–2 mm dos pontos no fundo.',
       confira: 'A ponta da tesoura parou antes da união e os pontos continuam inteiros.',
-      quadro: quadroFendaVestido('cortar'),
+      quadro: ilustrarFendaVestido(true),
     },
     {
       id: 'gola-virar', titulo: 'Passe o revel para o avesso pela abertura',
@@ -159,7 +154,7 @@ function roteiroVestidoBancada(modelo) {
       figura: 'gola', face: 'Direito do vestido à vista',
     },
     {
-      id: 'gola-pontas', titulo: 'Costure e desvire as pontas da gola',
+      id: 'gola-pontas', aviso: 'Teste a passagem da cabeça com o revel virado e confirme as marcas da gola no decote antes de aparar as pontas.', titulo: 'Costure e desvire as pontas da gola',
       acao: 'Dobre a gola nos direitos. Costure as pontas sobre as marcas. Apare o excesso guardando 1 cm de margem, desvire e passe.',
       confira: 'As duas pontas estão fechadas. As bordas longas ainda ficam livres para prender ao decote.',
       quadro: quadroDasCamadas('gola dobrada', 'outra face da gola', 'direito', true),
@@ -191,7 +186,6 @@ function roteiroVestidoBancada(modelo) {
         'Use o braço livre da máquina (caixa de acessórios removida) para costurar as bocas das mangas em tubo sem prender o outro lado.',
         'Vinque no ferro pelo avesso e pesponte a 2 mm da dobra interna com Menu 1 · Tecla 1 (compr. 2,5–2,8 mm).',
       ],
-      video: TRECHOS_YOUTUBE_VESTIDO_BANCADA.mangas_barra,
     },
   ];
 }
@@ -201,13 +195,13 @@ export function paginaDeBancadaVestido({ id, modelo, arquivosExtras = null }) {
   const nivel = modelo.perfilNivel?.id ?? 'intermediario';
   const usaFrancesa = nivel !== 'iniciante';
   const subtitulo = usaFrancesa
-    ? 'Costura francesa nas laterais e curva sob o braço, com fenda e gola provadas antes de cortar.'
-    : 'Costura simples com chuleado (1,2 cm) e fenda/gola provadas antes de cortar.';
+    ? 'Costura francesa nas laterais e sob o braço.'
+    : 'Costura simples com chuleado (1,2 cm).';
   const estado = modelo.statusMolde || (modelo.valores?.tipo === 'demonstracao' ? 'DEMONSTRAÇÃO — NÃO USAR PARA CORTAR' : 'PROTÓTIPO PARA PROVA FÍSICA');
 
   const figuras = figurasVestido(modelo);
   const etapas = roteiroVestidoBancada(modelo);
-  const etapasHtml = renderizarEtapas(etapas, ilustracaoVestido, { tecido: modelo.valores?.estilo?.tecido ?? 'tecido plano leve a médio' });
+  const etapasHtml = renderizarEtapas(etapas, ilustracaoVestido, { fases: { corte: 'Preparar e cortar', montagem: 'Montar', prova: 'Provar e ajustar', gola: 'Fenda e gola', barras: 'Acabar' }, tecido: modelo.valores?.estilo?.tecido ?? 'tecido plano leve a médio' });
 
   const gatesHtml = (modelo.qualidade?.gates ?? []).length
     ? `<p><strong>Portões G0–G7:</strong> ${modelo.qualidade.gates.map(g => `<code>${esc(g.id)}</code>: ${esc(g.status)}`).join(' · ')}</p>`
@@ -226,7 +220,8 @@ export function paginaDeBancadaVestido({ id, modelo, arquivosExtras = null }) {
   return montarPaginaBancada({
     tipo: 'vestido',
     pranchaHtml: renderizarPranchaPecas(figuras),
-    lateral: modelo.politicasReserva?.lateral,
+    lateral: modelo.politicasReserva?.lateral, aparoFrancesa: usaFrancesa,
+    aviso: 'Mantenha a fenda marcada a giz até conferir a passagem da cabeça com a fita. Volte a provar antes de fechar a gola.',
     tituloPagina: `Vestido (${id}) · Guia de bancada`,
     estado,
     titulo: 'Vestido midi de gola alta',

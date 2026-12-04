@@ -1,5 +1,6 @@
+import { ilustrarEncaixeGancho, ilustrarFrancesaShort } from './ilustracoes-bancada.mjs';
 import { DICAS_CALCADOR_CHULEIO } from './maquina.mjs';
-import { TRECHOS_YOUTUBE_SHORT_BANCADA } from './catalogo-videos.mjs';
+import { AVISO_SHORT_FRANCESA, CONFERENCIA_SHORT_FRANCESA, PROVA_SHORT_SIMPLES, SHORT_FRANCESA_DIRETA } from './v2/construction/shorts-operations.mjs';
 import { passosCosShort } from './passos-cos-short.mjs';
 import { quadroCorteShort, quadroDasCamadas, quadroMargemFrancesa, quadroCosturaPerna, quadroGanchoShort, legenda, tecido, costura, quadroDeCostura } from './quadros-de-costura.mjs';
 import {
@@ -13,10 +14,17 @@ import {
 
 const silhuetaShort = 'M72 28 H188 L196 126 L142 132 L130 96 L118 132 L64 126 Z';
 const caminhosShort = {
-  prova: 'M130 28 V96 M68 78 H192',
   acabamento: 'M72 28 L64 126 M188 28 L196 126 M118 132 L130 96 L142 132',
   barras: 'M64 126 L118 132 M142 132 L196 126',
 };
+
+function quadroProvaShort() {
+  return quadroDeCostura('No shorts vestido, confira a passagem pelo quadril, o gancho ao sentar e a dobra da barra no espelho.',
+    `<g transform="translate(50 11)">${tecido(silhuetaShort)}${costura('M130 28V96')}</g>` +
+    '<path d="M90 54h32m112 47h43m-156 37h-30" stroke="#315648" fill="none"/>' +
+    legenda(85, 58, 'Quadril', 'end') + legenda(283, 105, 'Gancho') + legenda(85, 142, 'Barra', 'end') +
+    legenda(180, 165, 'Direito à vista', 'middle'), 179);
+}
 
 function ilustracaoShort(id, face = 'Direito à vista') {
   if (!caminhosShort[id]) return '';
@@ -85,10 +93,10 @@ export function roteiroShortBancada(modelo) {
   const latPrimeiraCm = cm(p.lateral.distanciaTotalCorteMm - 10);
   const intPrimeiraCm = cm(p.interna.distanciaTotalCorteMm - 10);
 
-  const videos = TRECHOS_YOUTUBE_SHORT_BANCADA;
   const rosto = usaFrancesa ? 'avesso' : 'direito';
+  const francesa = passo => ilustrarFrancesaShort(passo, latPrimeiraCm, intPrimeiraCm);
   const prepararPernas = {
-    id: 'montagem', grupo: 'Montar as pernas', titulo: borboleta ? 'Sobreponha a frente e as costas já unidas' : 'Separe uma frente e umas costas para cada perna',
+    id: 'montagem', titulo: borboleta ? 'Sobreponha a frente e as costas já unidas' : 'Separe uma frente e umas costas para cada perna',
     acao: borboleta
       ? `${usaFrancesa ? "Encoste avesso com avesso" : "Encoste direito com direito"}. Ponha a frente aberta por cima das costas abertas. Case primeiro a cruz dos ganchos, depois as pontas da entreperna.`
       : `${usaFrancesa ? "Encoste avesso com avesso" : "Encoste direito com direito"}. Em cada par, coloque a frente sobre as costas. Case o pique simples da lateral e os dois piques da parte interna. Alfinete as pontas primeiro.`,
@@ -101,48 +109,49 @@ export function roteiroShortBancada(modelo) {
     confira: 'A agulha pegou as duas camadas da borda interna. Puxe de leve para conferir a junção.',
     quadro: quadroCosturaPerna('entreperna', rosto),
     maquina: { cota: `${usaFrancesa ? intPrimeiraCm : intProvaCm} cm`, guia: 'Use a guia indicada da borda crua da entreperna.' },
-    video: usaFrancesa ? videos.acabamento_francesa : videos.montagem_pernas_simples,
   }, {
     id: 'laterais', titulo: usaFrancesa ? 'Faça a primeira passada das laterais' : 'Costure as duas laterais',
     acao: `Ponha o topo da lateral sob a sapatilha. Siga do cós até a barra, mantendo a borda na marca de ${usaFrancesa ? latPrimeiraCm : latProvaCm} cm. Faça igual na outra lateral.`,
     confira: 'As bordas das duas barras se encontram. O topo onde vai o cós continua aberto.',
     quadro: quadroCosturaPerna('lateral', rosto),
     maquina: { cota: `${usaFrancesa ? latPrimeiraCm : latProvaCm} cm`, guia: 'Use a guia da lateral, a partir da borda crua.' },
-    video: usaFrancesa ? videos.acabamento_francesa : videos.montagem_laterais,
   }, ...(usaFrancesa ? [{
+    id: 'francesa-conferir', titulo: 'Confira a união com a reserva inteira',
+    aviso: 'A francesa consome reserva antes da prova no corpo. Confira esta união antes de usar a tesoura.',
+    acao: CONFERENCIA_SHORT_FRANCESA,
+    confira: 'Os piques coincidem e há folga na linha nominal. Se precisar de mais largura, ajuste a linha antes da tesoura.',
+    quadro: quadroMargemFrancesa('conferir'),
+  }, {
     id: 'francesa-aparar', titulo: 'Apare o excesso da primeira passada',
-    acao: 'Antes da tesoura, ache no molde a linha tracejada da costura pronta. Onde houver dúvida de largura, prenda só esse trecho nessa linha com alfinetes de segurança fechados e confira a folga. Se precisar ajustar, pare aqui. Com a largura conferida, apare deixando 3 mm junto aos pontos.',
+    acao: 'Só depois de conferir a união, apare deixando 3 mm junto aos pontos. Se ainda precisar da reserva para ajustar, pare antes da tesoura.',
     confira: 'Os pontos da primeira passada ficaram inteiros. Há uma faixa estreita e uniforme de tecido além deles.',
-    quadro: quadroMargemFrancesa('aparar'),
-    video: videos.francesa_aparar,
+    quadro: francesa('aparo'),
   }, {
     id: 'francesa-virar', titulo: 'Vire as camadas e vinque a dobra',
     acao: 'Vire a união até que os direitos se encostem. Role a primeira costura com os dedos até ela ficar na quina. Passe a ferro pelo avesso para firmar a dobra.',
     confira: 'O avesso está à vista, e a borda aparada ficou dentro da dobra.',
-    quadro: quadroMargemFrancesa('dobrar'),
-    video: videos.francesa_vincar,
+    quadro: francesa('virar'), quadroLargo: true,
   }, {
     id: 'francesa-fechar', titulo: 'Feche a francesa pela dobra',
       leitura: { obra: 'digest', pdf: 94, observar: 'Compare os dois desenhos da costura francesa. No segundo, a beirada aparada já está escondida entre as camadas. O livro usa outra largura. Neste molde, siga a guia de 1 cm a partir da dobra.' },
     acao: 'Passe a segunda costura a 1 cm da dobra nas entrepernas e nas laterais. A segunda passada envolve os fios da primeira.',
     confira: 'Vire para conferir. Pelo avesso, a borda crua ficou inteira dentro da costura.',
-    quadro: quadroMargemFrancesa('fechar'),
+    quadro: francesa('segunda'),
     maquina: { cota: '1 cm', origem: 'dobra externa', guia: 'Guie pela dobra vincada, acompanhando a mesma distância até o fim.' },
-    video: videos.francesa_fechar,
   }] : [])];
   const ganchoEmAberto = {
-    id: 'gancho-aberto', grupo: 'Unir os ganchos', titulo: 'Costure os ganchos com as peças abertas na mesa',
+    id: 'gancho-aberto', titulo: 'Costure os ganchos com as peças abertas na mesa',
     acao: `Junte as duas frentes direito com direito. Case a curva da cintura à ponta do gancho e costure a ${ganchoCm} cm. Faça o mesmo com as duas costas.`,
     confira: 'Há uma frente unida e umas costas unidas. As laterais ainda ficam livres.',
     quadro: quadroDasCamadas('uma metade', 'outra metade', 'direito', true),
     maquina: { cota: `${ganchoCm} cm`, guia: 'Guie a borda crua da curva.' },
   };
   const ganchoEmTubos = [{
-    id: 'gancho-encaixar', grupo: 'Encaixar o gancho', titulo: 'Enfie a perna pelo direito dentro da perna pelo avesso',
+    id: 'gancho-encaixar', titulo: 'Enfie a perna pelo direito dentro da perna pelo avesso',
     acao: 'Vire só uma perna para o lado bonito ficar por fora. Deixe a outra pelo avesso. Introduza a primeira, começando pela barra, até o topo das duas pernas coincidir.',
     confira: 'Os direitos ficaram encostados lá dentro. Pela abertura, dá para reconhecer frente com frente e costas com costas.',
-    quadro: quadroGanchoShort('encaixar'),
-    animacao: 'pernas', video: videos.montagem_gancho_tubos,
+    quadro: ilustrarEncaixeGancho(), quadroLargo: true,
+    animacao: 'pernas',
   }, {
     id: 'gancho-alfinetar', titulo: 'Prenda o encontro das entrepernas',
     acao: 'Encontre as duas costuras das entrepernas no fundo do U. Ponha o primeiro alfinete bem nesse encontro. Prenda as pontas de frente e costas. Complete com alfinetes no restante da curva.',
@@ -157,11 +166,10 @@ export function roteiroShortBancada(modelo) {
   }];
   return [
     {
-      id: 'corte', grupo: 'Preparar e cortar',
+      id: 'corte',
       titulo: 'Imprima uma folha e teste a escala',
       acao: 'Imprima só a primeira folha em A4 a 100%. Passe a régua pelo quadrado na horizontal e na vertical. Se os dois lados medirem 5 cm, imprima o restante com a mesma configuração.',
       confira: 'O quadrado mede 5 × 5 cm e a escala se mantém nas demais folhas.',
-      video: videos.corte,
     },
     {
       id: 'tecido', titulo: 'Prepare e corte as duas frentes e as duas costas',
@@ -182,22 +190,23 @@ export function roteiroShortBancada(modelo) {
     ...costurasPernas,
     ...(borboleta ? [] : ganchoEmTubos),
     {
-      id: 'prova', grupo: 'Provar e ajustar',
+      id: 'prova',
+      quadro: quadroProvaShort(),
       leitura: { obra: 'veblen', pdf: 774, observar: 'Na prova, trace a giz uma linha horizontal na altura do quadril. Veja no espelho se ela sobe ou desce nas costas. Se a cintura descer nas costas quando você se sentar, registre onde desceu antes de alterar o gancho. A foto da p. 828 do PDF mostra a correção no molde.' },
-      titulo: 'Prove no corpo (em pé, andando e sentada) antes de finalizar',
-      acao: 'Vista o short antes de acabar as bordas e fechar o cós. Confirme que a abertura de tecido passa pelo quadril. Caminhe, sente e confira a folga no gancho e na coxa. Dobre a barra para dentro e marque o comprimento no espelho.',
-      confira: `${usaFrancesa ? "As margens da francesa já foram aparadas e embutidas. Se faltar largura, marque o local para a revisão do molde." : `Se precisar soltar largura, use as reservas ainda presentes (+${resLatCm} cm lateral, +${resIntCm} cm entreperna).`} Marque a barra antes de aparar a reserva de ${resBarraCm} cm.`,
+      titulo: usaFrancesa ? 'Prove no corpo com a francesa já fechada' : 'Prove no corpo antes de aparar as reservas',
+      acao: 'Vista o short antes de acabar as bordas e fechar o cós. Em pé, confira se a abertura passa pelo quadril. Caminhe, sente e confira a folga no gancho e na coxa. Dobre a barra para dentro e marque o comprimento no espelho.',
+      confira: `${usaFrancesa ? "As margens da francesa já foram aparadas e embutidas. Se faltar largura, marque o local para a revisão do molde." : `Se precisar soltar largura, use as reservas ainda presentes (+${resLatCm} cm lateral, +${resIntCm} cm entreperna).`} Se a costura está confortável, mantenha os pontos. Marque a barra antes de aparar a reserva de ${resBarraCm} cm.`,
       comoTitulo: 'Como localizar o ajuste na prova',
       comoPontos: [
         'Se apertar ao sentar, marque onde repuxa e verifique se o cós desce nas costas ou se a lateral prende. Abra só o trecho que precisar mudar.',
       ],
-      video: TRECHOS_YOUTUBE_SHORT_BANCADA.prova,
     },
     {
       id: 'acabamento', face: 'Avesso à vista',
       titulo: usaFrancesa
         ? 'Acabe a borda crua do gancho'
         : 'Apare o excesso e chuleie as bordas',
+      aviso: usaFrancesa ? undefined : 'Confira o ajuste no corpo antes de cortar a sobra. Se serviu, mantenha a costura que já fez.',
       acao: usaFrancesa
         ? (ehAvancado ? 'Encape as duas bordas cruas do gancho com o viés. Trabalhe só nas abas da margem.' : 'Chuleie juntas as duas bordas cruas do gancho com a tecla 6.')
         : `Apare somente o excesso que sobrou após a prova. Deixe ${latFinalCm} cm nas laterais, ${intFinalCm} cm nas entrepernas e ${ganchoCm} cm no gancho. Depois chuleie as bordas com a tecla 6.`,
@@ -208,21 +217,19 @@ export function roteiroShortBancada(modelo) {
       maquina: { ponto: ehAvancado ? 'Reto central · Tecla 1' : 'Zigue-zague de três pontos · Tecla 6', guia: 'Conduza a borda crua pelo lado externo da sapatilha e observe onde o ponto segura os fios.' },
       comoTitulo: 'Detalhe na máquina',
       comoPontos: ehAvancado ? [] : ['Use zigue-zague de três pontos, largura de 4 a 4,5 mm e comprimento de 1 mm. Teste primeiro na sobra do tecido.', ...DICAS_CALCADOR_CHULEIO],
-      video: ehAvancado ? undefined : videos.acabamento_simples,
     },
     ...passosCosShort(modelo),
     {
-      id: 'barras', grupo: 'Fazer a barra', face: 'Avesso à vista',
+      id: 'barras', face: 'Avesso à vista',
       titulo: 'Vinque as duas dobras da barra',
-      acao: `Com o cós pronto, vista e marque a altura da barra. Vire o shorts pelo avesso, reserve ${cm(p.barra.margemTecnicaMm)} cm abaixo da marca e apare apenas a sobra. Dobre 1 cm para dentro e depois mais 1 cm. Passe a ferro.`,
+      acao: `Com o cós pronto, vista e marque a altura da barra. Vire o shorts pelo avesso, reserve ${cm(p.barra.margemTecnicaMm)} cm abaixo da marca e apare apenas a sobra. Dobre 0,5 cm para dentro e depois mais 1,5 cm. Passe a ferro.`,
       confira: 'As duas pernas ficam na mesma altura e a borda crua fica escondida na dobra.',
-      video: TRECHOS_YOUTUBE_SHORT_BANCADA.barras,
     },
     {
       id: 'barra-costurar', titulo: 'Costure junto à dobra de cada perna', figura: 'barras', face: 'Avesso à vista',
-      acao: 'Encaixe uma perna no braço livre da máquina. Comece na costura interna e dê a volta a 2 mm da dobra de dentro. Mantenha o lado oposto da perna afastado da agulha.',
+      acao: 'Encaixe uma perna no braço livre da máquina. Comece na costura interna e dê a volta a 1,3 cm da dobra externa da barra. Mantenha o lado oposto da perna afastado da agulha.',
       confira: 'A barra ficou plana, e a abertura da perna continua livre.',
-      maquina: { cota: '2 mm', origem: 'dobra interna', guia: 'Siga a dobra à vista. Para usar o braço livre, retire a caixa de acessórios.' },
+      maquina: { cota: '1,3 cm', origem: 'dobra externa da barra', guia: 'Guie pela dobra externa. Para usar o braço livre, retire a caixa de acessórios.' },
     },
   ];
 }
@@ -231,16 +238,30 @@ export function paginaDeBancadaShort({ id, modelo, briefingPngs = null, arquivos
   const m = modelo.medidas;
   const e = modelo.entradas;
   const ehIniciante = m.nivel === 'iniciante';
-  const subtitulo = ehIniciante
-    ? 'Costura simples com chuleado e reservas de ajuste.'
-    : 'Costura francesa nas laterais e entrepernas.';
+  const cos = {
+    cos_aplicado_reto: 'Cós aplicado',
+    cos_integrado: 'Cós integrado',
+    cos_embutido_vala: 'Cós embutido na vala',
+  }[m.construcaoCos];
+  const acabamento = ehIniciante
+    ? 'Costura simples com chuleado'
+    : 'Costura francesa nas pernas' + (m.nivel === 'avancado' ? ' e gancho com viés Hong Kong' : '');
+  const aviso = ehIniciante ? PROVA_SHORT_SIMPLES : AVISO_SHORT_FRANCESA + ' ' + SHORT_FRANCESA_DIRETA;
   const estado = modelo.statusMolde || (e.demo ? 'DEMONSTRAÇÃO — NÃO USAR PARA CORTAR' : 'PROTÓTIPO PARA PROVA FÍSICA');
 
   const figuras = figurasShort(modelo);
   const etapas = roteiroShortBancada(modelo);
-  const usarVideos = m.nivel === 'intermediario' && m.construcaoCos === 'cos_aplicado_reto'
+  const videoFrancesa = m.nivel === 'intermediario' && m.construcaoCos === 'cos_aplicado_reto'
     && e.sequenciaMontagem !== 'ganchos_primeiro';
-  const etapasHtml = renderizarEtapas(etapas, ilustracaoShort, { videosShort: usarVideos, tecido: e.tecido });
+  // O acervo foi filmado com essa sequência. A tesoura fica no quadro estático,
+  // junto da conferência anterior ao aparo. Os outros acabamentos usam os próprios quadros.
+  if (videoFrancesa) {
+    for (const etapa of etapas) etapa.videoGerado = !['francesa-conferir', 'francesa-aparar', 'barras', 'barra-costurar'].includes(etapa.id);
+  }
+  const etapasHtml = renderizarEtapas(etapas, ilustracaoShort, {
+    fases: { corte: 'Preparar e cortar', [etapas.some(e => e.id === 'gancho-aberto') ? 'gancho-aberto' : 'montagem']: 'Montar', prova: 'Provar e ajustar', acabamento: 'Acabar' },
+    tecido: e.tecido,
+  });
 
   const imagensMedicao = briefingPngs
     ? `<figure class="croqui croqui-duplo">
@@ -270,7 +291,9 @@ export function paginaDeBancadaShort({ id, modelo, briefingPngs = null, arquivos
     tituloPagina: `Short (${id}) · Guia de bancada`,
     estado,
     titulo: 'Short soltinho de tecido plano',
-    subtitulo,
+    subtitulo: `${cos} · ${acabamento}`,
+    aviso,
+    aparoFrancesa: !ehIniciante,
     linkMolde: '../01-molde-short-a4.pdf',
     imagensMedicao,
     medidas: [

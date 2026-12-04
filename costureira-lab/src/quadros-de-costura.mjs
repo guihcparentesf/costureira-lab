@@ -7,6 +7,7 @@ export const tecido = (d, face = 'direito') =>
   `<path d="${d}" fill="${face === 'direito' ? DIREITO : AVESSO}" stroke="${CONTORNO}" stroke-width="1.6" stroke-linejoin="round"/>`;
 export const costura = d =>
   `<path d="${d}" fill="none" stroke="${LINHA}" stroke-width="2.2" stroke-dasharray="5 4" stroke-linecap="round"/>`;
+const linhaAparo = d => `<path d="${d}" fill="none" stroke="#203d32" stroke-width="2" stroke-dasharray="2 4"/>`;
 const seta = d => `<path d="${d}" fill="none" stroke="${CONTORNO}" stroke-width="1.5" stroke-linecap="round"/>`;
 export const legenda = (x, y, texto, alinhamento = 'start') =>
   `<text x="${x}" y="${y}" text-anchor="${alinhamento}" fill="#203d32" font-family="Segoe UI, sans-serif" font-size="13" font-weight="600">${texto}</text>`;
@@ -16,22 +17,6 @@ export function quadroDeCostura(descricao, desenho, altura = 154) {
     <rect width="360" height="${altura}" rx="12" fill="#edf2e8"/>
     ${desenho}
   </svg>`;
-}
-
-export function quadroFendaVestido(gesto) {
-  const cortar = gesto === 'cortar';
-  return quadroDeCostura(
-    cortar ? 'Corte no centro do V. Pare de 1 a 2 mm antes da união dos pontos.' : 'Costure os dois lados do V. O avesso do revel fica à vista.',
-    tecido('M16 38Q180 20 344 38V177H16Z') +
-    tecido('M84 41Q180 28 276 41L203 155H157Z', 'avesso') +
-    costura('M148 37L180 139L212 37') +
-    `<path d="M180 35V132" stroke="#203d32" stroke-width="2" stroke-dasharray="2 4"/>` +
-    legenda(23, 166, 'Frente · direito') + legenda(240, 56, 'Revel · avesso') +
-    (cortar
-      ? seta('M226 115L187 130M187 130l9 2m-9-2 6-6') + legenda(230, 115, 'Pare aqui')
-      : seta('M103 81l52 6m0 0-8-5m8 5-8 3') + legenda(26, 77, 'Costure no V')),
-    194,
-  );
 }
 
 export function quadroCorteShort(dobrado = false) {
@@ -94,40 +79,17 @@ const quadros = {
       legenda(43, 63, 'Avesso da tira') + seta('M255 95V78m-5 5 5-5 5 5') +
       legenda(320, 117, 'Dobre esta borda para o avesso', 'end') + legenda(44, 32, 'Borda livre'),
   ],
-  encaixar: [
-    'Short pelo direito. Cós dobrado por fora, com a dobra apontando para as pernas. As três bordas cruas coincidem no alto.',
-    tecido(shortCostas) + tecido(faixaSobreShort) + legenda(180, 62, 'Direito da tira à vista', 'middle') +
-      legenda(180, 88, 'Direito do short', 'middle') + seta('M316 19v30h-30m6-5-6 5 6 5') +
-      legenda(306, 23, '3 bordas juntas', 'end') + seta('M310 77h-18') + legenda(352, 93, 'Dobra', 'end') +
-      legenda(180, 146, 'Avessos juntos dentro da tira dobrada', 'middle') +
-      seta('M28 169H95M28 175H95M28 186H95M28 165V190') +
-      legenda(108, 177, '2 bordas da tira') + legenda(108, 194, '1 borda do short'),
-    204,
-  ],
   encaixarVala: [
     'A borda livre da tira encosta no direito do short. A outra borda longa permanece vincada e livre.',
     tecido(shortCostas) + tecido(faixaSobreShort, 'avesso') + tecido('M73 67Q180 81 287 67L288 76Q180 90 72 76Z') +
       legenda(180, 60, 'Avesso da tira à vista', 'middle') + legenda(180, 105, 'Direito do short', 'middle') +
       legenda(180, 28, 'Borda livre alinhada no topo', 'middle') + seta('M312 88h-24v-13'),
   ],
-  marcar: [
-    'Vista do cós pelo alto. As marcas do centro da frente, do centro das costas e das laterais coincidem com as do shorts.',
-    tecido(anelTopo, 'avesso') + tecido('M76 38Q180 65 284 38L290 68Q180 99 70 68Z') +
-      cruz('M76 33v30M284 33v30M180 22v18m0 14v22') + legenda(180, 17, 'Centro das costas', 'middle') +
-      legenda(180, 107, 'Centro da frente', 'middle') + legenda(14, 54, 'Lateral') +
-      legenda(345, 54, 'Lateral', 'end') + legenda(180, 131, 'Direito da tira voltado para fora', 'middle'),
-  ],
   marcarVala: [
     'O anel ainda aberto na largura fica por fora do shorts. O avesso da tira está à vista e os quatro pontos estão presos.',
     tecido(shortCostas) + tecido(faixaSobreShort, 'avesso') + cruz('M79 43v20M281 43v20M180 30v30') +
       legenda(180, 25, 'Centro das costas', 'middle') + legenda(180, 72, 'Avesso da tira à vista', 'middle') +
       legenda(180, 108, 'Direito do short', 'middle'),
-  ],
-  pregar: [
-    'As três bordas estão alinhadas. O ponto atravessa as duas camadas do cós e uma do short. O vão fica atrás.',
-    tecido(shortCostas) + tecido(faixaSobreShort) + costura('M80 54Q119 58 153 60M207 60Q241 58 280 54') +
-      cruz('M153 50v16M207 50v16') + legenda(180, 35, 'Vão nas costas', 'middle') +
-      legenda(180, 78, 'Direito da tira', 'middle') + legenda(180, 103, 'Direito do short', 'middle'),
   ],
   pregarVala: [
     'O ponto atravessa duas camadas: a borda livre da tira e o topo do short. A dobra interna está fora do caminho.',
@@ -209,6 +171,16 @@ export function quadroDasCamadas(nomeCima, nomeBaixo, faceJunta, comCostura = fa
 }
 
 export function quadroMargemFrancesa(gesto) {
+  if (gesto === 'conferir') {
+    return quadroDeCostura('Confira a linha nominal antes de tirar a sobra junto à primeira passada.',
+      tecido('M28 35H322V119H28Z') +
+      costura('M175 37V118M251 37V118') +
+      legenda(42, 70, 'Direito à vista') +
+      legenda(165, 134, 'Linha nominal', 'end') +
+      legenda(260, 24, 'Primeira passada', 'middle') +
+      seta('M260 27l-9 8M168 130l7-11') +
+      legenda(314, 75, 'Reserva', 'end'));
+  }
   const aparar = gesto === 'aparar';
   if (gesto === 'dobrar') {
     return quadroDeCostura('Vire o tecido até encostar direito com direito e assente a borda aparada dentro da dobra.',
@@ -221,7 +193,7 @@ export function quadroMargemFrancesa(gesto) {
     tecido('M28 35H322V119H28Z', aparar ? 'direito' : 'avesso') +
     costura(aparar ? 'M244 38V115' : 'M260 38V115') +
     legenda(51, 69, aparar ? 'Direito à vista' : 'Avesso à vista') +
-    (aparar ? cruz('M276 38V115') + legenda(254, 139, '3 mm entre ponto e corte', 'middle') :
+    (aparar ? linhaAparo('M276 38V115') + legenda(254, 139, '3 mm entre ponto e corte', 'middle') :
       seta('M302 36V118M262 93H302M263 89v8m39-8v8') + legenda(280, 88, '1 cm', 'middle') + legenda(300, 139, 'Dobra', 'end')));
 }
 
@@ -239,14 +211,6 @@ export function quadroCosturaPerna(local, faceJunta) {
 }
 
 export function quadroGanchoShort(gesto) {
-  if (gesto === 'encaixar') {
-    return quadroDeCostura('A perna com o direito para fora entra na perna com o avesso para fora.',
-      tecido('M207 44L308 31L337 139H217Z', 'avesso') +
-      tecido('M207 44Q237 52 269 38L275 56Q236 75 207 60Z') +
-      tecido('M23 67L128 46L153 131H37Z') +
-      legenda(22, 35, 'Perna pelo direito') + legenda(205, 20, 'Perna pelo avesso') +
-      seta('M151 81h50m-8-7 8 7-8 7'));
-  }
   const d = 'M77 44Q90 113 180 119Q270 114 281 44';
   return quadroDeCostura('Vista da curva do gancho em U pelo avesso, com o encontro das duas costuras no fundo.',
     tecido('M57 38L97 30Q112 95 180 99Q245 95 261 30L301 38Q286 132 180 137Q71 131 57 38Z', 'avesso') +

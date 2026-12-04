@@ -1,6 +1,6 @@
-import { quadroMargemFrancesa, quadroDasCamadas, legenda } from './quadros-de-costura.mjs';
+import { ilustrarMangaKimono } from './ilustracoes-bancada.mjs';
+import { quadroMargemFrancesa, quadroDasCamadas, quadroDeCostura, tecido, legenda } from './quadros-de-costura.mjs';
 import { cm, esc, finalizarFrancesa, montarPaginaBancada, renderizarEtapas, renderizarPranchaPecas } from './guia-bancada-base.mjs';
-import { TRECHOS_YOUTUBE_KIMONO_BANCADA } from './catalogo-videos.mjs';
 import { pranchaPecasKimono } from './prancha-pecas-kimono.mjs';
 
 const FONTE_FRANCESA = 'https://blog.closetcorepatterns.com/how-to-sew-a-french-seam-with-video/';
@@ -10,7 +10,6 @@ const caminhos = {
   ombros: 'M112 24 L86 32 M148 24 L174 32',
   mangas: 'M86 32 L83 78 M174 32 L177 78',
   laterais: 'M47 95 L83 78 V145 M213 95 L177 78 V145',
-  prova: 'M130 33 V145',
   barras: 'M47 95 L29 60 M213 95 L231 60 M83 145 H177',
   faixa: 'M121 143 V37 Q130 30 139 37 V143',
 };
@@ -23,6 +22,16 @@ function ilustracao(id, face) {
     <path d="${caminhos[id]}" stroke="#a24c2e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="5 4"/>
     ${face ? legenda(250, 155, face, "end") : ""}
   </svg>`;
+}
+
+function quadroProvaKimono(ehRobe) {
+  return quadroDeCostura('Confira a abertura frontal, a axila, os punhos e a barra do kimono antes de aplicar a faixa.',
+    tecido('M154 28L120 33L27 68L47 110L107 85V157H168V43Z') +
+    tecido('M206 28L240 33L333 68L313 110L253 85V157H192V43Z') +
+    '<path d="M106 86L79 122M312 109l16 11M180 58v87m-5-4 5 4 5-4" stroke="#315648" fill="none"/>' +
+    legenda(60, 138, 'Axila') + legenda(345, 136, 'Punho', 'end') +
+    legenda(180, 18, ehRobe ? 'Confira o transpasse' : 'Abertura frontal', 'middle') +
+    legenda(180, 182, 'Marque a altura da barra', 'middle'), 196);
 }
 
 function roteiro(modelo) {
@@ -98,8 +107,10 @@ function roteiro(modelo) {
     ...(usaFrancesa ? finalizarFrancesa('ombros', 'os ombros', 'Confira o encontro no decote e o comprimento dos dois ombros.', quadroMargemFrancesa) : []),
     {
       id: 'mangas',
+      aviso: 'Antes de aparar ou chulear a cava, abra o corpo pelo direito e confira a cabeça da manga e o encontro na axila.',
       titulo: 'Aplique as mangas com o corpo aberto',
-      acao: `Abra o corpo na mesa. Junte manga e cava direito com direito, alinhando o centro da manga com a costura do ombro e as pontas com a axila (1 pique Frente, 2 piques Costas). Costure a ${cavaCm} cm da borda.${aparoCava} Se a união estiver lisa, chuleie as duas bordas juntas e passe a margem para a manga.`,
+      quadro: ilustrarMangaKimono(cavaCm),
+      acao: `Abra o corpo na mesa. Junte manga e cava direito com direito, alinhando o centro da manga com a costura do ombro e as pontas com a axila (1 pique Frente, 2 piques Costas). Costure a ${cavaCm} cm da borda.${aparoCava} Abra pelo direito e confira a curva antes de acabar. Se a união estiver lisa, chuleie as duas bordas juntas e passe a margem para a manga.`,
       maquina: { cota: `${cavaCm} cm`, guia: 'Alongue o encaixe sobre a mesa. Ao costurar, mantenha as duas bordas juntas na guia da cava.' },
       confira: 'A cabeça da manga ficou lisa sem preguinhas e os piques da axila casaram. Se o tecido deslizar junto à axila, alinhave só esse trecho antes de costurar.',
       comoTitulo: 'Como costurar a manga e chulear · Singer HD6805C',
@@ -127,7 +138,8 @@ function roteiro(modelo) {
     ...(usaFrancesa ? finalizarFrancesa('laterais', 'as laterais e as axilas', 'Teste a folga do lado onde o tecido repuxa ao erguer o braço.', quadroMargemFrancesa) : []),
     {
       id: 'prova',
-      titulo: 'Prove antes dos acabamentos',
+      quadro: quadroProvaKimono(ehRobe),
+      titulo: usaFrancesa ? 'Prove com as francesas fechadas, antes de fazer as barras' : 'Prove antes de acabar as laterais e fazer as barras',
       acao: `Vista o protótipo sobre uma blusa básica e erga e cruze os braços. Confira ombros, axila, abertura frontal${ehRobe ? ' (transpasse)' : ''} e comprimento. Marque onde devem terminar a barra e os punhos.`,
       confira: usaFrancesa
         ? 'Cruze e erga os braços. Veja se a axila prende e marque a altura da barra com o corpo em pé.'
@@ -152,7 +164,7 @@ function roteiro(modelo) {
       ],
     },
     {
-      id: 'faixa', grupo: 'Aplicar a faixa frontal', titulo: 'Una as duas partes da faixa',
+      id: 'faixa', titulo: 'Una as duas partes da faixa',
       acao: 'Ponha as pontas do centro das costas direito com direito. Costure a ' + cm(p.faixa_frontal_comprimento.margemTecnicaMm) + ' cm da borda e abra as margens com o ferro.',
       confira: 'Você tem uma faixa contínua, com a costura de união no meio.',
       quadro: quadroDasCamadas('uma metade da faixa', 'outra metade', 'direito', true),
@@ -165,7 +177,7 @@ function roteiro(modelo) {
       figura: 'faixa', face: 'Direito do kimono à vista',
     },
     {
-      id: 'faixa-pontas', titulo: 'Feche e desvire as pontas da faixa',
+      id: 'faixa-pontas', aviso: 'Confira as marcas das duas pontas sobre a abertura do kimono antes de tirar o excesso.', titulo: 'Feche e desvire as pontas da faixa',
       acao: 'Dobre as pontas direito com direito e costure sobre as marcas. Corte o excesso deixando 1 cm de margem. Alivie só o cantinho em diagonal e vire a ponta pelo direito.',
       confira: 'Os cantos da faixa ficam planos e as bordas longas continuam soltas.',
       quadro: quadroDasCamadas('frente da faixa', 'dobra de trás', 'direito', true),
@@ -210,9 +222,7 @@ export function paginaDeBancadaKimono({
     || modelo.statusMolde
     || (e.demo ? 'DEMONSTRAÇÃO — NÃO USAR PARA CORTAR' : 'PROTÓTIPO PARA PROVA FÍSICA (G6) · AGUARDANDO PROVA NO CORPO (G7)');
 
-  const etapas = roteiro(modelo).map(etapa => ({
-    ...etapa, video: TRECHOS_YOUTUBE_KIMONO_BANCADA[!usaFrancesa && etapa.id === 'ombros' ? 'ombros_simples' : etapa.id === 'faixa-pregar' ? 'faixa' : etapa.id],
-  }));
+  const etapas = roteiro(modelo);
 
   const gatesHtml = (modelo.qualidade?.gates ?? []).length
     ? `<p><strong>Portões G0–G7:</strong> ${(modelo.qualidade.gates).map(g => `<code>${esc(g.id)}</code>: ${esc(g.status)}`).join(' · ')}</p>`
@@ -224,14 +234,15 @@ export function paginaDeBancadaKimono({
   return montarPaginaBancada({
     tipo: 'kimono',
     tituloPagina: `${tituloPeca} (${id}) · Guia de bancada`,
-    titulo: tituloPeca, subtitulo: subtituloTecnica, estado, linkMolde, lateral: p.lateral,
+    titulo: tituloPeca, subtitulo: subtituloTecnica, estado, linkMolde, lateral: p.lateral, aparoFrancesa: usaFrancesa,
+    aviso: usaFrancesa ? 'Confira ombros e laterais antes de aparar a francesa. Na prova seguinte, marque as alturas da barra e dos punhos.' : 'Vista com as laterais em ponto reto antes de chulear e marcar a barra.',
     croquiHtml: croquiSrc ? `<figure class="croqui"><img src="${esc(croquiSrc)}" alt="Mulher vestindo o kimono de frente, de costas e com os braços abertos."></figure>` : undefined,
     pranchaHtml: renderizarPranchaPecas(pranchaPecasKimono(modelo.pecas, 106, 118)),
     medidas: [
       { nome: 'Comprimento do kimono', valor: `${cm(m.comprimentoCm * 10)} cm`, linha: 'M53 14V106', como: 'Meça do ponto alto junto ao decote até a barra, com a peça pendurada e a faixa sem puxar.', etapa: 'prova' },
       { nome: 'Comprimento da faixa frontal', linha: 'M52 106V35Q52 12 65 12Q78 12 78 35V106', como: 'Passe a fita pela linha de união, da barra de uma frente até a outra, contornando o decote pelas costas. Marque a tira sobre a peça montada.', etapa: 'faixa' },
     ],
-    etapasHtml: renderizarEtapas(etapas, ilustracao, { tecido: e.tecido || 'viscose fluida (tecido plano)' }),
+    etapasHtml: renderizarEtapas(etapas, ilustracao, { fases: { corte: 'Preparar e cortar', ombros: 'Montar', prova: 'Provar e ajustar', barras: 'Barras e faixa' }, tecido: e.tecido || 'viscose fluida (tecido plano)' }),
     rodapeHtml: `
     <p>${origemAnterior ? `Revisão do v-${esc(origemAnterior)} (versão <code>${esc(id)}</code>). ` : `Versão <code>${esc(id)}</code>. `}${esc(e.tecido || 'Viscose plana')}, ${ehRobe ? 'robe transpassado' : 'cardigã aberto'} com faixa frontal contínua. Ombros/laterais: ${usaFrancesa ? 'costura francesa (1,5 cm)' : 'costura simples (1,0 cm) + Tecla 6'}. Cava: ${cm(p.cava_drop.margemTecnicaMm)} cm com ponto reto e chuleado para limitar o volume na axila.</p>
     <p>As sobras ficam nas pontas da faixa, ${cm(p.faixa_frontal_comprimento.reservaCorteMm / 2)} cm por lado, para medir na peça montada. Consumo estimado: ~${esc(String(modelo.planoCorte?.consumoRecomendadoM ?? '-'))} m (${esc(String(modelo.planoCorte?.larguraUtilTecidoCm ?? 140))} cm úteis). Volta pronta c/ faixa: ${esc(String(m.voltaTotalComFaixaCm ?? '-'))} cm.</p>

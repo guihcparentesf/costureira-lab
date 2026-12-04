@@ -1,3 +1,4 @@
+import { ilustrarFaixaCafeta } from './ilustracoes-bancada.mjs';
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
@@ -14,7 +15,6 @@ import {
   renderizarPranchaPecas, escreverBancada,
 } from './guia-bancada-base.mjs';
 import { quadroDasCamadas, quadroDeCostura, quadroMargemFrancesa, legenda, tecido, costura } from './quadros-de-costura.mjs';
-import { TRECHOS_YOUTUBE_SHORT_BANCADA } from './catalogo-videos.mjs';
 
 const origemArte = new URL('../assets/croquis/cafeta-faixa.png', import.meta.url);
 const exemplo = { bustoCm: 100, quadrilCm: 108, cabecaCm: 57, comprimentoCm: 112, mangaDesdeDecoteCm: 46, decoteFrenteCm: 19 };
@@ -127,11 +127,10 @@ function quadroDecote(gesto) {
 }
 
 function roteiro() {
-  const videos = TRECHOS_YOUTUBE_SHORT_BANCADA;
   return [
-    { id: 'corte', grupo: 'Preparar', titulo: 'Imprima só a folha de teste',
+    { id: 'corte', titulo: 'Imprima só a folha de teste',
       acao: 'Escolha A4 e tamanho real (100%). Meça o quadrado na horizontal e na vertical. Só depois imprima as outras folhas e cole casando as cruzes com a mesma letra.',
-      confira: 'Os dois lados medem 5 cm e as linhas continuam de uma folha à outra.', video: videos.corte },
+      confira: 'Os dois lados medem 5 cm e as linhas continuam de uma folha à outra.' },
     { id: 'fita-decote', titulo: 'Confira o tamanho da abertura com a fita',
       acao: 'Meça nas linhas tracejadas do decote da frente e das costas. Some as duas e multiplique por dois, porque o molde mostra só metade de cada peça. Feche a fita nessa volta e veja se passa pela parte mais larga da cabeça.',
       confira: 'A fita passa sem forçar. Se prender, revise o decote e a faixa juntos na versão sob medida.',
@@ -142,18 +141,16 @@ function roteiro() {
     { id: 'marcas', titulo: 'Marque o centro do V',
       acao: 'Transfira pelo avesso o ponto final do V, a linha de costura e as dobras das mangas e da barra. Teste o giz em retalho.',
       confira: 'O ponto do V coincide com a linha tracejada da costura. A margem já está incluída no molde.', quadro: quadroDecote('costurar') },
-    { id: 'estabilizar', grupo: 'Montar os ombros', titulo: 'Estabilize a borda do decote',
+    { id: 'estabilizar', titulo: 'Estabilize a borda do decote',
       acao: 'Com o tecido apoiado na mesa, costure a 7 mm da borda crua do decote no corpo. Na frente, faça cada lado do ombro para o centro do V, sem puxar.',
       confira: 'A abertura conserva o tamanho do molde. Os pontos estão dentro da margem do decote.',
       maquina: reta('7 mm', 'A borda crua do decote segue a guia.') },
     { id: 'ombros', titulo: 'Faça a primeira passada dos ombros',
       acao: 'Sobreponha frente e costas com os avessos encostados. Comece junto ao decote e costure até a ponta de cada manga.',
       confira: 'O direito fica à vista e o começo do decote coincide na frente e nas costas.',
-      quadro: quadroPeca('ombro'), maquina: reta('5 mm', 'Siga a borda crua do ombro.'),
-      video: videos.acabamento_francesa },
-    ...finalizarFrancesa('ombros', 'os ombros', 'Confira se as pontas das duas mangas ficam na mesma altura.', quadroMargemFrancesa)
-      .map((etapa, i) => ({ ...etapa, video: [null, videos.francesa_aparar, videos.francesa_vincar, videos.francesa_fechar][i] })),
-    { id: 'revel', grupo: 'Aplicar a faixa do decote', titulo: 'Una as duas peças da faixa pelos ombros',
+      quadro: quadroPeca('ombro'), maquina: reta('5 mm', 'Siga a borda crua do ombro.') },
+    ...finalizarFrancesa('ombros', 'os ombros', 'Confira se as pontas das duas mangas ficam na mesma altura.', quadroMargemFrancesa),
+    { id: 'revel', titulo: 'Una as duas peças da faixa pelos ombros',
       acao: 'Ponha a faixa da frente e a da nuca direito com direito. Feche as pontas curtas a 1 cm. Abra as margens com o ferro.',
       confira: 'A faixa forma um anel. O V da frente está oposto à curva da nuca.',
       quadro: quadroDasCamadas('faixa da frente', 'faixa da nuca', 'direito', true), maquina: reta('1 cm', 'Acompanhe a borda curta.') },
@@ -170,15 +167,14 @@ function roteiro() {
     { id: 'revel-costurar', titulo: 'Costure até a ponta do V e gire',
       acao: 'Comece perto de um ombro e costure a 1 cm. No ponto marcado do V, pare com a agulha no tecido. Levante a sapatilha, gire o pano, abaixe e suba pelo outro lado.',
       confira: 'A troca de direção aconteceu na marca. O V costurado ficou simétrico.',
-      quadro: quadroDecote('costurar'), videoGerado: true,
+      quadro: ilustrarFaixaCafeta(false), videoGerado: true,
       maquina: reta('1 cm', 'Siga a borda crua até o ponto riscado no V.'),
-      video: { videoId: 'c6hFslLTWl0', inicioSegundos: 951, titulo: 'Costurar o V na máquina', observar: 'Made to Sew · observe a direção da costura no vértice. No cafetã a faixa começa pelo avesso do vestido e vira para fora.' },
       leitura: { obra: 'digest', pdf: 143, observar: 'Veja como a peça que acaba o decote acompanha o contorno.' } },
     { id: 'revel-picar', titulo: 'Dê o pique no centro do V',
+      aviso: 'Antes de cortar, confirme a abertura com a fita e confira a simetria do V costurado.',
       acao: 'Confira a simetria. Corte da borda em direção ao ponto do V e pare a 1–2 mm da linha. Na curva de trás, dê piques pequenos, sem atingir os pontos, onde a margem precisar abrir.',
       confira: 'Os pontos continuam inteiros e a margem abre quando você separa os dois lados.',
-      quadro: quadroDecote('pique'), videoGerado: true,
-      video: { videoId: 'c6hFslLTWl0', inicioSegundos: 1225, titulo: 'Aparar e dar piques na margem', observar: 'Made to Sew · veja como aproximar a tesoura do vértice sem atingir a linha.' },
+      quadro: ilustrarFaixaCafeta(true), videoGerado: true,
       leitura: { obra: 'digest', pdf: 91, observar: 'Veja como o pique abre a margem na curva.' } },
     { id: 'revel-virar', titulo: 'Passe a faixa para o direito',
       acao: 'Passe o anel pela abertura do decote. Alise com os dedos a união no V e espalhe a faixa sobre o direito do vestido. Assente com o ferro.',
@@ -188,7 +184,7 @@ function roteiro() {
       acao: 'Apoie a faixa lisa sobre o vestido. Costure pelo direito a 2 mm do vinco externo, pegando a faixa e o corpo do vestido.',
       confira: 'A ponta do V fica lisa, com a dobra presa em toda a volta e sem beirada crua aparecendo.',
       quadro: quadroDecote('virar'), maquina: reta('2 mm', 'Acompanhe a dobra externa.', 'dobra externa') },
-    { id: 'laterais', grupo: 'Fechar e provar', titulo: 'Costure da boca da manga até a barra',
+    { id: 'laterais', titulo: 'Costure da boca da manga até a barra',
       acao: 'Com os direitos juntos, alinhe a borda de baixo da manga, a curva da axila e a lateral. Costure num trajeto só de cada lado. Na curva, vá devagar. O tecido extra fica para a prova.',
       confira: 'A boca da manga continua aberta e não há prega na curva.',
       quadro: quadroPeca('lateral'), maquina: reta('2,5 cm', 'Mantenha a mesma guia na curva e na lateral.') },
@@ -201,9 +197,8 @@ function roteiro() {
     { id: 'lateral-chulear', titulo: 'Chuleie as bordas na axila e na lateral',
       acao: 'Ponha as duas bordas sob a sapatilha e siga do punho à barra. Teste a curva antes num retalho se o tecido franzir.',
       confira: 'O ponto segura os fios da borda e o tecido ficou plano.', maquina: chuleado,
-      comoTitulo: 'Se usar o calcador de chuleio com guia', comoPontos: DICAS_CALCADOR_CHULEIO,
-      video: videos.acabamento_simples },
-    { id: 'manga-dobrar', grupo: 'Fazer as bainhas', titulo: 'Vinque a dobra das mangas',
+      comoTitulo: 'Se usar o calcador de chuleio com guia', comoPontos: DICAS_CALCADOR_CHULEIO },
+    { id: 'manga-dobrar', titulo: 'Vinque a dobra das mangas',
       acao: 'Com a manga pelo avesso, dobre 1 cm da beirada e depois mais 1 cm. Assente levantando o ferro de trecho em trecho.',
       confira: 'A borda crua sumiu e os dois punhos têm a mesma largura.', quadro: quadroPeca('manga') },
     { id: 'manga-costurar', titulo: 'Costure a dobra de cada manga',
@@ -221,7 +216,7 @@ function roteiro() {
     { id: 'barra-costurar', titulo: 'Pesponte a barra',
       acao: 'Comece numa lateral e faça a volta a 2 mm da dobra interna. Passe e vista para conferir.',
       confira: 'A dobra está presa sem repuxar e o cafetã mantém a abertura para caminhar.',
-      quadro: quadroPeca('barra'), maquina: reta('2 mm', 'Siga a dobra interna.', 'dobra interna'), video: videos.barras },
+      quadro: quadroPeca('barra'), maquina: reta('2 mm', 'Siga a dobra interna.', 'dobra interna') },
   ];
 }
 
@@ -277,7 +272,8 @@ export async function gerarCafetaDemonstracao(raiz, id = 'demo-faixa-briefing') 
     const etapas = roteiro();
     await escreverBancada(site, montarPaginaBancada({
       tipo: 'cafeta', tituloPagina: 'Cafetã midi · Guia de bancada', estado: AVISO_DEMO,
-      titulo: 'Vestido cafetã soltinho', subtitulo: 'Midi com decote em V, manga inteiriça e faixa aparente até a nuca.',
+      titulo: 'Vestido cafetã soltinho', subtitulo: 'Midi com faixa aparente no decote em V · Francesa nos ombros e chuleado nas laterais',
+      aviso: 'Confira a abertura com a fita antes de costurar a faixa. Vista antes de aparar a sobra das laterais.',
       linkMolde: '../' + molde, linkBriefing: `../${molde}#page=${PAGINA_BRIEFING}`, lateral,
       imagensMedicao: `<p><a href="../${molde}#page=${PAGINA_BRIEFING + 1}">Ver no croqui as medidas usadas para traçar o molde</a></p>`,
       croquiHtml: '<figure class="croqui"><img src="./cafeta-faixa.png" alt="Cafetã midi verde-petróleo com faixa marinho aparente em uma pessoa, visto de frente e de costas."><figcaption>Croqui vestido · frente e costas</figcaption></figure>',
@@ -287,7 +283,7 @@ export async function gerarCafetaDemonstracao(raiz, id = 'demo-faixa-briefing') 
         { nome: 'Boca da manga', valor: medidas.aberturaMangaCm + ' cm', linha: 'M13 49L28 60', como: 'Passe a fita pela volta toda da abertura da manga acabada.', etapa: 'manga-costurar' },
         { nome: 'Profundidade do V', valor: exemplo.decoteFrenteCm + ' cm', linha: 'M65 15V38', como: 'Meça na vertical, da altura do encontro do decote com o ombro à ponta do V.', etapa: 'revel-costurar' },
       ],
-      etapasHtml: renderizarEtapas(etapas, () => '', { tecido: tecidoDaAula }),
+      etapasHtml: renderizarEtapas(etapas, () => '', { fases: { corte: 'Preparar e cortar', estabilizar: 'Montar', revel: 'Faixa do decote', prova: 'Provar e ajustar', 'manga-dobrar': 'Acabar' }, tecido: tecidoDaAula }),
       rodapeTitulo: 'Tecido, consumo e prova',
       rodapeHtml: '<p>Para a versão de prova, use tecido plano leve a médio de bom caimento. A demonstração usa um chambray leve de algodão. Para mais movimento, use viscose plana de trama fechada. Use o mesmo tecido na faixa ou outro de peso e caimento próximos. Na viscose, apoie todo o tecido e teste o ferro num retalho.</p>' +
         '<p>O cálculo reserva dois painéis sobre a dobra e uma área separada para cortar as duas partes da faixa. Na amostra, são cerca de ' + consumo.totalPreparadoCm + ' cm de tecido preparado com 140 cm de largura útil. Antes de comprar, confira a largura útil e o encolhimento do tecido escolhido.</p>' +

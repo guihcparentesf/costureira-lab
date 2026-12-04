@@ -1,4 +1,4 @@
-import { TRECHOS_YOUTUBE_SHORT_BANCADA as videos } from './catalogo-videos.mjs';
+import { ilustrarCosAplicado } from './ilustracoes-bancada.mjs';
 import { cm } from './guia-bancada-base.mjs';
 import { quadroCosShort } from './quadros-de-costura.mjs';
 
@@ -15,7 +15,7 @@ export function passosCosShort(modelo) {
   const raizVao = `Marque ${VAO_CM / 2} cm para cada lado do centro das costas e reserve esse trecho sem costura.`;
   const modelarTira = [
     {
-      id: 'cos', grupo: 'Pregar o cós', titulo: 'Marque o comprimento da tira no shorts montado',
+      id: 'cos', titulo: 'Marque o comprimento da tira no shorts montado',
       acao: `Vire o shorts pelo direito. Deixe a tira aberta. Comece no centro das costas, deixando ${margem} cm de margem numa ponta. Contorne a abertura sem esticar a tira, seguindo a linha onde o cós será costurado. Faça um risco em cada ponta no ponto em que elas se encontram.`,
       confira: 'Os riscos coincidem no centro das costas. Essa é a linha em que as pontas serão unidas. Por enquanto, guarde toda a sobra.',
       quadro: quadroCosShort('medir'),
@@ -41,13 +41,15 @@ export function passosCosShort(modelo) {
         ? 'Deixe o shorts pelo direito. Ponha o anel aberto por fora dele, direito da tira contra direito do shorts. Alinhe a borda sem vinco com a beirada da cintura. A borda vincada aponta para as pernas.'
         : 'Deixe o shorts pelo direito. Passe o anel dobrado por fora da cintura, como se fosse vestir o shorts com ele. A dobra aponta para as pernas. As duas bordas abertas do anel ficam alinhadas com a borda da cintura.',
       confira: embutido ? 'No topo há duas camadas alinhadas. A dobra interna está livre.' : 'No centro das costas, segure com o polegar e o indicador. Você sente três bordas soltas: duas da tira e uma do shorts. Se sentir a dobra no topo, retire o anel e vire a dobra para as pernas.',
-      quadro: quadroCosShort(embutido ? 'encaixarVala' : 'encaixar'), video: videos.pregar_cos,
+      quadro: embutido ? quadroCosShort('encaixarVala') : ilustrarCosAplicado('encaixar', margem),
+      quadroLargo: !embutido,
     },
     {
       id: 'cos-alfinetar', titulo: 'Alfinete os quatro pontos de encontro',
       acao: 'Alfinete a emenda da tira no centro das costas. Marque na tira onde ficam o centro da frente e as duas costuras laterais do shorts. Prenda esses pontos e distribua os demais alfinetes entre eles, mantendo as bordas juntas.',
       confira: 'O tecido fica liso entre os alfinetes e a emenda da tira bate com o meio das costas.',
-      quadro: quadroCosShort(embutido ? 'marcarVala' : 'marcar'),
+      quadro: embutido ? quadroCosShort('marcarVala') : ilustrarCosAplicado('alfinetar', margem),
+      quadroLargo: !embutido,
     },
     ...(embutido ? [
       {
@@ -77,13 +79,13 @@ export function passosCosShort(modelo) {
       {
         id: 'cos-vao', titulo: 'Marque o vão nas costas',
         acao: raizVao, confira: 'As marcas atravessam as três camadas e separam um vão de 8 cm atrás.',
-        quadro: quadroCosShort('pregar'),
+        quadro: ilustrarCosAplicado('vao', margem, VAO_CM), quadroLargo: true,
       },
       {
         id: 'cos-pregar', titulo: 'Costure o cós à cintura',
         acao: `Comece num risco do vão. Costure a ${margem} cm da borda, pegando as três camadas alinhadas. Dê a volta pela frente e pare no outro risco.`,
         confira: 'A tira está presa ao shorts com uma passada, e atrás os dedos ainda entram pelo vão.',
-        quadro: quadroCosShort('pregar'), maquina: reto(`Guie as três bordas cruas juntas pela marca de ${margem} cm.`, `${margem} cm`),
+        quadro: ilustrarCosAplicado('pregar', margem), quadroLargo: true, maquina: reto(`Guie as três bordas cruas juntas pela marca de ${margem} cm.`, `${margem} cm`),
       },
       {
         id: 'cos-virar', titulo: 'Levante o cós',
@@ -95,7 +97,7 @@ export function passosCosShort(modelo) {
   ];
   const modelarIntegrado = [
     {
-      id: 'cos', grupo: 'Dobrar o cós', titulo: 'Vinque a beirada do cós para o avesso',
+      id: 'cos', titulo: 'Vinque a beirada do cós para o avesso',
       leitura: { obra: 'digest', pdf: 192, observar: 'Veja a cintura da própria peça virando para o avesso para formar o túnel. Use a altura da dobra marcada no seu molde.' },
       acao: 'Vire o shorts pelo avesso. Dobre 1,2 cm da beirada superior para o lado de dentro e vinque com o ferro.',
       confira: 'A primeira dobra cobre toda a borda crua.',
@@ -116,16 +118,16 @@ export function passosCosShort(modelo) {
       id: 'cos-costurar-canal', titulo: 'Costure a base da dobra',
       acao: 'Comece numa das marcas atrás. Costure junto à dobra inferior, dando a volta pela frente, e pare na outra marca.',
       confira: 'O pesponto segura a dobra toda, com um vão de 8 cm atrás.',
-      quadro: quadroCosShort('integradoCostura'), maquina: reto('Guie pela dobra inferior. Mantenha os pontos perto da beirada.'), video: videos.dobrar_cos_integrado,
+      quadro: quadroCosShort('integradoCostura'), maquina: reto('Guie pela dobra inferior. Mantenha os pontos perto da beirada.'),
     },
   ];
 
   return [...(integrado ? modelarIntegrado : modelarTira), {
-    id: 'elastico-passar', grupo: 'Passar o elástico', titulo: 'Passe o elástico pelo túnel',
+    id: 'elastico-passar', titulo: 'Passe o elástico pelo túnel',
       leitura: { obra: 'digest', pdf: 194, observar: 'No primeiro desenho, procure a ponta que ficou do lado de fora. Prendê-la ao tecido evita que ela suma enquanto você empurra o alfinete pelo túnel.' },
     acao: `Prenda um alfinete de segurança fechado numa ponta do elástico de ${cm(entradas.larguraElasticoCm * 10)} cm de largura. Prenda a outra ponta fora do vão. Empurre o alfinete pelo túnel, enrugue um pouco de tecido sobre ele e deslize esse tecido para trás. Repita até o alfinete sair pelo mesmo vão.`,
     confira: 'As duas pontas ficaram para fora. Passe os dedos ao redor do cós. Se sentir a fita torcida, puxe a ponta que acabou de sair e desfaça a volta com as pontas ainda soltas.',
-    quadro: quadroCosShort('elasticar'), animacao: 'elastico', video: videos.cos,
+    quadro: quadroCosShort('elasticar'), animacao: 'elastico',
   }, {
     id: 'elastico-provar', titulo: 'Prove o elástico antes de cortar',
     acao: `Sobreponha provisoriamente ${cm(SOBREPOSICAO_CM * 10)} cm e prenda com um alfinete de segurança fechado. Vista o shorts, teste a passagem pelo quadril e sente. Ajuste até firmar na cintura sem apertar e marque onde as pontas devem ficar.`,

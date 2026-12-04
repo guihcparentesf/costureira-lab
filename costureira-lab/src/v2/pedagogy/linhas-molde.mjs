@@ -1,6 +1,6 @@
 const cm = mm => (mm / 10).toLocaleString('pt-BR', { maximumFractionDigits: 2 }) + ' cm';
 
-export function guiaDeLinhasDoMolde(lateral) {
+export function guiaDeLinhasDoMolde(lateral, { aparoFrancesa = false } = {}) {
   const distanciaDaBordaMm = lateral?.distanciaTotalCorteMm ?? 0;
   const margemAposProvaMm = lateral?.margemTecnicaMm ?? distanciaDaBordaMm;
   const temSobra = distanciaDaBordaMm > margemAposProvaMm;
@@ -26,8 +26,10 @@ export function guiaDeLinhasDoMolde(lateral) {
   if (temSobra || !distanciaDaBorda) {
     instrucoes.push({
       linha: 'margemTecnica',
-      titulo: 'Se houver pontinhos, apare só depois de provar.',
-      texto: temSobra
+      titulo: aparoFrancesa ? 'Os pontinhos marcam a margem técnica.' : 'Se houver pontinhos, apare só depois de provar.',
+      texto: aparoFrancesa
+        ? 'Na francesa, confira a união. Depois, apare a 3 mm da primeira passada.'
+        : temSobra
         ? `Na lateral, a sobra é de ${sobra}. Depois da prova, deixe ${margemAposProva} da costura até a nova borda.`
         : 'Os pontinhos indicam até onde tirar a sobra depois de vestir e conferir o caimento.',
     });

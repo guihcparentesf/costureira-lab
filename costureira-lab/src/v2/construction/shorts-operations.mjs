@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { CONFERENCIA_FRANCESA, uniaoDireta } from './uniao-direta.mjs';
+import { uniaoDireta } from './uniao-direta.mjs';
 
 /**
  * SeamGraph e OperationGraph do Short de Tecido Plano v2 (Norma §5, §10, §12, §13 e §15).
@@ -31,6 +31,11 @@ export const OperationSchema = z.object({
   requerCheckpointProvaG7: z.boolean(),
 }).strict();
 
+export const PROVA_SHORT_SIMPLES = 'Costure em ponto reto na linha nominal e preserve as reservas. Prove em pé, andando e sentada. Se servir, mantenha os pontos. Se precisar, abra e refaça só o trecho a ajustar. Depois apare e chuleie.';
+export const AVISO_SHORT_FRANCESA = 'A francesa consome reserva antes da prova no corpo. Confira apenas a união antes de aparar. Para um molde novo, prefira o acabamento simples com o molde gerado para essa técnica.';
+export const CONFERENCIA_SHORT_FRANCESA = 'Apoie a peça na mesa e confira os piques, a linha final e a folga da união. Se tiver dúvida, prenda só esse trecho na linha final com alfinetes de segurança fechados. A prova completa no corpo vem depois de montar o shorts.';
+export const SHORT_FRANCESA_DIRETA = 'Se já provou este molde em tecido de comportamento parecido, faça as duas passadas diretamente, conferindo a união antes de aparar.';
+
 const fmt = v => Number(v).toLocaleString('pt-BR', { maximumFractionDigits: 2 });
 
 export function construirGrafoMontagemShortV2({
@@ -57,7 +62,8 @@ export function construirGrafoMontagemShortV2({
   const reservaCosCm = fmt(politicasReserva.tira_cos.reservaCorteMm / 10);
   const elProvaCm = fmt(Math.round((entradas.cinturaCm * 0.88 + 4) * 10) / 10);
 
-  const montarPernas = `${usaFrancesa ? CONFERENCIA_FRANCESA + " " : ""}Lateral. ${uniaoDireta(politicasReserva.lateral, usaFrancesa)} Entreperna. ${uniaoDireta(politicasReserva.interna, usaFrancesa)}`;
+  const conferenciaFrancesa = AVISO_SHORT_FRANCESA + ' ' + CONFERENCIA_SHORT_FRANCESA;
+  const montarPernas = `${usaFrancesa ? conferenciaFrancesa + " " : ""}Lateral. ${uniaoDireta(politicasReserva.lateral, usaFrancesa)} Entreperna. ${uniaoDireta(politicasReserva.interna, usaFrancesa)}`;
 
   const seamGraph = [
     {
@@ -216,7 +222,7 @@ export function construirGrafoMontagemShortV2({
         : 'Os dois tubos têm exatamente o mesmo comprimento e as bordas das barras coincidem?',
       eSeDerErrado: "Marque o trecho que precisa mudar, solte só esses pontos e confira de novo.",
       irreversivel: !ganchosPrimeiro && usaFrancesa,
-      conferenciaLocalAntesDoAparo: !ganchosPrimeiro ? usaFrancesa ? CONFERENCIA_FRANCESA : undefined : undefined,
+      conferenciaLocalAntesDoAparo: !ganchosPrimeiro && usaFrancesa ? conferenciaFrancesa : undefined,
       requerCheckpointProvaG7: false,
     },
     {
@@ -239,19 +245,19 @@ export function construirGrafoMontagemShortV2({
       direcao: ganchosPrimeiro
         ? 'Entreperna contínua (barra esq -> cruz -> barra dir) + 2 laterais da cintura à barra'
         : 'Topo da Frente -> Cruz da Entreperna -> Topo das Costas em passada contínua',
-      alfinetes: '1 alfinete/alinhavo travando a cruz central + piques simples (lateral) e duplos (entreperna)',
+      alfinetes: 'Prenda a cruz com alfinete. Se esse encontro escorregar, alinhave só ali.',
       maquinaConfig: "Singer HD6805C · Tecla 1 · ponto reto central 2,2–2,5 mm · sapatilha T",
       estadoFinal: 'Short montado em peça única (sem cós definitivo e sem barra definitiva) pronto para vestir e provar.',
       inspecao: 'Olhando pelo direito entre as pernas: as 4 costuras formam uma cruz certinha sem pregas presas?',
       eSeDerErrado: "Marque o trecho que precisa mudar, solte só esses pontos e confira de novo.",
       irreversivel: ganchosPrimeiro && usaFrancesa,
-      conferenciaLocalAntesDoAparo: ganchosPrimeiro ? usaFrancesa ? CONFERENCIA_FRANCESA : undefined : undefined,
+      conferenciaLocalAntesDoAparo: ganchosPrimeiro && usaFrancesa ? conferenciaFrancesa : undefined,
       requerCheckpointProvaG7: false,
     },
     {
       id: 'op-5-checkpoint-prova-fisica-no-corpo',
       estagio: 'estagio_2_prova_reversivel',
-      titulo: 'CHECKPOINT OBRIGATÓRIO (G6 -> G7): Provar o shorts no corpo antes de qualquer acabamento',
+      titulo: usaFrancesa ? 'Prove o shorts com a francesa já fechada, antes do cós e da barra' : 'Prove o shorts no corpo antes de aparar as reservas',
       preCondicoes: ['op-4-prova-encaixar-gancho-em-u'],
       pecasEnvolvidas: ['Short montado', 'Elástico provisório', 'Barra dobrada provisória'],
       facesContato: 'Lado direito para fora, vestido no corpo',
@@ -260,9 +266,9 @@ export function construirGrafoMontagemShortV2({
       estadoInicial: "Short montado por inteiro, com cós e barra por concluir.",
       acao: `1) Dobre e alfinete a cintura na altura exata do cós (${cosIntegrado ? 'dobrando a extensão do canal para dentro' : `marcando os ${fmt(medidas.cosUtilCm)} cm do cós com elástico provisório`}) e dobre provisoriamente a barra até o comprimento que mais lhe agrada no espelho. 2) VISTA o shorts e teste: passa fácil pelo quadril? Em pé cai soltinho nas coxas e bumbum? SENTE-SE numa cadeira dura e agache: o gancho acompanha sem apertar a virilha nem repuxar atrás?`,
       direcao: 'Testar em pé -> caminhando -> sentada em cadeira dura -> espelho',
-      alfinetes: 'Alfinetes de segurança ou dobra alinhavada na barra para não se furar ao sentar',
+      alfinetes: 'Alfinetes de segurança fechados na dobra da barra, se necessário',
       maquinaConfig: 'N/A — Etapa de prova física humana (G6 -> G7)',
-      estadoFinal: 'Ajustes de largura (usando a reserva lateral de 1 cm/borda = até +4 cm!), gancho ou comprimento marcados a giz.',
+      estadoFinal: usaFrancesa ? 'Ajustes de gancho ou barra marcados. Se faltar largura na francesa, anote o trecho para rever o molde.' : 'Ajustes marcados a giz. Se servir, o ponto reto que já foi feito fica na peça.',
       inspecao: 'Aprovado em pé, andando e sentada? Só avance para o Estágio 3 quando o conforto estiver confirmado!',
       eSeDerErrado: "Marque o trecho que precisa mudar, solte só esses pontos e confira de novo.",
       irreversivel: false,
@@ -278,7 +284,7 @@ export function construirGrafoMontagemShortV2({
       camadasLivres: 'Gancho reforçado primeiro ou após pernas conforme técnica escolhida',
       linhaCosturaNominal: `Linha final validada na prova (${latTecCm} cm pernas após aparo, ${ganchoTecCm} cm gancho)`,
       estadoInicial: 'Ajustes da prova física confirmados no corpo (G7).',
-      acao: usaFrancesa ? (usaHongKong ? 'Acabe as abas cruas do gancho com viés Hong Kong.' : 'Chuleie as bordas cruas do gancho com a Tecla 6.') : `Depois da prova, apare o excesso preservando ${latTecCm} cm na lateral e ${entTecCm} cm na entreperna. Chuleie as bordas com a Tecla 6.`,
+      acao: usaFrancesa ? (usaHongKong ? 'Acabe as abas cruas do gancho com viés Hong Kong.' : 'Chuleie as bordas cruas do gancho com a Tecla 6.') : `Depois da prova, apare o excesso preservando ${latTecCm} cm na lateral e ${entTecCm} cm na entreperna. Chuleie as bordas com a Tecla 6. Se a linha serviu na prova, mantenha os pontos.`,
       direcao: "Conduza a borda crua pelo lado externo da sapatilha.",
       alfinetes: 'Perpendiculares; retirar antes da agulha',
       maquinaConfig: 'Singer HD6805C · Menu 1 · Tecla 1 (comp. 2,2 mm) + Tecla 6 (Zigue-Zague 3 Pontinhos 4,0×1,0 mm) · Tensão 4 · Pressão 2',

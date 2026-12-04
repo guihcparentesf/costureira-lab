@@ -1,6 +1,5 @@
 import { guiaDeLinhasDoMolde } from './v2/pedagogy/linhas-molde.mjs';
 import { identificarPerfilTecido, descreverTecidoParaBancada } from './tecidos.mjs';
-import { localizarTrechoYoutube, VIDEO_PRIMEIRO_PONTO } from './catalogo-videos.mjs';
 import { caixa, d as caminhoSvg } from './geometria.mjs';
 import { amostraDaChapa, amostraDaSapatilhaD, demonstracaoEspacial, imagemMedida } from './visuais-bancada.mjs';
 import { copyFile, mkdir, writeFile } from 'node:fs/promises';
@@ -69,17 +68,6 @@ export function renderizarComoCosturar(titulo, pontos, quadro = '') {
   </details>`;
 }
 
-export function renderizarVideoEtapa(referencia) {
-  const trecho = localizarTrechoYoutube(referencia);
-  if (!trecho) {
-    return '';
-  }
-  return `<p class="video-etapa">
-     <a href="${esc(trecho.url)}" target="_blank" rel="noopener">Filmagem · YouTube · ${trecho.tempo} · ${esc(trecho.titulo)}</a>
-     <small>${esc(trecho.observar)}</small>
-  </p>`;
-}
-
 function dicaTextil(tecido) {
   const dados = descreverTecidoParaBancada(tecido);
   const perfil = identificarPerfilTecido(tecido);
@@ -97,6 +85,8 @@ export function finalizarFrancesa(prefixo, alvo, margem, quadro) {
   return [
     {
       id: prefixo + '-conferir', titulo: 'Confira a linha final antes de aparar',
+      aviso: 'A primeira passada ainda tem a reserva. A tesoura retira essa sobra; confira esta união antes de aparar.',
+      quadro: quadro('conferir'),
       acao: `Apoie ${alvo} na mesa. Localize no molde a linha tracejada da costura pronta. Se precisar testar a folga, prenda só esse trecho na linha final com alfinetes de segurança fechados. ${margem}`,
       confira: 'A união acompanha a linha do molde e a sobra ainda está inteira. Se a largura precisar mudar, corrija esse trecho antes da tesoura.',
     },
@@ -122,21 +112,22 @@ export function finalizarFrancesa(prefixo, alvo, margem, quadro) {
   ];
 }
 
-export function renderizarEtapas(etapas, ilustracao, { videosShort = false, tecido = null } = {}) {
-  const atalhos = etapas.filter(etapa => etapa.grupo).map(({ id, grupo }) => `<a href="#etapa-${esc(id)}">${esc(grupo)}</a>`).join('');
+export function renderizarEtapas(etapas, ilustracao, { fases, tecido = null }) {
+  const fasesOrdenadas = etapas.filter(({ id }) => Object.hasOwn(fases, id));
+  const atalhos = fasesOrdenadas.map(({ id }) => `<a href="#etapa-${esc(id)}" data-fase-link="${esc(id)}">${esc(fases[id])}</a>`).join('');
   const primeiraCostura = etapas.find(etapa => etapa.maquina?.cota || etapa.maquina?.guias);
+  let fase = etapas[0].id;
   const lista = etapas.map((etapa, i) => {
     const { id, maquina, animacao } = etapa;
+    if (Object.hasOwn(fases, id)) fase = id;
+    const anterior = etapas[i - 1];
     const seguinte = etapas[i + 1];
-    const videoLocal = (videosShort || etapa.videoGerado) ? `<details class="video-gesto">
-      <summary>Ver vídeo deste passo <small>· demonstração animada</small></summary>
+    const video = etapa.videoGerado ? `<details class="video-gesto">
+      <summary>Ver demonstração em vídeo</summary>
       <video controls playsinline preload="none" aria-label="${esc(etapa.titulo)}">
         <source src="./videos/${esc(id)}.mp4" type="video/mp4">
-        <a href="./videos/${esc(id)}.mp4">Abrir vídeo deste passo</a>
       </video>
     </details>` : '';
-    const videos = [etapa.video, ...(etapa.videos ?? [])].map(renderizarVideoEtapa).join('');
-    const midia = videoLocal || videos ? `<div class="midia-etapa">${videoLocal}${videos}</div>` : '';
     const cotas = maquina?.guias ?? (maquina?.cota ? [maquina] : []);
     const chapa = cotas.map(({ cota, origem, trecho }, i) => amostraDaChapa({
       guia: cota, origem: esc(origem ?? 'borda do tecido'), id: `${id}-${i}`, trecho: esc(trecho),
@@ -160,32 +151,48 @@ export function renderizarEtapas(etapas, ilustracao, { videosShort = false, teci
           <text x="230" y="95" text-anchor="middle">Costura desviou</text>
         </svg>
       </figure>
-      ${renderizarVideoEtapa(VIDEO_PRIMEIRO_PONTO)}
-      <p><a href="https://pt.support.singer.com/manuals" target="_blank" rel="noopener">Manual da Singer HD6805C</a></p>
+        <p><a href="https://pt.support.singer.com/manuals" target="_blank" rel="noopener">Manual da Singer HD6805C</a></p>
     </details>` : '';
     const dica = i === 0 && tecido ? dicaTextil(tecido) : '';
     const visualMaquina = maquina?.visual === 'sapatilha-d' ? amostraDaSapatilhaD() : chapa;
     const quadro = etapa.quadro || (id !== 'corte' && ilustracao(etapa.figura ?? id, etapa.face));
-    return `<li><article class="etapa${quadro ? '' : ' etapa-corte'}" id="etapa-${id}" tabindex="-1">
-      <div class="instrucao">
-        <h2><span aria-hidden="true">${i + 1}.</span> ${esc(etapa.titulo)}</h2>
-        <p>${esc(etapa.acao)}</p>
-        ${quadro ? `<div class="desenho">${quadro}</div>` : ''}
-        ${midia}
-        ${dica}
-        ${treino}
-        ${maquina ? `<div class="maquina"><dl><div><dt>Ponto</dt><dd>${esc(maquina.ponto ?? 'Reto central · tecla 1')}</dd></div><div><dt>Sapatilha</dt><dd>${esc(maquina.sapatilha ?? 'T · uso geral')}</dd></div><div><dt>O que seguir na chapa</dt><dd>${esc(maquina.guia)}</dd></div></dl>
-          ${visualMaquina}</div>` : ''}
-        ${demonstracaoEspacial(animacao, id)}
-        <p class="confira"><strong>Confira antes de seguir</strong> ${esc(etapa.confira)}</p>
-        ${renderizarComoCosturar(etapa.comoTitulo, etapa.comoPontos, etapa.quadroExtra)}
-        ${etapa.leitura ? `<details class="leitura"><summary>Consultar no livro</summary><p>${esc(etapa.leitura.observar)}</p><cite data-obra="${esc(etapa.leitura.obra)}" data-pagina="${etapa.leitura.pdf}">${esc(LIVROS_DE_BANCADA[etapa.leitura.obra].titulo)} · PDF p. ${etapa.leitura.pdf}</cite></details>` : ''}
-        ${seguinte && atalhos ? `<a class="proxima-etapa" href="#etapa-${esc(seguinte.id)}">A seguir · ${esc(seguinte.titulo)}</a>` : ''}
+    const navegacao = (passo, rotulo) => passo
+      ? `<a href="#etapa-${esc(passo.id)}">${rotulo}<span>${esc(passo.titulo)}</span></a>` : '<span></span>';
+    return `<li><article class="etapa" id="etapa-${esc(id)}" data-fase="${esc(fase)}" tabindex="-1" aria-labelledby="titulo-${esc(id)}">
+      <p class="localizacao">${esc(fases[fase])} <span>· Passo ${i + 1} de ${etapas.length}</span></p>
+      <h2 id="titulo-${esc(id)}">${esc(etapa.titulo)}</h2>
+      ${etapa.aviso ? `<p class="aviso">${esc(etapa.aviso)}</p>` : ''}
+      <div class="gesto${quadro ? ' com-desenho' : ''}${etapa.quadroLargo ? ' quadro-largo' : ''}">
+        <p class="acao">${esc(etapa.acao)}</p>
+        ${quadro ? `<figure class="desenho"><figcaption>Esquema da etapa · sem escala</figcaption>${quadro}</figure>` : ''}
+        <p class="confira"><strong>Confira</strong> ${esc(etapa.confira)}</p>
       </div>
+      ${maquina ? `<section class="maquina" aria-label="Regulagem da máquina"><dl><div><dt>Ponto · Singer HD6805C</dt><dd>${esc(maquina.ponto ?? 'Reto central · tecla 1')}</dd></div><div><dt>Sapatilha</dt><dd>${esc(maquina.sapatilha ?? 'T · uso geral')}</dd></div><div><dt>Guia na chapa</dt><dd>${esc(maquina.guia)}</dd></div></dl>
+        ${visualMaquina}</section>` : ''}
+      ${dica}
+      ${treino}
+      ${renderizarComoCosturar(etapa.comoTitulo, etapa.comoPontos, etapa.quadroExtra)}
+      ${animacao ? `<details class="como-costurar"><summary>Ver o movimento</summary>${demonstracaoEspacial(animacao, id)}</details>` : ''}
+      ${video}
+      ${etapa.leitura ? `<details class="leitura"><summary>Consultar no livro</summary><p>${esc(etapa.leitura.observar)}</p><cite data-obra="${esc(etapa.leitura.obra)}" data-pagina="${etapa.leitura.pdf}">${esc(LIVROS_DE_BANCADA[etapa.leitura.obra].titulo)} · PDF p. ${etapa.leitura.pdf}</cite></details>` : ''}
+      <nav class="trocar-etapa" aria-label="Passos vizinhos">${navegacao(anterior, '← Anterior')}${navegacao(seguinte, 'A seguir →')}</nav>
     </article></li>`;
   }).join('\n');
-  return `${atalhos ? `<nav class="atalhos-etapas" aria-label="Ir para um trecho da montagem">${atalhos}</nav>` : ''}
-    <ol aria-label="Sequência de corte e montagem">${lista}</ol>`;
+  const links = etapas.map(({ id, titulo }) => `<li><a href="#etapa-${esc(id)}">${esc(titulo)}</a></li>`).join('');
+  return `<nav class="atalhos-etapas" aria-label="Fases da costura">${atalhos}</nav>
+    <div class="consulta">
+      <details class="indice"><summary>Consultar passo</summary><ol>${links}</ol></details>
+      <details class="legenda-desenhos"><summary>Legenda</summary><ul>
+        <li><b class="amostra direito">D</b> Direito, face externa</li>
+        <li><b class="amostra avesso">A</b> Avesso, face interna</li>
+        <li><span class="amostra borda"></span> Borda crua</li>
+        <li><span class="amostra dobra"></span> Dobra</li>
+        <li><span class="amostra alfinete"></span> Alfinete</li>
+        <li><span class="amostra pontos"></span> Linha de costura</li>
+        <li><span class="amostra aparo"></span> Aparo indicado</li>
+      </ul></details>
+    </div>
+    <ol class="etapas" aria-label="Sequência de corte e montagem">${lista}</ol>`;
 }
 
 const quadrantes = {
@@ -201,12 +208,12 @@ export async function escreverBancada(pasta, html, { colecaoVideos = 'short-fran
   const copiarPranchas = pranchasEditoriais.filter(arquivo => html.includes(`src="./${arquivo}"`)).map(arquivo =>
     copyFile(new URL(`../assets/croquis/${arquivo}`, import.meta.url), path.join(pasta, arquivo)),
   );
-  const nomesVideos = [...html.matchAll(/<source src="\.\/videos\/([a-z][a-z-]*\.mp4)" type="video\/mp4">/g)].map(([, nome]) => nome);
+  const nomesVideos = new Set([...html.matchAll(/<source src="\.\/videos\/([a-z][a-z-]*\.mp4)" type="video\/mp4">/g)].map(([, nome]) => nome));
   const pastaVideos = path.join(pasta, 'videos');
-  if (nomesVideos.length) await mkdir(pastaVideos, { recursive: true });
+  if (nomesVideos.size) await mkdir(pastaVideos, { recursive: true });
   await Promise.all([
     ...copiarPranchas,
-    ...nomesVideos.map(nome => copyFile(new URL(`../assets/videos/${colecaoVideos}/${nome}`, import.meta.url), path.join(pastaVideos, nome))),
+    ...[...nomesVideos].map(nome => copyFile(new URL(`../assets/videos/${colecaoVideos}/${nome}`, import.meta.url), path.join(pastaVideos, nome))),
   ]);
   // Os guias em output/ usam a biblioteca irmã do projeto quando ela está disponível.
   // Uma cópia portátil conserva título e página mesmo sem os livros no computador.
@@ -242,8 +249,8 @@ function renderizarMedidas(tipo, medidas) {
       <dd>${linha ? imagemMedida(tipo, linha) : ''}${esc(como)}${etapa ? ` <a href="#etapa-${esc(etapa)}">Ver na montagem</a>` : ''}</dd></div>`).join('')}</dl></section>`;
 }
 
-export function renderizarGuiaLinhas(lateral) {
-  const { instrucoes } = guiaDeLinhasDoMolde(lateral);
+export function renderizarGuiaLinhas(lateral, { aparoFrancesa = false } = {}) {
+  const { instrucoes } = guiaDeLinhasDoMolde(lateral, { aparoFrancesa });
   const itens = instrucoes.map(passo => `<li>
     <span class="amostra-linha ${esc(passo.linha)}" aria-hidden="true"></span>
     <div><strong>${esc(passo.titulo)}</strong> ${esc(passo.texto)}</div>
@@ -272,6 +279,8 @@ export function montarPaginaBancada({
   estado,
   titulo,
   subtitulo,
+  aviso = '',
+  aparoFrancesa = false,
   linkMolde,
   linkBriefing = '',
   textoBotaoMolde = 'Imprimir molde A4',
@@ -284,6 +293,7 @@ export function montarPaginaBancada({
   rodapeTitulo = 'Briefing, portões G0–G7 e detalhes técnicos',
   rodapeHtml,
 }) {
+  const estadoVisivel = estado?.replaceAll('_', ' ').replace('PROTOTIPO', 'PROTÓTIPO').replace('FISICA', 'FÍSICA');
   return `<!doctype html>
 <html lang="pt-BR">
 <head>
@@ -291,17 +301,32 @@ export function montarPaginaBancada({
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(tituloPagina)}</title>
 <style>
+  :root { color-scheme: light; --papel: #f9f5ed; --tinta: #252e29; --suave: #515c54; --verde: #285649; --linha: #d9d2c4; --alerta: #783d26; }
   * { box-sizing: border-box; }
-  body { margin: 0; background: #f8f6f0; color: #203a31; font: 1rem/1.6 "Segoe UI", system-ui, sans-serif; }
-  main { width: min(850px, 100% - 2rem); margin: 0 auto; padding: 2.3rem 0 3rem; }
-  header { padding: 0 0 1.5rem; border-bottom: 1px solid #c8d4ca; }
-  .abertura-com-croqui { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: 1.5rem; align-items: center; }
-  .croqui { margin: 0; overflow: hidden; border: 1px solid #d9ded4; border-radius: .65rem; background: #fff; }
+  body { margin: 0; background: var(--papel); color: var(--tinta); font: 1rem/1.6 "Segoe UI", system-ui, sans-serif; }
+  main, .navegacao { width: min(70rem, calc(100% - 3rem)); margin-inline: auto; }
+  main { padding: 1.75rem 0 3rem; }
+  a { color: var(--verde); text-underline-offset: .2em; }
+  :is(a, button, summary):focus-visible { outline: 3px solid #965130; outline-offset: 3px; }
+  h1, h2 { font-family: Georgia, serif; line-height: 1.14; font-weight: 500; }
+  h1 { font-size: clamp(2rem, 4vw, 3.6rem); letter-spacing: -.045em; margin: 0 0 .65rem; }
+  h2 { font-size: clamp(1.55rem, 2.7vw, 2.45rem); letter-spacing: -.026em; margin: 0 0 .65rem; }
+  p { margin: .4rem 0; }
+  summary { cursor: pointer; color: var(--verde); font-weight: 650; padding: .55rem 0; }
+  .barra-guia { background: var(--papel); border-bottom: 1px solid var(--linha); position: sticky; top: 0; z-index: 1; }
+  .navegacao { display: flex; gap: 1.5rem; }
+  .navegacao a { padding: .75rem 0 .6rem; border-bottom: 3px solid transparent; font-weight: 650; text-decoration: none; }
+  .navegacao a[aria-current="page"] { color: var(--tinta); border-bottom-color: var(--verde); }
+  .abertura-com-croqui { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); gap: 2rem; align-items: center; padding-bottom: 1.5rem; border-bottom: 1px solid var(--linha); }
+  .variante { font-weight: 650; }
+  .estado { color: var(--alerta); font-size: .88rem; font-weight: 650; margin-bottom: .7rem; }
+  .aviso { border-left: 3px solid #975333; padding: .48rem .8rem; color: var(--alerta); margin: .85rem 0; max-width: 65ch; }
+  .imprimir { display: inline-block; margin-top: .65rem; padding: .6rem 1rem; border-radius: .35rem; background: var(--verde); color: white; text-decoration: none; font-weight: 650; }
+  .croqui { margin: 0; overflow: hidden; background: #fffdf7; }
   .croqui img { display: block; width: 100%; height: auto; }
-  .croqui figcaption { padding: .55rem .75rem; font-size: .81rem; color: #4c6259; }
-  .vistas-croqui { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
-  .vistas-croqui > div + div { border-left: 1px solid #d9ded4; }
-  .vistas-croqui span { display: block; padding: .2rem .4rem; text-align: center; font-size: .79rem; }
+  .croqui figcaption, .desenho figcaption { padding: .35rem .6rem; font-size: .82rem; color: var(--suave); }
+  .vistas-croqui { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .vistas-croqui span { display: block; text-align: center; font-size: .82rem; }
   .janela-croqui { overflow: hidden; position: relative; aspect-ratio: 1199 / 1312; }
   .janela-croqui img { position: absolute; width: 200%; height: 200%; max-width: none; }
   .janela-croqui.direita img { right: 0; }
@@ -309,104 +334,149 @@ export function montarPaginaBancada({
   .janela-croqui.superior img { top: 0; }
   .janela-croqui.inferior img { bottom: 0; }
   .croqui-duplo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; padding: .5rem; }
-  .navegacao { display: flex; gap: .6rem; flex-wrap: wrap; margin: 0 0 1.45rem; }
-  .navegacao a { border: 1px solid #c8d4ca; border-radius: 2rem; color: #225844; padding: .45rem .95rem; font-weight: 650; text-decoration: none; }
-  .navegacao a[aria-current="page"] { background: #225844; color: white; border-color: #225844; }
-  .medidas { margin: 1.5rem 0; }
-  .medidas dl { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 14rem),1fr)); gap: .7rem; margin: 0; }
-  .medidas dl div { background: #fffdf7; border: 1px solid #d9ded4; padding: .7rem .85rem; border-radius: .55rem; }
-  .medidas dt, .maquina dt { font-weight: 650; }
-  .medidas dd, .maquina dd { margin: 0; }
-  .medidas a { display: inline-block; color: #225844; }
-  .imagem-medida { display: block; width: 7rem; margin: .25rem auto; max-height: 105px; }
-  h1, h2 { font-family: Georgia, serif; line-height: 1.14; }
-  h1 { font-size: clamp(2.3rem, 7vw, 4.2rem); letter-spacing: -.045em; margin: .4rem 0; }
-  .abertura-com-croqui h1 { font-size: clamp(2.2rem, 4.6vw, 3.2rem); }
-  h2 { font-size: clamp(1.32rem, 1.1rem + 1.25vw, 1.75rem); margin: 0 0 .45rem; }
-  h2 span { color: #865035; }
-  p { margin: .4rem 0; }
-  .estado { color: #813d23; font-size: .92rem; font-weight: 650; }
-  .imprimir { display: inline-block; margin-top: .8rem; padding: .65rem 1.05rem; border-radius: .45rem; background: #225844; color: white; text-decoration: none; font-weight: 680; }
-  a:focus-visible, summary:focus-visible { outline: 3px solid #a24c2e; outline-offset: 3px; }
-  ol { margin: 0; padding: 0; list-style: none; }
-  .etapa { padding: 1.45rem 0; border-bottom: 1px solid #c8d4ca; scroll-margin-top: 1rem; }
-  .etapa:focus { outline: none; }
-  .etapa:focus-visible h2 { text-decoration: underline; text-decoration-color: #bb9b7c; text-decoration-thickness: 2px; text-underline-offset: .18em; }
-  .etapa-corte { display: block; }
-  .prancha-pecas { margin: 1rem 0 0; padding: .75rem .9rem .85rem; border: 1px solid #d9ded4; border-radius: .65rem; background: #fcfbf7; }
-  .prancha-pecas figcaption { display: flex; gap: .4rem .75rem; flex-wrap: wrap; align-items: baseline; font-weight: 650; }
-  .prancha-pecas small { display: block; color: #4c6259; font-size: .8rem; line-height: 1.35; font-weight: 400; }
-  .prancha-pecas ul { display: grid; grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)); gap: .4rem; list-style: none; padding: 0; margin: .45rem 0 0; }
-  .prancha-pecas li { text-align: center; font-size: .86rem; line-height: 1.25; }
+  .prancha-pecas { margin: 1.15rem 0; background: #fffdf7; border-top: 1px solid var(--linha); padding: .8rem 1rem; }
+  .prancha-pecas figcaption { display: flex; gap: .3rem .75rem; flex-wrap: wrap; align-items: baseline; font-weight: 650; }
+  .prancha-pecas small { display: block; color: var(--suave); font-size: .85rem; line-height: 1.35; font-weight: 400; }
+  .prancha-pecas ul { display: grid; grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)); gap: .55rem; list-style: none; padding: 0; margin: .45rem 0 0; }
+  .prancha-pecas li { text-align: center; font-size: .88rem; line-height: 1.25; }
   .prancha-pecas svg { display: block; width: 100%; max-width: 106px; margin: 0 auto .3rem; }
   .prancha-pecas .peca-larga { grid-column: 1/-1; }
   .prancha-pecas .peca-larga svg { max-width: 300px; }
-  .desenho { width: min(100%, 430px); margin: .65rem 0; background: #ecf1e9; border-radius: .6rem; }
-  .desenho svg { display: block; width: 100%; }
-  .atalhos-etapas { display: flex; gap: .55rem 1rem; flex-wrap: wrap; padding: .65rem 0 1rem; }
-  .atalhos-etapas a { color: #225844; text-underline-offset: .18em; }
-  .proxima-etapa { display: inline-block; margin-top: .8rem; font-size: .85rem; color: #225844; text-underline-offset: .17em; }
-  .confira { margin-top: .65rem; }
-  .confira strong { display: block; font-size: .9rem; }
-  .como-costurar { margin-top: .7rem; padding: .5rem .75rem; border-left: 3px solid #3c6254; border-radius: 0 .45rem .45rem 0; background: #f1f4ee; font-size: .92rem; }
-  .como-costurar summary { cursor: pointer; font-weight: 650; color: #225844; }
-  .como-costurar ul { margin: .45rem 0 .2rem; padding-left: 1.15rem; }
-  .como-costurar li { margin: .28rem 0; }
-  .video-etapa { margin-top: .7rem; font-size: .88rem; }
-  .video-etapa a { color: #225844; font-weight: 650; text-underline-offset: .17em; }
-  .video-etapa small { display: block; font-size: .84rem; color: #4c6259; }
-  .video-gesto { width: min(100%, 610px); margin: .8rem 0; border: 1px solid #a7bbac; border-radius: .55rem; background: #edf2e9; }
-  .video-gesto summary { padding: .55rem .75rem; color: #225844; font-weight: 650; cursor: pointer; }
-  .video-gesto summary small { font-weight: 400; white-space: nowrap; }
-  .video-gesto video { width: 100%; display: block; aspect-ratio: 16/9; border-radius: 0 0 .5rem .5rem; background: #263c33; }
-  .maquina, .demonstracao { margin: .9rem 0; padding: .75rem; border: 1px solid #c8d4ca; border-radius: .7rem; background: #fcfbf7; }
-  .maquina dl { display: grid; gap: .45rem; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; font-size: .92rem; }
+  .medidas { margin: 1.35rem 0; }
+  .medidas dl, .maquina dl { display: grid; gap: .6rem 1.25rem; margin: 0; }
+  .medidas dl { grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
+  .medidas dt, .maquina dt { font-weight: 680; }
+  .medidas dd, .maquina dd { margin: 0; }
+  .imagem-medida { display: block; width: 7rem; margin: .25rem auto; max-height: 105px; }
+  .cabecalho-costura h1 { font-size: clamp(1.7rem, 3vw, 2.6rem); margin-bottom: .25rem; }
+  .atalhos-etapas { display: flex; flex-wrap: wrap; gap: .25rem .55rem; padding: .6rem 0; }
+  .atalhos-etapas a { padding: .5rem .7rem; font-weight: 650; text-decoration: none; border-radius: .3rem; }
+  .atalhos-etapas a[aria-current="step"] { background: var(--verde); color: white; }
+  .consulta { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
+  .indice ol { margin: 0 0 .5rem; padding-left: 1.35rem; columns: 2 16rem; }
+  .indice a { display: inline-block; padding: .25rem 0; }
+  .legenda-desenhos ul { display: flex; flex-wrap: wrap; gap: .4rem 1rem; padding: 0; margin: 0 0 .55rem; list-style: none; font-size: .92rem; }
+  .legenda-desenhos li { display: flex; gap: .4rem; align-items: center; }
+  .amostra { display: inline-grid; place-items: center; width: 1.6rem; }
+  .amostra.direito, .amostra.avesso { border: 1px solid; border-radius: .2rem; font-size: .8rem; }
+  .amostra.direito { background: repeating-linear-gradient(0deg, #abc7b4 0 5px, #94b5a1 5px 6px); }
+  .amostra.avesso { background: repeating-linear-gradient(135deg, #f1dfc4 0 4px, #917555 4px 5px); }
+  .amostra.borda { border-top: 2px solid; }
+  .amostra.dobra { border-top: 3px double; }
+  .amostra.alfinete { border-top: 1px solid; position: relative; transform: rotate(-22deg); }
+  .amostra.alfinete::before { content: ""; width: .32rem; height: .32rem; border: 1px solid; background: var(--papel); border-radius: 50%; position: absolute; top: -.225rem; }
+  .amostra.pontos { border-top: 2px dashed #884630; }
+  .amostra.aparo { border-top: 2px dotted; }
+  .etapas { margin: .5rem 0 0; padding: 0; list-style: none; }
+  .etapa { border-block: 1px solid var(--linha); padding: 1.1rem 0; scroll-margin-top: 4rem; }
+  .etapa:focus { outline: none; }
+  .etapa:focus-visible { outline: 2px solid #a29884; outline-offset: .35rem; }
+  .localizacao { font-size: .87rem; font-weight: 650; color: var(--verde); margin: 0 0 .4rem; }
+  .localizacao span { font-weight: 400; color: var(--suave); }
+  .gesto { display: grid; gap: .85rem 1.75rem; max-width: 65ch; margin-top: .85rem; }
+  .gesto > p { margin: 0; }
+  .acao { font-size: 1.1rem; }
+  .desenho { margin: 0; max-width: 37rem; border: 1px solid var(--linha); border-radius: .4rem; overflow: hidden; }
+  .desenho svg { display: block; width: 100%; height: auto; }
+  .quadros-ilustrados { display: grid; min-width: 0; gap: .65rem; }
+  .quadros-ilustrados svg + svg { border-top: 1px solid var(--linha); }
+  .desenho:has(.quadro-ilustrado) { background: #fcfaf3; }
+  .gesto.quadro-largo .desenho { max-width: none; }
+  @media (min-width: 700px) {
+    .gesto.quadro-largo .quadros-ilustrados[data-paineis="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .quadros-ilustrados[data-paineis="2"] svg + svg { border-top: 0; border-left: 1px solid var(--linha); }
+  }
+  @media (min-width: 1000px) {
+    .gesto.quadro-largo .quadros-ilustrados[data-paineis="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .quadros-ilustrados[data-paineis="3"] svg + svg { border-top: 0; border-left: 1px solid var(--linha); }
+  }
+  .confira { padding-top: .55rem; border-top: 1px solid var(--linha); }
+  .confira strong { display: block; color: var(--verde); }
+  .maquina { display: grid; gap: .5rem 1.25rem; align-items: start; margin: 1.05rem 0 .35rem; border-top: 1px solid var(--linha); padding-top: .75rem; font-size: .92rem; }
+  .maquina dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .maquina dl div:last-child { grid-column: 1/-1; }
-  .imagem-chapa { margin: .65rem 0 0; color: #4c6259; font-size: .82rem; }
+  .imagem-chapa { margin: 0; color: var(--suave); font-size: .84rem; }
   .imagem-chapa svg { display: block; width: min(100%, 310px); }
   .imagem-chapa text, .demonstracao text { font: 12px "Segoe UI", sans-serif; fill: #233d34; }
   .imagem-chapa .cota { font-weight: 700; }
-  .demonstracao svg { display: block; width: 100%; margin-top: .5rem; }
+  .como-costurar, .leitura { max-width: 70ch; }
+  .como-costurar :is(ul, ol) { margin: 0 0 .6rem; padding-left: 1.4rem; }
+  .como-costurar li { margin-bottom: .35rem; }
+  .como-costurar .desenho { margin: .65rem 0; }
+  .video-gesto video { width: min(100%, 37rem); display: block; aspect-ratio: 16/9; background: #252e29; }
+  .demonstracao { margin: 0; max-width: 37rem; }
+  .demonstracao svg { display: block; width: 100%; }
   .demonstracao .costura-gesto { fill: none; stroke: #416557; stroke-width: 1.8; stroke-dasharray: 4 4; }
   .demonstracao [data-gesto] { transform-box: fill-box; transform-origin: 50% 70%; }
   .demonstracao .fixo-esquerda { transform-origin: left center; }
-  .demonstracao button { margin-top: .65rem; color: #225844; border: 1px solid #9bb1a5; background: #eef3eb; border-radius: .4rem; padding: .4rem .7rem; font: inherit; cursor: pointer; }
-  details.rodape-tecnico { margin-top: 1.35rem; color: #344f43; }
-  details.rodape-tecnico > summary { cursor: pointer; font-weight: 650; }
-  details.rodape-tecnico a { color: #225844; }
-  @media (max-width: 520px) {
-    main { padding: 1.15rem 0 2rem; }
-    .abertura-com-croqui { grid-template-columns: 1fr; gap: 1rem; }
+  .demonstracao button { margin: .55rem 0; color: var(--verde); border: 1px solid var(--linha); background: #fffdf7; border-radius: .35rem; padding: .55rem .7rem; font: inherit; cursor: pointer; }
+  .trocar-etapa { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1rem; }
+  .trocar-etapa a { border-top: 1px solid var(--linha); padding: .55rem 0; font-weight: 650; }
+  .trocar-etapa a:last-child { text-align: right; }
+  .trocar-etapa a span { display: block; font-size: .9rem; font-weight: 400; color: var(--suave); }
+  .rodape-tecnico { margin-top: 1rem; color: var(--suave); overflow-wrap: anywhere; }
+  @media (min-width: 700px) {
+    .gesto.com-desenho { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); align-items: start; grid-template-rows: auto 1fr; max-width: none; }
+    .gesto .desenho { grid-column: 2; grid-row: 1 / span 2; }
+    .gesto.quadro-largo { grid-template: none; }
+    .gesto.quadro-largo .desenho { grid-area: auto; }
+    .maquina { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); }
+  }
+  @media (max-width: 699px) {
+    main, .navegacao { width: calc(100% - 2rem); }
+    main { padding: 1rem 0 2rem; }
+    .abertura-com-croqui { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+    .abertura-com-croqui .croqui { width: min(100%, 25rem); }
     .prancha-pecas ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .etapa { padding: 1.15rem 0; }
-    .etapa-corte { display: block; }
-    .prancha-pecas { padding-inline: .55rem; }
+    .consulta:has(details[open]) { display: block; }
+    .cabecalho-costura .variante { font-size: .875rem; }
+    .atalhos-etapas { gap: .15rem .3rem; }
+    .atalhos-etapas a { padding-inline: .5rem; }
+    .trocar-etapa a span { font-size: .86rem; }
   }
   @media print {
-    body { background: white; font-size: 10.5pt; }
+    @page { margin: 13mm; }
+    body { background: white; color: black; font-size: 10.5pt; }
     main { width: 100%; padding: 0; }
-    h1 { font-size: 26pt; }
+    h1 { font-size: 23pt; }
     h2 { font-size: 14pt; }
-    .imprimir, .navegacao, .atalhos-etapas, .proxima-etapa, .demonstracao button, .video-gesto, details.rodape-tecnico { display: none; }
+    .acao { font-size: inherit; }
+    .abertura-com-croqui { grid-template-columns: 1fr 1fr; break-inside: avoid; }
+    .abertura-com-croqui .croqui { max-width: 65mm; }
+    .prancha-pecas { break-inside: avoid; }
+    .cabecalho-costura { break-before: page; }
+    .cabecalho-costura h1::before { content: "Como costurar · "; }
+    .barra-guia, .imprimir, .atalhos-etapas, .consulta, .trocar-etapa, .video-gesto, details { display: none; }
+    #croqui-molde[hidden], #como-costurar[hidden], .etapas > li[hidden] { display: block; }
     .etapa { break-inside: avoid; padding: 3mm 0; }
-    .etapa-corte { display: block; }
-    #croqui-molde[hidden], #como-costurar[hidden] { display: block; }
+    .gesto.com-desenho { grid-template-columns: 1fr 1fr; grid-template-rows: auto 1fr; max-width: none; }
+    .gesto .desenho { grid-column: 2; grid-row: 1 / span 2; max-width: 88mm; }
+    .gesto.quadro-largo { grid-template: none; }
+    .gesto.quadro-largo .desenho { grid-area: auto; }
+    .quadros-ilustrados[data-paineis="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .quadros-ilustrados[data-paineis="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .quadros-ilustrados svg { print-color-adjust: exact; }
+    .quadros-ilustrados svg + svg { border-top: 0; border-left: 1px solid var(--linha); }
+    .maquina { grid-template-columns: 1fr 1fr; }
+    .imagem-chapa svg { max-width: 65mm; }
+    .estado, .aviso, .confira strong, .localizacao, .localizacao span, .desenho figcaption { color: black; }
   }
 ${CSS_GUIA_LINHAS}
 </style>
 </head>
 <body>
-<main>
-  <nav class="navegacao" aria-label="Guia da peça">
-    <a id="ir-croqui" href="#croqui-molde">Croqui / Molde</a>
+<div class="barra-guia"><nav class="navegacao" aria-label="Guia da peça">
+    <a id="ir-croqui" href="#croqui-molde">Molde</a>
     <a id="ir-costura" href="#como-costurar">Como costurar</a>
-  </nav>
+  </nav></div>
+<main>
   <section id="croqui-molde" aria-labelledby="nome-peca">
   <header class="abertura-com-croqui">
     <div>
-      <p class="estado">${esc(estado)}</p>
-      <h1 id="nome-peca">${esc(titulo)}</h1>
-      <p>${esc(subtitulo)}</p>
+      <p class="estado">${esc(estadoVisivel)}</p>
+      <h1 id="nome-peca" tabindex="-1">${esc(titulo)}</h1>
+      <p class="variante">${esc(subtitulo)}</p>
+      ${aviso ? `<p class="aviso">${esc(aviso)}</p>` : ''}
       ${linkBriefing ? `<p><a href="${esc(linkBriefing)}">Leia o briefing da peça</a></p>` : ''}
       <a class="imprimir" href="${esc(linkMolde)}">${esc(textoBotaoMolde)}</a>
     </div>
@@ -415,14 +485,14 @@ ${CSS_GUIA_LINHAS}
   ${pranchaHtml}
   ${renderizarMedidas(tipo, medidas)}
   ${imagensMedicao}
-  ${renderizarGuiaLinhas(lateral)}
+  ${renderizarGuiaLinhas(lateral, { aparoFrancesa })}
   </section>
   <section id="como-costurar" aria-labelledby="titulo-costura">
-  <p class="estado">${esc(estado)}</p>
-  <h1 id="titulo-costura">Como costurar</h1>
-  <p>${esc(titulo)} · Versão ${esc(tituloPagina.match(/\(([^)]*)\)/)?.[1] ?? '')}</p>
-  <p>As teclas e sapatilhas indicadas são da Singer HD6805C.</p>
-  <p><strong>Direito</strong> é o lado do tecido que vai ficar à vista na peça pronta. <strong>Avesso</strong> é o lado de dentro.</p>
+  <header class="cabecalho-costura">
+    <p class="estado">${esc(estadoVisivel)}</p>
+    <h1 id="titulo-costura">${esc(titulo)}</h1>
+    <p class="variante">${esc(subtitulo)}</p>
+  </header>
   ${etapasHtml}
   </section>
   <details class="rodape-tecnico">
@@ -433,20 +503,56 @@ ${CSS_GUIA_LINHAS}
 <script>
   const croqui = document.getElementById('croqui-molde');
   const costura = document.getElementById('como-costurar');
-  function mostrarTela() {
+  const irCroqui = document.getElementById('ir-croqui');
+  const irCostura = document.getElementById('ir-costura');
+  const passos = [...document.querySelectorAll('.etapa')];
+  const fases = [...document.querySelectorAll('[data-fase-link]')];
+  const indice = document.querySelector('.indice');
+  let ultimoPasso = passos[0];
+
+  function mostrarTela(mudouAncora = false) {
     const ancora = location.hash.slice(1);
-    const verCostura = ancora === costura.id || ancora.startsWith('etapa-');
+    const passo = passos.find(etapa => etapa.id === ancora);
+    const verCostura = Boolean(passo) || ancora === costura.id;
+    if (passo) ultimoPasso = passo;
     croqui.hidden = verCostura;
     costura.hidden = !verCostura;
-    document.getElementById('ir-croqui').setAttribute('aria-current', verCostura ? 'false' : 'page');
-    document.getElementById('ir-costura').setAttribute('aria-current', verCostura ? 'page' : 'false');
-    if (ancora.startsWith('etapa-')) {
-      const etapa = document.getElementById(ancora);
-      etapa?.focus({ preventScroll: true });
-      etapa?.scrollIntoView();
+    irCroqui.setAttribute('aria-current', verCostura ? 'false' : 'page');
+    irCostura.setAttribute('aria-current', verCostura ? 'page' : 'false');
+    irCostura.href = '#' + ultimoPasso.id;
+    for (const etapa of passos) {
+      etapa.parentElement.hidden = etapa !== ultimoPasso;
+      if (etapa !== ultimoPasso) {
+        etapa.querySelector('video')?.pause();
+      }
+    }
+    for (const link of fases) {
+      link.setAttribute('aria-current', link.dataset.faseLink === ultimoPasso.dataset.fase ? 'step' : 'false');
+    }
+    if (!verCostura) ultimoPasso.querySelector('video')?.pause();
+    if (mudouAncora || verCostura) {
+      (verCostura ? ultimoPasso : document.getElementById('nome-peca')).focus({ preventScroll: true });
+      window.scrollTo(0, 0);
     }
   }
-  addEventListener('hashchange', mostrarTela);
+
+  indice.addEventListener('click', event => {
+    if (event.target.closest('a')?.hash === location.hash) {
+      ultimoPasso.focus();
+      indice.open = false;
+    }
+  });
+  for (const fonte of document.querySelectorAll('video source')) {
+    fonte.addEventListener('error', () => {
+      const painel = fonte.closest('details');
+      if (painel.contains(document.activeElement)) painel.closest('article').focus();
+      painel.hidden = true;
+    });
+  }
+  addEventListener('hashchange', () => {
+    mostrarTela(true);
+    indice.open = false;
+  });
   mostrarTela();
   const reduzir = matchMedia('(prefers-reduced-motion: reduce)');
   for (const botao of document.querySelectorAll('[data-reproduzir]')) {

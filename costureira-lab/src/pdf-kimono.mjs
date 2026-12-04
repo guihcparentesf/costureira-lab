@@ -1,7 +1,6 @@
-import { listarVideosDoNivel, NOTA_TRANSPARENCIA_VIDEOS } from './catalogo-videos.mjs';
 import { caixa, d, meio } from './geometria.mjs';
 import { ESTILO, FOLHA, paginar, posicionar, seta, tabuleiro } from './layout.mjs';
-import { box, criarPdf, janelaImpressa, pagina, traco, txt } from './pdf.mjs';
+import { box, criarPdf, janelaImpressa, pagina, paragrafo, traco, txt } from './pdf.mjs';
 import { MACETES_ALFINETE_E_CONDUCAO, MAQUINA_ATELIE, QUANDO_ALINHAVAR } from './maquina.mjs';
 import { AVISO_DEMO_KIMONO } from './kimono.mjs';
 import { desenharCroquiModeloVestido } from './v2/pedagogy/croqui-vestido-pdf.mjs';
@@ -310,7 +309,6 @@ export function imprimirGuiaKimono(arquivo, id, modelo) {
   const m = modelo.medidas;
   const e = modelo.entradas;
   const total = 6;
-  const videos = listarVideosDoNivel(m.nivel);
 
   return criarPdf(arquivo, `Guia ilustrado do kimono / ${id}`, doc => {
     // Pág 1: Ficha técnica, reservas, distância chapa HD6805C e retalho
@@ -432,17 +430,8 @@ export function imprimirGuiaKimono(arquivo, id, modelo) {
       '• Claire Shaeffer — Fabric Sewing Guide (2nd Ed., p. 141): Ombro caído (dropped shoulder) dispensa cabeça alta de manga.\n' +
       '• FreeSewing @freesewing/breanna v4.10.2 (MIT): Confronto em 07-benchmark-kimono.svg.');
 
-    y6 = 110;
-    txt(doc, `2. Vídeos de apoio adequados ao ${m.nivelRotulo} (YouTube)`, 15, y6, { cor: VERDE, tamanho: 3.3, negrito: true });
-    txt(doc, NOTA_TRANSPARENCIA_VIDEOS, 15, y6 + 4.8, { cor: SUB, tamanho: 2.4 });
-    let vy = y6 + 11;
-    for (const v of videos.slice(0, 5)) {
-      box(doc, 15, vy, 180, 17, PAPEL);
-      txt(doc, `${v.etapa} [${v.duracao} · ${v.statusVerificacao === 'minutagem_registrada' ? 'Minutagem verificada' : 'Referência complementar'}]`, 18, vy + 1.8, { cor: TEXTO, tamanho: 2.7, negrito: true });
-      doc.fillColor(VERDE).font('Helvetica-Bold').fontSize(2.6).text(v.titulo + ' — ' + v.url, 18, vy + 5.6, { link: v.url, underline: true, width: 174 });
-      doc.fillColor(SUB).font('Helvetica').fontSize(2.45).text('O que observar: ' + v.observar, 18, vy + 9.4, { width: 174 });
-      vy += 18.2;
-    }
-    rodape(doc, `Página 6 · Bibliografia e vídeos (${m.nivelRotulo})`, 6, total);
+    txt(doc, '2. Guia de bancada da peça', 15, 110, { cor: VERDE, tamanho: 3.3, negrito: true });
+    paragrafo(doc, 'Abra site/index.html na pasta da peça para consultar o passo a passo desta variante.', 15, 117);
+    rodape(doc, 'Página 6 · Bibliografia e guia de bancada', 6, total);
   });
 }

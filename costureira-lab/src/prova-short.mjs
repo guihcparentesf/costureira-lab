@@ -6,7 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { z } from 'zod';
-import { listarVideosDoNivel, NOTA_TRANSPARENCIA_VIDEOS } from './catalogo-videos.mjs';
+import { AVISO_SHORT_FRANCESA, CONFERENCIA_SHORT_FRANCESA, PROVA_SHORT_SIMPLES, SHORT_FRANCESA_DIRETA } from './v2/construction/shorts-operations.mjs';
 import { FONTES_TECNICAS_SHORT } from './fontes-tecnicas.mjs';
 import { idVersao, publicar } from './laboratorio.mjs';
 import { MACETES_ALFINETE_E_CONDUCAO, MAQUINA_ATELIE, QUANDO_ALINHAVAR } from './maquina.mjs';
@@ -124,7 +124,7 @@ function construirKitProvaMd(id, modelo) {
   const pre = bp.preLavagem;
   const pred = bp.preditivaMatematica;
   const maq = bp.regulagemMaquina;
-  const videos = listarVideosDoNivel(e.nivel);
+  const usaFrancesa = m.nivel !== 'iniciante';
   const status = e.demo
     ? `**${AVISO_DEMO_SHORT}** (há parâmetros provisórios/fictícios para demonstração)`
     : `**${STATUS_CONFERIDO_SHORT}** (ainda não aprovado em prova física)`;
@@ -245,19 +245,18 @@ function construirKitProvaMd(id, modelo) {
     `- Disposição: ${enc.disposicao}`,
     `- Consumo mínimo estimado: **${enc.consumoMinimoComMargemCm} cm**`,
     '',
-    '## 5. Roteiro da Prova Física no Corpo e Vídeos de Apoio',
+    '## 5. Montagem e prova no corpo',
     '1. Imprima só a página 1 de `01-molde-short-a4.pdf` em A4 (100%) e meça o quadrado de 5 × 5 cm nos dois eixos.',
-    '2. **Montagem direta:** use a técnica escolhida no briefing. Costure as uniões simples sobre a linha do molde e guarde a sobra até vestir. Na francesa, confira a região antes de aparar e faça as duas passadas indicadas no guia. Alinhave apenas se o encontro central escapar dos alfinetes.',
-    `3. **Cós provisório & barra:** ${cosResumoLinha} — dobre a barra na marca de prova (${fmt(m.barraCm)} cm) e prenda a dobra com alfinetes de segurança se precisar. Confira a passagem do tecido pelo quadril e então prove o elástico provisoriamente.`,
-    '4. **Teste no corpo nesta ordem**:',
-    `   - O cós passa pelo quadril (${fmt(e.quadrilCm)} cm) sem forçar a costura?`,
-    '   - O elástico fica firme e confortável em pé e ao respirar fundo?',
-    '   - Ao sentar e andar, o gancho acompanha sem repuxar na frente nem baixar atrás?',
-    `   - O comprimento lateral (${fmt(m.lateralProntaCm)} cm) e a abertura da boca (${fmt(m.bocaPernaCm)} cm) ficaram como você gosta?`,
+    usaFrancesa
+      ? '2. **Francesa nas pernas:** ' + AVISO_SHORT_FRANCESA + ' ' + CONFERENCIA_SHORT_FRANCESA + ' ' + SHORT_FRANCESA_DIRETA
+      : '2. **Montagem direta:** ' + PROVA_SHORT_SIMPLES,
+    '3. **Antes do cós definitivo:** vista para conferir a passagem pelo quadril. Caminhe e sente. Veja se a coxa e o gancho deixam você se mover. Dobre a barra no espelho e prenda com alfinetes de segurança fechados se precisar.',
+    usaFrancesa
+      ? '4. As francesas das pernas já estão fechadas. Se faltar largura, anote o trecho para revisar o molde. Acabe a borda do gancho depois de conferir o conforto.'
+      : '4. Quando a prova estiver confortável, apare só o excesso e chuleie. Se a costura serviu na prova, deixe esses mesmos pontos na peça.',
+    `5. **Cós e elástico:** ${cosResumoLinha}. Siga a montagem da variante no guia. Prove a fita sobreposta antes de cortar o elástico e fechar o vão. Confirme a altura da barra com o cós pronto.`,
     '',
-    `### Vídeos de apoio adequados ao ${m.nivelRotulo}`,
-    `> ${NOTA_TRANSPARENCIA_VIDEOS}`,
-    ...videos.map(v => `- **${v.etapa}** (${v.duracao} · ${v.idioma} · \`${v.statusVerificacao}\`): [${v.titulo}](${v.url}) — ${v.observar}`),
+    'Veja os desenhos e as demonstrações disponíveis no [guia de bancada](site/index.html).',
     '',
     '## 6. Referências bibliográficas verificadas (referencias/livros/)',
     ...(modelo.fontesTecnicas ?? FONTES_TECNICAS_SHORT).map(
@@ -656,6 +655,9 @@ export async function validarBriefingShort(raiz, args = {}) {
     statusMolde: modelo.statusMolde,
     conflitosEntrada: modelo.conflitosEntrada,
     comparativoConstrucaoCos: modelo.comparativoConstrucaoCos,
+    orientacaoMontagem: modelo.medidas.nivel === 'iniciante'
+      ? PROVA_SHORT_SIMPLES
+      : AVISO_SHORT_FRANCESA + ' ' + SHORT_FRANCESA_DIRETA,
     politicasReserva: modelo.politicasReserva,
     qualidade: modelo.qualidade,
     separacaoMedidas: modelo.separacaoMedidas,

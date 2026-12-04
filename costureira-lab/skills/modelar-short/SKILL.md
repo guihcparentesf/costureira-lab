@@ -8,7 +8,7 @@ description: Use para validar briefing, modelar, auditar (G0–G7 + FreeSewing/A
 Em uma peça nova, comece com o [briefing de ateliê](../briefing-de-atelie/SKILL.md) e aplique as [regras universais](../../rules/AGENTS.md).
 
 1. **Briefing de acabamento e cós**
-   - Registre experiência, tecido, acabamento e construção do cós. Priorize a costura francesa nas uniões compatíveis e avalie separadamente a curva do gancho, o volume no cruzamento e onde pode ser necessário ajustar.
+   - Registre experiência, tecido, acabamento e construção do cós. Para molde novo, recomende ponto reto na linha nominal e acabamento simples após a prova, usando a versão do molde calculada para essa técnica. Ofereça a francesa em montagem direta quando o molde já tiver sido provado em tecido de comportamento parecido. Se a usuária escolher francesa em molde novo, avise antes de gerar que a conferência localizada precede o aparo, que consome a reserva antes da prova no corpo. Preserve escolhas já registradas.
    - Na construção `cos_aplicado_reto`, confira a sobra da tira para medir na peça antes de fechar o anel. Use `cos_integrado` ou `cos_embutido_vala` quando for a construção escolhida para a peça.
 
 2. **Separe rigorosamente os conjuntos de dados**:

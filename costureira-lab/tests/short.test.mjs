@@ -5,7 +5,7 @@ import path from 'node:path';
 import test from 'node:test';
 import { inflateSync } from 'node:zlib';
 import { listarVideosDoNivel } from '../src/catalogo-videos.mjs';
-import { paginaDeBancadaShort } from '../src/guia-bancada-short.mjs';
+import { paginaDeBancadaShort, roteiroShortBancada } from '../src/guia-bancada-short.mjs';
 import { diagnosticarProvaShort, gerarShort, registrarProvaShort, revisarShort } from '../src/prova-short.mjs';
 import { roteiroShort } from '../src/roteiro-short-3d.mjs';
 import { modelarShort } from '../src/short.mjs';
@@ -34,30 +34,86 @@ test('Guia do cós ensina a prender e costurar o tecido antes de introduzir o el
     }
     if (construcaoCos === 'cos_aplicado_reto') {
       const encaixe = html.slice(html.indexOf('id="etapa-cos-encaixar"'), html.indexOf('id="etapa-cos-alfinetar"'));
-      assert.match(encaixe, /Direito da tira à vista/);
-      assert.match(encaixe, /Direito do short/);
+      assert.match(encaixe, /Direito da tira/);
+      assert.match(encaixe, /Shorts inteiro pelo direito/);
       assert.match(encaixe, /3 bordas juntas/);
+      assert.match(encaixe, /A agulha passa nas três camadas/);
       assert.doesNotMatch(encaixe, /Passe o elástico/);
     }
     if (construcaoCos === 'cos_integrado') assert.doesNotMatch(html, /id="etapa-cos-anel"/);
   }
 });
 
-test('Os 28 passos da francesa com cós aplicado abrem um MP4 local próprio', async () => {
+test('A virada da francesa reúne três quadros com o mesmo enquadramento', () => {
+  const modelo = modelarShort({ ...exemplo, nivel: 'intermediario' });
+  const virar = roteiroShortBancada(modelo).find(etapa => etapa.id === 'francesa-virar');
+  const paineis = [...virar.quadro.matchAll(/<svg class="quadro-ilustrado" viewBox="([^"]+)"/g)];
+  assert.equal(paineis.length, 3);
+  assert.equal(new Set(paineis.map(([, vista]) => vista)).size, 1);
+  assert.match(virar.quadro, /Primeira passada[\s\S]*Aparar[\s\S]*Virar e fechar/);
+  assert.match(virar.quadro, /3 mm dos pontos/);
+  assert.match(virar.quadro, /1 cm da dobra/);
+});
+
+test('O guia limita o MP4 à montagem da variante e à operação que ele demonstra', async () => {
   const medidas = { ...exemplo, demo: true, nivel: 'intermediario', construcaoCos: 'cos_aplicado_reto', sequenciaMontagem: 'tubos_primeiro' };
-  const modelo = modelarShort(medidas);
-  const html = paginaDeBancadaShort({ id: 'com-videos', modelo });
-  const passos = [...html.matchAll(/<article class="etapa[^"]*" id="etapa-([\w-]+)"[\s\S]*?<\/article>/g)];
-  assert.equal(passos.length, 28);
-  for (const [cartao, id] of passos) {
-    const fontes = [...cartao.matchAll(/<source src="\.\/videos\/([\w-]+)\.mp4" type="video\/mp4">/g)];
-    assert.deepEqual(fontes.map(([, nome]) => nome), [id]);
+  const gerarHtml = overrides => paginaDeBancadaShort({ id: 'midia', modelo: modelarShort({ ...medidas, ...overrides }) });
+  const artigos = [...gerarHtml({}).matchAll(/<article class="etapa[^"]*" id="etapa-([\w-]+)"[\s\S]*?<\/article>/g)];
+  const semVideo = ['francesa-conferir', 'francesa-aparar', 'barras', 'barra-costurar'];
+  assert.ok(artigos.some(([, id]) => id === 'cos-encaixar'));
+  for (const [passo, id] of artigos) {
+    const fontes = [...passo.matchAll(/<source src="\.\/videos\/([\w-]+)\.mp4" type="video\/mp4">/g)];
+    assert.deepEqual(fontes.map(([, nome]) => nome), semVideo.includes(id) ? [] : [id], id);
+    if (!fontes.length) continue;
+    assert.doesNotMatch(passo, /\bautoplay\b/);
     const video = await readFile(new URL(`../assets/videos/short-francesa/${id}.mp4`, import.meta.url));
     assert.equal(video.toString('ascii', 4, 8), 'ftyp');
-    assert.ok(video.indexOf('moov') > 0 && video.indexOf('moov') < video.indexOf('mdat'), `${id}: MP4 com metadados para iniciar a reprodução`);
+    assert.ok(video.indexOf('moov') > 0 && video.indexOf('moov') < video.indexOf('mdat'), id);
   }
-  const integrado = modelarShort({ ...medidas, construcaoCos: 'cos_integrado' });
-  assert.doesNotMatch(paginaDeBancadaShort({ id: 'integrado', modelo: integrado }), /<source src="\.\/videos\//);
+  for (const outraVariante of [
+    { construcaoCos: 'cos_integrado' },
+    { construcaoCos: 'cos_embutido_vala', nivel: 'avancado' },
+    { sequenciaMontagem: 'ganchos_primeiro' },
+    { nivel: 'iniciante' },
+  ]) {
+    assert.doesNotMatch(gerarHtml(outraVariante), /<video|youtube\.com\/watch/);
+  }
+});
+
+test('A prova do shorts simples precede o aparo e a francesa distingue a conferência localizada', () => {
+  for (const sequenciaMontagem of ['tubos_primeiro', 'ganchos_primeiro']) {
+    const dados = { ...exemplo, construcaoCos: 'cos_aplicado_reto', sequenciaMontagem };
+    const simples = modelarShort({ ...dados, nivel: 'iniciante' });
+    const etapasSimples = roteiroShortBancada(simples);
+    const idsSimples = etapasSimples.map(etapa => etapa.id);
+    assert.ok(idsSimples.indexOf('laterais') < idsSimples.indexOf('prova'));
+    assert.ok(idsSimples.indexOf('prova') < idsSimples.indexOf('acabamento'));
+    const prova = etapasSimples.find(etapa => etapa.id === 'prova');
+    assert.match(prova.titulo, /antes de aparar as reservas/);
+    assert.match(prova.acao, /Caminhe, sente/);
+    assert.match(prova.confira, /mantenha os pontos/);
+    assert.doesNotMatch(JSON.stringify(prova), /alinhav/i);
+    assert.ok(simples.operationGraph.findIndex(op => op.requerCheckpointProvaG7) <
+      simples.operationGraph.findIndex(op => op.estagio === 'estagio_3_acabamento_definitivo'));
+    assert.ok(simples.operationGraph.filter(op => op.estagio === 'estagio_2_prova_reversivel')
+      .every(op => !op.irreversivel));
+    const etapaGancho = etapasSimples.find(etapa => etapa.id === 'gancho-alfinetar');
+    if (etapaGancho) assert.match(etapaGancho.confira, /Se esse único encontro deslizar, alinhave só ali/);
+
+    const francesa = modelarShort({ ...dados, nivel: 'intermediario' });
+    const etapasFrancesa = roteiroShortBancada(francesa);
+    const ids = etapasFrancesa.map(etapa => etapa.id);
+    const conferir = id => etapasFrancesa.find(etapa => etapa.id === id);
+    assert.ok(ids.indexOf('francesa-conferir') < ids.indexOf('francesa-aparar'));
+    assert.ok(ids.indexOf('francesa-aparar') < ids.indexOf('francesa-fechar'));
+    assert.ok(ids.indexOf('francesa-fechar') < ids.indexOf('prova'));
+    assert.match(conferir('francesa-conferir').aviso, /consome reserva antes da prova no corpo/);
+    assert.match(conferir('francesa-conferir').acao, /prenda só esse trecho/);
+    assert.match(conferir('prova').titulo, /francesa já fechada/);
+    const aparo = francesa.operationGraph.find(op => op.conferenciaLocalAntesDoAparo);
+    assert.ok(aparo.irreversivel);
+    assert.ok(aparo.acao.startsWith(aparo.conferenciaLocalAntesDoAparo));
+  }
 });
 
 function extrairTextoPdf(bufferPdf) {
@@ -235,9 +291,11 @@ test('Isolamento estrito de nível (iniciante sem contaminação) e entrega comp
   assert.ok(registroGerado.folhas[2].paginas.length >= 1, 'Tira do Cós deve ser impressa como grupo T');
 
   const textoMolde = extrairTextoPdf(await readFile(value.moldeA4));
-  assert.match(textoMolde, /Alinhe o molde no tecido e prove antes de tirar a sobra/);
+  assert.match(textoMolde, /Francesa: confira a união antes de aparar/);
+  assert.match(textoMolde, /A francesa consome reserva antes da prova no corpo/);
+  assert.doesNotMatch(textoMolde, /aparar reserva só após provar/);
   assert.match(textoMolde, /Onde cortar e onde costurar/);
-  assert.match(textoMolde, /2,5 cm antes de aparar/);
+  assert.match(textoMolde, /2,5 cm da borda/);
   assert.match(textoMolde, /TIRA DO CÓS/);
   assert.match(textoMolde, /T1\.1/);
   assert.match(textoMolde, /APARAR BORDA TRACEJADA E COLAR EM/);
@@ -260,6 +318,8 @@ test('Isolamento estrito de nível (iniciante sem contaminação) e entrega comp
   // Isolamento estrito quando o usuário escolhe explicitamente nivel: 'iniciante' (costura simples)
   const simplesOut = await gerarShort(raiz, { id: 'simples-v1', medidas: { ...exemplo, nivel: 'iniciante' } });
   const textoMoldeIni = extrairTextoPdf(await readFile(simplesOut.moldeA4));
+  assert.match(textoMoldeIni, /Costure em ponto reto na linha nominal/);
+  assert.match(textoMoldeIni, /Prove em pé, andando e sentada/);
   assert.doesNotMatch(textoMoldeIni, /Costura Francesa|Hong Kong|Cós Embutido/);
   const modeloIni = modelarShort({ ...exemplo, nivel: 'iniciante' });
   const roteiroIni = roteiroShort(modeloIni);
