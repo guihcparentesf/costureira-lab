@@ -485,7 +485,7 @@ ${CSS_ATELIE_VISUAL}
       <p class="variante">${esc(subtitulo)}</p>
       ${aviso ? `<p class="aviso">${esc(aviso)}</p>` : ''}
       ${linkBriefing ? `<p><a href="${esc(linkBriefing)}">Leia o briefing da peça</a></p>` : ''}
-      <a class="imprimir" href="${esc(linkMolde)}">${esc(textoBotaoMolde)}</a>
+      ${linkMolde ? `<a class="imprimir" href="${esc(linkMolde)}">${esc(textoBotaoMolde)}</a>` : '<p class="estado">Sem molde liberado para corte.</p>'}
     </div>
     ${croquiHtml || croquiEditorial(tipo)}
   </header>
