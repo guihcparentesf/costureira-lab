@@ -92,6 +92,7 @@ function roteiroBlusinhaBancada(modelo) {
     },
     {
       id: 'montagem', titulo: 'Costure os dois ombros',
+      gestosVisuais: [`Sobreponha frente e costas, ${usaFrancesa ? 'avesso com avesso' : 'direito com direito'}.`, `Alinhe e costure do decote à cava: ${usaFrancesa ? primeiraOmbro : ombroProvaCm} cm da borda.`, 'Repita no outro ombro.'],
       acao: `Ponha uma frente sobre as costas, ${usaFrancesa ? 'avesso com avesso' : 'direito com direito'}. Alinhe as bordas do ombro e siga do decote à cava a ${usaFrancesa ? primeiraOmbro : ombroProvaCm} cm da borda crua. Repita no outro ombro.`,
       confira: 'As duas frentes se ligam às costas e as cavas continuam livres.',
       quadro: quadroDasCamadas('frente', 'costas', usaFrancesa ? 'avesso' : 'direito', true),
@@ -145,6 +146,7 @@ function roteiroBlusinhaBancada(modelo) {
     },
     {
       id: 'revel-prender', titulo: 'Alfinete o revel à borda da blusa',
+      gestosVisuais: ['Blusa aberta: direito para cima. Revel por cima: direito para baixo.', 'Prenda meio das costas, ombros e pontas.', 'Complete os alfinetes na curva.'],
       acao: 'Abra a blusa na mesa com o direito para cima. Ponha o revel por cima com o direito para baixo. Alfinete o meio das costas, os ombros e as pontas das frentes. Complete os espaços acompanhando a curva.',
       confira: 'O avesso do revel está à vista. As costuras dos ombros coincidem e as bordas cruas estão juntas.',
       quadro: quadroDasCamadas('revel', 'blusa', 'direito'),
