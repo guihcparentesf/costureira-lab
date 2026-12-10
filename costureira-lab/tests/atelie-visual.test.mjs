@@ -27,6 +27,9 @@ test('HTML real de demonstração: navegação, estudo e proibição de corte', 
  assert.match(html,/data:image\/webp;base64,/);
  assert.match(html,/Vídeo real[\s\S]*?youtube\.com\/watch/);
  assert.doesNotMatch(html,/<iframe|<script\s+src=/);
+ assert.match(html,/Do bloco reto à saia evasê/);
+ assert.match(html,/href="\.\/acervo-freesewing\.html"/);
+ assert.doesNotMatch(html,/Corte pela linha lisa de fora/);
  const gravado = await readFile(new URL('../../docs/demonstracoes/saia-ficticia-visual.html', import.meta.url), 'utf8');
  assert.equal(gravado.replace(/\r\n/g, '\n'), html.replace(/^[ \t]+$/gm, ''));
  assert.doesNotThrow(()=>new Script(html.match(/<script>([\s\S]*?)<\/script>/)[1]));

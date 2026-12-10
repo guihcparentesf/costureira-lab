@@ -16,10 +16,17 @@ import {
 } from './prova-short.mjs';
 import { simularShortAB } from './simulacao-short.mjs';
 import { gerarPreviaKimono } from './previa-kimono.mjs';
+import { listarDesignsFreeSewing } from './v2/freesewing/catalogo.mjs';
+import { consultarModeloFreeSewing } from './v2/freesewing/previa.mjs';
+import { salvarEstudoSaiaJardim, salvarPreviaFreeSewing } from './v2/freesewing/exportar-previa.mjs';
 
 const ajuda = [
   `Costureira Lab · comandos no Windows (v${manifesto.version})`,
   'piloto',
+  'catalogo-freesewing [BUSCA]',
+  'consultar-freesewing MODELO',
+  'previa-freesewing MODELO · prévia fictícia sem escala',
+  'saia-jardim · comparação do bloco Sarah com o evasê',
   'cafeta [ID] · demonstração de vestido cafetã midi',
   'comparar A B',
   'pessoal v1 [--pedido "Descrição do corte registrado"]',
@@ -56,6 +63,10 @@ async function main() {
   const [a, b, c, d] = params;
   let resultado;
   if (cmd === 'piloto' && params.length === 0) resultado = await piloto(raiz);
+  else if (cmd === 'catalogo-freesewing' && params.length <= 1) resultado = listarDesignsFreeSewing({ consulta: a });
+  else if (cmd === 'consultar-freesewing' && params.length === 1) resultado = consultarModeloFreeSewing(a);
+  else if (cmd === 'previa-freesewing' && params.length === 1) resultado = await salvarPreviaFreeSewing(raiz, { id: a });
+  else if (cmd === 'saia-jardim' && params.length === 0) resultado = await salvarEstudoSaiaJardim(raiz, {});
   else if (cmd === 'cafeta' && params.length <= 1) resultado = await gerarCafetaDemonstracao(raiz, a);
   else if (cmd === 'comparar' && params.length === 2) resultado = await comparar(raiz, a, b);
   else if (cmd === 'previa-kimono' && params.length === 2) resultado = await gerarPreviaKimono(raiz, a, b);

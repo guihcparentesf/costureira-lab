@@ -8,3 +8,98 @@ packageExtensions:
   "@freesewing/plugin-annotations@4.10.2":
     dependencies:
       "@freesewing/config": "4.10.2"
+  "@freesewing/models@4.10.2":
+    dependencies:
+      "@freesewing/config": "4.10.2"
+  # Imports usados pelos projetos da Collection 4.10.2 e ausentes dos manifestos npm.
+  "@freesewing/ashley@4.10.2":
+    dependencies:
+      "@freesewing/titan": "4.10.2"
+  "@freesewing/bella@4.10.2":
+    dependencies:
+      "@freesewing/library": "4.10.2"
+  "@freesewing/bent@4.10.2":
+    dependencies:
+      "@freesewing/library": "4.10.2"
+  "@freesewing/bibi@4.10.2":
+    dependencies:
+      "@freesewing/brian": "4.10.2"
+      "@freesewing/library": "4.10.2"
+  "@freesewing/carlton@4.10.2":
+    dependencies:
+      "@freesewing/library": "4.10.2"
+  "@freesewing/crux@4.10.2":
+    dependencies:
+      "@freesewing/cornelius": "4.10.2"
+  "@freesewing/devon@4.10.2":
+    dependencies:
+      "@freesewing/brian": "4.10.2"
+      "@freesewing/library": "4.10.2"
+      "@freesewing/noble": "4.10.2"
+  "@freesewing/diana@4.10.2":
+    dependencies:
+      "@freesewing/library": "4.10.2"
+  "@freesewing/hannah@4.10.2":
+    dependencies:
+      "@freesewing/library": "4.10.2"
+      "@freesewing/snapseries": "4.10.2"
+      "@freesewing/toni": "4.10.2"
+  "@freesewing/huey@4.10.2":
+    dependencies:
+      "@freesewing/library": "4.10.2"
+  "@freesewing/hugo@4.10.2":
+    dependencies:
+      "@freesewing/library": "4.10.2"
+  "@freesewing/jaeger@4.10.2":
+    dependencies:
+      "@freesewing/library": "4.10.2"
+  "@freesewing/jett@4.10.2":
+    dependencies:
+      "@freesewing/library": "4.10.2"
+  "@freesewing/lumina@4.10.2":
+    dependencies:
+      "@freesewing/lumira": "4.10.2"
+  "@freesewing/onyx@4.10.2":
+    dependencies:
+      "@freesewing/plugin-bust": "4.10.2"
+  "@freesewing/percy@4.10.2":
+    dependencies:
+      "@freesewing/titan": "4.10.2"
+  "@freesewing/sasha@4.10.2":
+    dependencies:
+      "@freesewing/library": "4.10.2"
+      "@freesewing/noble": "4.10.2"
+  "@freesewing/shale@4.10.2":
+    dependencies:
+      "@freesewing/i18n": "4.10.2"
+      "@freesewing/plugin-path-utils": "4.10.2"
+      "@freesewing/plugin-ringsector": "4.10.2"
+      "@freesewing/snapseries": "4.10.2"
+  "@freesewing/shelly@4.10.2":
+    dependencies:
+      "@freesewing/plugin-bust": "4.10.2"
+  "@freesewing/simon@4.10.2":
+    dependencies:
+      "@freesewing/library": "4.10.2"
+  "@freesewing/sven@4.10.2":
+    dependencies:
+      "@freesewing/library": "4.10.2"
+  "@freesewing/teagan@4.10.2":
+    dependencies:
+      "@freesewing/library": "4.10.2"
+  "@freesewing/tina@4.10.2":
+    dependencies:
+      "@freesewing/toni": "4.10.2"
+  "@freesewing/toni@4.10.2":
+    dependencies:
+      "@freesewing/brian": "4.10.2"
+      "@freesewing/library": "4.10.2"
+      "@freesewing/plugin-bust": "4.10.2"
+      "@freesewing/plugin-path-utils": "4.10.2"
+  "@freesewing/tristan@4.10.2":
+    dependencies:
+      "@freesewing/noble": "4.10.2"
+      "@freesewing/plugin-ringsector": "4.10.2"
+  "@freesewing/yuri@4.10.2":
+    dependencies:
+      "@freesewing/library": "4.10.2"

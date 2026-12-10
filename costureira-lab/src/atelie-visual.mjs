@@ -181,9 +181,10 @@ function renderizarFamilia(familia) {
     + '</small><p>' + e(familia.tecnicas.join(' · ')) + '</p>' + construcoes + '</article>';
 }
 
-export function renderizarAtelieVisual(tecido = '') {
+export function renderizarAtelieVisual(tecido = '', { linkAcervo } = {}) {
   return '<section class="atelie-estudo" aria-labelledby="atelie-titulo">'
     + '<h2 id="atelie-titulo">Estude antes de cortar</h2>'
+    + (linkAcervo ? '<p><a href="' + e(linkAcervo) + '">Explore o acervo FreeSewing →</a></p>' : '')
     + '<details open><summary>Comece aqui · Escola de costura</summary>'
     + '<div class="atelie-grid">' + ESCOLA_ATELIE.map(renderizarEscola).join('') + '</div></details>'
     + '<details><summary>Biblioteca de tecidos' + (tecido ? ' · ' + e(tecido) : '') + '</summary>'

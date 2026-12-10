@@ -127,6 +127,26 @@ test('Contrato real stdio do servidor MCP costureira-local (initialize, tools/li
   assert.equal(amostra.eixos.largura.elasticidadePct, 30);
   assert.equal(amostra.aprovaCorte, false);
 
+  const acervo = await chamarAtelie('catalogo_freesewing', {});
+  assert.equal(acervo.total, 74);
+  const biblioteca = await chamarAtelie('consultar_modelo_freesewing', { id: 'library' });
+  assert.equal(biblioteca.componentes.length, 8);
+  assert.equal(biblioteca.permitePrevia, false);
+  const gode = await chamarAtelie('gerar_previa_freesewing', { id: 'sandy' });
+  assert.equal(gode.podeCortar, false);
+  assert.match(await readFile(gode.previaSvg, 'utf8'), /SEM ESCALA/);
+  const jardim = await chamarAtelie('estudar_saia_jardim', {});
+  assert.equal(jardim.podeCortar, false);
+  assert.equal(jardim.portoes.length, 8);
+  assert.match(await readFile(jardim.previaSvg, 'utf8'), /Bloco Sarah/);
+  const ideiaSaia = { familia: 'saia', caimento: 'abertura_leve', estrutura: 'plano', espessura: 'leve', experiencia: 'iniciante' };
+  const propostaSaia = await chamarAtelie('propor_modelagem_de_atelie', ideiaSaia);
+  assert.deepEqual(propostaSaia.opcoesDeModelo.map(item => item.id), ['sarah', 'sandy']);
+  assert.equal(propostaSaia.acabamentosPorUniao[0].id, 'francesa');
+  const briefingSaia = await chamarAtelie('conferir_briefing_de_atelie', { referencia: 'Saia midi com cintura definida', modelagem: ideiaSaia });
+  assert.equal(briefingSaia.etapa, 'apresentar_proposta_visual');
+  assert.equal(briefingSaia.consultoria.opcoesDeModelo[0].id, 'sarah');
+
   const conferirAtelie = async args => {
     const resposta = await mcp.call('tools/call', { name: 'conferir_briefing_de_atelie', arguments: args });
     assert.notEqual(resposta.isError, true, resposta.content?.[0]?.text);

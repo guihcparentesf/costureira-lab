@@ -39,8 +39,13 @@ export const CSS_BANCADA_EDITORIAL = `
   .sumario-editorial a::after { content: '→'; position: absolute; right: 1rem; top: .8rem; }
   .sumario-editorial strong { font: 1.38rem / 1.2 var(--serif); }
   .sumario-editorial small { color: var(--suave); }
-  .prancha-pecas.estudo-ilustrado { margin: 0; border: 1px solid var(--linha); border-radius: .8rem; padding: 1rem; }
+  .prancha-pecas.estudo-ilustrado { margin: 0; border: 1px solid var(--linha); border-radius: .8rem; padding: 1rem; scroll-margin-top: 6rem; }
+  .prancha-pecas.estudo-ilustrado + .estudo-ilustrado { margin-top: 1rem; }
   .prancha-pecas.estudo-ilustrado svg { max-width: 37rem; margin: .5rem auto 0; }
+  .estudo-briefing { margin: 0 0 1.2rem; }
+  .estudo-briefing > div { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: .6rem; align-items: start; }
+  .estudo-briefing details { background: var(--folha); border: 1px solid var(--linha); border-radius: .75rem; padding: .35rem 1rem .6rem; }
+  .estudo-briefing details a { display: inline-block; padding-top: .35rem; }
   .cabecalho-costura h1 { font-size: clamp(2.15rem, 5vw, 4rem); }
   .bancada-ativa .etapa { background: var(--folha); padding: clamp(1rem, 3vw, 1.9rem); }
   .bancada-ativa .etapa :is(.desenho, .maquina) { border-radius: .65rem; }

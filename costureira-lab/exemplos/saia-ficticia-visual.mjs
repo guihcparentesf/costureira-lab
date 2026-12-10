@@ -1,7 +1,9 @@
 import { readFileSync } from 'node:fs';
-import { montarPaginaBancada, renderizarEtapas } from '../src/guia-bancada-base.mjs';
+import { esc, montarPaginaBancada, renderizarEtapas } from '../src/guia-bancada-base.mjs';
 import { quadroDeCostura, tecido, costura, legenda } from '../src/quadros-de-costura.mjs';
 import { VIDEOS_ATELIE } from '../src/videos-atelie-verificados.mjs';
+import { gerarEstudoSaiaJardim } from '../src/v2/freesewing/saia-jardim.mjs';
+import { proporModelagemAtelie } from '../src/propostas-atelie.mjs';
 
 const imagem = nome => 'data:image/webp;base64,' +
   readFileSync(new URL('../assets/bancada/' + nome + '.webp', import.meta.url)).toString('base64');
@@ -92,7 +94,16 @@ export function gerarHtmlDemonstracaoVisual() {
   const sumarioHtml = '<nav class="sumario-editorial" aria-label="Comece por um exercício">' +
     '<a href="#etapa-lateral"><strong>Primeiro ponto</strong><small>Treine a margem em duas camadas.</small></a>' +
     '<a href="#etapa-barra"><strong>Barra limpa</strong><small>Veja a borda desaparecer sob a dobra.</small></a>' +
-    '<a href="#estudo-atelie"><strong>Biblioteca do ateliê</strong><small>Estude tecidos, pontos e acabamentos.</small></a></nav>';
+    '<a href="./acervo-freesewing.html"><strong>Acervo FreeSewing</strong><small>Explore as peças de 74 projetos.</small></a></nav>';
+  const comparacao = gerarEstudoSaiaJardim();
+  const proposta = proporModelagemAtelie({ familia: 'saia', caimento: 'abertura_leve', estrutura: 'plano' });
+  const briefing = '<section class="estudo-briefing" aria-labelledby="briefing-jardim">' +
+    '<h2 id="briefing-jardim">Qual caimento você prefere?</h2><div>' +
+    proposta.opcoesDeModelo.map(opcao =>
+      '<details name="briefing-jardim"><summary>' + esc(opcao.titulo) + '</summary>' +
+      '<p>' + esc(opcao.efeito) + '</p><p>' + esc(opcao.tecidoSugerido) + '</p>' +
+      '<a href="./acervo-freesewing.html#' + esc(opcao.id) + '">Ver peças de ' + esc(opcao.nome) + ' →</a></details>').join('') +
+    '</div></section>';
   return montarPaginaBancada({
     tipo: 'saia',
     tituloPagina: 'Costureira Lab · Saia Jardim',
@@ -103,13 +114,16 @@ export function gerarHtmlDemonstracaoVisual() {
     croquiHtml: '<figure class="croqui"><img src="' + imagem('saia-jardim') +
       '" alt="Saia midi verde, com cós reto e barra evasê, vestida com blusa clara." width="920" height="1150">' +
       '<figcaption>Ilustração de estilo gerada · saia fictícia.</figcaption></figure>',
-    pranchaHtml: '<figure class="prancha-pecas estudo-ilustrado"><figcaption>Como a saia se divide <small>Esquema sem escala.</small></figcaption>' + pecas + '</figure>',
+    pranchaHtml: briefing + '<figure class="prancha-pecas estudo-ilustrado"><figcaption>Como a saia se divide <small>Esquema sem escala.</small></figcaption>' + pecas + '</figure>' +
+      '<figure class="prancha-pecas estudo-ilustrado" id="estudo-sarah"><figcaption>Do bloco reto à saia evasê <small>Sarah · FreeSewing 4.10.2</small></figcaption>' +
+      comparacao.svg +
+      '<p>Compare as linhas abaixo do quadril. A barra ganha 3,5 cm na lateral de cada meia peça. A cintura e as pences se conservam.</p></figure>',
     etapasHtml: renderizarEtapas(etapasDeEstudo(), () => '', {
       fases: { corte: 'Peças', lateral: 'Primeiro ponto', prova: 'Prova', cos: 'Cós', barra: 'Barra' },
       tecido: 'linho misto de tecido plano',
     }),
-    editorial: { sumarioHtml, tecido: 'linho misto de tecido plano' },
+    editorial: { sumarioHtml, tecido: 'linho misto de tecido plano', linkAcervo: './acervo-freesewing.html' },
     rodapeTitulo: 'Sobre este estudo',
-    rodapeHtml: '<p>A Saia Jardim é um estudo de gestos em retalho. A família da saia está em pesquisa. O estudo não inclui traçado, fecho validado, plano de corte nem teste de caimento.</p>',
+    rodapeHtml: '<p>A Saia Jardim reúne exercícios em retalho e uma comparação da linha nominal com o bloco Sarah. Cós, fecho, margens de corte e prova no corpo continuam pendentes.</p>',
   });
 }

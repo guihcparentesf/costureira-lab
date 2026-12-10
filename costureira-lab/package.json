@@ -1,6 +1,6 @@
 {
   "name": "costureira-lab",
-  "version": "2.0.0-alpha.18",
+  "version": "2.0.0-alpha.19",
   "private": true,
   "type": "module",
   "engines": {
@@ -17,8 +17,11 @@
   "dependencies": {
     "@freesewing/bella": "4.10.2",
     "@freesewing/breanna": "4.10.2",
+    "@freesewing/collection": "4.10.2",
     "@freesewing/core": "4.10.2",
+    "@freesewing/models": "4.10.2",
     "@freesewing/paco": "4.10.2",
+    "@freesewing/sarah": "4.10.2",
     "@freesewing/titan": "4.10.2",
     "@modelcontextprotocol/sdk": "1.29.0",
     "pdfkit": "0.17.2",

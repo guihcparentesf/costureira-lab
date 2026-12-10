@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { contextoDeModelagem, proporModelagemAtelie } from './propostas-atelie.mjs';
 
 const texto = z.string().trim().min(1).max(1000);
 const medida = z.object({
@@ -15,12 +16,14 @@ export const pedidoBriefingAtelie = z.object({
   proposta: texto.optional().describe('Silhueta, partes que serão mantidas e adaptações explicadas à pessoa.'),
   croquiApresentado: z.boolean().default(false),
   tecido: texto.optional().describe('Escolha proposta ou verificada, com efeito no caimento e no trabalho.'),
+  modelagem: contextoDeModelagem.optional().describe('Família, construção, caimento, tecido e preferências discutidos com a pessoa.'),
   medidas: z.array(medida).max(40).default([]),
   pendencias: z.array(texto).max(20).default([]).describe('Decisões ainda abertas que afetam o molde ou a prova.'),
   confirmado: z.boolean().default(false).describe('A pessoa aceitou a proposta e as escolhas que afetam o molde.'),
 }).strict();
 
-export function conferirBriefingAtelie({ referencia, proposta, croquiApresentado, tecido, medidas, pendencias, confirmado }) {
+export function conferirBriefingAtelie({ referencia, proposta, croquiApresentado, tecido, modelagem, medidas, pendencias, confirmado }) {
+  const consultoria = modelagem ? proporModelagemAtelie(modelagem) : null;
   const medidasPendentes = medidas.filter(m => m.indispensavel && (m.valorCm == null ||
     (m.origem !== 'medida_confirmada' && !(m.tipo === 'roupa_desejada' && m.origem === 'escolha_confirmada'))));
   const preparacaoPendente = [
@@ -28,6 +31,7 @@ export function conferirBriefingAtelie({ referencia, proposta, croquiApresentado
     ...(!croquiApresentado ? ['Mostrar o croqui vestido, com detalhe ampliado quando necessário.'] : []),
     ...(!tecido ? ['Recomendar ou conferir o tecido e explicar como ele vai se comportar.'] : []),
     ...(!medidas.length ? ['Identificar as medidas exigidas por esta roupa e reaproveitar as já confirmadas.'] : []),
+    ...(consultoria?.escolhasParaGerar ?? []),
     ...pendencias,
   ];
   let etapa = 'validar_molde_da_categoria';
@@ -35,5 +39,9 @@ export function conferirBriefingAtelie({ referencia, proposta, croquiApresentado
   else if (!proposta || !croquiApresentado || !tecido) etapa = 'apresentar_proposta_visual';
   else if (preparacaoPendente.length || medidasPendentes.length) etapa = 'completar_o_briefing';
   else if (!confirmado) etapa = 'confirmar_com_a_pessoa';
-  return { etapa, podeValidarMolde: etapa === 'validar_molde_da_categoria', preparacaoPendente, medidasPendentes };
+  else if (consultoria && !consultoria.podeValidarCategoria) etapa = 'briefing_confirmado_em_estudo';
+  return {
+    etapa, podeValidarMolde: etapa === 'validar_molde_da_categoria', preparacaoPendente, medidasPendentes,
+    ...(consultoria ? { consultoria } : {}),
+  };
 }

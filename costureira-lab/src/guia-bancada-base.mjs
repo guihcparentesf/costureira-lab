@@ -517,7 +517,7 @@ ${CSS_BANCADA_EDITORIAL}
   ${pranchaHtml}
   ${renderizarMedidas(tipo, medidas)}
   ${imagensMedicao}
-  ${renderizarGuiaLinhas(lateral, { aparoFrancesa })}
+  ${editorial && !linkMolde ? '' : renderizarGuiaLinhas(lateral, { aparoFrancesa })}
   </section>
   <section id="como-costurar" aria-labelledby="titulo-costura">
   <header class="cabecalho-costura">
@@ -527,7 +527,7 @@ ${CSS_BANCADA_EDITORIAL}
   </header>
   ${etapasHtml}
   </section>
-  <section id="estudo-atelie">${renderizarAtelieVisual(editorial?.tecido)}</section>
+  <section id="estudo-atelie">${renderizarAtelieVisual(editorial?.tecido, { linkAcervo: editorial?.linkAcervo })}</section>
   <details class="rodape-tecnico">
     <summary>${esc(rodapeTitulo)}</summary>
     ${rodapeHtml}

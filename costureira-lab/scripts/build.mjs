@@ -77,7 +77,7 @@ node .\\costureira-lab\\server\\cli.mjs previa-kimono k1 k1-antigravity --raiz "
 
 A [Norma Geral](docs/NORMA-GERAL-ENGENHARIA-E-VALIDACAO.md) e as [regras operacionais](rules/AGENTS.md) definem o padrão para todas as peças.
 
-Abra a [Saia Jardim](docs/demonstracoes/saia-ficticia-visual.html) para praticar em retalhos com o guia offline.
+Abra a [Saia Jardim](docs/demonstracoes/saia-ficticia-visual.html) para praticar em retalhos ou percorra os projetos do [Acervo FreeSewing](docs/demonstracoes/acervo-freesewing.html).
 `;
 
 // Remove arquivos gerados antigos antes de reconstruir dist/
@@ -132,7 +132,7 @@ await Promise.all([
   }),
   ...['Start-CostureiraLocal.ps1', 'auditar-pdf.py', 'auditar-short.py'].map(s =>
     copyFile(path.join(plugin, 'scripts', s), path.join(dist, 'scripts', s))),
-  ...['NORMA-GERAL-ENGENHARIA-E-VALIDACAO.md', 'PROPOSTA-REFUNDACAO-V2.md'].map(d =>
+  ...['NORMA-GERAL-ENGENHARIA-E-VALIDACAO.md', 'PROPOSTA-REFUNDACAO-V2.md', 'ESTUDO-SAIA-JARDIM-SARAH.md'].map(d =>
     copyFile(path.join(raiz, 'docs', d), path.join(dist, 'docs', d))),
   cp(path.join(raiz, 'docs', 'demonstracoes'), path.join(dist, 'docs', 'demonstracoes'), { recursive: true }),
   writeFile(path.join(dist, 'rules', 'AGENTS.md'), rulesTexto, 'utf8'),

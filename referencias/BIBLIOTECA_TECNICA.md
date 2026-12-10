@@ -71,7 +71,9 @@ Winifred Aldrich (org.) · Blackwell Science, 2ª ed., 1994 · 200 pp. de PDF.
 
 ## Pesquisa por construção no Ateliê
 
-A triagem consulta a documentação pública do FreeSewing e indica o que vale comparar para cada construção. Os candidatos documentais precisam ter versão e licença verificadas antes de entrar no motor. O método principal, uma comparação independente e a medição dos contornos finais são evidências distintas. [Catálogo de projetos FreeSewing](https://freesewing.eu/designs/)
+A triagem consulta a documentação pública do FreeSewing e indica o que vale comparar para cada construção. O método principal, uma comparação independente e a medição dos contornos finais são evidências distintas. [Catálogo de projetos FreeSewing](https://freesewing.eu/designs/)
+
+Em 10 de dezembro de 2026, conferimos as 74 entradas do catálogo oficial com as exportações de `@freesewing/collection@4.10.2` e com os manifestos npm de cada projeto, todos com licença MIT. O acervo inclui oito blocos de modelagem e a Library, que reúne componentes como mangas e capuzes para incorporar a um molde hospedeiro. A presença no acervo comprova a disponibilidade do código. Os portões do Costureira Lab continuam exigindo evidência para cada construção e para o tecido escolhido. [Coleção](https://freesewing.dev/reference/packages/collection/) · [Library](https://freesewing.eu/designs/library/) · [Licença no commit da versão 4.10.2](https://codeberg.org/freesewing/freesewing/raw/commit/3d290d25d0b6a65852dd31aec125c97bc8ca6e2c/LICENSE)
 
 | Construção | Ponto de partida | O que falta conferir |
 | --- | --- | --- |

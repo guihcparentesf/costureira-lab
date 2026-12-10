@@ -1,10 +1,12 @@
-# Costureira Lab v2.0.0-alpha.18
+# Costureira Lab v2.0.0-alpha.19
 
 Sistema local no Windows para **engenharia de moldes paramétricos sob medida** com portões *fail-closed* (`G0–G7`), auditoria geométrica independente, benchmark contra blocos reais (**Winifred Aldrich 4ª/6ª ed.**, **Helen Joseph-Armstrong**, **Palmer & Alto**, **Reader's Digest**, **Claire Shaeffer** e **FreeSewing `Titan`/`Paco`/`Bella`/`Breanna` v4.10.2 MIT**) e guias para a máquina **Singer Heavy Duty HD6805 / HD6805C**.
 
 Os geradores MCP de **kimono**, **short**, **blusinha** e **vestido** compartilham as telas **Croqui / Molde**, **Como costurar** e **Ateliê**. A bancada reúne o gesto ilustrado, a guia na chapa e a conferência em retalho. O Ateliê inclui aulas para a Singer HD6805C, biblioteca de tecidos, diagnóstico de falhas e enciclopédia de acabamentos.
 
-Baixe e abra [Saia Jardim](docs/demonstracoes/saia-ficticia-visual.html) para explorar a bancada offline. A saia é fictícia e os cinco exercícios usam papel ou retalhos. [Registro da versão](docs/BANCADA-VISUAL-ALPHA18.md) · [Fontes dos vídeos](docs/FONTES-VIDEO-DE-BANCADA.md).
+Baixe e abra [Saia Jardim](docs/demonstracoes/saia-ficticia-visual.html) e o [Acervo FreeSewing](docs/demonstracoes/acervo-freesewing.html) na mesma pasta. A Saia Jardim compara o bloco Sarah com um evasê de pences e oferece cinco exercícios em papel ou retalho. O acervo permite pesquisar 74 projetos e ampliar as 73 pranchas de geometria. [Registro da versão](docs/ACERVO-FREESEWING-ALPHA19.md) · [Fontes dos vídeos](docs/FONTES-VIDEO-DE-BANCADA.md)
+
+No briefing, `propor_modelagem_de_atelie` sugere uma construção e uma alternativa quando houver, explica o efeito no caimento, recomenda acabamentos por região e oferece uma pergunta para continuar a conversa. Use `conferir_briefing_de_atelie` para registrar a escolha, o tecido e as medidas confirmadas.
 
 > **Documentos normativos da v2:** [`docs/NORMA-GERAL-ENGENHARIA-E-VALIDACAO.md`](docs/NORMA-GERAL-ENGENHARIA-E-VALIDACAO.md) e [`docs/PROPOSTA-REFUNDACAO-V2.md`](docs/PROPOSTA-REFUNDACAO-V2.md).
 
@@ -49,8 +51,13 @@ pnpm build
 # Suíte completa, incluindo MCP stdio
 pnpm test
 
-# Regenerar somente a demonstração HTML
+# Regenerar os HTMLs de demonstração e do acervo
 pnpm demonstracao
+
+# Consultar o acervo e gerar uma vista de estudo
+node src/cli.mjs catalogo-freesewing saia
+node src/cli.mjs previa-freesewing sandy
+node src/cli.mjs saia-jardim
 
 # Validar briefing e gerar protótipos
 node src/cli.mjs validar-short
