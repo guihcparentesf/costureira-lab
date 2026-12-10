@@ -10,6 +10,8 @@ export const FAMILIAS_ATELIE = Object.freeze([
   {id:'camisa',nome:'Camisa',estado:'pesquisa',medidas:['busto','ombro','pescoço','cava','braço','punho'],tecnicas:['gola','carcela','punho','casas']},
   {id:'malha',nome:'Camiseta e roupas de malha',estado:'pesquisa',medidas:['busto','quadril','ombro','cava','elasticidade e recuperação'],tecnicas:['gola de malha','costura elástica','barra']},
   {id:'casaco',nome:'Casaco e blazer',estado:'pesquisa',medidas:['busto','ombro','braço','folga de camadas','comprimento'],tecnicas:['entretela','forro','gola','manga']},
+  {id:'colete',nome:'Colete e top de tecido plano',estado:'pesquisa',medidas:['busto','cintura','ombros','cava','comprimento'],tecnicas:['revel','forro','pence','fecho']},
+  {id:'macacao',nome:'Macacão',estado:'pesquisa',medidas:['busto','quadril','tronco total','gancho sentado','coxa'],tecnicas:['passagem','gancho','fecho','cós']},
   {id:'infantil',nome:'Roupa infantil',estado:'pesquisa',medidas:['altura','busto','cintura','quadril','mobilidade'],tecnicas:['passagem','fechos','acabamento confortável']},
 ]);
 const ETAPAS_PESQUISA = ['Definir construção e tecido','Escolher método técnico e fontes verificadas','Implementar adaptador e reservas','Auditar geometria, anatomia, montagem e guia','Gerar somente protótipo após G0–G5','Registrar prova real antes de aprovação'];
@@ -25,6 +27,9 @@ export const TECIDOS_ESTUDO = Object.freeze([
   {nome:'Linho',estrutura:'plano',perfil:'Estruturado · pode desfiar',agulha:'Universal 80/12 como ponto de partida',cuidado:'Teste a borda e o vinco; misturas mudam o comportamento.'},
   {nome:'Crepe / musseline',estrutura:'confirmar',perfil:'Textura ou transparência variável',agulha:'Confirmar estrutura, espessura e teste',cuidado:'Não inferir fibra pelo nome; verificar brilho e marcas do ferro.'},
   {nome:'Sarja / gabardine',estrutura:'plano',perfil:'Pode ser encorpada',agulha:'Universal ou jeans conforme densidade, testar',cuidado:'Simule cruzamento de camadas; confirme se há elastano.'},
+  {nome:'Cetim',estrutura:'confirmar',perfil:'Liso · pode escorregar ou marcar',agulha:'Microtex fina se tecido plano leve, testar',cuidado:'Confirme a fibra; teste marcas de agulha, calor e deslocamento das camadas.'},
+  {nome:'Jeans / sarja pesada',estrutura:'plano',perfil:'Espesso · cruzamentos volumosos',agulha:'Jeans conforme a espessura e o manual',cuidado:'Teste a passagem sobre emendas e a capacidade da máquina, sem forçar.'},
+  {nome:'Moletom',estrutura:'malha',perfil:'Volume e recuperação variáveis',agulha:'Jersey ou stretch conforme a amostra',cuidado:'Verifique elasticidade, espessura e compatibilidade do molde.'},
   {nome:'Meia malha / ribana',estrutura:'malha',perfil:'Elástica · recuperação importa',agulha:'Jersey ou stretch conforme amostra',cuidado:'Não usar molde de tecido plano sem adaptação validada.'},
 ]);
 export function estudarAmostra({estrutura='desconhecida',composicao='',larguraUtilCm,antesCm,depoisCm,repousoCm,esticadoCm,recuperadoCm,desfia='nao_testado',ferro='nao_testado',costura='nao_testado'}={}) {
@@ -38,6 +43,7 @@ export function estudarAmostra({estrutura='desconhecida',composicao='',larguraUt
   if(!positivos(larguraUtilCm))pendencias.push('Medir largura útil sem ourelas.');
   if(encolhimento===null)pendencias.push('Medir a amostra antes e depois do cuidado previsto.');
   if(elasticidade===null||deformacaoResidual===null)pendencias.push('Medir extensão e recuperação em cada sentido separadamente.');
+  if(positivos(esticadoCm,recuperadoCm)&&recuperadoCm>esticadoCm)pendencias.push('Repetir o teste: a medida após soltar excede a medida esticada.');
   if(desfia==='nao_testado')pendencias.push('Testar desfiamento na borda.');
   if(ferro!=='ok')pendencias.push('Confirmar o ferro conforme etiqueta em retalho.');
   if(costura!=='ok')pendencias.push('Confirmar ponto e agulha em retalho.');
@@ -81,3 +87,17 @@ export const JS_ATELIE_VISUAL=`
  campos.forEach(c=>c.addEventListener('input',atualizar));atualizar();
 }})();
 `;
+
+/** A expansão genérica é um plano de estudo, não um gerador universal fictício. */
+export function avaliarProntidaoNovaFamilia({id,metodoVerificado=false,adaptadorImplementado=false,auditorIndependente=false,guiaRevisado=false,perfilTextilConfirmado=false,gates=[]}={}) {
+ const f=planejarFamilia(id);
+ const pendencias=[];
+ if(!metodoVerificado)pendencias.push('Método e fonte técnica aplicáveis.');
+ if(!adaptadorImplementado)pendencias.push('Adaptador da construção com reservas e grafo de operações.');
+ if(!auditorIndependente)pendencias.push('Auditoria independente dos contornos e da anatomia.');
+ if(!guiaRevisado)pendencias.push('Guia visual revisado por operação e coerente com PDF.');
+ if(!perfilTextilConfirmado)pendencias.push('Perfil têxtil confirmado por amostra.');
+ const ids=['G0_EVIDENCIA_TECNICA','G1_ENTRADAS_VALIDAS','G2_GEOMETRIA_CONFERIDA','G3_ANATOMIA_REVISADA','G4_CONFECCAO_REVISADA','G5_DIDATICA_REVISADA'];
+ for(const g of ids)if(gates.filter(x=>x.id===g).length!==1||!gates.some(x=>x.id===g&&x.status==='PASS'&&Array.isArray(x.evidencias)&&x.evidencias.length&&(!x.bloqueios||!x.bloqueios.length)))pendencias.push(g);
+ return {familia:f.id,estado:f.estado,pendencias,prontoParaRevisaoDePrototipo:pendencias.length===0,aprovaCorte:false,aprovacaoFisica:false,aviso:'Triagem de desenvolvimento; o gerador da categoria ainda deve executar e registrar os próprios portões. Declarações fornecidas não substituem evidência.'};
+}
