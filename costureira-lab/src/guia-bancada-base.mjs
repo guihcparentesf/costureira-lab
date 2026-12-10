@@ -1,3 +1,4 @@
+import { renderizarAtelieVisual, CSS_ATELIE_VISUAL, JS_ATELIE_VISUAL } from './atelie-visual.mjs';
 import { CSS_BANCADA_VISUAL, HTML_PROGRESSO_BANCADA, HTML_CONFIRMACAO_BANCADA, HTML_TREINO_VISUAL, JS_BANCADA_VISUAL } from './didatica-visual-bancada.mjs';
 import { guiaDeLinhasDoMolde } from './v2/pedagogy/linhas-molde.mjs';
 import { identificarPerfilTecido, descreverTecidoParaBancada } from './tecidos.mjs';
@@ -466,12 +467,14 @@ export function montarPaginaBancada({
   }
 ${CSS_GUIA_LINHAS}
 ${CSS_BANCADA_VISUAL}
+${CSS_ATELIE_VISUAL}
 </style>
 </head>
 <body>
 <div class="barra-guia"><nav class="navegacao" aria-label="Guia da peça">
     <a id="ir-croqui" href="#croqui-molde">Molde</a>
     <a id="ir-costura" href="#como-costurar">Como costurar</a>
+    <a id="ir-estudo" href="#estudo-atelie">Ateliê</a>
   </nav></div>
 <main>
   <section id="croqui-molde" aria-labelledby="nome-peca">
@@ -499,6 +502,7 @@ ${CSS_BANCADA_VISUAL}
   </header>
   ${etapasHtml}
   </section>
+  <section id="estudo-atelie" hidden>${renderizarAtelieVisual()}</section>
   <details class="rodape-tecnico">
     <summary>${esc(rodapeTitulo)}</summary>
     ${rodapeHtml}
@@ -509,6 +513,8 @@ ${CSS_BANCADA_VISUAL}
   const costura = document.getElementById('como-costurar');
   const irCroqui = document.getElementById('ir-croqui');
   const irCostura = document.getElementById('ir-costura');
+  const estudo = document.getElementById('estudo-atelie');
+  const irEstudo = document.getElementById('ir-estudo');
   const passos = [...document.querySelectorAll('.etapa')];
   const fases = [...document.querySelectorAll('[data-fase-link]')];
   const indice = document.querySelector('.indice');
@@ -519,9 +525,12 @@ ${CSS_BANCADA_VISUAL}
     const passo = passos.find(etapa => etapa.id === ancora);
     const verCostura = Boolean(passo) || ancora === costura.id;
     if (passo) ultimoPasso = passo;
-    croqui.hidden = verCostura;
+    const verEstudo = ancora === estudo.id;
+    estudo.hidden = !verEstudo;
+    croqui.hidden = verCostura || verEstudo;
     costura.hidden = !verCostura;
-    irCroqui.setAttribute('aria-current', verCostura ? 'false' : 'page');
+    irEstudo.setAttribute('aria-current', verEstudo ? 'page' : 'false');
+    irCroqui.setAttribute('aria-current', verCostura || verEstudo ? 'false' : 'page');
     irCostura.setAttribute('aria-current', verCostura ? 'page' : 'false');
     irCostura.href = '#' + ultimoPasso.id;
     for (const etapa of passos) {
@@ -535,7 +544,7 @@ ${CSS_BANCADA_VISUAL}
     }
     if (!verCostura) ultimoPasso.querySelector('video')?.pause();
     if (mudouAncora || verCostura) {
-      (verCostura ? ultimoPasso : document.getElementById('nome-peca')).focus({ preventScroll: true });
+      if (!verEstudo) (verCostura ? ultimoPasso : document.getElementById('nome-peca')).focus({ preventScroll: true });
       window.scrollTo(0, 0);
     }
   }
@@ -571,6 +580,7 @@ ${CSS_BANCADA_VISUAL}
     });
   }
 ${JS_BANCADA_VISUAL}
+${JS_ATELIE_VISUAL}
 </script>
 </body>
 </html>
