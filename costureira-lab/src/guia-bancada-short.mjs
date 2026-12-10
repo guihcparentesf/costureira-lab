@@ -110,6 +110,7 @@ export function roteiroShortBancada(modelo) {
     quadro: quadroCosturaPerna('entreperna', rosto),
     maquina: { cota: `${usaFrancesa ? intPrimeiraCm : intProvaCm} cm`, guia: 'Use a guia indicada da borda crua da entreperna.' },
   }, {
+    gestosVisuais: ['Coloque o topo da lateral sob a sapatilha.', `Costure do cós à barra, na guia de ${usaFrancesa ? latPrimeiraCm : latProvaCm} cm.`, 'Repita na outra lateral.'],
     id: 'laterais', titulo: usaFrancesa ? 'Faça a primeira passada das laterais' : 'Costure as duas laterais',
     acao: `Ponha o topo da lateral sob a sapatilha. Siga do cós até a barra, mantendo a borda na marca de ${usaFrancesa ? latPrimeiraCm : latProvaCm} cm. Faça igual na outra lateral.`,
     confira: 'As bordas das duas barras se encontram. O topo onde vai o cós continua aberto.',
@@ -147,17 +148,20 @@ export function roteiroShortBancada(modelo) {
     maquina: { cota: `${ganchoCm} cm`, guia: 'Guie a borda crua da curva.' },
   };
   const ganchoEmTubos = [{
+    gestosVisuais: ['Vire uma perna pelo direito; deixe a outra pelo avesso.', 'Enfie a primeira na segunda, começando pela barra.', 'Alinhe o topo das duas pernas.'],
     id: 'gancho-encaixar', titulo: 'Enfie a perna pelo direito dentro da perna pelo avesso',
     acao: 'Vire só uma perna para o lado bonito ficar por fora. Deixe a outra pelo avesso. Introduza a primeira, começando pela barra, até o topo das duas pernas coincidir.',
     confira: 'Os direitos ficaram encostados lá dentro. Pela abertura, dá para reconhecer frente com frente e costas com costas.',
     quadro: ilustrarEncaixeGancho(), quadroLargo: true,
     animacao: 'pernas',
   }, {
+    gestosVisuais: ['Prenda primeiro o cruzamento das entrepernas.', 'Alfinete as pontas da frente e das costas.', 'Complete os alfinetes na curva.'],
     id: 'gancho-alfinetar', titulo: 'Prenda o encontro das entrepernas',
     acao: 'Encontre as duas costuras das entrepernas no fundo do U. Ponha o primeiro alfinete bem nesse encontro. Prenda as pontas de frente e costas. Complete com alfinetes no restante da curva.',
     confira: 'As entrepernas se encontram no mesmo ponto e não há tecido sobrando dobrado no meio. Se esse único encontro deslizar, alinhave só ali.',
     quadro: quadroGanchoShort('prender'),
   }, {
+    gestosVisuais: [`Comece na frente, a ${ganchoCm} cm da borda.`, 'Passe pela cruz das entrepernas e suba até as costas.', 'Afaste as camadas soltas da agulha.'],
     id: 'costurar-gancho', titulo: 'Costure a curva do gancho em U',
     acao: `Comece no topo da frente. Costure a ${ganchoCm} cm da borda, passe pelo encontro das entrepernas e suba até o topo das costas. Afaste da agulha o resto das pernas.`,
     confira: 'A costura pegou só as duas bordas do U. Puxe a perna de dentro e confira se o encontro ficou plano.',
