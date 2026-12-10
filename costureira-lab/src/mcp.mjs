@@ -36,6 +36,7 @@ import {
 import { medidasShort } from './short.mjs';
 import { gerarCafetaDemonstracao } from './cafeta.mjs';
 import { conferirBriefingAtelie, pedidoBriefingAtelie } from './briefing-atelie.mjs';
+import { FAMILIAS_ATELIE, TECIDOS_ESTUDO, ESCOLA_ATELIE, planejarFamilia, estudarAmostra } from './atelie-visual.mjs';
 import manifesto from '../plugin.json' with { type: 'json' };
 
 async function resolverRaiz() {
@@ -72,6 +73,14 @@ function ferramenta(nome, description, schema, readOnly, executar) {
     }
   });
 }
+
+ferramenta('catalogo_atelie_visual', 'Lista exercícios, tecidos e famílias de roupas com estado real de implementação; pesquisa não libera corte.', {}, true, () => ({familias:FAMILIAS_ATELIE,tecidos:TECIDOS_ESTUDO,escola:ESCOLA_ATELIE}));
+ferramenta('planejar_nova_familia', 'Organiza pesquisa para qualquer família de roupa e indica se existe motor. Não gera molde nem aprova corte.', {id:z.string().trim().min(1).max(100)}, true, ({id})=>planejarFamilia(id));
+ferramenta('estudar_amostra_tecido', 'Calcula observações de um retalho em um sentido por vez, distingue estrutura e composição e lista pendências. Não aprova corte.', {
+ estrutura:z.enum(['plano','malha','desconhecida']).optional(), composicao:z.string().max(200).optional(),
+ larguraUtilCm:z.number().positive().optional(), antesCm:z.number().positive().optional(), depoisCm:z.number().positive().optional(), repousoCm:z.number().positive().optional(), esticadoCm:z.number().positive().optional(), recuperadoCm:z.number().positive().optional(),
+ desfia:z.enum(['pouco','muito','nao_testado']).optional(), ferro:z.enum(['ok','problema','nao_testado']).optional(), costura:z.enum(['ok','problema','nao_testado']).optional()
+}, true, estudarAmostra);
 
 ferramenta('conferir_briefing_de_atelie',
   'Organiza a conversa sobre uma roupa nova e indica o próximo passo antes do molde. Confere proposta visual, tecido, medidas indispensáveis e aceite. Use a skill briefing-de-atelie para conversar e mostrar as imagens.',
