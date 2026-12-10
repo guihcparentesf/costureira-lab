@@ -119,7 +119,7 @@ export function construirProgramaSiteBlusinha({ id, modelo, pacoteClo, temBlende
     if (capId === 'corpo') {
       return nivelId === 'iniciante'
         ? `${fmt(m.margemEstruturalCm)} cm simples (direito com direito + zigue-zague/chuleado)`
-        : `${fmt(m.margemEstruturalCm)} cm Costura Francesa (0,5 cm direito + 1,0 cm avesso)`;
+        : `${fmt(m.margemEstruturalCm)} cm de margem técnica. Confira a guia de cada passada na operação.`;
     }
     if (capId === 'manga') return `${fmt(m.margemCavaCm)} cm na cava · ${fmt(m.margemEstruturalCm)} cm embaixo do braço`;
     if (capId === 'elastico') return `Túnel ${fmt(m.margemTunelCm)} cm (dobras de 0,5 + 1,7 cm)`;
@@ -147,9 +147,9 @@ export function construirProgramaSiteBlusinha({ id, modelo, pacoteClo, temBlende
         diagramaId = 'francesa-1';
         video = videoPorTecnica('costura_francesa_1', nivelId);
         quadrosSequencia = [
-          { titulo: '1. Avesso c/ Avesso', nota: 'Encostar lados internos no centro e costurar ombros/laterais a 0,5 cm pelo direito.' },
-          { titulo: '2. Costura a 0,5 cm', nota: 'Passe a costura pelo lado bonito (direito).' },
-          { titulo: '3. Aparar p/ 3 mm', nota: 'Apare o excesso de margem deixando 3 mm para trancar limpo.' },
+          { titulo: '1. Avesso com avesso', nota: 'Encoste os lados internos do tecido e alinhe as bordas da união.' },
+          { titulo: '2. Primeira passada', nota: 'Costure pelo direito usando a distância indicada para a união.' },
+          { titulo: '3. Confira a prova', nota: 'Confira o ajuste antes de aparar, conforme a medida indicada para a união.' },
         ];
       } else if (cap.id === 'corpo' && nivelId !== 'iniciante' && idx === 2) {
         midia = 'sequencia';
@@ -157,8 +157,8 @@ export function construirProgramaSiteBlusinha({ id, modelo, pacoteClo, temBlende
         video = videoPorTecnica('costura_francesa_2', nivelId);
         quadrosSequencia = [
           { titulo: '1. Virar p/ Avesso', nota: 'Vire direito com direito e vinque a borda no ferro.' },
-          { titulo: '2. Fechar a 1,0 cm', nota: 'Costure pelo avesso a 1,0 cm prendendo a margem dentro.' },
-          { titulo: '3. Avesso Limpo', nota: 'Total de 1,5 cm consumidos sem fios aparentes.' },
+          { titulo: '2. Segunda passada', nota: 'Costure pelo avesso usando a guia indicada a partir da dobra.' },
+          { titulo: '3. Confira o avesso', nota: 'Abra a peça e confira se a borda aparada ficou guardada.' },
         ];
       } else if (cap.id === 'barra' && idx === 1) {
         midia = 'sequencia';
@@ -192,9 +192,9 @@ export function construirProgramaSiteBlusinha({ id, modelo, pacoteClo, temBlende
         video,
         detalhesTecnicos: {
           maquina: nivelId === 'avancado'
-            ? 'HD6805C Menu 1 · Tecla 1 (4,0 mm na prova reversível; 2,2 mm definitivo) com Costura Francesa pós-prova nas retas (1,5 cm) e Tecla 0 (Sapatilha D) nas casas de botão.'
+            ? 'HD6805C Menu 1 · Tecla 1 (4,0 mm na prova reversível; 2,2 mm definitivo) com Costura Francesa pós-prova nas retas conforme a união e Tecla 0 (Sapatilha D) nas casas de botão.'
             : nivelId === 'intermediario'
-              ? 'HD6805C Menu 1 · Tecla 1 (4,0 mm na prova reversível; 2,2–2,5 mm definitivo) com Costura Francesa pós-prova (0,5 + 1,0 cm) nos ombros/laterais e Tecla 0 nas casas.'
+              ? 'HD6805C Menu 1 · Tecla 1 (4,0 mm na prova reversível; 2,2–2,5 mm definitivo) com Costura Francesa pós-prova nas margens indicadas para ombros e laterais e Tecla 0 nas casas.'
               : 'HD6805C Menu 1 · Tecla 1 (4,0 mm s/ retrocesso na prova reversível; 2,2–2,5 mm definitivo) + Tecla 6 (4,0–4,5 × 1,0 mm) nas bordas + Tecla 0 nas casas de botão.',
           mao: 'Alinhave a cabeça da manga à mão (5 mm) na cava antes de costurar em definitivo.',
           livro: `Páginas ${(cap.paginas || []).join(', ')} do PDF molde-a4.pdf.`,

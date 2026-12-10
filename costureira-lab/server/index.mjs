@@ -569,17 +569,17 @@ var require_codegen = __commonJS({
         const cond = this.condition;
         if (cond === true)
           return this.nodes;
-        let e = this.else;
-        if (e) {
-          const ns = e.optimizeNodes();
-          e = this.else = Array.isArray(ns) ? new Else(ns) : ns;
+        let e2 = this.else;
+        if (e2) {
+          const ns = e2.optimizeNodes();
+          e2 = this.else = Array.isArray(ns) ? new Else(ns) : ns;
         }
-        if (e) {
+        if (e2) {
           if (cond === false)
-            return e instanceof _If ? e : e.nodes;
+            return e2 instanceof _If ? e2 : e2.nodes;
           if (this.nodes.length)
             return this;
-          return new _If(not(cond), e instanceof _If ? [e] : e.nodes);
+          return new _If(not(cond), e2 instanceof _If ? [e2] : e2.nodes);
         }
         if (cond === false || !this.nodes.length)
           return void 0;
@@ -1023,8 +1023,8 @@ var require_codegen = __commonJS({
         delete names[n.str];
         return c;
       }
-      function canOptimize(e) {
-        return e instanceof code_1._Code && e._items.some((c) => c instanceof code_1.Name && names[c.str] === 1 && constants[c.str] !== void 0);
+      function canOptimize(e2) {
+        return e2 instanceof code_1._Code && e2._items.some((c) => c instanceof code_1.Name && names[c.str] === 1 && constants[c.str] !== void 0);
       }
     }
     function subtractNames(names, from) {
@@ -1892,7 +1892,7 @@ var require_keyword = __commonJS({
       }
       function validateAsync() {
         const ruleErrs = gen.let("ruleErrs", null);
-        gen.try(() => assignValid((0, codegen_1._)`await `), (e) => gen.assign(valid, false).if((0, codegen_1._)`${e} instanceof ${it.ValidationError}`, () => gen.assign(ruleErrs, (0, codegen_1._)`${e}.errors`), () => gen.throw(e)));
+        gen.try(() => assignValid((0, codegen_1._)`await `), (e2) => gen.assign(valid, false).if((0, codegen_1._)`${e2} instanceof ${it.ValidationError}`, () => gen.assign(ruleErrs, (0, codegen_1._)`${e2}.errors`), () => gen.throw(e2)));
         return ruleErrs;
       }
       function validateSync() {
@@ -2969,12 +2969,12 @@ var require_compile = __commonJS({
         }
         sch.validate = validate;
         return sch;
-      } catch (e) {
+      } catch (e2) {
         delete sch.validate;
         delete sch.validateName;
         if (sourceCode)
           this.logger.error("Error compiling schema, function code:", sourceCode);
-        throw e;
+        throw e2;
       } finally {
         this._compilations.delete(sch);
       }
@@ -4080,8 +4080,8 @@ var require_fast_uri = __commonJS({
         let url;
         try {
           url = new URL("http://" + parsed.host);
-        } catch (e) {
-          parsed.error = parsed.error || "Host's domain name can not be converted to ASCII: " + e;
+        } catch (e2) {
+          parsed.error = parsed.error || "Host's domain name can not be converted to ASCII: " + e2;
           return true;
         }
         if (!isHostOnlyURL(url)) {
@@ -4483,11 +4483,11 @@ var require_core = __commonJS({
         async function _compileAsync(sch) {
           try {
             return this._compileSchemaEnv(sch);
-          } catch (e) {
-            if (!(e instanceof ref_error_1.default))
-              throw e;
-            checkLoaded.call(this, e);
-            await loadMissingSchema.call(this, e.missingSchema);
+          } catch (e2) {
+            if (!(e2 instanceof ref_error_1.default))
+              throw e2;
+            checkLoaded.call(this, e2);
+            await loadMissingSchema.call(this, e2.missingSchema);
             return _compileAsync.call(this, sch);
           }
         }
@@ -4683,7 +4683,7 @@ var require_core = __commonJS({
       errorsText(errors = this.errors, { separator = ", ", dataVar = "data" } = {}) {
         if (!errors || errors.length === 0)
           return "No errors";
-        return errors.map((e) => `${dataVar}${e.instancePath} ${e.message}`).reduce((text, msg) => text + separator + msg);
+        return errors.map((e2) => `${dataVar}${e2.instancePath} ${e2.message}`).reduce((text, msg) => text + separator + msg);
       }
       $dataMetaSchema(metaSchema, keywordsJsonPointers) {
         const rules = this.RULES.all;
@@ -4991,9 +4991,9 @@ var require_ref = __commonJS({
           addEvaluatedFrom(v);
           if (!allErrors)
             gen.assign(valid, true);
-        }, (e) => {
-          gen.if((0, codegen_1._)`!(${e} instanceof ${it.ValidationError})`, () => gen.throw(e));
-          addErrorsFrom(e);
+        }, (e2) => {
+          gen.if((0, codegen_1._)`!(${e2} instanceof ${it.ValidationError})`, () => gen.throw(e2));
+          addErrorsFrom(e2);
           if (!allErrors)
             gen.assign(valid, false);
         });
@@ -7136,7 +7136,7 @@ var require_formats = __commonJS({
       try {
         new RegExp(str);
         return true;
-      } catch (e) {
+      } catch (e2) {
         return false;
       }
     }
@@ -7286,7 +7286,7 @@ var require_lodash = __commonJS({
       if (value != null && typeof value.toString != "function") {
         try {
           result = !!(value + "");
-        } catch (e) {
+        } catch (e2) {
         }
       }
       return result;
@@ -7531,11 +7531,11 @@ var require_lodash = __commonJS({
       if (func != null) {
         try {
           return funcToString.call(func);
-        } catch (e) {
+        } catch (e2) {
         }
         try {
           return func + "";
-        } catch (e) {
+        } catch (e2) {
         }
       }
       return "";
@@ -7612,7 +7612,7 @@ var require_lodash2 = __commonJS({
       if (value != null && typeof value.toString != "function") {
         try {
           result = !!(value + "");
-        } catch (e) {
+        } catch (e2) {
         }
       }
       return result;
@@ -7861,11 +7861,11 @@ var require_lodash2 = __commonJS({
       if (func != null) {
         try {
           return funcToString.call(func);
-        } catch (e) {
+        } catch (e2) {
         }
         try {
           return func + "";
-        } catch (e) {
+        } catch (e2) {
         }
       }
       return "";
@@ -7946,7 +7946,7 @@ var require_lodash3 = __commonJS({
       if (value != null && typeof value.toString != "function") {
         try {
           result = !!(value + "");
-        } catch (e) {
+        } catch (e2) {
         }
       }
       return result;
@@ -8169,11 +8169,11 @@ var require_lodash3 = __commonJS({
       if (func != null) {
         try {
           return funcToString.call(func);
-        } catch (e) {
+        } catch (e2) {
         }
         try {
           return func + "";
-        } catch (e) {
+        } catch (e2) {
         }
       }
       return "";
@@ -8319,7 +8319,7 @@ var require_lodash4 = __commonJS({
       if (value != null && typeof value.toString != "function") {
         try {
           result = !!(value + "");
-        } catch (e) {
+        } catch (e2) {
         }
       }
       return result;
@@ -8793,11 +8793,11 @@ var require_lodash4 = __commonJS({
       if (func != null) {
         try {
           return funcToString.call(func);
-        } catch (e) {
+        } catch (e2) {
         }
         try {
           return func + "";
-        } catch (e) {
+        } catch (e2) {
         }
       }
       return "";
@@ -8870,10 +8870,10 @@ var require_pdfkit_standalone = __commonJS({
     })(function() {
       var define2, module2, exports2;
       return (/* @__PURE__ */ (function() {
-        function r(e, n, t2) {
+        function r(e2, n, t2) {
           function o(i2, f) {
             if (!n[i2]) {
-              if (!e[i2]) {
+              if (!e2[i2]) {
                 var c = "function" == typeof __require && __require;
                 if (!f && c) return c(i2, true);
                 if (u) return u(i2, true);
@@ -8881,10 +8881,10 @@ var require_pdfkit_standalone = __commonJS({
                 throw a.code = "MODULE_NOT_FOUND", a;
               }
               var p = n[i2] = { exports: {} };
-              e[i2][0].call(p.exports, function(r2) {
-                var n2 = e[i2][1][r2];
+              e2[i2][0].call(p.exports, function(r2) {
+                var n2 = e2[i2][1][r2];
                 return o(n2 || r2);
-              }, p, p.exports, r, e, n, t2);
+              }, p, p.exports, r, e2, n, t2);
             }
             return n[i2].exports;
           }
@@ -9028,7 +9028,7 @@ var require_pdfkit_standalone = __commonJS({
                   }
                   return `(${string3})`;
                 } else if (Array.isArray(object3)) {
-                  const items = object3.map((e) => PDFObject.convert(e, encryptFn)).join(" ");
+                  const items = object3.map((e2) => PDFObject.convert(e2, encryptFn)).join(" ");
                   return `[${items}]`;
                 } else if ({}.toString.call(object3) === "[object Object]") {
                   const out = ["<<"];
@@ -11030,7 +11030,7 @@ udieresis     yacute         thorn          ydieresis`.split(/\s+/);
                 this.boundingBoxes = {};
                 this.kernPairs = {};
                 this.parse(contents);
-                this.bbox = this.attributes["FontBBox"].split(/\s+/).map((e) => +e);
+                this.bbox = this.attributes["FontBBox"].split(/\s+/).map((e2) => +e2);
                 this.ascender = +(this.attributes["Ascender"] || 0);
                 this.descender = +(this.attributes["Descender"] || 0);
                 this.xHeight = +(this.attributes["XHeight"] || 0);
@@ -15109,7 +15109,7 @@ end`);
                 if (actual instanceof expected) {
                   return true;
                 }
-              } catch (e) {
+              } catch (e2) {
               }
               if (Error.isPrototypeOf(expected)) {
                 return false;
@@ -15120,8 +15120,8 @@ end`);
               var error2;
               try {
                 block();
-              } catch (e) {
-                error2 = e;
+              } catch (e2) {
+                error2 = e2;
               }
               return error2;
             }
@@ -15589,8 +15589,8 @@ end`);
               return isObject2(d2) && objectToString(d2) === "[object Date]";
             }
             exports3.isDate = isDate;
-            function isError(e) {
-              return isObject2(e) && (objectToString(e) === "[object Error]" || e instanceof Error);
+            function isError(e2) {
+              return isObject2(e2) && (objectToString(e2) === "[object Error]" || e2 instanceof Error);
             }
             exports3.isError = isError;
             function isFunction(arg) {
@@ -23522,7 +23522,7 @@ end`);
                   return 42;
                 } };
                 return arr.foo() === 42;
-              } catch (e) {
+              } catch (e2) {
                 return false;
               }
             }
@@ -27487,7 +27487,7 @@ end`);
                   stringify: function(wordArray) {
                     try {
                       return decodeURIComponent(escape(Latin1.stringify(wordArray)));
-                    } catch (e) {
+                    } catch (e2) {
                       throw new Error("Malformed UTF-8 data");
                     }
                   },
@@ -29772,7 +29772,7 @@ end`);
                 var b = H[1];
                 var c = H[2];
                 var d2 = H[3];
-                var e = H[4];
+                var e2 = H[4];
                 for (var i = 0; i < 80; i++) {
                   if (i < 16) {
                     W[i] = M[offset + i] | 0;
@@ -29780,7 +29780,7 @@ end`);
                     var n = W[i - 3] ^ W[i - 8] ^ W[i - 14] ^ W[i - 16];
                     W[i] = n << 1 | n >>> 31;
                   }
-                  var t2 = (a << 5 | a >>> 27) + e + W[i];
+                  var t2 = (a << 5 | a >>> 27) + e2 + W[i];
                   if (i < 20) {
                     t2 += (b & c | ~b & d2) + 1518500249;
                   } else if (i < 40) {
@@ -29790,7 +29790,7 @@ end`);
                   } else {
                     t2 += (b ^ c ^ d2) - 899497514;
                   }
-                  e = d2;
+                  e2 = d2;
                   d2 = c;
                   c = b << 30 | b >>> 2;
                   b = a;
@@ -29800,7 +29800,7 @@ end`);
                 H[1] = H[1] + b | 0;
                 H[2] = H[2] + c | 0;
                 H[3] = H[3] + d2 | 0;
-                H[4] = H[4] + e | 0;
+                H[4] = H[4] + e2 | 0;
               },
               _doFinalize: function() {
                 var data = this._data;
@@ -29922,7 +29922,7 @@ end`);
                 var b = H2[1];
                 var c = H2[2];
                 var d2 = H2[3];
-                var e = H2[4];
+                var e2 = H2[4];
                 var f = H2[5];
                 var g = H2[6];
                 var h = H2[7];
@@ -29936,16 +29936,16 @@ end`);
                     var gamma1 = (gamma1x << 15 | gamma1x >>> 17) ^ (gamma1x << 13 | gamma1x >>> 19) ^ gamma1x >>> 10;
                     W[i] = gamma0 + W[i - 7] + gamma1 + W[i - 16];
                   }
-                  var ch = e & f ^ ~e & g;
+                  var ch = e2 & f ^ ~e2 & g;
                   var maj = a & b ^ a & c ^ b & c;
                   var sigma0 = (a << 30 | a >>> 2) ^ (a << 19 | a >>> 13) ^ (a << 10 | a >>> 22);
-                  var sigma1 = (e << 26 | e >>> 6) ^ (e << 21 | e >>> 11) ^ (e << 7 | e >>> 25);
+                  var sigma1 = (e2 << 26 | e2 >>> 6) ^ (e2 << 21 | e2 >>> 11) ^ (e2 << 7 | e2 >>> 25);
                   var t1 = h + sigma1 + ch + K[i] + W[i];
                   var t2 = sigma0 + maj;
                   h = g;
                   g = f;
-                  f = e;
-                  e = d2 + t1 | 0;
+                  f = e2;
+                  e2 = d2 + t1 | 0;
                   d2 = c;
                   c = b;
                   b = a;
@@ -29955,7 +29955,7 @@ end`);
                 H2[1] = H2[1] + b | 0;
                 H2[2] = H2[2] + c | 0;
                 H2[3] = H2[3] + d2 | 0;
-                H2[4] = H2[4] + e | 0;
+                H2[4] = H2[4] + e2 | 0;
                 H2[5] = H2[5] + f | 0;
                 H2[6] = H2[6] + g | 0;
                 H2[7] = H2[7] + h | 0;
@@ -31647,9 +31647,9 @@ end`);
         try {
           hasProtoAccessor = /** @type {{ __proto__?: typeof Array.prototype }} */
           [].__proto__ === Array.prototype;
-        } catch (e) {
-          if (!e || typeof e !== "object" || !("code" in e) || e.code !== "ERR_PROTO_ACCESS") {
-            throw e;
+        } catch (e2) {
+          if (!e2 || typeof e2 !== "object" || !("code" in e2) || e2.code !== "ERR_PROTO_ACCESS") {
+            throw e2;
           }
         }
         var desc = !!hasProtoAccessor && gOPD && gOPD(
@@ -31671,7 +31671,7 @@ end`);
         if ($defineProperty) {
           try {
             $defineProperty({}, "a", { value: 1 });
-          } catch (e) {
+          } catch (e2) {
             $defineProperty = false;
           }
         }
@@ -32121,8 +32121,8 @@ end`);
               });
               return dest;
             }
-            function $parcel$export(e, n, v, s) {
-              Object.defineProperty(e, n, { get: v, set: s, enumerable: true, configurable: true });
+            function $parcel$export(e2, n, v, s) {
+              Object.defineProperty(e2, n, { get: v, set: s, enumerable: true, configurable: true });
             }
             function $parcel$interopDefault(a) {
               return a && a.__esModule ? a.default : a;
@@ -42444,12 +42444,12 @@ end`);
                           if (subr) {
                             usedSubrs[index] = true;
                             let p = stream.pos;
-                            let e = end;
+                            let e2 = end;
                             stream.pos = subr.offset;
                             end = subr.offset + subr.length;
                             parse3();
                             stream.pos = p;
-                            end = e;
+                            end = e2;
                           }
                           break;
                         case 11:
@@ -42560,12 +42560,12 @@ end`);
                           if (subr) {
                             usedGsubrs[index] = true;
                             let p = stream.pos;
-                            let e = end;
+                            let e2 = end;
                             stream.pos = subr.offset;
                             end = subr.offset + subr.length;
                             parse3();
                             stream.pos = p;
-                            end = e;
+                            end = e2;
                           }
                           break;
                         case 30:
@@ -43545,10 +43545,10 @@ end`);
               _getTable(table) {
                 if (!(table.tag in this._tables)) try {
                   this._tables[table.tag] = this._decodeTable(table);
-                } catch (e) {
+                } catch (e2) {
                   if ($59aa4ed98453e1d4$export$bd5c5d8b8dcafd78) {
                     console.error(`Error decoding table ${table.tag}`);
-                    console.error(e.stack);
+                    console.error(e2.stack);
                   }
                 }
                 return this._tables[table.tag];
@@ -44383,7 +44383,7 @@ end`);
                 let stream = new $gfJaN$restructure.DecodeStream(buffer);
                 try {
                   var header = $d0fe640dc6c78783$var$DFontHeader.decode(stream);
-                } catch (e) {
+                } catch (e2) {
                   return false;
                 }
                 for (let type of header.map.typeList.types) {
@@ -44583,7 +44583,7 @@ end`);
         var getEvalledConstructor = function(expressionSyntax) {
           try {
             return $Function('"use strict"; return (' + expressionSyntax + ").constructor;")();
-          } catch (e) {
+          } catch (e2) {
           }
         };
         var $gOPD = require2("gopd");
@@ -44698,8 +44698,8 @@ end`);
         if (getProto) {
           try {
             null.error;
-          } catch (e) {
-            var errorProto = getProto(getProto(e));
+          } catch (e2) {
+            var errorProto = getProto(getProto(e2));
             INTRINSICS["%Error.prototype%"] = errorProto;
           }
         }
@@ -44917,7 +44917,7 @@ end`);
         if ($gOPD) {
           try {
             $gOPD([], "length");
-          } catch (e) {
+          } catch (e2) {
             $gOPD = null;
           }
         }
@@ -44934,7 +44934,7 @@ end`);
           }
           try {
             return $defineProperty([], "length", { value: 1 }).length !== 1;
-          } catch (e) {
+          } catch (e2) {
             return true;
           }
         };
@@ -45022,7 +45022,7 @@ end`);
         module3.exports = bind.call(call, $hasOwn);
       }, { "function-bind": 99 }], 111: [function(require2, module3, exports3) {
         exports3.read = function(buffer, offset, isLE, mLen, nBytes) {
-          var e, m;
+          var e2, m;
           var eLen = nBytes * 8 - mLen - 1;
           var eMax = (1 << eLen) - 1;
           var eBias = eMax >> 1;
@@ -45031,28 +45031,28 @@ end`);
           var d2 = isLE ? -1 : 1;
           var s = buffer[offset + i];
           i += d2;
-          e = s & (1 << -nBits) - 1;
+          e2 = s & (1 << -nBits) - 1;
           s >>= -nBits;
           nBits += eLen;
-          for (; nBits > 0; e = e * 256 + buffer[offset + i], i += d2, nBits -= 8) {
+          for (; nBits > 0; e2 = e2 * 256 + buffer[offset + i], i += d2, nBits -= 8) {
           }
-          m = e & (1 << -nBits) - 1;
-          e >>= -nBits;
+          m = e2 & (1 << -nBits) - 1;
+          e2 >>= -nBits;
           nBits += mLen;
           for (; nBits > 0; m = m * 256 + buffer[offset + i], i += d2, nBits -= 8) {
           }
-          if (e === 0) {
-            e = 1 - eBias;
-          } else if (e === eMax) {
+          if (e2 === 0) {
+            e2 = 1 - eBias;
+          } else if (e2 === eMax) {
             return m ? NaN : (s ? -1 : 1) * Infinity;
           } else {
             m = m + Math.pow(2, mLen);
-            e = e - eBias;
+            e2 = e2 - eBias;
           }
-          return (s ? -1 : 1) * m * Math.pow(2, e - mLen);
+          return (s ? -1 : 1) * m * Math.pow(2, e2 - mLen);
         };
         exports3.write = function(buffer, value, offset, isLE, mLen, nBytes) {
-          var e, m, c;
+          var e2, m, c;
           var eLen = nBytes * 8 - mLen - 1;
           var eMax = (1 << eLen) - 1;
           var eBias = eMax >> 1;
@@ -45063,38 +45063,38 @@ end`);
           value = Math.abs(value);
           if (isNaN(value) || value === Infinity) {
             m = isNaN(value) ? 1 : 0;
-            e = eMax;
+            e2 = eMax;
           } else {
-            e = Math.floor(Math.log(value) / Math.LN2);
-            if (value * (c = Math.pow(2, -e)) < 1) {
-              e--;
+            e2 = Math.floor(Math.log(value) / Math.LN2);
+            if (value * (c = Math.pow(2, -e2)) < 1) {
+              e2--;
               c *= 2;
             }
-            if (e + eBias >= 1) {
+            if (e2 + eBias >= 1) {
               value += rt / c;
             } else {
               value += rt * Math.pow(2, 1 - eBias);
             }
             if (value * c >= 2) {
-              e++;
+              e2++;
               c /= 2;
             }
-            if (e + eBias >= eMax) {
+            if (e2 + eBias >= eMax) {
               m = 0;
-              e = eMax;
-            } else if (e + eBias >= 1) {
+              e2 = eMax;
+            } else if (e2 + eBias >= 1) {
               m = (value * c - 1) * Math.pow(2, mLen);
-              e = e + eBias;
+              e2 = e2 + eBias;
             } else {
               m = value * Math.pow(2, eBias - 1) * Math.pow(2, mLen);
-              e = 0;
+              e2 = 0;
             }
           }
           for (; mLen >= 8; buffer[offset + i] = m & 255, i += d2, m /= 256, mLen -= 8) {
           }
-          e = e << mLen | m;
+          e2 = e2 << mLen | m;
           eLen += mLen;
-          for (; eLen > 0; buffer[offset + i] = e & 255, i += d2, e /= 256, eLen -= 8) {
+          for (; eLen > 0; buffer[offset + i] = e2 & 255, i += d2, e2 /= 256, eLen -= 8) {
           }
           buffer[offset + i - d2] |= s * 128;
         };
@@ -45177,7 +45177,7 @@ end`);
           try {
             var fnStr = fnToStr.call(value);
             return constructorRegex.test(fnStr);
-          } catch (e) {
+          } catch (e2) {
             return false;
           }
         };
@@ -45188,7 +45188,7 @@ end`);
             }
             fnToStr.call(value);
             return true;
-          } catch (e) {
+          } catch (e2) {
             return false;
           }
         };
@@ -45212,7 +45212,7 @@ end`);
                 try {
                   var str = toStr.call(value);
                   return (str === ddaClass || str === ddaClass2 || str === ddaClass3 || str === objectClass) && value("") == null;
-                } catch (e) {
+                } catch (e2) {
                 }
               }
               return false;
@@ -45231,8 +45231,8 @@ end`);
           }
           try {
             reflectApply(value, null, badArrayLike);
-          } catch (e) {
-            if (e !== isCallableMarker) {
+          } catch (e2) {
+            if (e2 !== isCallableMarker) {
               return false;
             }
           }
@@ -45274,7 +45274,7 @@ end`);
           }
           try {
             return Function("return function*() {}")();
-          } catch (e) {
+          } catch (e2) {
           }
         };
         var GeneratorFunction;
@@ -45344,8 +45344,8 @@ end`);
                 /** @type {unknown} */
                 badStringifier
               );
-            } catch (e) {
-              return e === isRegexMarker;
+            } catch (e2) {
+              return e2 === isRegexMarker;
             }
           };
         } else {
@@ -45386,7 +45386,7 @@ end`);
           try {
             var SOIMarker = buffer.readUInt16BE(0);
             return SOIMarker === JPEGSOIMarker;
-          } catch (e) {
+          } catch (e2) {
             throw new Error("Unsupport file format.");
           }
         };
@@ -45394,7 +45394,7 @@ end`);
           try {
             var SOIMarker = buffer.readUInt16BE(0);
             return SOIMarker === TIFFINTEL || SOIMarker === TIFFMOTOROLA;
-          } catch (e) {
+          } catch (e2) {
             throw new Error("Unsupport file format.");
           }
         };
@@ -45403,7 +45403,7 @@ end`);
             var APPMarkerTag = buffer.readUInt16BE(0);
             var isInRange = APPMarkerTag >= APPMarkerBegin && APPMarkerTag <= APPMarkerEnd;
             return isInRange ? APPMarkerTag - APPMarkerBegin : false;
-          } catch (e) {
+          } catch (e2) {
             throw new Error("Invalid APP Tag.");
           }
         };
@@ -45592,8 +45592,8 @@ end`);
                   } else {
                     reject(new Error("\u{1F631}Unsupport file type."));
                   }
-                } catch (e) {
-                  reject(e);
+                } catch (e2) {
+                  reject(e2);
                 }
               }
             });
@@ -47279,11 +47279,11 @@ end`);
                 if (!excludedKeys["$" + k] && has.call(window, k) && window[k] !== null && typeof window[k] === "object") {
                   try {
                     equalsConstructorPrototype(window[k]);
-                  } catch (e) {
+                  } catch (e2) {
                     return true;
                   }
                 }
-              } catch (e) {
+              } catch (e2) {
                 return true;
               }
             }
@@ -47295,7 +47295,7 @@ end`);
             }
             try {
               return equalsConstructorPrototype(o);
-            } catch (e) {
+            } catch (e2) {
               return false;
             }
           };
@@ -47444,7 +47444,7 @@ end`);
           var thrower = Object.preventExtensions({ 1: 2 });
           try {
             Object.assign(thrower, "xy");
-          } catch (e) {
+          } catch (e2) {
             return thrower[1] === "y";
           }
           return false;
@@ -47790,7 +47790,7 @@ end`);
             } else {
               cachedSetTimeout = defaultSetTimout;
             }
-          } catch (e) {
+          } catch (e2) {
             cachedSetTimeout = defaultSetTimout;
           }
           try {
@@ -47799,7 +47799,7 @@ end`);
             } else {
               cachedClearTimeout = defaultClearTimeout;
             }
-          } catch (e) {
+          } catch (e2) {
             cachedClearTimeout = defaultClearTimeout;
           }
         })();
@@ -47813,10 +47813,10 @@ end`);
           }
           try {
             return cachedSetTimeout(fun, 0);
-          } catch (e) {
+          } catch (e2) {
             try {
               return cachedSetTimeout.call(null, fun, 0);
-            } catch (e2) {
+            } catch (e3) {
               return cachedSetTimeout.call(this, fun, 0);
             }
           }
@@ -47831,10 +47831,10 @@ end`);
           }
           try {
             return cachedClearTimeout(marker);
-          } catch (e) {
+          } catch (e2) {
             try {
               return cachedClearTimeout.call(null, marker);
-            } catch (e2) {
+            } catch (e3) {
               return cachedClearTimeout.call(this, marker);
             }
           }
@@ -47945,8 +47945,8 @@ end`);
           });
           return dest;
         }
-        function $parcel$export(e, n, v, s) {
-          Object.defineProperty(e, n, { get: v, set: s, enumerable: true, configurable: true });
+        function $parcel$export(e2, n, v, s) {
+          Object.defineProperty(e2, n, { get: v, set: s, enumerable: true, configurable: true });
         }
         $parcel$export(module3.exports, "EncodeStream", () => $1ed46182c1410e1d$export$9b4f661deaa36c3e);
         $parcel$export(module3.exports, "DecodeStream", () => $8ae20583b93e4933$export$c18b354bac7948e9);
@@ -51790,13 +51790,13 @@ end`);
                 }
                 return t2;
               };
-              __rest = function(s, e) {
+              __rest = function(s, e2) {
                 var t2 = {};
-                for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p) && e.indexOf(p) < 0)
+                for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p) && e2.indexOf(p) < 0)
                   t2[p] = s[p];
                 if (s != null && typeof Object.getOwnPropertySymbols === "function")
                   for (var i = 0, p = Object.getOwnPropertySymbols(s); i < p.length; i++) {
-                    if (e.indexOf(p[i]) < 0 && Object.prototype.propertyIsEnumerable.call(s, p[i]))
+                    if (e2.indexOf(p[i]) < 0 && Object.prototype.propertyIsEnumerable.call(s, p[i]))
                       t2[p[i]] = s[p[i]];
                   }
                 return t2;
@@ -51871,15 +51871,15 @@ end`);
                   function fulfilled(value) {
                     try {
                       step(generator.next(value));
-                    } catch (e) {
-                      reject(e);
+                    } catch (e2) {
+                      reject(e2);
                     }
                   }
                   function rejected(value) {
                     try {
                       step(generator["throw"](value));
-                    } catch (e) {
-                      reject(e);
+                    } catch (e2) {
+                      reject(e2);
                     }
                   }
                   function step(result) {
@@ -51947,8 +51947,8 @@ end`);
                         continue;
                     }
                     op = body.call(thisArg, _);
-                  } catch (e) {
-                    op = [6, e];
+                  } catch (e2) {
+                    op = [6, e2];
                     y = 0;
                   } finally {
                     f = t2 = 0;
@@ -51987,16 +51987,16 @@ end`);
               __read = function(o, n) {
                 var m = typeof Symbol === "function" && o[Symbol.iterator];
                 if (!m) return o;
-                var i = m.call(o), r, ar = [], e;
+                var i = m.call(o), r, ar = [], e2;
                 try {
                   while ((n === void 0 || n-- > 0) && !(r = i.next()).done) ar.push(r.value);
                 } catch (error2) {
-                  e = { error: error2 };
+                  e2 = { error: error2 };
                 } finally {
                   try {
                     if (r && !r.done && (m = i["return"])) m.call(i);
                   } finally {
-                    if (e) throw e.error;
+                    if (e2) throw e2.error;
                   }
                 }
                 return ar;
@@ -52049,8 +52049,8 @@ end`);
                 function resume(n, v) {
                   try {
                     step(g[n](v));
-                  } catch (e) {
-                    settle(q[0][3], e);
+                  } catch (e2) {
+                    settle(q[0][3], e2);
                   }
                 }
                 function step(r) {
@@ -52068,8 +52068,8 @@ end`);
               };
               __asyncDelegator = function(o) {
                 var i, p;
-                return i = {}, verb("next"), verb("throw", function(e) {
-                  throw e;
+                return i = {}, verb("next"), verb("throw", function(e2) {
+                  throw e2;
                 }), verb("return"), i[Symbol.iterator] = function() {
                   return this;
                 }, i;
@@ -52163,8 +52163,8 @@ end`);
                   if (inner) dispose = function() {
                     try {
                       inner.call(this);
-                    } catch (e) {
-                      return Promise.reject(e);
+                    } catch (e2) {
+                      return Promise.reject(e2);
                     }
                   };
                   env.stack.push({ value, dispose, async });
@@ -52174,12 +52174,12 @@ end`);
                 return value;
               };
               var _SuppressedError = typeof SuppressedError === "function" ? SuppressedError : function(error2, suppressed, message) {
-                var e = new Error(message);
-                return e.name = "SuppressedError", e.error = error2, e.suppressed = suppressed, e;
+                var e2 = new Error(message);
+                return e2.name = "SuppressedError", e2.error = error2, e2.suppressed = suppressed, e2;
               };
               __disposeResources = function(env) {
-                function fail2(e) {
-                  env.error = env.hasError ? new _SuppressedError(e, env.error, "An error was suppressed during disposal.") : e;
+                function fail2(e2) {
+                  env.error = env.hasError ? new _SuppressedError(e2, env.error, "An error was suppressed during disposal.") : e2;
                   env.hasError = true;
                 }
                 var r, s = 0;
@@ -52189,13 +52189,13 @@ end`);
                       if (!r.async && s === 1) return s = 0, env.stack.push(r), Promise.resolve().then(next);
                       if (r.dispose) {
                         var result = r.dispose.call(r.value);
-                        if (r.async) return s |= 2, Promise.resolve(result).then(next, function(e) {
-                          fail2(e);
+                        if (r.async) return s |= 2, Promise.resolve(result).then(next, function(e2) {
+                          fail2(e2);
                           return next();
                         });
                       } else s |= 1;
-                    } catch (e) {
-                      fail2(e);
+                    } catch (e2) {
+                      fail2(e2);
                     }
                   }
                   if (s === 1) return env.hasError ? Promise.reject(env.error) : Promise.resolve();
@@ -52255,8 +52255,8 @@ end`);
         function $parcel$defineInteropFlag(a) {
           Object.defineProperty(a, "__esModule", { value: true, configurable: true });
         }
-        function $parcel$export(e, n, v, s) {
-          Object.defineProperty(e, n, { get: v, set: s, enumerable: true, configurable: true });
+        function $parcel$export(e2, n, v, s) {
+          Object.defineProperty(e2, n, { get: v, set: s, enumerable: true, configurable: true });
         }
         $parcel$defineInteropFlag(module3.exports);
         $parcel$export(module3.exports, "getCategory", () => $43d7963e56408b24$export$410364bbb673ddbc);
@@ -52539,7 +52539,7 @@ end`);
           try {
             prototypeValueOf(value);
             return true;
-          } catch (e) {
+          } catch (e2) {
             return false;
           }
         }
@@ -53133,8 +53133,8 @@ end`);
             }
             exports3.isDate = isDate;
             exports3.types.isDate = isDate;
-            function isError(e) {
-              return isObject2(e) && (objectToString(e) === "[object Error]" || e instanceof Error);
+            function isError(e2) {
+              return isObject2(e2) && (objectToString(e2) === "[object Error]" || e2 instanceof Error);
             }
             exports3.isError = isError;
             exports3.types.isNativeError = isError;
@@ -53355,7 +53355,7 @@ end`);
                         found = /** @type {import('.').TypedArrayName} */
                         $slice(typedArray, 1);
                       }
-                    } catch (e) {
+                    } catch (e2) {
                     }
                   }
                 }
@@ -53374,7 +53374,7 @@ end`);
                       getter(value);
                       found = /** @type {import('.').TypedArrayName} */
                       $slice(name, 1);
-                    } catch (e) {
+                    } catch (e2) {
                     }
                   }
                 }
@@ -53551,8 +53551,8 @@ var util;
     return util2.objectValues(filtered);
   };
   util2.objectValues = (obj) => {
-    return util2.objectKeys(obj).map(function(e) {
-      return obj[e];
+    return util2.objectKeys(obj).map(function(e2) {
+      return obj[e2];
     });
   };
   util2.objectKeys = typeof Object.keys === "function" ? (obj) => Object.keys(obj) : (object3) => {
@@ -56720,13 +56720,13 @@ var ZodFunction = class _ZodFunction extends ZodType {
       const me = this;
       return OK(async function(...args) {
         const error2 = new ZodError([]);
-        const parsedArgs = await me._def.args.parseAsync(args, params).catch((e) => {
-          error2.addIssue(makeArgsIssue(args, e));
+        const parsedArgs = await me._def.args.parseAsync(args, params).catch((e2) => {
+          error2.addIssue(makeArgsIssue(args, e2));
           throw error2;
         });
         const result = await Reflect.apply(fn, this, parsedArgs);
-        const parsedReturns = await me._def.returns._def.type.parseAsync(result, params).catch((e) => {
-          error2.addIssue(makeReturnsIssue(result, e));
+        const parsedReturns = await me._def.returns._def.type.parseAsync(result, params).catch((e2) => {
+          error2.addIssue(makeReturnsIssue(result, e2));
           throw error2;
         });
         return parsedReturns;
@@ -58115,9 +58115,9 @@ var _parse = (_Err) => (schema, value, _ctx, _params) => {
     throw new $ZodAsyncError();
   }
   if (result.issues.length) {
-    const e = new (_params?.Err ?? _Err)(result.issues.map((iss) => finalizeIssue(iss, ctx, config())));
-    captureStackTrace(e, _params?.callee);
-    throw e;
+    const e2 = new (_params?.Err ?? _Err)(result.issues.map((iss) => finalizeIssue(iss, ctx, config())));
+    captureStackTrace(e2, _params?.callee);
+    throw e2;
   }
   return result.value;
 };
@@ -58128,9 +58128,9 @@ var _parseAsync = (_Err) => async (schema, value, _ctx, params) => {
   if (result instanceof Promise)
     result = await result;
   if (result.issues.length) {
-    const e = new (params?.Err ?? _Err)(result.issues.map((iss) => finalizeIssue(iss, ctx, config())));
-    captureStackTrace(e, params?.callee);
-    throw e;
+    const e2 = new (params?.Err ?? _Err)(result.issues.map((iss) => finalizeIssue(iss, ctx, config())));
+    captureStackTrace(e2, params?.callee);
+    throw e2;
   }
   return result.value;
 };
@@ -65533,8 +65533,8 @@ var Protocol = class {
           if (task) {
             this.assertTaskCapability(request.method);
           }
-        } catch (e) {
-          earlyReject(e);
+        } catch (e2) {
+          earlyReject(e2);
           return;
         }
       }
@@ -67623,6 +67623,1447 @@ var StdioServerTransport = class {
   }
 };
 
+// src/v2/domain/contracts.mjs
+var EXPERIENCIAS = ["iniciante", "intermediario", "experiente"];
+var EXPERIENCIA_PADRAO = "iniciante";
+var GATE_IDS = [
+  "G0_EVIDENCIA_TECNICA",
+  "G1_ENTRADAS_VALIDAS",
+  "G2_GEOMETRIA_CONFERIDA",
+  "G3_ANATOMIA_REVISADA",
+  "G4_CONFECCAO_REVISADA",
+  "G5_DIDATICA_REVISADA",
+  "G6_PROVA_FISICA_PENDENTE",
+  "G7_PROVA_FISICA_APROVADA"
+];
+var GATE_STATUS = ["PASS", "FAIL", "PENDENTE", "NA_JUSTIFICADO"];
+var MATURIDADES = ["M0", "M1", "M2", "M3", "M4", "M5"];
+var ProvenanceSchema = external_exports.object({
+  origem: external_exports.enum(["medido", "estimado", "assumido", "referencia_peca", "calculado"]),
+  estadoValidacao: external_exports.enum(["confirmado", "hipotese", "conflito_bloqueado"]),
+  nota: external_exports.string().trim().min(1).max(400)
+}).strict();
+var ExperienceProfileSchema = external_exports.object({
+  id: external_exports.enum(EXPERIENCIAS),
+  modoSegurancaObrigatorio: external_exports.boolean(),
+  exigeProvaReversivel: external_exports.boolean(),
+  justificativa: external_exports.string().trim().min(1)
+}).strict();
+var FinishSelectionSchema = external_exports.object({
+  nivelAcabamento: external_exports.enum(["iniciante", "intermediario", "avancado"]),
+  costurasRetas: external_exports.enum(["simples_ziguezague", "francesa"]),
+  curvasFechadas: external_exports.enum(["simples_ziguezague", "vies_hong_kong"]),
+  cinturaCos: external_exports.enum(["cos_aplicado_reto", "cos_integrado", "cos_embutido_vala"]),
+  barra: external_exports.enum(["dupla_dobra", "simples_ziguezague"])
+}).strict();
+var ReservePolicySchema = external_exports.object({
+  regiao: external_exports.string().trim().min(1),
+  margemTecnicaMm: external_exports.number().finite().min(0),
+  reservaAjusteMm: external_exports.number().finite().min(0),
+  reservaCorteMm: external_exports.number().finite().min(0),
+  toleranciaCosturaMm: external_exports.number().finite().min(0),
+  distanciaTotalCorteMm: external_exports.number().finite().min(0),
+  momentoDeAparar: external_exports.enum(["apos_prova_g7", "apos_medir_corpo_montado", "nao_aplicavel_justificado"]),
+  justificativa: external_exports.string().trim().min(1)
+}).strict();
+var GateResultSchema = external_exports.object({
+  id: external_exports.enum(GATE_IDS),
+  status: external_exports.enum(GATE_STATUS),
+  resumo: external_exports.string().trim().min(1),
+  evidencias: external_exports.array(external_exports.string()).default([]),
+  bloqueios: external_exports.array(external_exports.string()).default([]),
+  acoesUsuario: external_exports.array(external_exports.string()).default([]),
+  responsavel: external_exports.string().trim().min(1)
+}).strict();
+var FmeaEntrySchema = external_exports.object({
+  failureId: external_exports.string().trim().min(1),
+  category: external_exports.string().trim().min(1),
+  operationId: external_exports.string().trim().min(1),
+  failureMode: external_exports.string().trim().min(1),
+  causeHypotheses: external_exports.array(external_exports.string()).min(1),
+  effect: external_exports.string().trim().min(1),
+  severity: external_exports.enum(["CRITICA", "ALTA", "MEDIA", "BAIXA"]),
+  occurrenceEstimate: external_exports.string().trim().min(1),
+  detectability: external_exports.enum(["ALTA", "MEDIA", "BAIXA"]),
+  evidenceIds: external_exports.array(external_exports.string()).default([]),
+  prevention: external_exports.string().trim().min(1),
+  detection: external_exports.string().trim().min(1),
+  recovery: external_exports.string().trim().min(1),
+  irreversible: external_exports.boolean(),
+  gate: external_exports.enum(GATE_IDS),
+  owner: external_exports.string().trim().min(1),
+  verificationTest: external_exports.string().trim().min(1),
+  status: external_exports.enum(["MITIGADO", "MONITORADO", "ABERTO"])
+}).strict();
+var MaturityRecordSchema = external_exports.object({
+  categoria: external_exports.string().trim().min(1),
+  construcao: external_exports.string().trim().min(1),
+  nivel: external_exports.enum(MATURIDADES),
+  descricao: external_exports.string().trim().min(1),
+  permiteCorteDefinitivo: external_exports.boolean(),
+  permitePrototipoProva: external_exports.boolean(),
+  limites: external_exports.array(external_exports.string())
+}).strict();
+var TruthReportSchema = external_exports.object({
+  schemaVersion: external_exports.literal("2.0.0"),
+  statusLiberacao: external_exports.enum([
+    "BLOQUEADO_FALHA_ENGENHARIA",
+    "DEMONSTRACAO_NAO_CORTAR",
+    "PROTOTIPO_PARA_PROVA_FISICA",
+    "APROVADO_EM_PROVA_FISICA"
+  ]),
+  comprovado: external_exports.array(external_exports.string()),
+  estimado: external_exports.array(external_exports.string()),
+  assumido: external_exports.array(external_exports.string()),
+  pendente: external_exports.array(external_exports.string()),
+  refutado: external_exports.array(external_exports.string()),
+  desconhecido: external_exports.array(external_exports.string()).default([])
+}).strict();
+function resolverPerfilExperiencia(experiencia = EXPERIENCIA_PADRAO) {
+  const norm = String(experiencia || EXPERIENCIA_PADRAO).trim().toLowerCase();
+  if (norm === "iniciante" || norm === "noob") {
+    return ExperienceProfileSchema.parse({
+      id: "iniciante",
+      modoSegurancaObrigatorio: true,
+      exigeProvaReversivel: true,
+      justificativa: "Experi\xEAncia iniciante ativa modo de seguran\xE7a obrigat\xF3rio em toda pe\xE7a (reservas de ajuste, prova revers\xEDvel antes de aparar e margem de comprimento na tira do c\xF3s)."
+    });
+  }
+  if (norm === "intermediario") {
+    return ExperienceProfileSchema.parse({
+      id: "intermediario",
+      modoSegurancaObrigatorio: true,
+      exigeProvaReversivel: true,
+      justificativa: "Experi\xEAncia intermedi\xE1ria mant\xE9m reservas moderadas de prova e prova revers\xEDvel antes de acabamentos irrevers\xEDveis."
+    });
+  }
+  if (norm === "experiente" || norm === "avancado") {
+    return ExperienceProfileSchema.parse({
+      id: "experiente",
+      modoSegurancaObrigatorio: false,
+      exigeProvaReversivel: true,
+      justificativa: "Perfil experiente permite dispensar reserva extra nas laterais se solicitado explicitamente, mantendo prova no corpo antes de aprova\xE7\xE3o f\xEDsica."
+    });
+  }
+  throw new Error(`Perfil de experi\xEAncia inv\xE1lido: "${experiencia}". Use iniciante, intermediario ou experiente.`);
+}
+function resolverSelecaoAcabamento(nivelAcabamento, construcaoCos = null) {
+  const nivel = ["iniciante", "intermediario", "avancado"].includes(nivelAcabamento) ? nivelAcabamento : "iniciante";
+  const cos3 = construcaoCos || (nivel === "avancado" ? "cos_embutido_vala" : "cos_aplicado_reto");
+  return FinishSelectionSchema.parse({
+    nivelAcabamento: nivel,
+    costurasRetas: nivel === "iniciante" ? "simples_ziguezague" : "francesa",
+    curvasFechadas: nivel === "avancado" ? "vies_hong_kong" : "simples_ziguezague",
+    cinturaCos: cos3,
+    barra: "dupla_dobra"
+  });
+}
+
+// src/v2/quality/evidence.mjs
+var texto = (valor) => typeof valor === "string" && valor.trim().length > 0;
+var portoesDaAuditoriaIndependente = GATE_IDS.slice(2, 5);
+function portoesTecnicosPendentes(gates) {
+  const registros = Array.isArray(gates) ? gates : [];
+  return GATE_IDS.slice(0, 6).filter((id) => {
+    const correspondentes = registros.filter((gate2) => gate2?.id === id);
+    if (correspondentes.length !== 1) return true;
+    const [gate] = correspondentes;
+    return gate.status !== "PASS" || !Array.isArray(gate.evidencias) || !gate.evidencias.some(texto) || gate.bloqueios !== void 0 && (!Array.isArray(gate.bloqueios) || gate.bloqueios.length > 0);
+  });
+}
+function bloqueiosDaAuditoria(auditoria, id) {
+  const { auditor, achados, aprovadoTecnicamente, dimensoesObservadasMm, dimensoesGlobaisObservadasMm } = auditoria ?? {};
+  const medidas = dimensoesObservadasMm ?? dimensoesGlobaisObservadasMm ?? {};
+  if (!texto(auditor) || !Array.isArray(achados) || typeof aprovadoTecnicamente !== "boolean" || !Object.values(medidas).some((valor) => Number.isFinite(valor) && valor > 0)) {
+    return ["Falta auditoria independente dos contornos finais com dimens\xF5es observadas."];
+  }
+  const criticos = achados.filter((a) => ["CRITICA", "ALTA"].includes(a?.severidade));
+  if (criticos.some((a) => !portoesDaAuditoriaIndependente.includes(a.gate)) || !aprovadoTecnicamente && criticos.length === 0) {
+    return ["A auditoria independente tem resultado t\xE9cnico inconclusivo."];
+  }
+  return criticos.filter((a) => a.gate === id).map((a) => `${a.codigo}: ${a.titulo} (${a.observado} vs ${a.esperado})`);
+}
+function bloqueiosDaDidatica(auditoria) {
+  if (!Array.isArray(auditoria?.lacunas) || !Array.isArray(auditoria.bloqueiosPrecedencia)) {
+    return ["Falta auditoria did\xE1tica das opera\xE7\xF5es de montagem."];
+  }
+  const bloqueios = [...auditoria.lacunas, ...auditoria.bloqueiosPrecedencia];
+  if (bloqueios.length) return bloqueios;
+  if (auditoria.aprovado !== true || auditoria.checkpointProvaPresente !== true || !(auditoria.totalMicroOperacoes > 0)) {
+    return ["A auditoria did\xE1tica n\xE3o comprovou a sequ\xEAncia e o momento da prova f\xEDsica."];
+  }
+  return [];
+}
+var fichaFisica = external_exports.object({ data: external_exports.string().date(), aprovado: external_exports.boolean(), relato: external_exports.string().trim().min(1) });
+function avaliarFichaFisica(registro2, { demo, gatesTecnicosOk }) {
+  if (demo || !gatesTecnicosOk || !registro2) return null;
+  const resultado = fichaFisica.safeParse(registro2);
+  return resultado.success ? resultado.data : null;
+}
+function aplicarFichaFisicaAoRegistro(qualidade, registro2, { demo }) {
+  const gatesTecnicosOk = qualidade?.gatesTecnicosOk === true && portoesTecnicosPendentes(qualidade.gates).length === 0;
+  const gates = Array.isArray(qualidade?.gates) ? qualidade.gates : [];
+  const g6 = gates.find((gate) => gate?.id === "G6_PROVA_FISICA_PENDENTE");
+  const g7 = gates.find((gate) => gate?.id === "G7_PROVA_FISICA_APROVADA");
+  const ficha3 = avaliarFichaFisica(registro2, { demo, gatesTecnicosOk });
+  if (registro2.aprovado && (!ficha3 || !g6 || !g7 || !qualidade.maturidade || !qualidade.truthReport)) {
+    throw new Error("Aprova\xE7\xE3o f\xEDsica exige port\xF5es t\xE9cnicos G0\u2013G5 completos e uma ficha v\xE1lida.");
+  }
+  if (!ficha3 || !g6 || !g7) return;
+  g6.status = "PASS";
+  g6.resumo = "Prova f\xEDsica registrada.";
+  g6.evidencias = [.../* @__PURE__ */ new Set([...g6.evidencias ?? [], `prova-${ficha3.data}`])];
+  g7.status = ficha3.aprovado ? "PASS" : "FAIL";
+  g7.resumo = ficha3.aprovado ? `Prova f\xEDsica aprovada em ${ficha3.data}.` : "A prova f\xEDsica registrou necessidade de ajuste.";
+  g7.evidencias = [`prova-${ficha3.data}`];
+  g7.bloqueios = ficha3.aprovado ? [] : [ficha3.relato];
+  g7.acoesUsuario = ficha3.aprovado ? [] : ["Ajuste a regi\xE3o apontada e fa\xE7a nova prova."];
+  if (ficha3.aprovado) {
+    qualidade.maturidade.nivel = "M5";
+    qualidade.maturidade.descricao = "M5: Prova f\xEDsica aprovada nas condi\xE7\xF5es registradas.";
+    qualidade.maturidade.permiteCorteDefinitivo = true;
+    qualidade.truthReport.statusLiberacao = "APROVADO_EM_PROVA_FISICA";
+    qualidade.truthReport.pendente = [];
+  }
+}
+
+// src/v2/garments/base-adapter.mjs
+var GARMENT_ADAPTER_SPEC = Object.freeze({
+  versaoContrato: "2.0.0",
+  camposObrigatorios: Object.freeze([
+    "politicasReserva",
+    "operationGraph",
+    "auditoriaIndependente",
+    "auditoriaDidatica",
+    "fmea",
+    "qualidade"
+  ]),
+  camposQualidade: Object.freeze([
+    "gates",
+    "gatesTecnicosOk",
+    "liberadoParaPrototipoProva",
+    "maturidade",
+    "truthReport"
+  ])
+});
+function avaliarPortoesPecaGenerico({
+  categoria,
+  construcao,
+  demo = false,
+  preLavado = false,
+  fontesG0,
+  evidenciasG0 = [],
+  conflitosEntrada = [],
+  auditoriaIndependente,
+  auditoriaDidatica,
+  provaFisicaRegistro = null,
+  limitesMaturidade = [],
+  itensComprovados = [],
+  itensEstimados = [],
+  itensAssumidos = [],
+  itensDesconhecidos = [],
+  acoesProva = ["Imprimir p\xE1gina 1 e medir quadrado 5\xD75 cm", "Pr\xE9-lavar tecido", "Costurar na linha indicada e provar no corpo antes dos acabamentos que dificultam ajustes"],
+  comandoRegistrarProva = "registrar_prova"
+}) {
+  const fontes = Array.isArray(evidenciasG0) ? evidenciasG0.filter((fonte) => typeof fonte === "string" && fonte.trim()) : [];
+  const temFontes = fontes.length > 0 && typeof fontesG0 === "string" && fontesG0.trim().length > 0;
+  const g0 = GateResultSchema.parse({
+    id: "G0_EVIDENCIA_TECNICA",
+    status: temFontes ? "PASS" : "FAIL",
+    resumo: temFontes ? fontesG0 : "Falta evid\xEAncia t\xE9cnica para o m\xE9todo da constru\xE7\xE3o.",
+    evidencias: temFontes ? fontes : [],
+    bloqueios: temFontes ? [] : ["Associe fontes revisadas ao m\xE9todo usado no tra\xE7ado."],
+    acoesUsuario: [],
+    responsavel: "methods/catalog"
+  });
+  const bloqueiosG1 = conflitosEntrada.filter((c) => c.bloqueante).map((c) => c.mensagem);
+  const g1 = GateResultSchema.parse({
+    id: "G1_ENTRADAS_VALIDAS",
+    status: bloqueiosG1.length > 0 ? "FAIL" : "PASS",
+    resumo: bloqueiosG1.length > 0 ? "Conflito bloqueante nas entradas." : "Medidas corporais, par\xE2metros da pe\xE7a e perfil t\xEAxtil v\xE1lidos.",
+    evidencias: ["entradas-validadas"],
+    bloqueios: bloqueiosG1,
+    acoesUsuario: conflitosEntrada.map((c) => c.acaoRecomendada).filter(Boolean),
+    responsavel: "domain/validator"
+  });
+  const bloqueiosG2 = bloqueiosDaAuditoria(auditoriaIndependente, "G2_GEOMETRIA_CONFERIDA");
+  const temG2 = bloqueiosG2.length > 0;
+  const g2 = GateResultSchema.parse({
+    id: "G2_GEOMETRIA_CONFERIDA",
+    status: temG2 ? "FAIL" : "PASS",
+    resumo: temG2 ? "A auditoria independente n\xE3o comprovou a geometria desta constru\xE7\xE3o." : "Pol\xEDgonos finais e jun\xE7\xF5es conferidos dentro das toler\xE2ncias da constru\xE7\xE3o.",
+    evidencias: temG2 ? [] : ["auditoria-independente", ...auditoriaIndependente.comparacaoFreeSewing ? ["freesewing-benchmark"] : []],
+    bloqueios: bloqueiosG2,
+    acoesUsuario: [],
+    responsavel: "audit/independent-auditor"
+  });
+  const bloqueiosG3 = bloqueiosDaAuditoria(auditoriaIndependente, "G3_ANATOMIA_REVISADA");
+  const temG3 = bloqueiosG3.length > 0;
+  const g3 = GateResultSchema.parse({
+    id: "G3_ANATOMIA_REVISADA",
+    status: temG3 ? "FAIL" : "PASS",
+    resumo: temG3 ? "A auditoria independente n\xE3o comprovou as dimens\xF5es anat\xF4micas e funcionais." : "Folgas, dimens\xF5es e passagens da constru\xE7\xE3o verificadas no contorno final.",
+    evidencias: temG3 ? [] : ["auditoria-anatomica-v2"],
+    bloqueios: bloqueiosG3,
+    acoesUsuario: [],
+    responsavel: "audit/independent-auditor"
+  });
+  const bloqueiosG4 = bloqueiosDaAuditoria(auditoriaIndependente, "G4_CONFECCAO_REVISADA");
+  const temG4 = bloqueiosG4.length > 0;
+  const bloqueiosDidaticaG4 = Array.isArray(auditoriaDidatica?.bloqueiosPrecedencia) ? auditoriaDidatica.bloqueiosPrecedencia : ["Falta verifica\xE7\xE3o da preced\xEAncia das opera\xE7\xF5es."];
+  const g4 = GateResultSchema.parse({
+    id: "G4_CONFECCAO_REVISADA",
+    status: temG4 || bloqueiosDidaticaG4.length > 0 ? "FAIL" : "PASS",
+    resumo: temG4 || bloqueiosDidaticaG4.length > 0 ? "Falha na pol\xEDtica de reservas do iniciante ou preced\xEAncia revers\xEDvel de montagem." : "Reservas de seguran\xE7a do iniciante presentes no corte e sequ\xEAncia revers\xEDvel antes do aparo/acabamento definitivo.",
+    evidencias: ["reserve-engine", "operation-graph"],
+    bloqueios: [
+      ...bloqueiosG4,
+      ...bloqueiosDidaticaG4
+    ],
+    acoesUsuario: [],
+    responsavel: "construction/operation-graph"
+  });
+  const bloqueiosG5 = bloqueiosDaDidatica(auditoriaDidatica);
+  const g5Fail = bloqueiosG5.length > 0;
+  const g5 = GateResultSchema.parse({
+    id: "G5_DIDATICA_REVISADA",
+    status: g5Fail ? "FAIL" : "PASS",
+    resumo: g5Fail ? "Iniciante virtual encontrou lacunas ou opera\xE7\xF5es irrevers\xEDveis antes da prova." : "Roteiro de micro-opera\xE7\xF5es aprovado na simula\xE7\xE3o de iniciante virtual (com guia de alinhavo e recupera\xE7\xE3o).",
+    evidencias: g5Fail ? [] : ["virtual-beginner-audit"],
+    bloqueios: bloqueiosG5,
+    acoesUsuario: [],
+    responsavel: "pedagogy/virtual-beginner"
+  });
+  const gatesTecnicosOk = portoesTecnicosPendentes([g0, g1, g2, g3, g4, g5]).length === 0;
+  const ficha3 = avaliarFichaFisica(provaFisicaRegistro, { demo, gatesTecnicosOk });
+  const provaAprovada = ficha3?.aprovado === true;
+  const provaReprovada = ficha3?.aprovado === false;
+  const g6 = GateResultSchema.parse({
+    id: "G6_PROVA_FISICA_PENDENTE",
+    status: !gatesTecnicosOk ? "FAIL" : provaAprovada || provaReprovada ? "PASS" : "PENDENTE",
+    resumo: !gatesTecnicosOk ? "Bloqueado para corte/prova por falha nos port\xF5es t\xE9cnicos G0\u2013G5." : demo ? "Modo DEMONSTRA\xC7\xC3O ativo \u2014 usar apenas para inspe\xE7\xE3o digital, N\xC3O cortar." : "Prot\xF3tipo liberado EXCLUSIVAMENTE para prova f\xEDsica revers\xEDvel no corpo antes de aparar reservas ou fechar definitivo.",
+    evidencias: gatesTecnicosOk ? ["gates-g0-g5-aprovados"] : [],
+    bloqueios: gatesTecnicosOk ? [] : ["Corrigir port\xF5es reprovados antes de liberar prot\xF3tipo."],
+    acoesUsuario: gatesTecnicosOk && !demo ? acoesProva : [],
+    responsavel: "quality/gates"
+  });
+  const g7 = GateResultSchema.parse({
+    id: "G7_PROVA_FISICA_APROVADA",
+    status: provaAprovada ? "PASS" : provaReprovada ? "FAIL" : "PENDENTE",
+    resumo: provaAprovada ? `Prova f\xEDsica aprovada pelo usu\xE1rio em ${ficha3.data}.` : provaReprovada ? "Prova f\xEDsica registrou necessidade de ajuste antes do corte definitivo." : "Aguardando prova f\xEDsica real no corpo (nenhum c\xE1lculo ou simula\xE7\xE3o substitui G7).",
+    evidencias: ficha3 ? [`prova-${ficha3.data}`] : [],
+    bloqueios: provaReprovada ? [ficha3.relato] : [],
+    acoesUsuario: provaAprovada ? [] : [`Registrar prova real via ${comandoRegistrarProva} ap\xF3s testar caimento e movimento no corpo.`],
+    responsavel: "usuario-humano"
+  });
+  const gates = [g0, g1, g2, g3, g4, g5, g6, g7];
+  const liberadoParaPrototipoProva = gatesTecnicosOk && !demo;
+  const maturidade = MaturityRecordSchema.parse({
+    categoria,
+    construcao,
+    nivel: !gatesTecnicosOk ? g0.status === "PASS" ? "M1" : "M0" : provaAprovada ? "M5" : "M3",
+    descricao: !gatesTecnicosOk ? "A constru\xE7\xE3o ainda precisa comprovar todos os port\xF5es t\xE9cnicos." : provaAprovada ? "M5: Provas f\xEDsicas reais aprovadas nas condi\xE7\xF5es documentadas." : "M3: M\xE9todo fundamentado, reservas de iniciante, auditoria independente e grafo revers\xEDvel aprovados; aguardando prova f\xEDsica real (M4/M5).",
+    permiteCorteDefinitivo: provaAprovada,
+    permitePrototipoProva: liberadoParaPrototipoProva,
+    limites: limitesMaturidade.length > 0 ? limitesMaturidade : [
+      "Validado para tecido plano sem elasticidade.",
+      "Caimento definitivo depende de prova individual no corpo (G7)."
+    ]
+  });
+  const statusLiberacao = !gatesTecnicosOk ? "BLOQUEADO_FALHA_ENGENHARIA" : demo ? "DEMONSTRACAO_NAO_CORTAR" : provaAprovada ? "APROVADO_EM_PROVA_FISICA" : "PROTOTIPO_PARA_PROVA_FISICA";
+  const truthReport = TruthReportSchema.parse({
+    schemaVersion: "2.0.0",
+    statusLiberacao,
+    comprovado: gatesTecnicosOk ? itensComprovados : [],
+    estimado: itensEstimados,
+    assumido: [
+      preLavado ? "Usu\xE1rio confirmou pr\xE9-lavagem do tecido." : "Pr\xE9-lavagem obrigat\xF3ria antes de riscar e cortar o tecido.",
+      ...itensAssumidos
+    ],
+    pendente: provaAprovada ? [] : ["Prova f\xEDsica real no corpo (em p\xE9, levantando bra\xE7os e sentada) para liberar G7 e acabamentos irrevers\xEDveis."],
+    refutado: [...new Set(gates.flatMap((gate) => gate.bloqueios))],
+    desconhecido: itensDesconhecidos.length > 0 ? itensDesconhecidos : [
+      "Encolhimento real do seu lote espec\xEDfico de tecido at\xE9 executar pr\xE9-lavagem e treino em retalho.",
+      "Assimetria esquerda/direita real do corpo e mobilidade din\xE2mica (avaliadas somente na prova f\xEDsica G7)."
+    ]
+  });
+  return {
+    gates,
+    gatesTecnicosOk,
+    liberadoParaPrototipoProva,
+    maturidade,
+    truthReport
+  };
+}
+
+// src/v2/garments/family-research.mjs
+var acessoDocumentacao = "2026-12-10";
+function freesewing(id, nome, aplicacao, limite) {
+  return {
+    nome,
+    url: `https://freesewing.eu/designs/${id}/`,
+    aplicacao,
+    limite,
+    acessoDocumentacao,
+    evidencia: "documentacao_publica_consultada",
+    licencaCodigoVerificada: false,
+    versaoCodigoVerificada: null,
+    podeContarParaG0: false
+  };
+}
+var sarah = freesewing("sarah", "Sarah", "Comparar o bloco de saia e o equil\xEDbrio entre cintura e quadril.", "O bloco b\xE1sico inspirado em Aldrich \xE9 ponto de partida para a transforma\xE7\xE3o evas\xEA. Compare com um m\xE9todo independente.");
+var sandy = freesewing("sandy", "Sandy", "Comparar cintura, abertura e geometria em diferentes fra\xE7\xF5es de c\xEDrculo.", "Aplic\xE1vel \xE0 constru\xE7\xE3o god\xEA. Para saia franzida ou evas\xEA por abertura de pences, busque um molde com a mesma constru\xE7\xE3o.");
+var titan = freesewing("titan", "Titan", "Comparar a geometria do gancho e o equil\xEDbrio entre frente e costas.", "As medidas precisam ser normalizadas. Preserve a distin\xE7\xE3o entre altura sentada e comprimento da curva.");
+var paco = freesewing("paco", "Paco", "Comparar a passagem pelo quadril no c\xF3s de el\xE1stico.", "Candidato para constru\xE7\xE3o pull-on. Uma cal\xE7a com fecho exige uma refer\xEAncia equivalente.");
+var breanna = freesewing("breanna", "Breanna", "Pesquisar equil\xEDbrio de corpo, ombro e cava.", "\xC9 um bloco de corpo. A silhueta, a manga e os acabamentos precisam de valida\xE7\xE3o pr\xF3pria.");
+var simon = freesewing("simon", "Simon", "Pesquisar carcela, gola, punhos e inser\xE7\xE3o da manga.", "Camisa ajustada com medidas espec\xEDficas. A adapta\xE7\xE3o precisa conferir caimento e mobilidade.");
+var teagan = freesewing("teagan", "Teagan", "Pesquisar cava, barra e faixa de decote para camiseta.", "Confirme a malha, a elasticidade em cada sentido, a recupera\xE7\xE3o e a passagem da cabe\xE7a.");
+var wahid = freesewing("wahid", "Wahid", "Pesquisar a constru\xE7\xE3o do colete e a sequ\xEAncia de montagem do forro.", "Compare folgas, recortes e fechamento com o colete pretendido.");
+var opal = freesewing("opal", "Opal", "Pesquisar integra\xE7\xE3o entre cal\xE7a e tronco em uma jardineira folgada.", "Use como refer\xEAncia de corpo inferior e passagem pelo quadril. Macac\xE3o fechado precisa de compara\xE7\xE3o com modelo de tronco e fecho equivalentes.");
+var otis = freesewing("otis", "Otis", "Pesquisar abertura funcional para vestir um macaquinho de beb\xEA.", "Confirme conforto, mobilidade, faixa et\xE1ria e seguran\xE7a dos fechos separadamente.");
+var jaeger = freesewing("jaeger", "Jaeger", "Pesquisar constru\xE7\xE3o de palet\xF3, gola e manga.", "Confirme a folga exigida pelas camadas, entretela e forro.");
+var construcoesPorFamilia = /* @__PURE__ */ new Map([
+  ["short", [
+    variante("cos_aplicado_reto", "C\xF3s reto aplicado com el\xE1stico", [titan, paco], true),
+    variante("cos_integrado", "C\xF3s integrado com el\xE1stico", [titan, paco], true),
+    variante("cos_embutido_vala", "C\xF3s embutido com costura na vala", [titan, paco], true)
+  ]],
+  ["kimono", [
+    variante("cardiga_aberto", "Cardig\xE3 de ombro ca\xEDdo e faixa cont\xEDnua", [breanna], true),
+    variante("robe_transpassado", "Robe transpassado de ombro ca\xEDdo", [breanna], true)
+  ]],
+  ["blusinha", [variante("decote_redondo_tecido_plano", "Tecido plano, decote redondo com revel", [breanna], true)]],
+  ["vestido", [variante("inteirico_gola_alta", "Vestido inteiri\xE7o com gola alta e fenda", [], true)]],
+  ["saia", [
+    variante("evase_com_pences", "Evas\xEA por abertura a partir de um bloco com pences", [sarah]),
+    variante("gode", "God\xEA por fra\xE7\xE3o de c\xEDrculo", [sandy]),
+    variante("franzida_com_cos", "Pain\xE9is franzidos unidos a um c\xF3s", [])
+  ]],
+  ["calca", [
+    variante("cos_elastico_tecido_plano", "Tecido plano com c\xF3s de el\xE1stico", [paco, titan]),
+    variante("cos_com_fecho", "C\xF3s com braguilha ou fecho", [titan])
+  ]],
+  ["camisa", [variante("camisa_com_carcela", "Camisa de tecido plano com carcela e punhos", [simon, breanna])]],
+  ["malha", [variante("camiseta", "Camiseta de malha com faixa de decote", [teagan])]],
+  ["casaco", [variante("blazer_forro", "Blazer estruturado e forrado", [jaeger])]],
+  ["colete", [variante("colete_forro", "Colete de tecido plano com forro", [wahid])]],
+  ["macacao", [variante("jardineira_tecido_plano", "Jardineira de tecido plano com abertura funcional", [opal])]],
+  ["infantil", [variante("macaquinho_bebe", "Macaquinho infantil com abertura para vestir", [otis])]]
+]);
+function variante(id, nome, candidatosFreeSewing, implementada = false) {
+  return { id, nome, candidatosFreeSewing, implementada };
+}
+var entregasObrigatorias = [
+  "Fixar a variante, seu tecido, medidas anat\xF4micas e movimentos de prova.",
+  "Registrar m\xE9todo principal e refer\xEAncia independente da mesma constru\xE7\xE3o. Verificar vers\xE3o e licen\xE7a antes de integrar c\xF3digo.",
+  "Entregar adaptador com linhas nominais, regras de folga, margens, toler\xE2ncias e reservas localizadas.",
+  "Medir contornos finais de forma independente e verificar escala, jun\xE7\xF5es, anatomia e risco de montagem.",
+  "Vincular grafo de opera\xE7\xF5es ao guia ilustrado e conferir a sequ\xEAncia com as reservas intactas at\xE9 a prova exigida.",
+  "Comprovar G0\u2013G5 antes do prot\xF3tipo e registrar G6\u2013G7 com prova f\xEDsica."
+];
+function planejarPesquisaConstrucao(id, construcao) {
+  const variantes = construcoesPorFamilia.get(id) ?? [];
+  const chave = typeof construcao === "string" ? construcao.trim().toLocaleLowerCase("pt-BR") : "";
+  const selecionada = variantes.find((item) => item.id === chave);
+  return {
+    construcaoSolicitada: chave || null,
+    variante: selecionada ? structuredClone(selecionada) : null,
+    variantes: variantes.map(({ id: id2, nome, implementada }) => ({ id: id2, nome, implementada })),
+    portoes: [...GATE_IDS],
+    camposAdaptador: [...GARMENT_ADAPTER_SPEC.camposObrigatorios],
+    entregasObrigatorias: [...entregasObrigatorias],
+    proximoPasso: selecionada ? "Conferir material e requisitos da variante antes de escolher o m\xE9todo e o gerador." : "Definir constru\xE7\xE3o, abertura, material e tipo de acabamento. Use o identificador de uma variante ou descreva uma nova."
+  };
+}
+
+// src/atelie-conteudo.mjs
+var FONTES_ATELIE = Object.freeze({
+  singer: { nome: "Manual Singer HD6805C \xB7 pp. 13\u201319 e 35\u201338", url: "https://svpworldwide.widen.net/content/fx2vrqbuia/pdf/HD6800C_PT.pdf?u=cko5pg#page=13" },
+  agulhas: { nome: "Guia de agulhas Schmetz", url: "https://www.schmetzneedles.com/blogs/blog/needle-fabric-recommendations" },
+  recuperacao: { nome: "Seamwork \xB7 Elasticidade e recupera\xE7\xE3o", url: "https://www.seamwork.com/fabric-guides/guide-to-shopping-knits" },
+  francesa: { nome: "University of Kentucky \xB7 FCS2-304, p. 3", url: "https://publications.mgcafe.uky.edu/sites/publications.ca.uky.edu/files/fcs2304.pdf#page=3" },
+  ziguezague: { nome: "Utah State University \xB7 Zig Zag Seam Finish", url: "https://extension.usu.edu/sewing/files/sewing_skills.pdf#page=37" },
+  hongkong: { nome: "Seamwork \xB7 Acabamento Hong Kong", url: "https://www.seamwork.com/sewing-tutorials/sewing-specifics-5" },
+  barra: { nome: "Scandinavian Academy of Fashion Design \xB7 Barra dupla", url: "https://hub.safd.dk/technique/double-fold-hem/" },
+  revel: { nome: "Seamwork \xB7 Pesponto de assentamento", url: "https://www.seamwork.com/sewing-tutorials/understitching" },
+  ziper: { nome: "Singer \xB7 Aplica\xE7\xE3o de z\xEDper invis\xEDvel", url: "https://singerco.co.nz/howto/how-to-insert-an-invisible-zipper/" }
+});
+var ACABAMENTOS_ATELIE = Object.freeze([
+  {
+    id: "francesa",
+    nome: "Costura francesa",
+    parte: "Margens internas",
+    escolha: "Tecidos planos leves, uni\xF5es retas ou de curva suave.",
+    limite: "Em curva apertada, \xE1rea espessa ou ajuste pendente, teste uma uni\xE3o simples com margens separadas. Preserve a reserva de prova.",
+    gestos: ["Comece com os avessos juntos. Costure pela guia a partir da borda crua.", "Confira a uni\xE3o e o ajuste aplic\xE1vel. S\xF3 ent\xE3o apare conforme o molde.", "Vire com os direitos juntos e costure pela guia a partir da dobra."],
+    confira: "Abra o retalho. Toda a borda crua fica guardada dentro da costura.",
+    figura: "francesa",
+    fonte: FONTES_ATELIE.francesa
+  },
+  {
+    id: "ziguezague",
+    nome: "Chuleio em zigue-zague",
+    parte: "Margens internas",
+    escolha: "Uni\xE3o simples, quando as margens precisam abrir ou o tecido aceita o ponto sem enrolar.",
+    limite: "Teste as margens separadamente. Se a borda enrolar, compare o zigue-zague de tr\xEAs pontinhos ou um acabamento envolvente.",
+    gestos: ["Separe as duas margens ap\xF3s a uni\xE3o.", "Guie uma borda crua sob a sapatilha. Teste se o ponto pega tecido e envolve a beirada.", "Repita na outra margem se a constru\xE7\xE3o pedir margens abertas."],
+    confira: "A borda fica plana, presa pelos pontos e com a linha de uni\xE3o preservada.",
+    figura: "ziguezague",
+    fonte: FONTES_ATELIE.ziguezague
+  },
+  {
+    id: "hongkong",
+    nome: "Margem com vi\xE9s Hong Kong",
+    parte: "Margens internas",
+    escolha: "Casacos e saias sem forro em tecidos planos quando a parte interna fica vis\xEDvel.",
+    limite: "Use vi\xE9s leve e compare o volume no encontro com outras costuras.",
+    gestos: ["Abra a uni\xE3o e trabalhe cada margem separada.", "Costure o direito do vi\xE9s na margem e envolva a borda com a tira.", "Costure no sulco da primeira linha. A borda traseira do vi\xE9s fica estendida, sem nova dobra."],
+    confira: "A borda do tecido principal fica coberta. O vi\xE9s fica preso no avesso da margem.",
+    figura: "hongkong",
+    fonte: FONTES_ATELIE.hongkong
+  },
+  {
+    id: "barra-dupla",
+    nome: "Barra de dobra dupla",
+    parte: "Barras",
+    escolha: "Barras retas ou pouco curvas em tecido com volume moderado.",
+    limite: "Em barra muito evas\xEA, use as larguras do molde e teste sobra na dobra. Se houver ondula\xE7\xE3o, considere barra mais estreita ou revel.",
+    gestos: ["Dobre a borda crua para o avesso e assente o vinco.", "Dobre novamente, na largura do molde, e confira o comprimento.", "Costure junto \xE0 dobra interna. Confira direito e avesso."],
+    confira: "Sem borda crua, pregas ou varia\xE7\xE3o de largura.",
+    figura: "barra",
+    fonte: FONTES_ATELIE.barra
+  },
+  {
+    id: "revel",
+    nome: "Revel assentado por dentro",
+    parte: "Decotes e cavas",
+    escolha: "Decotes e cavas em tecido plano quando a borda precisa manter forma sem pesponto \xE0 vista.",
+    limite: "Apare e pique somente onde a constru\xE7\xE3o pedir, depois da confer\xEAncia. Em cantos de acesso limitado, pesponte at\xE9 onde a sapatilha alcan\xE7a com controle.",
+    gestos: ["Una direito com direito seguindo a linha do molde.", "Leve as margens para o lado do revel. Costure revel e margens, com o corpo da roupa livre.", "Vire para o avesso e assente com o ferro ensaiado no retalho."],
+    confira: "O revel fica escondido e o pesponto aparece s\xF3 por dentro.",
+    figura: "revel",
+    fonte: FONTES_ATELIE.revel
+  },
+  {
+    id: "ziper-invisivel",
+    nome: "Z\xEDper invis\xEDvel",
+    parte: "Fechos",
+    escolha: "Fecho embutido em saias e vestidos de tecido plano, quando a constru\xE7\xE3o mant\xE9m acesso \xE0s margens.",
+    limite: "Use sapatilha para z\xEDper invis\xEDvel compat\xEDvel. Teste a jun\xE7\xE3o com o c\xF3s e preserve o acesso antes de fechar a costura abaixo do z\xEDper.",
+    gestos: ["Abra o z\xEDper e prenda as fitas direito com direito nas bordas da abertura.", "Passe a espiral pelos canais da sapatilha. Costure ao lado dos dentes.", "Feche o z\xEDper e confira o encontro. Feche a parte da costura abaixo da abertura conforme o molde."],
+    confira: "A costura continua alinhada pelo direito e o cursor corre livre.",
+    figura: "ziper",
+    fonte: FONTES_ATELIE.ziper
+  }
+]);
+var TECIDOS_ESTUDO = Object.freeze([
+  {
+    nome: "Tricoline",
+    estrutura: "plano",
+    perfil: "Est\xE1vel \xB7 boa para aprender",
+    agulha: "Universal 75/11\u201380/12 como ponto de partida",
+    cuidado: "Confirme composi\xE7\xE3o e etiqueta. Compare o vinco e a transpar\xEAncia.",
+    ensaio: "Dobre o retalho e me\xE7a a largura da dobra ap\xF3s esfriar.",
+    usos: "Camisa, saia com corpo, c\xF3s e retalho de treino.",
+    trama: "tricoline"
+  },
+  {
+    nome: "Viscose plana",
+    estrutura: "plano",
+    perfil: "Fluida \xB7 pode deslocar",
+    agulha: "Universal fina ou Microtex fina se o teste pedir",
+    cuidado: "Apoie todo o pano na mesa e assente o ferro sem arrastar.",
+    ensaio: "Risque as pontas de duas camadas e confira se coincidem depois de costurar.",
+    usos: "Blusa fluida, kimono leve, saia com movimento.",
+    trama: "viscose"
+  },
+  {
+    nome: "Linho",
+    estrutura: "plano",
+    perfil: "Corpo vari\xE1vel \xB7 pode desfiar",
+    agulha: "Universal 80/12 como ponto de partida",
+    cuidado: "Compare misturas pelo toque, pela borda e pelo caimento.",
+    ensaio: "Esfregue de leve uma borda cortada e veja quanto ela desfia. Teste uma margem acabada.",
+    usos: "Saia evas\xEA, cal\xE7a leve, camisa ou colete conforme o peso.",
+    trama: "linho"
+  },
+  {
+    nome: "Crepe",
+    estrutura: "confirmar",
+    perfil: "Relevo \xB7 depende da fibra e da estrutura",
+    agulha: "Se for plano, comece com Universal ou Microtex fina conforme o peso",
+    cuidado: "Compare a textura do direito antes e depois do teste de ferro no avesso.",
+    ensaio: "Verifique se estica e se volta \xE0 forma. Observe se o ferro tira o relevo.",
+    usos: "Blusa ou vestido conforme estrutura, opacidade e queda.",
+    trama: "crepe"
+  },
+  {
+    nome: "Musseline",
+    estrutura: "confirmar",
+    perfil: "Leve e transparente \xB7 tende a se mover",
+    agulha: "Em tecido plano leve, Universal ou Microtex 60/8\u201370/10 em retalho",
+    cuidado: "Apoie o pano inteiro e confira se a agulha deixa furos vis\xEDveis.",
+    ensaio: "Segure contra a luz. Compare uma costura francesa e a borda dupla estreita.",
+    usos: "Sobrecamada, manga leve, saia com forro compat\xEDvel.",
+    trama: "musseline"
+  },
+  {
+    nome: "Sarja / gabardine",
+    estrutura: "plano",
+    perfil: "Diagonal vis\xEDvel \xB7 pode ser encorpada",
+    agulha: "Universal ou Jeans conforme densidade",
+    cuidado: "Confirme se h\xE1 elastano e mantenha o sentido das partes conforme o molde.",
+    ensaio: "Reproduza um cruzamento com o mesmo n\xFAmero de camadas previsto.",
+    usos: "Cal\xE7a, saia estruturada, colete, casaco leve.",
+    trama: "sarja"
+  },
+  {
+    nome: "Cetim",
+    estrutura: "confirmar",
+    perfil: "Liso \xB7 pode escorregar e marcar",
+    agulha: "Em cetim plano leve, compare Microtex fina no retalho",
+    cuidado: "Confirme a fibra. Teste marcas de agulha, calor e deslocamento.",
+    ensaio: "Sobreponha duas camadas e observe se deslizam quando levanta a m\xE3o.",
+    usos: "Vestido fluido ou forro conforme peso e estrutura.",
+    trama: "cetim"
+  },
+  {
+    nome: "Jeans",
+    estrutura: "plano",
+    perfil: "Espesso \xB7 cruzamentos volumosos",
+    agulha: "Jeans conforme espessura e manual",
+    cuidado: "Teste a sapatilha em um cruzamento sem for\xE7ar a m\xE1quina.",
+    ensaio: "Compare o ponto num trecho plano e na passagem por uma emenda.",
+    usos: "Saia estruturada, casaco e cal\xE7a conforme elasticidade.",
+    trama: "jeans"
+  },
+  {
+    nome: "Moletom",
+    estrutura: "malha",
+    perfil: "Volume e recupera\xE7\xE3o vari\xE1veis",
+    agulha: "Jersey ou Stretch conforme amostra",
+    cuidado: "Se tiver felpa, confira o sentido e o volume nas costuras.",
+    ensaio: "Estique em dois sentidos e compare quanto recupera ap\xF3s soltar.",
+    usos: "Casaco casual, cal\xE7a e blusa para molde de malha.",
+    trama: "moletom"
+  },
+  {
+    nome: "Meia malha / ribana",
+    estrutura: "malha",
+    perfil: "El\xE1stica \xB7 recupera\xE7\xE3o importa",
+    agulha: "Jersey ou Stretch conforme amostra",
+    cuidado: "Use molde feito para a elasticidade observada.",
+    ensaio: "Costure uma sobra e estique no sentido de uso. Observe ondula\xE7\xE3o e linha rompida.",
+    usos: "Camiseta, acabamento de gola ou punho conforme a recupera\xE7\xE3o.",
+    trama: "malha"
+  },
+  {
+    nome: "Organza",
+    estrutura: "plano",
+    perfil: "Transparente \xB7 leve com arma\xE7\xE3o",
+    agulha: "Universal ou Microtex 60/8\u201370/10 em retalho",
+    cuidado: "Confira marca de ferro e furos dentro da margem.",
+    ensaio: "Compare uma margem simples e uma francesa contra a luz.",
+    usos: "Camada de volume ou detalhe, quando o molde prev\xEA sustenta\xE7\xE3o.",
+    trama: "organza"
+  },
+  {
+    nome: "L\xE3 de alfaiataria",
+    estrutura: "confirmar",
+    perfil: "Caimento e espessura variam",
+    agulha: "Em l\xE3 plana, Universal conforme peso e linha",
+    cuidado: "Confirme composi\xE7\xE3o, estrutura e cuidado antes de usar ferro ou vapor.",
+    ensaio: "Vire uma \xE1rea j\xE1 prensada para o direito e compare brilho com uma \xE1rea intacta.",
+    usos: "Saia social, cal\xE7a ou blazer conforme peso e caimento.",
+    trama: "la"
+  }
+]);
+var DIAGNOSTICOS_BANCADA = Object.freeze([
+  {
+    id: "laco",
+    nome: "La\xE7adas ou ninho de linha",
+    icone: "falhas",
+    observe: "Confira em qual face aparece a la\xE7ada.",
+    hipoteses: ["La\xE7adas embaixo podem vir da passagem superior.", "La\xE7adas em cima podem vir da bobina ou da tens\xE3o, conforme o ponto."],
+    teste: "Pare. Desligue a m\xE1quina e libere o retalho conforme o manual. Com a sapatilha levantada, repasse a linha de cima. Teste de novo.",
+    confira: "Os pontos ficam regulares nas duas faces.",
+    limite: "Se o mecanismo travar, mantenha desligado. Nunca force o volante ou o cortador."
+  },
+  {
+    id: "repuxo",
+    nome: "Tecido franzido sem querer",
+    icone: "repuxo",
+    observe: "O retalho enruga ao longo dos pontos sem voc\xEA pedir franzido.",
+    hipoteses: ["Tens\xE3o, agulha, linha ou comprimento inadequados.", "Transporte desigual ou tecido esticado."],
+    teste: "Fa\xE7a uma costura de controle. Compare outra com uma \xFAnica mudan\xE7a: primeiro guie com as m\xE3os leves.",
+    confira: "O tecido relaxado fica liso e a costura continua firme.",
+    limite: "Mantenha anotada a configura\xE7\xE3o inicial para voltar a ela."
+  },
+  {
+    id: "desvio",
+    nome: "Costura saiu da guia",
+    icone: "desvio",
+    observe: "A dist\xE2ncia da linha de pontos \xE0 borda varia.",
+    hipoteses: ["Borda deslocada, press\xE3o das m\xE3os ou velocidade excessiva."],
+    teste: "Me\xE7a tr\xEAs pontos da margem. Repita devagar olhando a beirada junto \xE0 guia.",
+    confira: "In\xEDcio, meio e fim medem a cota do exerc\xEDcio ou da opera\xE7\xE3o.",
+    limite: "Na roupa, localize a linha nominal e a reserva antes de desmanchar."
+  },
+  {
+    id: "falha_ponto",
+    nome: "Pontos pulados",
+    icone: "falha_ponto",
+    observe: "Um trecho da linha fica sem prender o tecido.",
+    hipoteses: ["Agulha gasta, inadequada ou mal instalada.", "Tecido el\xE1stico, passagem de linha ou problema mec\xE2nico."],
+    teste: "Com a m\xE1quina desligada, confirme tipo, posi\xE7\xE3o e instala\xE7\xE3o da agulha. Troque por uma nova equivalente e teste em retalho.",
+    confira: "Todos os pontos prendem as duas camadas.",
+    limite: "Se persistir ap\xF3s as verifica\xE7\xF5es do manual, procure assist\xEAncia."
+  },
+  {
+    id: "camadas",
+    nome: "As pontas deixaram de coincidir",
+    icone: "camadas",
+    observe: "Come\xE7aram alinhadas e uma termina mais comprida.",
+    hipoteses: ["Deslizamento entre as camadas ou diferen\xE7a de transporte.", "Tecido pendurado ou curva esticada pelo manuseio."],
+    teste: "Apoie toda a amostra, marque as duas pontas e alinhave s\xF3 o trecho que desliza. Compare o resultado.",
+    confira: "As marcas ainda se encontram ao terminar.",
+    limite: "Confira se o molde prev\xEA franzido ou embebimento antes de igualar as partes."
+  },
+  {
+    id: "quebra_linha",
+    nome: "A linha desfia ou rompe",
+    icone: "quebra_linha",
+    observe: "A linha fica felpuda perto da agulha ou arrebenta durante o ponto.",
+    hipoteses: ["Linha presa no carretel, agulha gasta ou olho pequeno para o fio.", "Linha de m\xE1 qualidade ou percurso incorreto."],
+    teste: "Desligue. Confira se a linha corre livre, repasse e teste o mesmo retalho com uma agulha apropriada.",
+    confira: "Os pontos seguem sem desfibrar a linha nem exigir que voc\xEA puxe.",
+    limite: "Se houver rebarba ou batida da agulha, pare e procure assist\xEAncia."
+  }
+]);
+var ESCOLA_ATELIE = Object.freeze([
+  {
+    id: "faces",
+    nome: "Direito e avesso",
+    icone: "faces",
+    gestos: ["Compare as duas faces na luz.", "Marque o avesso dentro da margem, depois de testar o marcador.", "Sobreponha os direitos e confira se as marcas ficaram do lado de fora."],
+    confira: "Voc\xEA identifica os lados mesmo depois de empilhar os retalhos."
+  },
+  {
+    id: "preparo",
+    nome: "Prepare a Singer HD6805C",
+    icone: "preparo",
+    gestos: ["Com a m\xE1quina desligada, confira agulha e sapatilha.", "Levante a sapatilha e siga o percurso da linha. Coloque a bobina conforme o manual.", "Abaixe a sapatilha e teste em duas camadas."],
+    confira: "Pontos formados nos dois lados, sem travamento.",
+    fonte: FONTES_ATELIE.singer
+  },
+  {
+    id: "reta",
+    nome: "Reta e in\xEDcio do ponto",
+    icone: "reta",
+    gestos: ["Alinhe duas camadas. Apoie as m\xE3os longe da agulha.", "Abaixe a sapatilha e olhe a beirada junto \xE0 guia. Costure devagar.", "Me\xE7a a margem no in\xEDcio, no meio e no fim."],
+    confira: "Margem uniforme e aus\xEAncia de la\xE7adas."
+  },
+  {
+    id: "curva",
+    nome: "Curva e canto",
+    icone: "curva",
+    gestos: ["Trace uma curva e um canto no retalho.", "Costure a curva devagar, acompanhando o risco sem puxar.", "No canto, pare com a agulha embaixo, levante a sapatilha, gire e baixe antes de retomar."],
+    confira: "Curva lisa e ponta do canto exatamente no risco.",
+    fonte: FONTES_ATELIE.singer
+  },
+  {
+    id: "ferro",
+    nome: "Vinque em um retalho",
+    icone: "barra",
+    gestos: ["Siga a etiqueta e teste no avesso.", "Pressione, levante e assente o ferro no trecho vizinho.", "Espere esfriar. Compare com o retalho intacto pelo direito."],
+    confira: "A dobra fica regular, com brilho e textura iguais \xE0 parte intacta."
+  },
+  ...ACABAMENTOS_ATELIE.filter((item) => ["francesa", "barra-dupla"].includes(item.id)).map(({ id, nome, gestos, confira, figura, fonte }) => ({
+    id: id === "barra-dupla" ? "barra" : id,
+    nome,
+    gestos,
+    confira,
+    icone: figura,
+    fonte
+  })),
+  {
+    id: "falhas",
+    nome: "Quando a m\xE1quina falha",
+    icone: "falhas",
+    gestos: ["Pare se embolar ou travar.", "Desligue e siga o manual para liberar o retalho sem for\xE7ar.", "Refa\xE7a o teste no retalho depois de corrigir a passagem."],
+    confira: "Tecido livre e pontos regulares antes de voltar \xE0 roupa.",
+    fonte: FONTES_ATELIE.singer
+  }
+]);
+var EIXOS_AMOSTRA = Object.freeze({
+  comprimento: "Comprimento",
+  largura: "Largura"
+});
+function calcularMedidasAmostra({ antesCm, depoisCm, repousoCm, esticadoCm, recuperadoCm } = {}) {
+  const positivos = (...valores) => valores.every((valor) => Number.isFinite(valor) && valor > 0);
+  const encolhimentoPct = positivos(antesCm, depoisCm) ? (antesCm - depoisCm) / antesCm * 100 : null;
+  const extensaoMedida = positivos(repousoCm, esticadoCm);
+  const recuperacaoMedida = positivos(repousoCm, recuperadoCm);
+  const erros = [];
+  if (extensaoMedida && esticadoCm < repousoCm) erros.push("A medida esticada ficou menor que a de repouso.");
+  if (recuperacaoMedida && recuperadoCm < repousoCm) erros.push("A medida ap\xF3s soltar ficou menor que a de repouso.");
+  if (positivos(esticadoCm, recuperadoCm) && recuperadoCm > esticadoCm) {
+    erros.push("A medida ap\xF3s soltar excede a medida esticada.");
+  }
+  const elasticidadePct = extensaoMedida && esticadoCm >= repousoCm ? (esticadoCm - repousoCm) / repousoCm * 100 : null;
+  const deformacaoResidualPct = recuperacaoMedida && erros.length === 0 ? (recuperadoCm - repousoCm) / repousoCm * 100 : null;
+  return { encolhimentoPct, elasticidadePct, deformacaoResidualPct, erros };
+}
+function estudarAmostra({
+  estrutura = "desconhecida",
+  composicao = "",
+  larguraUtilCm,
+  desfia = "nao_testado",
+  ferro = "nao_testado",
+  costura: costura3 = "nao_testado",
+  eixos,
+  ...medidas
+} = {}) {
+  const { erros, ...observacoes } = calcularMedidasAmostra(medidas);
+  const resultadosEixos = eixos == null ? null : Object.fromEntries(
+    Object.keys(EIXOS_AMOSTRA).map((eixo) => [eixo, calcularMedidasAmostra(eixos[eixo])])
+  );
+  const pendencias = [];
+  if (!["plano", "malha"].includes(estrutura)) pendencias.push("Confirmar estrutura: tecido plano ou malha.");
+  if (!composicao.trim()) pendencias.push("Confirmar composi\xE7\xE3o na etiqueta.");
+  if (!(Number.isFinite(larguraUtilCm) && larguraUtilCm > 0)) pendencias.push("Medir largura \xFAtil sem ourelas.");
+  if (resultadosEixos) {
+    for (const [eixo, resultado] of Object.entries(resultadosEixos)) {
+      const nome = EIXOS_AMOSTRA[eixo];
+      if (resultado.encolhimentoPct === null) pendencias.push(nome + ": medir antes e depois do cuidado previsto.");
+      if (resultado.elasticidadePct === null || resultado.deformacaoResidualPct === null) {
+        pendencias.push(nome + ": medir extens\xE3o e recupera\xE7\xE3o.");
+      }
+      pendencias.push(...resultado.erros.map((erro) => nome + ": " + erro));
+    }
+  } else {
+    if (observacoes.encolhimentoPct === null) pendencias.push("Medir a amostra antes e depois do cuidado previsto.");
+    if (observacoes.elasticidadePct === null || observacoes.deformacaoResidualPct === null) {
+      pendencias.push("Medir extens\xE3o e recupera\xE7\xE3o em cada sentido separadamente.");
+    }
+    pendencias.push(...erros);
+  }
+  if (desfia === "nao_testado") pendencias.push("Testar desfiamento na borda.");
+  if (ferro !== "ok") pendencias.push("Confirme o resultado do ferro testado conforme a etiqueta.");
+  if (costura3 !== "ok") pendencias.push("Confirme o ponto e a agulha em retalho.");
+  return {
+    estrutura,
+    composicao,
+    larguraUtilCm,
+    ...observacoes,
+    ...resultadosEixos ? { eixos: resultadosEixos } : {},
+    pendencias,
+    permiteEncaminharAoBriefing: pendencias.length === 0,
+    aprovaCorte: false,
+    aviso: "Leve as observa\xE7\xF5es ao briefing. A amostra sozinha n\xE3o libera o corte."
+  };
+}
+function diagnosticarBancada(id) {
+  const item = DIAGNOSTICOS_BANCADA.find((sintoma) => sintoma.id === id);
+  return item ? { ...item, fonte: FONTES_ATELIE.singer, diagnosticoConfirmado: false } : { diagnosticoConfirmado: false, aviso: "Descreva o sintoma e a etapa. Examine direito e avesso antes de desmanchar." };
+}
+
+// src/videos-atelie-verificados.mjs
+function localizarTrechoYoutube(referencia) {
+  if (!referencia || !/^[\w-]{11}$/.test(referencia.videoId) || !Number.isSafeInteger(referencia.inicioSegundos) || referencia.inicioSegundos < 0) {
+    return null;
+  }
+  const { videoId, inicioSegundos } = referencia;
+  const segundos = String(inicioSegundos % 60).padStart(2, "0");
+  const url = new URL("https://www.youtube.com/watch");
+  url.searchParams.set("v", videoId);
+  url.searchParams.set("t", `${inicioSegundos}s`);
+  return { ...referencia, url: url.href, tempo: `${Math.floor(inicioSegundos / 60)}:${segundos}` };
+}
+var MANUAL_SINGER_HD6805C = "https://svpworldwide.widen.net/content/fx2vrqbuia/pdf/HD6800C_PT.pdf?u=cko5pg";
+var SINGER_PONTOS = {
+  videoId: "Hi2FF6B9o30",
+  tituloOriginal: "Getting Started Heavy Duty 6800C: Selecting Stitches",
+  canal: "Singer Sewing Company",
+  idioma: "Ingl\xEAs",
+  escopo: "Mostra a HD6800C. A HD6805C tem o manual em comum. Use a guia indicada no exerc\xEDcio."
+};
+var MADE_TO_SEW_FRANCESA = {
+  videoId: "fhogUaCBJOE",
+  tituloOriginal: "How to Sew a French Seam | Professional Seam Finish for Delicate Fabrics",
+  canal: "Made to Sew",
+  idioma: "Ingl\xEAs",
+  escopo: "Retalho leve e m\xE1quina diferente. Use as margens da sua uni\xE3o e confira o ajuste antes de aparar."
+};
+function trecho(aula, inicioSegundos, marcador, titulo, observar) {
+  const video = localizarTrechoYoutube({ ...aula, inicioSegundos });
+  return Object.freeze({
+    ...video,
+    titulo,
+    observar,
+    statusVerificacao: "capitulo_do_autor_conferido",
+    evidencia: Object.freeze({
+      tipo: "capitulo_publicado_na_descricao",
+      marcador,
+      url: `https://www.youtube.com/watch?v=${video.videoId}`,
+      consultadoEm: "2026-12-10"
+    })
+  });
+}
+var VIDEOS_ATELIE = Object.freeze({
+  preparo_ponto: trecho(
+    SINGER_PONTOS,
+    0,
+    "How to Select a Stitch",
+    "Selecione o ponto reto",
+    "Veja o visor e a sele\xE7\xE3o de ponto."
+  ),
+  reta: trecho(
+    SINGER_PONTOS,
+    33,
+    "Sewing a Straight Stitch",
+    "Costure em ponto reto",
+    "Observe o tecido sob a sapatilha e como as m\xE3os acompanham o movimento."
+  ),
+  francesa_inicio: trecho(
+    MADE_TO_SEW_FRANCESA,
+    138,
+    "Sewing the first seam",
+    "Fa\xE7a a primeira passada",
+    "Observe como as duas camadas entram na m\xE1quina com os avessos em contato."
+  ),
+  francesa_aparar: trecho(
+    MADE_TO_SEW_FRANCESA,
+    210,
+    "Trimming the seam allowance",
+    "Apare depois de conferir",
+    "Veja como a tesoura corta a margem ao lado da primeira costura."
+  ),
+  francesa_vincar: trecho(
+    MADE_TO_SEW_FRANCESA,
+    258,
+    "Pressing the seam",
+    "Vire e assente a dobra",
+    "Observe o movimento de virada e o ferro assentando a uni\xE3o."
+  ),
+  francesa_fechar: trecho(
+    MADE_TO_SEW_FRANCESA,
+    310,
+    "Sewing the second seam",
+    "Feche a borda por dentro",
+    "Veja a segunda passada com os direitos em contato."
+  ),
+  barra_vincar: trecho(
+    {
+      videoId: "ft2Vd52tsIE",
+      tituloOriginal: "\u9EBB\u306B\u5408\u3046\u30D6\u30E9\u30A6\u30B9\u306E\u4F5C\u308A\u65B9\u3010040\u30E8\u30FC\u30AF\u5207\u308A\u66FF\u3048\u30E9\u30B0\u30E9\u30F3\u30D6\u30E9\u30A6\u30B9\u3011\u3000\uFF5E\u670D\u5DE5\u623F\u306E\u578B\u7D19\u3067\u670D\u3092\u4F5C\u308B\uFF5E",
+      canal: "FUKUKOBO \xB7 Oficina de costura de Yoshimi Komura",
+      idioma: "Japon\xEAs",
+      escopo: "O v\xEDdeo mostra a barra curva e os punhos de uma blusa. Use a largura que o seu molde indicar."
+    },
+    96,
+    "\u88FE\u3068\u8896\u53E3\u306E\u4E09\u3064\u6298\u308A\u30A2\u30A4\u30ED\u30F3",
+    "Vinque as duas dobras da barra",
+    "Veja a borda virada duas vezes para assentar a dobra com o ferro."
+  ),
+  barra_costurar: trecho(
+    {
+      videoId: "5flLfgCZ89w",
+      tituloOriginal: "How to Shorten and Hem Pants with a Double Folded Hem | How to Sew a Jean Hem",
+      canal: "Notches Sewing",
+      idioma: "Ingl\xEAs",
+      escopo: "O v\xEDdeo mostra uma cal\xE7a de tecido mais grosso. Use a sapatilha e a largura indicadas no seu guia."
+    },
+    257,
+    "sewing double fold pant hem",
+    "Costure a barra de dobra dupla",
+    "Observe a linha de costura acompanhando a borda dobrada."
+  )
+});
+
+// src/atelie-visual.mjs
+var FAMILIAS_ATELIE = Object.freeze([
+  { id: "short", nome: "Shorts de tecido plano", estado: "motor_existente", ferramenta: "gerar_short", medidas: ["cintura", "quadril", "coxa", "gancho sentado"], tecnicas: ["gancho", "c\xF3s", "barra"] },
+  { id: "kimono", nome: "Kimono-cardig\xE3", estado: "motor_existente", ferramenta: "gerar_kimono", medidas: ["busto", "quadril", "ombros", "manga"], tecnicas: ["manga plana", "faixa", "barra"] },
+  { id: "blusinha", nome: "Blusinha de tecido plano", estado: "motor_existente", ferramenta: "gerar_blusinha", medidas: ["busto", "ombro", "cava", "bra\xE7o"], tecnicas: ["revel", "manga", "bot\xF5es"] },
+  { id: "vestido", nome: "Vestido midi de gola alta", estado: "motor_existente", ferramenta: "gerar_prova", medidas: ["busto", "quadril", "cabe\xE7a", "comprimento"], tecnicas: ["gola", "fenda", "barra"] },
+  { id: "cafeta", nome: "Caft\xE3", estado: "demonstracao", ferramenta: "gerar_cafeta_demonstracao", medidas: ["busto", "quadril", "cabe\xE7a"], tecnicas: ["revel", "fenda", "barra"] },
+  { id: "saia", nome: "Saia evas\xEA ou franzida", estado: "pesquisa", medidas: ["cintura", "quadril", "altura do quadril", "comprimento"], tecnicas: ["c\xF3s", "pences", "barra", "fecho"] },
+  { id: "calca", nome: "Cal\xE7a de tecido plano", estado: "pesquisa", medidas: ["cintura", "quadril", "gancho sentado", "coxa", "joelho", "entreperna"], tecnicas: ["gancho", "c\xF3s", "fecho", "barra"] },
+  { id: "camisa", nome: "Camisa", estado: "pesquisa", medidas: ["busto", "ombro", "pesco\xE7o", "cava", "bra\xE7o", "punho"], tecnicas: ["gola", "carcela", "punho", "casas"] },
+  { id: "malha", nome: "Camiseta e roupas de malha", estado: "pesquisa", medidas: ["busto", "quadril", "ombro", "cava", "elasticidade e recupera\xE7\xE3o"], tecnicas: ["gola de malha", "costura el\xE1stica", "barra"] },
+  { id: "casaco", nome: "Casaco e blazer", estado: "pesquisa", medidas: ["busto", "ombro", "bra\xE7o", "folga de camadas", "comprimento"], tecnicas: ["entretela", "forro", "gola", "manga"] },
+  { id: "colete", nome: "Colete e top de tecido plano", estado: "pesquisa", medidas: ["busto", "cintura", "ombros", "cava", "comprimento"], tecnicas: ["revel", "forro", "pence", "fecho"] },
+  { id: "macacao", nome: "Macac\xE3o", estado: "pesquisa", medidas: ["busto", "quadril", "tronco total", "gancho sentado", "coxa"], tecnicas: ["passagem", "gancho", "fecho", "c\xF3s"] },
+  { id: "infantil", nome: "Roupa infantil", estado: "pesquisa", medidas: ["altura", "busto", "cintura", "quadril", "mobilidade"], tecnicas: ["passagem", "fechos", "acabamento confort\xE1vel"] }
+]);
+var ETAPAS_PESQUISA = ["Definir constru\xE7\xE3o e tecido", "Escolher m\xE9todo t\xE9cnico e fontes verificadas", "Implementar adaptador e reservas", "Auditar geometria, anatomia, montagem e guia", "Gerar somente prot\xF3tipo ap\xF3s G0\u2013G5", "Registrar prova real antes de aprova\xE7\xE3o"];
+function planejarFamilia(id, construcao) {
+  const familia = FAMILIAS_ATELIE.find((item) => item.id === id);
+  const pesquisaConstrucao = planejarPesquisaConstrucao(id, construcao);
+  const podeGerarMolde = familia?.estado === "motor_existente" && (construcao === void 0 || pesquisaConstrucao.variante?.implementada === true);
+  return {
+    ...familia ?? { id, estado: "pesquisa" },
+    podeGerarMolde,
+    etapas: ETAPAS_PESQUISA,
+    pesquisaConstrucao,
+    aviso: podeGerarMolde ? "Use o gerador e os port\xF5es da variante. Registre a prova f\xEDsica." : "Estudo de constru\xE7\xE3o. O molde para corte aguarda valida\xE7\xE3o."
+  };
+}
+var e = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+var arte = (id) => {
+  const base2 = '<rect x="15" y="10" width="170" height="95" rx="7" fill="#c3d6c7" stroke="#385b4a" stroke-width="2"/>';
+  const d2 = { preparo: '<rect x="35" y="25" width="130" height="62" rx="8" fill="#f7f1e4" stroke="#385b4a" stroke-width="2"/><path d="M45 38H100V69H63V92H45Z" fill="#d5d9d2" stroke="#385b4a"/><path d="M87 39V83" stroke="#385b4a" stroke-width="2"/><circle cx="139" cy="57" r="13" fill="none" stroke="#9e5335" stroke-width="3"/><path d="M132 57h14" stroke="#9e5335" stroke-width="2"/>', repuxo: '<path d="M25 45q15-18 30 0t30 0t30 0t30 0t30 0M25 70q15-18 30 0t30 0t30 0t30 0t30 0" stroke="#597f6d" fill="none" stroke-width="3"/><path d="M25 58H175" stroke="#9e5335" stroke-width="3" stroke-dasharray="4 3"/>', desvio: '<path d="M25 25H175" stroke="#385b4a" stroke-width="2"/><path d="M25 42Q95 100 175 44" stroke="#9e5335" stroke-width="3" fill="none" stroke-dasharray="5 4"/>', falha_ponto: '<path d="M25 60H55M62 60H78M108 60H125M132 60H175" stroke="#9e5335" stroke-width="3" stroke-dasharray="5 3"/><path d="M80 79V70H105V79" stroke="#385b4a" fill="none" stroke-width="2"/>', reta: '<path d="M35 25V90M50 25V90" stroke="#9e5335" stroke-width="3" stroke-dasharray="5 4"/><path d="M35 50H15M35 75H15" stroke="#385b4a"/>', curva: '<path d="M35 82Q45 23 97 26H150V82" fill="none" stroke="#9e5335" stroke-width="3" stroke-dasharray="5 4"/><circle cx="150" cy="26" r="6" fill="#9e5335"/>', francesa: '<path d="M35 80H105V39H140V80H170" fill="none" stroke="#385b4a" stroke-width="8"/><path d="M105 48H140M35 88H170" stroke="#9e5335" stroke-width="2" stroke-dasharray="4 3"/>', barra: '<path d="M25 68H165V86H35V77H165" fill="none" stroke="#385b4a" stroke-width="6"/><path d="M25 59H165" stroke="#9e5335" stroke-dasharray="5 4" stroke-width="2"/>', falhas: '<path d="M45 50q20-40 35 8t30 0t30 0M45 75q35-45 48 0t45-8" fill="none" stroke="#9e5335" stroke-width="3"/><circle cx="165" cy="28" r="12" fill="#9e5335"/><path d="M159 22l12 12m0-12-12 12" stroke="white" stroke-width="2"/>', plano: '<path d="M30 20V95M50 20V95M70 20V95M90 20V95M110 20V95M130 20V95M150 20V95M170 20V95M20 30H180M20 50H180M20 70H180M20 90H180" stroke="#6d9680" stroke-width="3"/>', malha: '<path d="M30 25q-15 24 0 40t20-40q-15 24 0 40t20-40q-15 24 0 40t20-40q-15 24 0 40t20-40q-15 24 0 40t20-40q-15 24 0 40t20-40q-15 24 0 40t20-40" fill="none" stroke="#385b4a" stroke-width="3"/>', medir: '<path d="M25 80H175M25 72V88M175 72V88" stroke="#9e5335" stroke-width="3"/><path d="M50 74v12m25-12v12m25-12v12m25-12v12m25-12v12" stroke="#385b4a"/><text x="100" y="55" text-anchor="middle" font-size="20" fill="#385b4a">cm</text>' };
+  return '<svg viewBox="0 0 200 115" role="img" aria-label="' + e(NOMES_ESQUEMA[id] || "Retalho") + '">' + base2 + (ARTE_COMPLEMENTAR[id] || d2[id] || d2.medir) + "</svg>";
+};
+var ARTE_COMPLEMENTAR = {
+  francesa: '<path d="M32 80H87Q91 77 91 70V58Q91 45 102 45Q113 45 113 58V70Q113 77 117 80H167" fill="none" stroke="#4c745d" stroke-width="5"/><path d="M97 75V60m10 15V60" stroke="#997152" stroke-width="3"/><path d="M84 70h36" stroke="#983e2e" stroke-width="2" stroke-dasharray="3 2"/><path d="M108 60l17-13h38" stroke="#75533e" fill="none"/><g font-size="10" fill="#263e31"><text x="31" y="35">Avesso</text><text x="123" y="41">Borda embutida</text><text x="31" y="96">Direito</text></g>',
+  barra: '<path d="M28 55H161Q173 55 173 67Q173 79 161 79H66Q58 79 58 73Q58 67 66 67H133" fill="none" stroke="#4c745d" stroke-width="5" stroke-linejoin="round"/><path d="M74 48v38" stroke="#983e2e" stroke-width="2" stroke-dasharray="3 2"/><path d="M133 67l9 24h19" stroke="#75533e" fill="none"/><g font-size="10" fill="#263e31"><text x="29" y="44">Direito</text><text x="28" y="94">Avesso</text><text x="99" y="102">Borda embutida</text></g>',
+  faces: '<path d="M33 34h103l32 50H64Z" fill="#4d8069"/><path d="M33 34L65 84h44L77 34Z" fill="#e0ebdf"/><path d="M65 84l49 2" stroke="#75482f" stroke-width="2"/><g font-size="11" font-weight="bold"><text x="44" y="26">Avesso</text><text x="97" y="66" fill="#fff">Direito</text></g>',
+  ziguezague: '<path d="M25 58H159" stroke="#476d59" stroke-width="16"/><path d="M32 48l9 20 9-20 9 20 9-20 9 20 9-20 9 20 9-20 9 20 9-20 9 20 9-20" stroke="#9a4833" stroke-width="2" fill="none"/><text x="170" y="62" font-size="10" text-anchor="end">Borda</text>',
+  hongkong: '<path d="M30 58H143" stroke="#5d836a" stroke-width="15"/><path d="M111 48h33q22 10 0 20h-46" stroke="#a4573e" stroke-width="5" fill="none"/><text x="158" y="38" font-size="11" text-anchor="middle">Vi\xE9s</text>',
+  revel: '<path d="M28 49h132q20 0 6 12H89" fill="none" stroke="#5d836a" stroke-width="7"/><path d="M93 75h60q22-5 20-18" fill="none" stroke="#b77e56" stroke-width="7"/><path d="M124 55v28" stroke="#983e2e" stroke-width="2" stroke-dasharray="3 2"/><g font-size="11"><text x="45" y="39">Corpo livre</text><text x="99" y="96">Revel + margens</text></g>',
+  ziper: '<path d="M30 33H87V84H30ZM170 33H113V84H170Z" fill="#5d836a"/><path d="M93 35h14v47H93Z" fill="#c19170"/><path d="M93 39h14m-14 7h14m-14 7h14m-14 7h14m-14 7h14m-14 7h14" stroke="#78442d" stroke-width="2"/><path d="M99 70l-5 18h12l-5-18Z" fill="#b85e36"/>',
+  ponto_regular: '<path d="M27 60H175" stroke="#385b4a" stroke-width="3" stroke-dasharray="6 5"/>',
+  camadas: '<path d="M30 32H158V67H30Z" fill="#e1ebe0" stroke="#385b4a" stroke-width="2"/><path d="M30 49H172V82H30Z" fill="#769e85" stroke="#385b4a" stroke-width="2"/><path d="M158 32v50M172 36v47" stroke="#9e5335" stroke-width="3" stroke-dasharray="3 3"/>',
+  quebra_linha: '<path d="M25 59H79l5 5 8-9M111 57l6 8 6-6h52M78 60l10-8M117 65l-10 5" fill="none" stroke="#9e5335" stroke-width="2"/>',
+  eixos: '<rect x="44" y="21" width="112" height="74" fill="#dae7dc" stroke="#5c7c67" stroke-width="2"/><path d="M50 23v70m100-70v70" stroke="#7e9b85" stroke-width="3" stroke-dasharray="2 3"/><path d="M66 44h72m-66-5-6 5 6 5m60-10 6 5-6 5M67 56v29m-5-22 5-7 5 7m-10 15 5 7 5-7" fill="none" stroke="#355d48" stroke-width="2"/><text x="102" y="38" text-anchor="middle" font-size="11">Largura</text><text x="77" y="74" font-size="11">Comprimento</text>'
+};
+var NOMES_ESQUEMA = {
+  faces: "Duas faces do tecido sobrepostas",
+  preparo: "M\xE1quina com agulha e volante",
+  reta: "Linha da costura paralela \xE0 borda",
+  curva: "Curva e canto marcados no retalho",
+  francesa: "Bordas cruas embutidas na costura francesa",
+  barra: "Tr\xEAs camadas na barra dupla",
+  falhas: "La\xE7adas no ponto",
+  repuxo: "Ondas em torno da linha de costura",
+  desvio: "Linha de pontos curva diante de borda reta",
+  falha_ponto: "Trecho sem pontos",
+  ponto_regular: "Linha reta de pontos regulares",
+  camadas: "Pontas em posi\xE7\xF5es diferentes",
+  quebra_linha: "Linha partida em duas pontas",
+  eixos: "Largura atravessa a ourela. Comprimento segue a ourela.",
+  ziguezague: "Zigue-zague junto \xE0 margem",
+  hongkong: "Vi\xE9s em torno da borda da margem",
+  revel: "O ponto atravessa o revel e as margens e deixa o corpo livre",
+  ziper: "Fitas do z\xEDper e espiral alinhadas \xE0s pe\xE7as"
+};
+var CAMPOS_AMOSTRA = [
+  ["antesCm", "Antes do cuidado"],
+  ["depoisCm", "Depois do cuidado"],
+  ["repousoCm", "Em repouso"],
+  ["esticadoCm", "Ao esticar"],
+  ["recuperadoCm", "Depois de soltar"]
+];
+var ROTULOS_ESTRUTURA = { plano: "Tecido plano", malha: "Malha", confirmar: "Confira a estrutura" };
+var VIDEOS_ESCOLA = { preparo: ["preparo_ponto"], reta: ["reta"] };
+var VIDEOS_ACABAMENTOS = { francesa: ["francesa_inicio", "francesa_fechar"], "barra-dupla": ["barra_vincar", "barra_costurar"] };
+var ESTADOS_FAMILIA = {
+  motor_existente: "Motor existente \xB7 prova necess\xE1ria",
+  demonstracao: "Demonstra\xE7\xE3o \xB7 n\xE3o cortar",
+  pesquisa: "Em estudo \xB7 sem molde liberado"
+};
+function fonteHtml(fonte) {
+  if (!fonte) return "";
+  return '<p class="atelie-fonte"><a href="' + e(fonte.url) + '" target="_blank" rel="noopener noreferrer">' + e(fonte.nome) + "</a></p>";
+}
+function videosHtml(chaves = []) {
+  const videos = chaves.map((chave) => VIDEOS_ATELIE[chave]).filter(Boolean);
+  if (!videos.length) return "";
+  return '<ul class="atelie-videos">' + videos.map(
+    (video) => '<li><a href="' + e(video.url) + '" target="_blank" rel="noopener noreferrer">\u25B6 ' + e(video.titulo) + " <span>" + e(video.tempo) + "</span></a><small>" + e(video.observar) + " \xB7 " + e(video.canal) + " \xB7 " + e(video.idioma) + "</small><small>" + e(video.escopo) + "</small></li>"
+  ).join("") + "</ul>";
+}
+function listaGestos(gestos) {
+  return "<ol>" + gestos.map((gesto) => "<li>" + e(gesto) + "</li>").join("") + "</ol>";
+}
+function resultadoHtml(confira) {
+  return '<p class="atelie-confira"><strong>Confira</strong> ' + e(confira) + "</p>";
+}
+function renderizarLaboratorio() {
+  const paineis = Object.entries(EIXOS_AMOSTRA).map(
+    ([id, nome]) => '<fieldset data-amostra-eixo="' + id + '"><legend>' + nome + '</legend><div class="atelie-inputs">' + CAMPOS_AMOSTRA.map(
+      ([campo, rotulo2]) => "<label>" + rotulo2 + ' (cm)<input type="number" inputmode="decimal" min="0.1" step="any" data-amostra="' + campo + '"></label>'
+    ).join("") + '</div><output data-amostra-resultado aria-live="polite">Preencha as medidas da sua amostra.</output></fieldset>'
+  );
+  return '<div class="atelie-amostra"><div class="atelie-amostra-intro">' + arte("eixos") + '<div><h3>Laborat\xF3rio do retalho</h3><p>Marque dois trechos com a r\xE9gua. Me\xE7a ao longo da ourela e de um lado ao outro.</p><p>Use o cuidado previsto na etiqueta. Para medir elasticidade, estique at\xE9 a primeira resist\xEAncia e solte.</p></div></div><div class="atelie-eixos">' + paineis.join("") + '</div><p class="atelie-nota">Teste tamb\xE9m desfiamento, transpar\xEAncia, ferro e ponto. Leve o resultado ao briefing.</p>' + fonteHtml(FONTES_ATELIE.recuperacao) + "</div>";
+}
+function renderizarTecido(tecido2) {
+  return '<article class="atelie-tecido"><div class="atelie-textura atelie-textura--' + e(tecido2.trama) + '" aria-hidden="true"></div><small>' + ROTULOS_ESTRUTURA[tecido2.estrutura] + "</small><h3>" + e(tecido2.nome) + "</h3><p>" + e(tecido2.perfil) + "</p><details><summary>Teste no retalho</summary><p>" + e(tecido2.ensaio) + "</p><p>" + e(tecido2.cuidado) + "</p><p><strong>Agulha inicial</strong> " + e(tecido2.agulha) + "</p><p><strong>Onde explorar</strong> " + e(tecido2.usos) + "</p></details></article>";
+}
+function renderizarEscola(aula) {
+  return "<article>" + arte(aula.icone) + "<h3>" + e(aula.nome) + "</h3>" + listaGestos(aula.gestos) + resultadoHtml(aula.confira) + videosHtml(VIDEOS_ESCOLA[aula.id]) + fonteHtml(aula.fonte) + "</article>";
+}
+function renderizarAcabamento(item) {
+  return "<article>" + arte(item.figura) + "<small>" + e(item.parte) + "</small><h3>" + e(item.nome) + "</h3><p>" + e(item.escolha) + "</p><details><summary>Treine o acabamento</summary>" + listaGestos(item.gestos) + resultadoHtml(item.confira) + "<p>" + e(item.limite) + "</p>" + videosHtml(VIDEOS_ACABAMENTOS[item.id]) + fonteHtml(item.fonte) + "</details></article>";
+}
+function renderizarDiagnostico(item) {
+  const referencia = ["laco", "repuxo", "desvio", "falha_ponto", "quebra_linha"].includes(item.id) ? "<figure>" + arte("ponto_regular") + "<figcaption>Ponto regular</figcaption></figure>" : "";
+  return '<article><div class="atelie-comparacao">' + referencia + "<figure>" + arte(item.icone) + "<figcaption>Sintoma</figcaption></figure></div><h3>" + e(item.nome) + "</h3><p>" + e(item.observe) + "</p><details><summary>Fa\xE7a um teste</summary><p>" + e(item.teste) + "</p>" + resultadoHtml(item.confira) + "<p>" + e(item.limite) + "</p><strong>Poss\xEDveis causas</strong><ul>" + item.hipoteses.map((hipotese) => "<li>" + e(hipotese) + "</li>").join("") + "</ul></details></article>";
+}
+function renderizarFamilia(familia) {
+  const { variantes } = planejarPesquisaConstrucao(familia.id);
+  const construcoes = variantes.length ? "<details><summary>Constru\xE7\xF5es</summary><ul>" + variantes.map(
+    (variante2) => "<li>" + e(variante2.nome) + " <small>" + (variante2.implementada ? "Motor existente" : "Em estudo") + "</small></li>"
+  ).join("") + "</ul></details>" : "";
+  return "<article><h3>" + e(familia.nome) + "</h3><small>" + ESTADOS_FAMILIA[familia.estado] + "</small><p>" + e(familia.tecnicas.join(" \xB7 ")) + "</p>" + construcoes + "</article>";
+}
+function renderizarAtelieVisual(tecido2 = "") {
+  return '<section class="atelie-estudo" aria-labelledby="atelie-titulo"><h2 id="atelie-titulo">Estude antes de cortar</h2><details open><summary>Comece aqui \xB7 Escola de costura</summary><div class="atelie-grid">' + ESCOLA_ATELIE.map(renderizarEscola).join("") + "</div></details><details><summary>Biblioteca de tecidos" + (tecido2 ? " \xB7 " + e(tecido2) : "") + "</summary>" + renderizarLaboratorio() + '<h3>Observe a amostra</h3><p class="atelie-nota">As texturas s\xE3o esquem\xE1ticas. Confirme a fibra na etiqueta e a estrutura na amostra.</p><div class="atelie-grid">' + TECIDOS_ESTUDO.map(renderizarTecido).join("") + "</div>" + fonteHtml(FONTES_ATELIE.agulhas) + '</details><details><summary>Enciclop\xE9dia de acabamentos</summary><div class="atelie-grid">' + ACABAMENTOS_ATELIE.map(renderizarAcabamento).join("") + '</div></details><details><summary>Algo deu errado? \xB7 diagn\xF3stico visual</summary><div class="atelie-grid">' + DIAGNOSTICOS_BANCADA.map(renderizarDiagnostico).join("") + '</div><p class="atelie-nota">Examine o direito e o avesso. O resultado do teste ajuda a investigar a causa.</p>' + fonteHtml(FONTES_ATELIE.singer) + '</details><details><summary>Novas pe\xE7as \xB7 cat\xE1logo de estudo</summary><div class="atelie-familias">' + FAMILIAS_ATELIE.map(renderizarFamilia).join("") + "</div></details></section>";
+}
+var CSS_ATELIE_VISUAL = `
+.atelie-estudo{margin:1.2rem 0 2rem}
+.atelie-estudo details{border:1px solid var(--linha);border-radius:.65rem;background:#fffdf7;padding:.6rem 1rem;margin:.75rem 0}
+.atelie-estudo summary{cursor:pointer;min-block-size:44px;align-content:center}
+.atelie-grid,.atelie-familias{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:.8rem;margin:.65rem 0}
+.atelie-grid article,.atelie-familias article{border:1px solid var(--linha);border-radius:.5rem;padding:.7rem;min-width:0}
+.atelie-grid svg,.atelie-amostra svg{width:100%;max-height:140px;display:block}
+.atelie-grid h3,.atelie-familias h3{font-size:1.05rem;margin:.3rem 0}
+.atelie-grid p,.atelie-grid li,.atelie-familias p{font-size:.9rem;line-height:1.45}
+.atelie-grid ol,.atelie-grid ul{padding-left:1.2rem}
+.atelie-grid small,.atelie-familias small,.atelie-nota,.atelie-fonte{color:var(--suave);font-size:.85rem}
+.atelie-confira{background:#eef3ed;padding:.4rem .6rem;border-radius:.3rem}
+.atelie-confira strong{display:block}
+.atelie-comparacao{display:flex;gap:.35rem}
+.atelie-comparacao figure{min-width:0;flex:1;margin:0}
+.atelie-comparacao figcaption{margin-top:.1rem;font-size:.75rem;text-align:center}
+.atelie-amostra{border-bottom:1px solid var(--linha);padding:.6rem 0 1rem;margin-bottom:1rem}
+.atelie-amostra-intro{display:grid;grid-template-columns:minmax(9rem,15rem) 1fr;gap:1rem;align-items:center}
+.atelie-amostra-intro h3,.atelie-amostra-intro p{margin:.3rem 0}
+.atelie-eixos,.atelie-inputs{display:grid;gap:.5rem}
+.atelie-eixos{grid-template-columns:repeat(auto-fit,minmax(min(100%,21rem),1fr));margin-top:.65rem}
+.atelie-eixos fieldset{min-width:0;border:1px solid var(--linha);border-radius:.55rem;padding:.55rem;margin:0}
+.atelie-eixos legend{font-weight:650;padding:0 .3rem}
+.atelie-inputs{grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr))}
+.atelie-inputs label{font-size:.85rem;display:grid;gap:.25rem}
+.atelie-inputs input{width:100%;box-sizing:border-box;min-height:44px;border:1px solid #a4b2a9;border-radius:.3rem;padding:.5rem;color:inherit;background:#fff;font:inherit}
+.atelie-amostra output{display:block;padding:.7rem;margin-top:.6rem;background:#eef3ed;border-radius:.3rem;font-weight:650}
+.atelie-videos{list-style:none;padding-left:0!important}
+.atelie-videos li{margin:.5rem 0;border-block-start:1px solid var(--linha);padding:.4rem 0}
+.atelie-videos a{display:inline-block;padding:.3rem 0;font-weight:650}
+.atelie-videos span,.atelie-videos small{display:inline-block;margin-inline-start:.2rem}
+.atelie-textura{height:5.5rem;border-radius:.3rem;margin-bottom:.45rem;background-color:#75917f}
+.atelie-textura--tricoline,.atelie-textura--linho,.atelie-textura--organza,.atelie-textura--musseline{background-image:repeating-linear-gradient(90deg,#fff3 0 1px,transparent 1px 5px),repeating-linear-gradient(0deg,#322a2a22 0 1px,transparent 1px 5px)}
+.atelie-textura--linho{background-color:#c6a783;background-size:11px 17px}
+.atelie-textura--organza{background-color:#cfbad0;opacity:.65}
+.atelie-textura--musseline{background-color:#adc1c0;opacity:.75;background-size:4px 4px}
+.atelie-textura--crepe,.atelie-textura--moletom,.atelie-textura--la{background-image:radial-gradient(ellipse at 25% 45%,#fff4 1px,#0002 2px,transparent 3px);background-size:8px 7px;background-color:#987e81}
+.atelie-textura--la{background-color:#6d6863}
+.atelie-textura--moletom{background-color:#929da5;background-size:5px 5px}
+.atelie-textura--sarja,.atelie-textura--jeans{background-image:repeating-linear-gradient(135deg,#fff3 0 1px,transparent 1px 4px);background-color:#a38a61}
+.atelie-textura--jeans{background-color:#58778f}
+.atelie-textura--cetim,.atelie-textura--viscose{background-image:linear-gradient(145deg,transparent 12%,#fff6 35%,#0002 64%,#fff5 85%);background-color:#976d7c}
+.atelie-textura--viscose{background-color:#8195a3;background-image:linear-gradient(155deg,transparent 12%,#fff3 35%,#0002 64%,#fff3 85%)}
+.atelie-textura--malha{background-image:repeating-linear-gradient(90deg,#fff4 0 2px,#0002 4px 5px);background-color:#a46a5a}
+@media(max-width:520px){.atelie-amostra-intro{grid-template-columns:1fr;gap:.25rem}.atelie-amostra-intro svg{max-height:120px}}
+@media print{.atelie-estudo{display:none}}
+`;
+var JS_ATELIE_VISUAL = `
+(() => {
+  const calcular = ${calcularMedidasAmostra.toString()};
+  const formatar = new Intl.NumberFormat('pt-BR', { style: 'percent', maximumFractionDigits: 1 });
+  for (const painel of document.querySelectorAll('[data-amostra-eixo]')) {
+    const campos = [...painel.querySelectorAll('[data-amostra]')];
+    const resultado = painel.querySelector('[data-amostra-resultado]');
+    const atualizar = () => {
+      const medidas = Object.fromEntries(campos.map(campo => [campo.dataset.amostra, campo.valueAsNumber]));
+      const { encolhimentoPct, elasticidadePct, deformacaoResidualPct, erros } = calcular(medidas);
+      const observacoes = [
+        ['Encolhimento', encolhimentoPct],
+        ['Elasticidade', elasticidadePct],
+        ['Deforma\xE7\xE3o residual', deformacaoResidualPct],
+      ].filter(([, valor]) => valor !== null).map(([rotulo, valor]) =>
+        rotulo + ' ' + formatar.format(valor / 100) + (rotulo === 'Encolhimento' && valor < 0 ? ' (aumento)' : '')
+      );
+      resultado.textContent = [...observacoes, ...erros].join(' \xB7 ') || 'Preencha as medidas da sua amostra.';
+    };
+    painel.addEventListener('input', atualizar);
+    atualizar();
+  }
+})();
+`;
+
+// src/bancada-editorial.mjs
+var CSS_BANCADA_EDITORIAL = `
+  :root {
+    --papel: #f4f0e7;
+    --folha: #fffdf8;
+    --tinta: #262e27;
+    --suave: #4f5c51;
+    --verde: #2c5543;
+    --linha: #d7d1c2;
+    --serif: Georgia, "Times New Roman", serif;
+  }
+  body { background: var(--papel); }
+  main, .navegacao { width: min(74rem, calc(100% - 3rem)); }
+  main { padding-top: clamp(1rem, 3vw, 2.5rem); }
+  h1, h2, .marca-atelie { font-family: var(--serif); }
+  .barra-guia { background: var(--folha); }
+  .navegacao { min-height: 4rem; gap: clamp(.8rem, 2.7vw, 2.2rem); align-items: stretch; }
+  .marca-atelie { display: flex; align-items: center; font-size: 1.42rem; letter-spacing: -.055em; margin-right: auto; color: var(--verde); white-space: nowrap; }
+  .navegacao a { display: flex; align-items: center; white-space: nowrap; padding-block: .75rem; }
+  .abertura-com-croqui { gap: clamp(1rem, 4vw, 4rem); }
+  .abertura-com-croqui .croqui, .bancada-ativa .etapa, .atelie-estudo > details { border-radius: 1rem; }
+  .abertura-editorial {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .96fr);
+    align-items: center; gap: clamp(1.25rem, 5vw, 5rem);
+    background: #e8ede2; border: 1px solid #d6ddcf; border-radius: 1.15rem;
+    padding: clamp(1rem, 3vw, 2.6rem);
+  }
+  .abertura-editorial h1 { font-size: clamp(3rem, 8vw, 7.4rem); line-height: .93; letter-spacing: -.07em; margin-block: .1em .23em; }
+  .abertura-editorial .estado { max-width: max-content; font-size: .76rem; letter-spacing: .065em; }
+  .abertura-editorial .variante { max-width: 32ch; font-size: clamp(.97rem, 2vw, 1.18rem); font-weight: 500; }
+  .abertura-editorial .aviso { margin: 1rem 0 0; font-size: .9rem; }
+  .abertura-editorial .croqui { width: 100%; background: transparent; }
+  .abertura-editorial .croqui img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: center 57%; border-radius: .8rem; }
+  .abertura-editorial .croqui figcaption { padding: .45rem 0 0; }
+  .abrir-bancada { display: inline-flex; align-items: center; gap: .8rem; min-height: 46px; padding: .55rem 1rem; margin-top: 1.15rem; background: var(--verde); color: white; border-radius: .5rem; font-weight: 650; text-decoration: none; }
+  .abrir-bancada:hover { background: #1d4434; }
+  .sumario-editorial { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .8rem; margin: 1.15rem 0 2.5rem; }
+  .sumario-editorial a { display: flex; position: relative; flex-direction: column; justify-content: space-between; gap: .35rem; min-height: 6rem; background: var(--folha); border: 1px solid var(--linha); border-radius: .72rem; text-decoration: none; padding: .8rem 2.6rem .8rem 1rem; }
+  .sumario-editorial a:hover { border-color: var(--verde); }
+  .sumario-editorial a::after { content: '\u2192'; position: absolute; right: 1rem; top: .8rem; }
+  .sumario-editorial strong { font: 1.38rem / 1.2 var(--serif); }
+  .sumario-editorial small { color: var(--suave); }
+  .prancha-pecas.estudo-ilustrado { margin: 0; border: 1px solid var(--linha); border-radius: .8rem; padding: 1rem; }
+  .prancha-pecas.estudo-ilustrado svg { max-width: 37rem; margin: .5rem auto 0; }
+  .cabecalho-costura h1 { font-size: clamp(2.15rem, 5vw, 4rem); }
+  .bancada-ativa .etapa { background: var(--folha); padding: clamp(1rem, 3vw, 1.9rem); }
+  .bancada-ativa .etapa :is(.desenho, .maquina) { border-radius: .65rem; }
+  .gesto .desenho svg { height: auto; }
+  .bancada-ativa .gesto .desenho figcaption { background: #f0ece0; padding: .4rem .65rem; }
+  .foto-oficina { margin: .7rem 0 1rem; }
+  .foto-oficina img { display: block; width: 100%; max-height: 23rem; object-fit: cover; border-radius: .65rem; }
+  .foto-oficina figcaption { font-size: .83rem; color: var(--suave); margin-top: .35rem; }
+  .referencia-video { border-block-start: 1px solid var(--linha); margin: .75rem 0; max-width: 70ch; }
+  .referencia-video h3 { margin: .25rem 0; font-size: 1.06rem; }
+  .referencia-video a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 650; }
+  .referencia-video small { display: block; color: var(--suave); }
+  .atelie-estudo > h2 { font-size: clamp(2.15rem, 5vw, 4rem); }
+  .atelie-estudo > details { background: var(--folha); }
+  .atelie-estudo > details > summary { min-height: 44px; padding-block: .7rem; font: 1.35rem / 1.25 var(--serif); }
+  .atelie-estudo article h3 { font: 1.24rem / 1.2 var(--serif); }
+  .atalhos-etapas a { display: inline-flex; align-items: center; min-height: 44px; border: 1px solid var(--linha); border-radius: .5rem; }
+  @media (min-width: 760px) and (max-width: 949px) {
+    .bancada-ativa .gesto.com-desenho:not(.quadro-largo) { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); align-items: start; }
+    .bancada-ativa .gesto.com-desenho:not(.quadro-largo) .desenho { grid-area: 1 / 1 / span 2; }
+    .bancada-ativa .gesto.com-desenho:not(.quadro-largo) .acao { grid-area: 1 / 2; }
+    .bancada-ativa .gesto.com-desenho:not(.quadro-largo) .confira { grid-area: 2 / 2; }
+  }
+  @media (max-width: 699px) {
+    main, .navegacao { width: calc(100% - 1.5rem); }
+    .navegacao { min-height: 3rem; gap: .5rem 1rem; flex-wrap: wrap; }
+    .marca-atelie { flex-basis: 100%; padding-top: .35rem; margin-bottom: -.5rem; font-size: 1.18rem; }
+    .navegacao a { min-height: 44px; font-size: .92rem; }
+    .abertura-editorial { grid-template-columns: minmax(0, 1fr); }
+    .abertura-editorial .croqui { width: 100%; }
+    .sumario-editorial { grid-template-columns: minmax(0, 1fr); margin-bottom: 1rem; gap: .5rem; }
+    .sumario-editorial a { min-height: 3.25rem; padding-block: .55rem; }
+    .etapa, #estudo-atelie, .atelie-estudo > details { scroll-margin-top: 5.5rem; }
+  }
+  @media print {
+    main { width: 100%; }
+    .abertura-editorial { grid-template-columns: 1fr 1fr; padding: 0; background: white; border: 0; }
+    .abertura-editorial h1 { font-size: 28pt; }
+    .abertura-editorial .croqui img { aspect-ratio: auto; }
+    .abrir-bancada, .sumario-editorial, .foto-oficina { display: none; }
+    .bancada-ativa .etapa { padding: 3mm 0; }
+  }
+`;
+
+// src/didatica-visual-bancada.mjs
+var CSS_BANCADA_VISUAL = `
+  .gestos-curtos { margin:0; padding:0; list-style:none; counter-reset:gestos; display:grid; gap:.55rem; }
+  .gestos-curtos li { counter-increment:gestos; display:flex; gap:.6rem; align-items:baseline; }
+  .gestos-curtos li::before { content:counter(gestos); font-size:.9rem; font-weight:700; flex:none; display:grid; place-items:center; width:1.6rem; height:1.6rem; border-radius:50%; background:#e2ede6; color:#285649; }
+  .acao-completa { font-size:.9rem; margin-top:.5rem; }
+  .acao-impressa { display:none; }
+  @media print { .gestos-curtos,.acao-completa { display:none; } .acao-impressa { display:block; } }
+  .bancada-treino-visual { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr)); gap:.6rem; list-style:none; padding:0 !important; margin:.6rem 0; }
+  .bancada-treino-visual li { border:1px solid var(--linha); border-radius:.5rem; background:#fcfaf3; padding:.5rem; text-align:center; }
+  .bancada-treino-visual svg { width:100%; max-height:145px; display:block; }
+  .bancada-treino-visual strong { display:block; font-size:.93rem; }
+  .bancada-treino-visual small { display:block; color:var(--suave); line-height:1.3; }
+  .bancada-progresso { display:none; align-items:center; gap:.65rem; flex-wrap:wrap; margin:.7rem 0; font-size:.9rem; }
+  .bancada-ativa .bancada-progresso { display:flex; }
+  .bancada-progresso progress { flex:1; min-width:7rem; height:.7rem; accent-color:var(--verde); }
+  .bancada-progresso button, .bancada-confirma button, .ampliar-quadro, .bancada-zoom button {
+    font:inherit; font-weight:650; border:1px solid var(--linha); border-radius:.5rem; background:#fffdf7; color:var(--verde); padding:.65rem .85rem; cursor:pointer; min-height:44px;
+  }
+  .bancada-progresso button { font-size:.85rem; }
+  .bancada-ativa .etapa { border:1px solid var(--linha); border-radius:.8rem; background:#fffdf7; padding:clamp(.8rem,2.3vw,1.6rem); }
+  .bancada-ativa .gesto.com-desenho { display:flex; flex-direction:column; max-width:none; gap:.7rem; }
+  .bancada-ativa .gesto .desenho { order:-1; width:100%; max-width:none; background:#fcfaf3; }
+  .bancada-ativa .gesto .desenho svg { max-height: min(65vh, 42rem); }
+  .bancada-ativa .gesto .desenho figcaption { display:flex; align-items:center; justify-content:space-between; gap:.5rem; }
+  .bancada-ativa .gesto .acao { max-width:75ch; font-size:clamp(1rem,2vw,1.18rem); line-height:1.45; }
+  .bancada-ativa .gesto .confira { background:#eef3ed; border:1px solid #c8d4ca; border-radius:.55rem; padding:.7rem .9rem; width:100%; }
+  .bancada-ativa .maquina { background:#f2f5ef; border:1px solid #c8d4ca; padding:.8rem; border-radius:.55rem; }
+  .bancada-ativa .maquina .imagem-chapa svg { width:min(100%,430px); }
+  .bancada-ativa .video-gesto video { width:min(100%,54rem); }
+  .bancada-ativa .demonstracao { max-width:54rem; }
+  .bancada-confirma { display:none; gap:.6rem; margin:1rem 0 .2rem; padding:.8rem; border-top:1px solid var(--linha); }
+  .bancada-ativa .bancada-confirma { display:grid; }
+  .bancada-confirma label { display:flex; gap:.65rem; align-items:flex-start; cursor:pointer; font-weight:650; }
+  .bancada-confirma input { width:1.35rem; height:1.35rem; margin:.15rem 0; flex:none; accent-color:var(--verde); }
+  .bancada-confirma small { color:var(--suave); }
+  .bancada-ajuda { border-left:3px solid var(--verde); padding:.6rem .85rem; background:#eef3ed; }
+  .bancada-ajuda[hidden], .ampliar-quadro[hidden] { display:none; }
+  .bancada-ativa .trocar-etapa a { min-height:44px; padding:.65rem .8rem; border:1px solid var(--linha); border-radius:.5rem; text-decoration:none; }
+  .bancada-ativa .trocar-etapa a:last-child { background:var(--verde); color:white; }
+  .bancada-ativa .trocar-etapa a:last-child span { color:inherit; }
+  .bancada-zoom { width:min(96vw,90rem); max-height:94dvh; padding:1rem; border:1px solid var(--linha); border-radius:.7rem; background:#fffdf7; overflow:auto; }
+  .bancada-zoom::backdrop { background:rgba(20,35,29,.74); }
+  .bancada-zoom .desenho { max-width:none; width:100%; margin:.75rem 0 0; }
+  .bancada-zoom .desenho svg { width:100%; max-height:none; }
+  .bancada-zoom .ampliar-quadro { display:none; }
+  .bancada-zoom > button { position:sticky; top:0; z-index:2; }
+  @media (min-width:950px) {
+    .bancada-ativa .gesto.com-desenho:not(.quadro-largo) { display:grid; grid-template-columns:minmax(0,1.6fr) minmax(0,1fr); grid-template-rows:auto 1fr; align-items:start; }
+    .bancada-ativa .gesto.com-desenho:not(.quadro-largo) .desenho { grid-column:1; grid-row:1 / span 2; }
+    .bancada-ativa .gesto.com-desenho:not(.quadro-largo) .acao { grid-column:2; grid-row:1; }
+    .bancada-ativa .gesto.com-desenho:not(.quadro-largo) .confira { grid-column:2; grid-row:2; }
+  }
+  @media print {
+    .bancada-progresso, .bancada-confirma, .ampliar-quadro, .bancada-zoom { display:none !important; }
+    .bancada-ativa .etapa { border:0; padding:3mm 0; }
+    .bancada-ativa .gesto.com-desenho { display:block; }
+    .bancada-ativa .gesto .desenho { max-width:88mm; }
+    .bancada-ativa .gesto .desenho svg { max-height:none; }
+  }
+`;
+var HTML_PROGRESSO_BANCADA = `<div class="bancada-progresso" aria-label="Progresso pessoal da costura">
+  <progress value="0" max="1" aria-label="Etapas conferidas"></progress>
+  <span data-contagem aria-live="polite"></span>
+  <button type="button" data-reiniciar>Reiniciar marca\xE7\xF5es</button>
+</div>`;
+var HTML_CONFIRMACAO_BANCADA = `<div class="bancada-confirma">
+  <label><input type="checkbox" data-conferido> Fiz o gesto e conferi o resultado acima.</label>
+  <small>Marca\xE7\xE3o pessoal: n\xE3o substitui a prova no corpo nem aprova o molde.</small>
+  <button type="button" data-ajuda aria-expanded="false">N\xE3o consegui fazer</button>
+  <div class="bancada-ajuda" hidden role="region">
+    <strong>Pare neste passo.</strong>
+    <p>Compare seu tecido com o desenho e com o item Confira. Abra a ajuda ou demonstra\xE7\xE3o abaixo, se houver. Se ainda n\xE3o estiver certo, n\xE3o corte nem apare a sobra.</p>
+    <p data-ajuda-maquina hidden>Se a m\xE1quina travar, a linha embolar ou a agulha desviar, pare sem for\xE7ar o volante ou acionar o cortador. Consulte o manual antes de retomar.</p>
+    <p>Se precisar de ajuda, mostre uma foto do direito e do avesso e informe o passo e a vers\xE3o do molde ao Costureira Lab.</p>
+  </div>
+</div>`;
+var JS_BANCADA_VISUAL = `
+(() => {
+  const artigos = [...document.querySelectorAll('.etapas .etapa')];
+  const painel = document.querySelector('.bancada-progresso');
+  if (!artigos.length || !painel) return;
+  document.documentElement.classList.add('bancada-ativa');
+  // Separar projetos e revis\xF5es, inclusive se um arquivo novo substituir o antigo.
+  let assinatura = 2166136261;
+  const texto = artigos.map(a => a.id + ':' + a.textContent).join('|');
+  for (let i = 0; i < texto.length; i++) assinatura = Math.imul(assinatura ^ texto.charCodeAt(i), 16777619);
+  const chave = 'costureira-bancada-v1:' + location.pathname + ':' + (assinatura >>> 0);
+  const ids = new Set(artigos.map(a => a.id));
+  let marcados = new Set();
+  try {
+    const salvo = JSON.parse(localStorage.getItem(chave) || '[]');
+    if (Array.isArray(salvo)) marcados = new Set(salvo.filter(id => ids.has(id)));
+  } catch {}
+  const barra = painel.querySelector('progress');
+  const contagem = painel.querySelector('[data-contagem]');
+  const atualizar = () => {
+    barra.max = artigos.length;
+    barra.value = marcados.size;
+    contagem.textContent = marcados.size + ' de ' + artigos.length + ' conferidos';
+    for (const artigo of artigos) artigo.querySelector('[data-conferido]').checked = marcados.has(artigo.id);
+    try { localStorage.setItem(chave, JSON.stringify([...marcados])); } catch {}
+  };
+  for (const artigo of artigos) {
+    const check = artigo.querySelector('[data-conferido]');
+    check.addEventListener('change', () => {
+      if (check.checked) marcados.add(artigo.id); else marcados.delete(artigo.id);
+      atualizar();
+    });
+    const ajuda = artigo.querySelector('[data-ajuda]');
+    const caixa = artigo.querySelector('.bancada-ajuda');
+    const maquina = artigo.querySelector('.maquina');
+    caixa.querySelector('[data-ajuda-maquina]').hidden = !maquina;
+    ajuda.addEventListener('click', () => {
+      caixa.hidden = !caixa.hidden;
+      ajuda.setAttribute('aria-expanded', String(!caixa.hidden));
+      if (!caixa.hidden) artigo.querySelectorAll('.acao-completa, .como-costurar, .video-gesto').forEach(d => { d.open = true; });
+    });
+  }
+  painel.querySelector('[data-reiniciar]').addEventListener('click', () => {
+    if (!window.confirm('Apagar somente as marca\xE7\xF5es de confer\xEAncia deste guia?')) return;
+    marcados.clear(); atualizar();
+  });
+  atualizar();
+
+  // Mover o pr\xF3prio SVG evita IDs duplicados em gradientes e texturas.
+  const dialogo = document.createElement('dialog');
+  if (typeof dialogo.showModal !== 'function') return;
+  dialogo.className = 'bancada-zoom';
+  dialogo.setAttribute('aria-label', 'Desenho ampliado da etapa');
+  const fechar = document.createElement('button');
+  fechar.type = 'button'; fechar.textContent = 'Fechar amplia\xE7\xE3o';
+  dialogo.append(fechar); document.body.append(dialogo);
+  let original = null, marcador = null, acionador = null;
+  fechar.addEventListener('click', () => dialogo.close());
+  dialogo.addEventListener('close', () => {
+    if (original && marcador) marcador.replaceWith(original);
+    acionador?.focus();
+    original = marcador = acionador = null;
+  });
+  for (const artigo of artigos) {
+    const figura = artigo.querySelector('.gesto > .desenho');
+    const botao = figura?.querySelector('.ampliar-quadro');
+    if (!botao) continue;
+    botao.hidden = false;
+    botao.addEventListener('click', () => {
+      if (dialogo.open) return;
+      original = figura; acionador = botao;
+      marcador = document.createComment('posi\xE7\xE3o do desenho');
+      figura.before(marcador); dialogo.append(figura);
+      dialogo.showModal(); fechar.focus();
+    });
+  }
+  window.addEventListener('hashchange', () => { if (dialogo.open) dialogo.close(); });
+})();
+`;
+var HTML_TREINO_VISUAL = `<ol class="bancada-treino-visual" aria-label="Treino do primeiro ponto em tr\xEAs gestos">
+  <li><svg viewBox="0 0 180 126" role="img" aria-label="Duas camadas de retalho sob sapatilha, m\xE1quina parada. A borda encosta na guia.">
+    <rect x="20" y="10" width="140" height="105" rx="8" fill="#dce0df" stroke="#64766c"/>
+    <rect x="28" y="27" width="91" height="85" rx="2" fill="#e5cfaa" stroke="#84684a"/>
+    <rect x="28" y="23" width="91" height="85" rx="2" fill="#abc7b4" stroke="#315648"/>
+    <path d="M119 12V115" stroke="#a45d2c" stroke-width="3"/>
+    <rect x="74" y="27" width="30" height="45" rx="5" fill="#f4f5f2" stroke="#64766c" stroke-width="2"/>
+    <path d="M89 16V55" stroke="#354940" stroke-width="2.5"/>
+    <circle cx="89" cy="55" r="3" fill="#354940"/>
+    <path d="M89 85V70" stroke="#315648" stroke-width="2" stroke-dasharray="3 3"/>
+    <path d="M145 87H125l6-5m-6 5 6 5" fill="none" stroke="#a45d2c" stroke-width="2"/>
+    <text x="144" y="103" text-anchor="middle" font-size="10" fill="#783d26">guia</text>
+  </svg><strong>1 \xB7 Posicione</strong><small>M\xE1quina parada. Alinhe a borda e abaixe a sapatilha.</small></li>
+  <li><svg viewBox="0 0 180 126" role="img" aria-label="Tecido apoiado na mesa e avan\xE7ando para tr\xE1s. M\xE3os esquem\xE1ticas afastadas da agulha.">
+    <rect x="20" y="8" width="140" height="110" rx="8" fill="#dce0df" stroke="#64766c"/>
+    <rect x="26" y="13" width="98" height="103" rx="2" fill="#abc7b4" stroke="#315648"/>
+    <path d="M124 10V118" stroke="#a45d2c" stroke-width="3"/>
+    <rect x="75" y="25" width="28" height="43" rx="5" fill="#f4f5f2" stroke="#64766c" stroke-width="2"/>
+    <path d="M89 11V54" stroke="#354940" stroke-width="2.5"/>
+    <path d="M89 54V15" stroke="#315648" stroke-dasharray="3 3"/>
+    <path d="M55 93V65m-7 8 7-8 7 8" fill="none" stroke="#315648" stroke-width="3"/>
+    <path d="M16 110V91q0-6 6-6h6v-14q0-4 4-4t4 4v13h5V69q0-4 4-4t4 4v18h7q5 0 5 5v18zM130 111V97q0-5 5-5h5V79q0-4 4-4t4 4v12h4V78q0-4 4-4t4 4v15h4q4 0 4 5v13z" fill="#e3bd9f" stroke="#8b634c"/>
+    <circle cx="124" cy="78" r="7" fill="none" stroke="#a45d2c" stroke-width="2.5"/>
+  </svg><strong>2 \xB7 Conduza</strong><small>Olhe a guia. N\xE3o puxe. Retire os alfinetes antes da agulha.</small></li>
+  <li><svg viewBox="0 0 180 126" role="img" aria-label="Compare uma costura paralela \xE0 borda com uma costura que se afasta.">
+    <rect x="10" y="15" width="75" height="80" rx="5" fill="#abc7b4" stroke="#315648"/>
+    <rect x="95" y="15" width="75" height="80" rx="5" fill="#abc7b4" stroke="#315648"/>
+    <path d="M70 20V90M154 20Q133 55 154 90" stroke="#783d26" fill="none" stroke-width="2.5" stroke-dasharray="4 3"/>
+    <path d="M70 30H85M70 52H85M70 76H85" stroke="#315648" stroke-width="1.5"/>
+    <path d="M28 110l7 7 13-16" fill="none" stroke="#315648" stroke-width="3"/>
+    <path d="M125 102l14 14m0-14-14 14" stroke="#783d26" stroke-width="3"/>
+    <text x="60" y="113" text-anchor="middle" font-size="10" fill="#315648">igual</text>
+    <text x="153" y="113" text-anchor="middle" font-size="10" fill="#783d26">variou</text>
+  </svg><strong>3 \xB7 Confira</strong><small>Me\xE7a a margem no in\xEDcio, meio e fim. Examine os dois lados.</small></li>
+</ol><small>Esquemas de treino, sem escala. A dist\xE2ncia da guia \xE9 a indicada no passo da sua roupa.</small>`;
+
 // src/v2/pedagogy/linhas-molde.mjs
 var cm = (mm4) => (mm4 / 10).toLocaleString("pt-BR", { maximumFractionDigits: 2 }) + " cm";
 function guiaDeLinhasDoMolde(lateral, { aparoFrancesa = false } = {}) {
@@ -67790,20 +69231,20 @@ var REGRAS_DETECCAO = [
   ["crepe", /\b(crepe|georgette|airflow|duna|dune|musseline|chiffon|bubble)\b/],
   ["cambraia", /\b(cambraia|voil|voile|laise|batiste|gaze dupla|double gauze|muslin)\b/]
 ];
-function normalizarTextoTecido(texto6) {
-  return String(texto6 ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+function normalizarTextoTecido(texto7) {
+  return String(texto7 ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
 }
 function descreverTecidoParaBancada(descricao) {
-  const texto6 = normalizarTextoTecido(descricao);
-  if (/\bmalha\b/.test(texto6)) return {
+  const texto7 = normalizarTextoTecido(descricao);
+  if (/\bmalha\b/.test(texto7)) return {
     conferir: "Voc\xEA descreveu uma malha. Confirme o tecido antes de cortar. Os moldes destas aulas s\xE3o para tecido plano. Algod\xE3o e viscose podem existir tanto em malha quanto em tecido plano.",
     usarPerfilGenerico: true
   };
-  if (/\bou\b|\//.test(texto6)) return {
+  if (/\bou\b|\//.test(texto7)) return {
     conferir: "Voc\xEA indicou op\xE7\xF5es de tecido. Escolha a amostra que vai usar e confirme se \xE9 tecido plano, a composi\xE7\xE3o e o quanto ela escorrega. Confira na etiqueta como lavar e passar.",
     usarPerfilGenerico: true
   };
-  if (/\bcrepe\b/.test(texto6) && /\bviscose\b/.test(texto6)) return {
+  if (/\bcrepe\b/.test(texto7) && /\bviscose\b/.test(texto7)) return {
     conferir: "A composi\xE7\xE3o \xE9 viscose e o tecido tem textura de crepe. Fa\xE7a a prepara\xE7\xE3o conforme a etiqueta. Teste o ferro pelo avesso de um retalho e compare o direito com outro intacto. Observe se aparece brilho, se o relevo achata ou se a costura franze.",
     usarPerfilGenerico: false
   };
@@ -68422,27 +69863,27 @@ var utils = {
   },
   getccenter: function(p1, p2, p3) {
     const dx1 = p2.x - p1.x, dy1 = p2.y - p1.y, dx2 = p3.x - p2.x, dy2 = p3.y - p2.y, dx1p = dx1 * cos(quart) - dy1 * sin(quart), dy1p = dx1 * sin(quart) + dy1 * cos(quart), dx2p = dx2 * cos(quart) - dy2 * sin(quart), dy2p = dx2 * sin(quart) + dy2 * cos(quart), mx1 = (p1.x + p2.x) / 2, my1 = (p1.y + p2.y) / 2, mx2 = (p2.x + p3.x) / 2, my2 = (p2.y + p3.y) / 2, mx1n = mx1 + dx1p, my1n = my1 + dy1p, mx2n = mx2 + dx2p, my2n = my2 + dy2p, arc = utils.lli8(mx1, my1, mx1n, my1n, mx2, my2, mx2n, my2n), r = utils.dist(arc, p1);
-    let s = atan2(p1.y - arc.y, p1.x - arc.x), m = atan2(p2.y - arc.y, p2.x - arc.x), e = atan2(p3.y - arc.y, p3.x - arc.x), _;
-    if (s < e) {
-      if (s > m || m > e) {
+    let s = atan2(p1.y - arc.y, p1.x - arc.x), m = atan2(p2.y - arc.y, p2.x - arc.x), e2 = atan2(p3.y - arc.y, p3.x - arc.x), _;
+    if (s < e2) {
+      if (s > m || m > e2) {
         s += tau;
       }
-      if (s > e) {
-        _ = e;
-        e = s;
+      if (s > e2) {
+        _ = e2;
+        e2 = s;
         s = _;
       }
     } else {
-      if (e < m && m < s) {
-        _ = e;
-        e = s;
+      if (e2 < m && m < s) {
+        _ = e2;
+        e2 = s;
         s = _;
       } else {
-        e += tau;
+        e2 += tau;
       }
     }
     arc.s = s;
-    arc.e = e;
+    arc.e = e2;
     arc.r = r;
     return arc;
   },
@@ -69048,19 +70489,19 @@ var Bezier = class _Bezier {
       const n = this.normal(0);
       const start = this.points[0];
       const end = this.points[this.points.length - 1];
-      let s, mid, e;
+      let s, mid, e2;
       if (d3 === void 0) {
         d3 = d1;
         d4 = d2;
       }
       s = { x: start.x + n.x * d1, y: start.y + n.y * d1 };
-      e = { x: end.x + n.x * d3, y: end.y + n.y * d3 };
-      mid = { x: (s.x + e.x) / 2, y: (s.y + e.y) / 2 };
-      const fline = [s, mid, e];
+      e2 = { x: end.x + n.x * d3, y: end.y + n.y * d3 };
+      mid = { x: (s.x + e2.x) / 2, y: (s.y + e2.y) / 2 };
+      const fline = [s, mid, e2];
       s = { x: start.x - n.x * d2, y: start.y - n.y * d2 };
-      e = { x: end.x - n.x * d4, y: end.y - n.y * d4 };
-      mid = { x: (s.x + e.x) / 2, y: (s.y + e.y) / 2 };
-      const bline = [e, mid, s];
+      e2 = { x: end.x - n.x * d4, y: end.y - n.y * d4 };
+      mid = { x: (s.x + e2.x) / 2, y: (s.y + e2.y) / 2 };
+      const bline = [e2, mid, s];
       const ls2 = utils.makeline(bline[2], fline[0]);
       const le2 = utils.makeline(fline[2], bline[0]);
       const segments2 = [ls2, new _Bezier(fline), le2, new _Bezier(bline)];
@@ -69069,9 +70510,9 @@ var Bezier = class _Bezier {
     const reduced = this.reduce(), len = reduced.length, fcurves = [];
     let bcurves = [], p, alen = 0, tlen = this.length();
     const graduated = typeof d3 !== "undefined" && typeof d4 !== "undefined";
-    function linearDistanceFunction(s, e, tlen2, alen2, slen) {
+    function linearDistanceFunction(s, e2, tlen2, alen2, slen) {
       return function(v) {
-        const f1 = alen2 / tlen2, f2 = (alen2 + slen) / tlen2, d5 = e - s;
+        const f1 = alen2 / tlen2, f2 = (alen2 + slen) / tlen2, d5 = e2 - s;
         return utils.map(v, 0, 1, s + f1 * d5, s + f2 * d5);
       };
     }
@@ -69175,8 +70616,8 @@ var Bezier = class _Bezier {
     errorThreshold = errorThreshold || 0.5;
     return this._iterate(errorThreshold, []);
   }
-  _error(pc, np1, s, e) {
-    const q = (e - s) / 4, c1 = this.get(s + q), c2 = this.get(e - q), ref = utils.dist(pc, np1), d1 = utils.dist(pc, c1), d2 = utils.dist(pc, c2);
+  _error(pc, np1, s, e2) {
+    const q = (e2 - s) / 4, c1 = this.get(s + q), c2 = this.get(e2 - q), ref = utils.dist(pc, np1), d1 = utils.dist(pc, c1), d2 = utils.dist(pc, c2);
     return abs2(d1 - ref) + abs2(d2 - ref);
   }
   _iterate(errorThreshold, circles) {
@@ -70843,7 +72284,7 @@ function circlesIntersect(c1, r1, c2, r2, sort = "x") {
 function curveEdge(curve, edge) {
   const extremaPoints = [
     curve.point(0),
-    ...curve.extrema().values.map((e) => curve.get(e)),
+    ...curve.extrema().values.map((e2) => curve.get(e2)),
     curve.point(3)
   ];
   let x = Infinity;
@@ -73748,13 +75189,13 @@ PatternConfig.prototype.__resolvePartHiding = function(part) {
   const alwaysDistance = this.__hiding.always[part.name] || Infinity;
   if (hide.self && (neverDistance > partDistance || alwaysDistance <= neverDistance))
     this.partHide[part.name] = true;
-  exceptionTypes.forEach((e, i) => {
-    if (hide[e]) {
-      hide[e].forEach((p) => {
+  exceptionTypes.forEach((e2, i) => {
+    if (hide[e2]) {
+      hide[e2].forEach((p) => {
         const otherDistance = this.__hiding[exceptionTypes[Math.abs(i - 1)]][p] || Infinity;
         if (otherDistance > partDistance) {
-          const thisDistance = this.__hiding[e][p] || Infinity;
-          this.__hiding[e][p] = Math.min(thisDistance, partDistance);
+          const thisDistance = this.__hiding[e2][p] || Infinity;
+          this.__hiding[e2][p] = Math.min(thisDistance, partDistance);
           this.partHide[p] = i == 1;
         }
       });
@@ -75280,7 +76721,7 @@ function rebaterBarraVertical(pontos2, { indice, x, margem: margem2 }) {
 }
 
 // src/visuais-bancada.mjs
-function amostraDaChapa({ guia: guia2, origem = "borda do tecido", id, trecho: trecho2 = "" }) {
+function amostraDaChapa({ guia: guia2, origem = "borda do tecido", id, trecho: trecho3 = "" }) {
   const medida3 = Number.parseFloat(guia2.replace(",", "."));
   const mm4 = guia2.endsWith(" mm") ? medida3 : medida3 * 10;
   const agulha2 = 82;
@@ -75294,10 +76735,10 @@ function amostraDaChapa({ guia: guia2, origem = "borda do tecido", id, trecho: t
   }).join("");
   return `<figure class="imagem-chapa">
     <svg viewBox="0 0 310 145" role="img" aria-labelledby="chapa-${id}">
-      <title id="chapa-${id}">${trecho2 ? trecho2 + ". " : ""}Guia ilustrada de ${guia2} entre a agulha e a ${origem}. As marcas de refer\xEAncia est\xE3o em mil\xEDmetros.</title>
+      <title id="chapa-${id}">${trecho3 ? trecho3 + ". " : ""}Guia ilustrada de ${guia2} entre a agulha e a ${origem}. As marcas de refer\xEAncia est\xE3o em mil\xEDmetros.</title>
       <rect x="3" y="3" width="304" height="138" rx="14" fill="#e5e9e3"/>
       ${marcas}
-      <text x="300" y="15" text-anchor="end">mm</text>
+      <text x="16" y="15">mm</text>
       <path d="M16 24H${borda}V100H16Z" fill="#adc2b7" fill-opacity=".83"/>
       <path d="M${borda} 21V101" stroke="#925239" stroke-width="3"/>
       <path d="M74 30v41q0 8 8 8t8-8V30" fill="none" stroke="#48665a" stroke-width="5"/>
@@ -75306,7 +76747,7 @@ function amostraDaChapa({ guia: guia2, origem = "borda do tecido", id, trecho: t
       <text x="${Math.max(111, (agulha2 + borda) / 2)}" y="131" text-anchor="middle" class="cota">${guia2}</text>
       <text x="13" y="73">agulha</text>
     </svg>
-    <figcaption>${trecho2 ? `<strong>${trecho2}.</strong> ` : ""}Me\xE7a da agulha \xE0 ${origem}. O tra\xE7o escuro mostra onde essa borda ou dobra passa. Se a chapa da sua m\xE1quina n\xE3o tiver essa marca, cole fita \xE0 dist\xE2ncia medida, fora da \xE1rea dos dentes.</figcaption>
+    <figcaption>${trecho3 ? `<strong>${trecho3}.</strong> ` : ""}Me\xE7a da agulha \xE0 ${origem}. O tra\xE7o escuro mostra onde essa borda ou dobra passa. Se a chapa da sua m\xE1quina n\xE3o tiver essa marca, cole fita \xE0 dist\xE2ncia medida, fora da \xE1rea dos dentes.</figcaption>
   </figure>`;
 }
 function amostraDaSapatilhaD() {
@@ -75333,6 +76774,21 @@ var definicoes = `<defs>
   <filter id="ID-sombra" x="-20%" y="-40%" width="140%" height="185%"><feDropShadow dx="0" dy="5" stdDeviation="4" flood-color="#254439" flood-opacity=".21"/></filter>
 </defs>`;
 var cenas = {
+  barraDupla: {
+    titulo: "A borda por dentro da dobra",
+    legenda: "O retalho come\xE7a com o avesso para cima. Na primeira dobra, a borda vira para dentro. Na segunda, a dobra guarda a borda e o ponto atravessa as camadas.",
+    desenho: `<g font-weight="700">
+        <text x="22" y="50">Avesso para cima</text><text x="155" y="50">Primeira dobra</text><text x="291" y="50">Segunda dobra</text>
+      </g>
+      <path d="M25 117H119M151 117H231q11 0 11-8t-11-8h-25" fill="none" stroke="#709783" stroke-width="8" stroke-linecap="round"/>
+      <path d="M285 117H381q12 0 12-15t-12-15h-45q-9 0-9 7.5t9 7.5h30" fill="none" stroke="#709783" stroke-width="8" stroke-linecap="round"/>
+      <circle cx="119" cy="117" r="4" fill="#78442f"/><circle cx="206" cy="101" r="4" fill="#78442f"/><circle cx="366" cy="102" r="4" fill="#78442f"/>
+      <path d="M343 74v56" class="costura-gesto"/>
+      <path d="M121 80h19m-6-5 6 5-6 5M254 80h19m-6-5 6 5-6 5" fill="none" stroke="#9a4e32" stroke-width="2"/>
+      <path d="M25 147H118" stroke="#78442f" stroke-width="3" stroke-linecap="round"
+        data-gesto="translateX(0px)|translateX(130px)|translateX(262px)"/>
+      <text x="28" y="174">Borda crua</text><text x="155" y="174">Borda virada</text><text x="296" y="174">Borda embutida</text>`
+  },
   pernas: {
     titulo: "Por dentro do gancho",
     legenda: "Uma perna fica no direito e entra na que est\xE1 pelo avesso. A janela mostra a camada de dentro. Fa\xE7a coincidir as costuras das entrepernas antes de costurar o U.",
@@ -75506,8 +76962,20 @@ var LIVROS_DE_BANCADA = {
 };
 
 // src/guia-bancada-base.mjs
-var esc2 = (texto6) => String(texto6 ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+var esc2 = (texto7) => String(texto7 ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 var cm2 = (mm4) => (mm4 / 10).toLocaleString("pt-BR", { maximumFractionDigits: 2 });
+function renderizarVideoReal(referencia) {
+  const video = localizarTrechoYoutube(referencia);
+  if (!video?.evidencia?.marcador) return "";
+  const { url, tempo, titulo, canal, idioma, observar, escopo } = video;
+  return `<section class="referencia-video">
+    <h3>V\xEDdeo real</h3>
+    <a href="${esc2(url)}" target="_blank" rel="noopener noreferrer">${esc2(titulo)} \xB7 ${esc2(tempo)} \u2197</a>
+    <p>${esc2(observar)}</p>
+    <small>${esc2(canal)} \xB7 ${esc2(idioma)} \xB7 ${esc2(escopo)}</small>
+    <small>Trecho indicado pelo autor \xB7 requer internet.</small>
+  </section>`;
+}
 function calcularPranchaPecas(itens, largura = 106, altura = 118) {
   const validos = itens.filter((it) => Array.isArray(it.contorno) && it.contorno.length >= 3);
   if (!validos.length) return [];
@@ -75619,26 +77087,29 @@ function renderizarEtapas(etapas, ilustracao2, { fases, tecido: tecido2 = null }
     const anterior = etapas[i - 1];
     const seguinte = etapas[i + 1];
     const video = etapa2.videoGerado ? `<details class="video-gesto">
-      <summary>Ver demonstra\xE7\xE3o em v\xEDdeo</summary>
+      <summary>Ver anima\xE7\xE3o em v\xEDdeo \xB7 projeto</summary>
       <video controls playsinline preload="none" aria-label="${esc2(etapa2.titulo)}">
         <source src="./videos/${esc2(id)}.mp4" type="video/mp4">
       </video>
     </details>` : "";
+    const videosReais = (etapa2.videosReais ?? []).map(renderizarVideoReal).join("");
     const cotas = maquina?.guias ?? (maquina?.cota ? [maquina] : []);
-    const chapa = cotas.map(({ cota: cota3, origem, trecho: trecho2 }, i2) => amostraDaChapa({
+    const chapas = (sufixo) => cotas.map(({ cota: cota3, origem, trecho: trecho3 }, i2) => amostraDaChapa({
       guia: cota3,
       origem: esc2(origem ?? "borda do tecido"),
-      id: `${id}-${i2}`,
-      trecho: esc2(trecho2)
+      id: `${id}-${i2}${sufixo}`,
+      trecho: esc2(trecho3)
     })).join("");
-    const treino = etapa2 === primeiraCostura ? `<details class="como-costurar treino">
+    const treino = etapa2 === primeiraCostura ? `<details class="como-costurar treino"${etapa2.fotoTreino ? " open" : ""}>
       <summary>Primeira vez na m\xE1quina? Treine no retalho</summary>
+      ${etapa2.fotoTreino ? `<figure class="foto-oficina"><img src="${esc2(etapa2.fotoTreino.src)}" alt="${esc2(etapa2.fotoTreino.alt)}" loading="lazy"><figcaption>${esc2(etapa2.fotoTreino.legenda)}</figcaption></figure>` : ""}
+      ${HTML_TREINO_VISUAL}
       <ol>
         <li>Junte o mesmo n\xFAmero de camadas da pe\xE7a. Com a m\xE1quina parada, ponha o retalho sob a sapatilha levantada. Use a borda ou dobra e a dist\xE2ncia mostradas abaixo. Abaixe a sapatilha.</li>
         <li>Costure devagar olhando a borda passar junto \xE0 marca da chapa. Apoie o tecido sobre a mesa e deixe os dentes levarem o pano. Retire cada alfinete antes de chegar \xE0 sapatilha.</li>
         <li>Abra o retalho e compare os pontos nos dois lados. Me\xE7a da borda aos pontos no in\xEDcio, no meio e no fim. Se variar, ajuste a posi\xE7\xE3o e tente em outro trecho. Se houver la\xE7adas, confira a passagem das linhas e a bobina antes de mexer na tens\xE3o.</li>
       </ol>
-      ${chapa}
+      ${chapas("-treino")}
       <figure class="imagem-chapa">
         <svg viewBox="0 0 310 107" role="img" aria-label="Dois retalhos. No primeiro, os pontos ficam \xE0 mesma dist\xE2ncia da borda. No segundo, a costura desvia.">
           <rect x="12" y="8" width="136" height="67" rx="5" fill="#abc6ba"/>
@@ -75650,10 +77121,10 @@ function renderizarEtapas(etapas, ilustracao2, { fases, tecido: tecido2 = null }
           <text x="230" y="95" text-anchor="middle">Costura desviou</text>
         </svg>
       </figure>
-        <p><a href="https://pt.support.singer.com/manuals" target="_blank" rel="noopener">Manual da Singer HD6805C</a></p>
+        <p><a href="${esc2(MANUAL_SINGER_HD6805C)}#page=29" target="_blank" rel="noopener noreferrer">Manual da Singer HD6805C \xB7 ponto reto</a></p>
     </details>` : "";
     const dica = i === 0 && tecido2 ? dicaTextil(tecido2) : "";
-    const visualMaquina = maquina?.visual === "sapatilha-d" ? amostraDaSapatilhaD() : chapa;
+    const visualMaquina = maquina?.visual === "sapatilha-d" ? amostraDaSapatilhaD() : chapas("");
     const quadro2 = etapa2.quadro || id !== "corte" && ilustracao2(etapa2.figura ?? id, etapa2.face);
     const navegacao = (passo, rotulo2) => passo ? `<a href="#etapa-${esc2(passo.id)}">${rotulo2}<span>${esc2(passo.titulo)}</span></a>` : "<span></span>";
     return `<li><article class="etapa" id="etapa-${esc2(id)}" data-fase="${esc2(fase)}" tabindex="-1" aria-labelledby="titulo-${esc2(id)}">
@@ -75661,23 +77132,25 @@ function renderizarEtapas(etapas, ilustracao2, { fases, tecido: tecido2 = null }
       <h2 id="titulo-${esc2(id)}">${esc2(etapa2.titulo)}</h2>
       ${etapa2.aviso ? `<p class="aviso">${esc2(etapa2.aviso)}</p>` : ""}
       <div class="gesto${quadro2 ? " com-desenho" : ""}${etapa2.quadroLargo ? " quadro-largo" : ""}">
-        <p class="acao">${esc2(etapa2.acao)}</p>
-        ${quadro2 ? `<figure class="desenho"><figcaption>Esquema da etapa \xB7 sem escala</figcaption>${quadro2}</figure>` : ""}
+        ${quadro2 && etapa2.gestosVisuais?.length ? `<div class="acao acao-visual"><ol class="gestos-curtos">${etapa2.gestosVisuais.map((gesto) => `<li>${esc2(gesto)}</li>`).join("")}</ol><details class="acao-completa"><summary>Explica\xE7\xE3o completa</summary><p>${esc2(etapa2.acao)}</p></details><p class="acao-impressa">${esc2(etapa2.acao)}</p></div>` : `<p class="acao">${esc2(etapa2.acao)}</p>`}
+        ${quadro2 ? `<figure class="desenho"><figcaption>Esquema da etapa \xB7 sem escala <button type="button" class="ampliar-quadro" hidden>Ampliar desenho</button></figcaption>${quadro2}</figure>` : ""}
         <p class="confira"><strong>Confira</strong> ${esc2(etapa2.confira)}</p>
       </div>
       ${maquina ? `<section class="maquina" aria-label="Regulagem da m\xE1quina"><dl><div><dt>Ponto \xB7 Singer HD6805C</dt><dd>${esc2(maquina.ponto ?? "Reto central \xB7 tecla 1")}</dd></div><div><dt>Sapatilha</dt><dd>${esc2(maquina.sapatilha ?? "T \xB7 uso geral")}</dd></div><div><dt>Guia na chapa</dt><dd>${esc2(maquina.guia)}</dd></div></dl>
         ${visualMaquina}</section>` : ""}
       ${dica}
       ${treino}
+      ${HTML_CONFIRMACAO_BANCADA}
       ${renderizarComoCosturar(etapa2.comoTitulo, etapa2.comoPontos, etapa2.quadroExtra)}
       ${animacao ? `<details class="como-costurar"><summary>Ver o movimento</summary>${demonstracaoEspacial(animacao, id)}</details>` : ""}
       ${video}
+      ${videosReais}
       ${etapa2.leitura ? `<details class="leitura"><summary>Consultar no livro</summary><p>${esc2(etapa2.leitura.observar)}</p><cite data-obra="${esc2(etapa2.leitura.obra)}" data-pagina="${etapa2.leitura.pdf}">${esc2(LIVROS_DE_BANCADA[etapa2.leitura.obra].titulo)} \xB7 PDF p. ${etapa2.leitura.pdf}</cite></details>` : ""}
       <nav class="trocar-etapa" aria-label="Passos vizinhos">${navegacao(anterior, "\u2190 Anterior")}${navegacao(seguinte, "A seguir \u2192")}</nav>
     </article></li>`;
   }).join("\n");
   const links = etapas.map(({ id, titulo }) => `<li><a href="#etapa-${esc2(id)}">${esc2(titulo)}</a></li>`).join("");
-  return `<nav class="atalhos-etapas" aria-label="Fases da costura">${atalhos}</nav>
+  return `${HTML_PROGRESSO_BANCADA}<nav class="atalhos-etapas" aria-label="Fases da costura">${atalhos}</nav>
     <div class="consulta">
       <details class="indice"><summary>Consultar passo</summary><ol>${links}</ol></details>
       <details class="legenda-desenhos"><summary>Legenda</summary><ul>
@@ -75779,9 +77252,10 @@ function montarPaginaBancada({
   lateral,
   etapasHtml,
   rodapeTitulo = "Briefing, port\xF5es G0\u2013G7 e detalhes t\xE9cnicos",
-  rodapeHtml
+  rodapeHtml,
+  editorial = null
 }) {
-  const estadoVisivel = estado?.replaceAll("_", " ").replace("PROTOTIPO", "PROT\xD3TIPO").replace("FISICA", "F\xCDSICA");
+  const estadoVisivel = estado === "DEMONSTRACAO_NAO_CORTAR" ? "DEMONSTRA\xC7\xC3O \xB7 N\xC3O USAR PARA CORTAR" : estado?.replaceAll("_", " ").replace("PROTOTIPO", "PROT\xD3TIPO").replace("FISICA", "F\xCDSICA");
   return `<!doctype html>
 <html lang="pt-BR">
 <head>
@@ -75950,26 +77424,33 @@ function montarPaginaBancada({
     .estado, .aviso, .confira strong, .localizacao, .localizacao span, .desenho figcaption { color: black; }
   }
 ${CSS_GUIA_LINHAS}
+${CSS_BANCADA_VISUAL}
+${CSS_ATELIE_VISUAL}
+${CSS_BANCADA_EDITORIAL}
 </style>
 </head>
 <body>
 <div class="barra-guia"><nav class="navegacao" aria-label="Guia da pe\xE7a">
-    <a id="ir-croqui" href="#croqui-molde">Molde</a>
+    <span class="marca-atelie">Costureira Lab</span>
+    <a id="ir-croqui" href="#croqui-molde">${editorial ? "A pe\xE7a" : "Molde"}</a>
     <a id="ir-costura" href="#como-costurar">Como costurar</a>
+    <a id="ir-estudo" href="#estudo-atelie">Ateli\xEA</a>
   </nav></div>
 <main>
   <section id="croqui-molde" aria-labelledby="nome-peca">
-  <header class="abertura-com-croqui">
+  <header class="abertura-com-croqui${editorial ? " abertura-editorial" : ""}">
     <div>
       <p class="estado">${esc2(estadoVisivel)}</p>
       <h1 id="nome-peca" tabindex="-1">${esc2(titulo)}</h1>
       <p class="variante">${esc2(subtitulo)}</p>
       ${aviso ? `<p class="aviso">${esc2(aviso)}</p>` : ""}
       ${linkBriefing ? `<p><a href="${esc2(linkBriefing)}">Leia o briefing da pe\xE7a</a></p>` : ""}
-      <a class="imprimir" href="${esc2(linkMolde)}">${esc2(textoBotaoMolde)}</a>
+      ${linkMolde ? `<a class="imprimir" href="${esc2(linkMolde)}">${esc2(textoBotaoMolde)}</a>` : '<p class="estado">Sem molde liberado para corte.</p>'}
+      ${editorial ? `<a class="abrir-bancada" href="#como-costurar">Abrir a bancada <span aria-hidden="true">\u2192</span></a>` : ""}
     </div>
     ${croquiHtml || croquiEditorial(tipo)}
   </header>
+  ${editorial?.sumarioHtml ?? ""}
   ${pranchaHtml}
   ${renderizarMedidas(tipo, medidas)}
   ${imagensMedicao}
@@ -75983,6 +77464,7 @@ ${CSS_GUIA_LINHAS}
   </header>
   ${etapasHtml}
   </section>
+  <section id="estudo-atelie">${renderizarAtelieVisual(editorial?.tecido)}</section>
   <details class="rodape-tecnico">
     <summary>${esc2(rodapeTitulo)}</summary>
     ${rodapeHtml}
@@ -75993,6 +77475,8 @@ ${CSS_GUIA_LINHAS}
   const costura = document.getElementById('como-costurar');
   const irCroqui = document.getElementById('ir-croqui');
   const irCostura = document.getElementById('ir-costura');
+  const estudo = document.getElementById('estudo-atelie');
+  const irEstudo = document.getElementById('ir-estudo');
   const passos = [...document.querySelectorAll('.etapa')];
   const fases = [...document.querySelectorAll('[data-fase-link]')];
   const indice = document.querySelector('.indice');
@@ -76001,11 +77485,15 @@ ${CSS_GUIA_LINHAS}
   function mostrarTela(mudouAncora = false) {
     const ancora = location.hash.slice(1);
     const passo = passos.find(etapa => etapa.id === ancora);
+    const destinoEstudo = ancora && document.getElementById(ancora);
     const verCostura = Boolean(passo) || ancora === costura.id;
     if (passo) ultimoPasso = passo;
-    croqui.hidden = verCostura;
+    const verEstudo = Boolean(destinoEstudo && estudo.contains(destinoEstudo));
+    estudo.hidden = !verEstudo;
+    croqui.hidden = verCostura || verEstudo;
     costura.hidden = !verCostura;
-    irCroqui.setAttribute('aria-current', verCostura ? 'false' : 'page');
+    irEstudo.setAttribute('aria-current', verEstudo ? 'page' : 'false');
+    irCroqui.setAttribute('aria-current', verCostura || verEstudo ? 'false' : 'page');
     irCostura.setAttribute('aria-current', verCostura ? 'page' : 'false');
     irCostura.href = '#' + ultimoPasso.id;
     for (const etapa of passos) {
@@ -76019,8 +77507,17 @@ ${CSS_GUIA_LINHAS}
     }
     if (!verCostura) ultimoPasso.querySelector('video')?.pause();
     if (mudouAncora || verCostura) {
-      (verCostura ? ultimoPasso : document.getElementById('nome-peca')).focus({ preventScroll: true });
       window.scrollTo(0, 0);
+      if (verEstudo) {
+        const destino = destinoEstudo === estudo ? estudo.querySelector('h2') : destinoEstudo;
+        if (destino.tagName === 'DETAILS') destino.open = true;
+        const alvo = destino.querySelector('summary') ?? destino;
+        if (alvo.tagName !== 'SUMMARY') alvo.tabIndex = -1;
+        alvo.focus({ preventScroll: true });
+        if (destinoEstudo !== estudo) destino.scrollIntoView({ block: 'start' });
+      } else {
+        (verCostura ? ultimoPasso : document.getElementById('nome-peca')).focus({ preventScroll: true });
+      }
     }
   }
 
@@ -76054,6 +77551,8 @@ ${CSS_GUIA_LINHAS}
       botao.textContent = 'Repetir anima\xE7\xE3o';
     });
   }
+${JS_BANCADA_VISUAL}
+${JS_ATELIE_VISUAL}
 </script>
 </body>
 </html>
@@ -76376,142 +77875,6 @@ var SHORTS_WOVEN_BENCHMARK_ENVELOPE = Object.freeze({
   // Encontro ~90° no centro frente, centro costas e lateral
   toleranciaCasamentoCosturaMm: 0.2
 });
-
-// src/v2/domain/contracts.mjs
-var EXPERIENCIAS = ["iniciante", "intermediario", "experiente"];
-var EXPERIENCIA_PADRAO = "iniciante";
-var GATE_IDS = [
-  "G0_EVIDENCIA_TECNICA",
-  "G1_ENTRADAS_VALIDAS",
-  "G2_GEOMETRIA_CONFERIDA",
-  "G3_ANATOMIA_REVISADA",
-  "G4_CONFECCAO_REVISADA",
-  "G5_DIDATICA_REVISADA",
-  "G6_PROVA_FISICA_PENDENTE",
-  "G7_PROVA_FISICA_APROVADA"
-];
-var GATE_STATUS = ["PASS", "FAIL", "PENDENTE", "NA_JUSTIFICADO"];
-var MATURIDADES = ["M0", "M1", "M2", "M3", "M4", "M5"];
-var ProvenanceSchema = external_exports.object({
-  origem: external_exports.enum(["medido", "estimado", "assumido", "referencia_peca", "calculado"]),
-  estadoValidacao: external_exports.enum(["confirmado", "hipotese", "conflito_bloqueado"]),
-  nota: external_exports.string().trim().min(1).max(400)
-}).strict();
-var ExperienceProfileSchema = external_exports.object({
-  id: external_exports.enum(EXPERIENCIAS),
-  modoSegurancaObrigatorio: external_exports.boolean(),
-  exigeProvaReversivel: external_exports.boolean(),
-  justificativa: external_exports.string().trim().min(1)
-}).strict();
-var FinishSelectionSchema = external_exports.object({
-  nivelAcabamento: external_exports.enum(["iniciante", "intermediario", "avancado"]),
-  costurasRetas: external_exports.enum(["simples_ziguezague", "francesa"]),
-  curvasFechadas: external_exports.enum(["simples_ziguezague", "vies_hong_kong"]),
-  cinturaCos: external_exports.enum(["cos_aplicado_reto", "cos_integrado", "cos_embutido_vala"]),
-  barra: external_exports.enum(["dupla_dobra", "simples_ziguezague"])
-}).strict();
-var ReservePolicySchema = external_exports.object({
-  regiao: external_exports.string().trim().min(1),
-  margemTecnicaMm: external_exports.number().finite().min(0),
-  reservaAjusteMm: external_exports.number().finite().min(0),
-  reservaCorteMm: external_exports.number().finite().min(0),
-  toleranciaCosturaMm: external_exports.number().finite().min(0),
-  distanciaTotalCorteMm: external_exports.number().finite().min(0),
-  momentoDeAparar: external_exports.enum(["apos_prova_g7", "apos_medir_corpo_montado", "nao_aplicavel_justificado"]),
-  justificativa: external_exports.string().trim().min(1)
-}).strict();
-var GateResultSchema = external_exports.object({
-  id: external_exports.enum(GATE_IDS),
-  status: external_exports.enum(GATE_STATUS),
-  resumo: external_exports.string().trim().min(1),
-  evidencias: external_exports.array(external_exports.string()).default([]),
-  bloqueios: external_exports.array(external_exports.string()).default([]),
-  acoesUsuario: external_exports.array(external_exports.string()).default([]),
-  responsavel: external_exports.string().trim().min(1)
-}).strict();
-var FmeaEntrySchema = external_exports.object({
-  failureId: external_exports.string().trim().min(1),
-  category: external_exports.string().trim().min(1),
-  operationId: external_exports.string().trim().min(1),
-  failureMode: external_exports.string().trim().min(1),
-  causeHypotheses: external_exports.array(external_exports.string()).min(1),
-  effect: external_exports.string().trim().min(1),
-  severity: external_exports.enum(["CRITICA", "ALTA", "MEDIA", "BAIXA"]),
-  occurrenceEstimate: external_exports.string().trim().min(1),
-  detectability: external_exports.enum(["ALTA", "MEDIA", "BAIXA"]),
-  evidenceIds: external_exports.array(external_exports.string()).default([]),
-  prevention: external_exports.string().trim().min(1),
-  detection: external_exports.string().trim().min(1),
-  recovery: external_exports.string().trim().min(1),
-  irreversible: external_exports.boolean(),
-  gate: external_exports.enum(GATE_IDS),
-  owner: external_exports.string().trim().min(1),
-  verificationTest: external_exports.string().trim().min(1),
-  status: external_exports.enum(["MITIGADO", "MONITORADO", "ABERTO"])
-}).strict();
-var MaturityRecordSchema = external_exports.object({
-  categoria: external_exports.string().trim().min(1),
-  construcao: external_exports.string().trim().min(1),
-  nivel: external_exports.enum(MATURIDADES),
-  descricao: external_exports.string().trim().min(1),
-  permiteCorteDefinitivo: external_exports.boolean(),
-  permitePrototipoProva: external_exports.boolean(),
-  limites: external_exports.array(external_exports.string())
-}).strict();
-var TruthReportSchema = external_exports.object({
-  schemaVersion: external_exports.literal("2.0.0"),
-  statusLiberacao: external_exports.enum([
-    "BLOQUEADO_FALHA_ENGENHARIA",
-    "DEMONSTRACAO_NAO_CORTAR",
-    "PROTOTIPO_PARA_PROVA_FISICA",
-    "APROVADO_EM_PROVA_FISICA"
-  ]),
-  comprovado: external_exports.array(external_exports.string()),
-  estimado: external_exports.array(external_exports.string()),
-  assumido: external_exports.array(external_exports.string()),
-  pendente: external_exports.array(external_exports.string()),
-  refutado: external_exports.array(external_exports.string()),
-  desconhecido: external_exports.array(external_exports.string()).default([])
-}).strict();
-function resolverPerfilExperiencia(experiencia = EXPERIENCIA_PADRAO) {
-  const norm = String(experiencia || EXPERIENCIA_PADRAO).trim().toLowerCase();
-  if (norm === "iniciante" || norm === "noob") {
-    return ExperienceProfileSchema.parse({
-      id: "iniciante",
-      modoSegurancaObrigatorio: true,
-      exigeProvaReversivel: true,
-      justificativa: "Experi\xEAncia iniciante ativa modo de seguran\xE7a obrigat\xF3rio em toda pe\xE7a (reservas de ajuste, prova revers\xEDvel antes de aparar e margem de comprimento na tira do c\xF3s)."
-    });
-  }
-  if (norm === "intermediario") {
-    return ExperienceProfileSchema.parse({
-      id: "intermediario",
-      modoSegurancaObrigatorio: true,
-      exigeProvaReversivel: true,
-      justificativa: "Experi\xEAncia intermedi\xE1ria mant\xE9m reservas moderadas de prova e prova revers\xEDvel antes de acabamentos irrevers\xEDveis."
-    });
-  }
-  if (norm === "experiente" || norm === "avancado") {
-    return ExperienceProfileSchema.parse({
-      id: "experiente",
-      modoSegurancaObrigatorio: false,
-      exigeProvaReversivel: true,
-      justificativa: "Perfil experiente permite dispensar reserva extra nas laterais se solicitado explicitamente, mantendo prova no corpo antes de aprova\xE7\xE3o f\xEDsica."
-    });
-  }
-  throw new Error(`Perfil de experi\xEAncia inv\xE1lido: "${experiencia}". Use iniciante, intermediario ou experiente.`);
-}
-function resolverSelecaoAcabamento(nivelAcabamento, construcaoCos = null) {
-  const nivel = ["iniciante", "intermediario", "avancado"].includes(nivelAcabamento) ? nivelAcabamento : "iniciante";
-  const cos3 = construcaoCos || (nivel === "avancado" ? "cos_embutido_vala" : "cos_aplicado_reto");
-  return FinishSelectionSchema.parse({
-    nivelAcabamento: nivel,
-    costurasRetas: nivel === "iniciante" ? "simples_ziguezague" : "francesa",
-    curvasFechadas: nivel === "avancado" ? "vies_hong_kong" : "simples_ziguezague",
-    cinturaCos: cos3,
-    barra: "dupla_dobra"
-  });
-}
 
 // src/v2/tolerance/reserve-engine.mjs
 var RESERVA_COS_INICIANTE_MM = 70;
@@ -78075,170 +79438,6 @@ function construirGrafoOperacoesVestido({ medidas, nivel, politicasReserva, expe
   };
 }
 
-// src/v2/garments/base-adapter.mjs
-var GARMENT_ADAPTER_SPEC = Object.freeze({
-  versaoContrato: "2.0.0",
-  camposObrigatorios: Object.freeze([
-    "politicasReserva",
-    "operationGraph",
-    "auditoriaIndependente",
-    "auditoriaDidatica",
-    "fmea",
-    "qualidade"
-  ]),
-  camposQualidade: Object.freeze([
-    "gates",
-    "gatesTecnicosOk",
-    "liberadoParaPrototipoProva",
-    "maturidade",
-    "truthReport"
-  ])
-});
-function avaliarPortoesPecaGenerico({
-  categoria,
-  construcao,
-  demo = false,
-  preLavado = false,
-  fontesG0,
-  evidenciasG0 = [],
-  conflitosEntrada = [],
-  auditoriaIndependente,
-  auditoriaDidatica,
-  provaFisicaRegistro = null,
-  limitesMaturidade = [],
-  itensComprovados = [],
-  itensEstimados = [],
-  itensAssumidos = [],
-  itensDesconhecidos = [],
-  acoesProva = ["Imprimir p\xE1gina 1 e medir quadrado 5\xD75 cm", "Pr\xE9-lavar tecido", "Costurar na linha indicada e provar no corpo antes dos acabamentos que dificultam ajustes"],
-  comandoRegistrarProva = "registrar_prova"
-}) {
-  const achados = auditoriaIndependente?.achados ?? [];
-  const critOrHigh = (gId) => achados.some((a) => a.gate === gId && (a.severidade === "CRITICA" || a.severidade === "ALTA"));
-  const g0 = GateResultSchema.parse({
-    id: "G0_EVIDENCIA_TECNICA",
-    status: "PASS",
-    resumo: fontesG0,
-    evidencias: evidenciasG0,
-    bloqueios: [],
-    acoesUsuario: [],
-    responsavel: "methods/catalog"
-  });
-  const bloqueiosG1 = conflitosEntrada.filter((c) => c.bloqueante).map((c) => c.mensagem);
-  const g1 = GateResultSchema.parse({
-    id: "G1_ENTRADAS_VALIDAS",
-    status: bloqueiosG1.length > 0 ? "FAIL" : "PASS",
-    resumo: bloqueiosG1.length > 0 ? "Conflito bloqueante nas entradas." : "Medidas corporais, par\xE2metros da pe\xE7a e perfil t\xEAxtil v\xE1lidos.",
-    evidencias: ["entradas-validadas"],
-    bloqueios: bloqueiosG1,
-    acoesUsuario: conflitosEntrada.map((c) => c.acaoRecomendada).filter(Boolean),
-    responsavel: "domain/validator"
-  });
-  const temG2 = critOrHigh("G2_GEOMETRIA_CONFERIDA");
-  const g2 = GateResultSchema.parse({
-    id: "G2_GEOMETRIA_CONFERIDA",
-    status: temG2 ? "FAIL" : "PASS",
-    resumo: temG2 ? "Auditor geom\xE9trico independente detectou pol\xEDgono inv\xE1lido ou desvio de costura." : "Auditor geom\xE9trico independente aprovou pol\xEDgonos fechados e casamento de costuras nos contornos finais (<= 0,1 mm).",
-    evidencias: auditoriaIndependente?.comparacaoFreeSewing ? ["auditoria-independente", "freesewing-benchmark"] : ["auditoria-independente"],
-    bloqueios: achados.filter((a) => a.gate === "G2_GEOMETRIA_CONFERIDA").map((a) => `${a.codigo}: ${a.titulo} (${a.observado})`),
-    acoesUsuario: [],
-    responsavel: "audit/independent-auditor"
-  });
-  const temG3 = critOrHigh("G3_ANATOMIA_REVISADA");
-  const g3 = GateResultSchema.parse({
-    id: "G3_ANATOMIA_REVISADA",
-    status: temG3 ? "FAIL" : "PASS",
-    resumo: temG3 ? "Risco anat\xF4mico ou de vestibilidade/passagem detectado na pe\xE7a." : "Folgas estruturais, passagem de cabe\xE7a/bra\xE7o e propor\xE7\xF5es anat\xF4micas dentro do envelope para tecido plano.",
-    evidencias: ["auditoria-anatomica-v2"],
-    bloqueios: achados.filter((a) => a.gate === "G3_ANATOMIA_REVISADA").map((a) => `${a.codigo}: ${a.titulo} (${a.observado} vs ${a.esperado})`),
-    acoesUsuario: [],
-    responsavel: "audit/independent-auditor"
-  });
-  const temG4 = critOrHigh("G4_CONFECCAO_REVISADA");
-  const bloqueiosDidaticaG4 = auditoriaDidatica?.bloqueiosPrecedencia ?? [];
-  const g4 = GateResultSchema.parse({
-    id: "G4_CONFECCAO_REVISADA",
-    status: temG4 || bloqueiosDidaticaG4.length > 0 ? "FAIL" : "PASS",
-    resumo: temG4 || bloqueiosDidaticaG4.length > 0 ? "Falha na pol\xEDtica de reservas do iniciante ou preced\xEAncia revers\xEDvel de montagem." : "Reservas de seguran\xE7a do iniciante presentes no corte e sequ\xEAncia revers\xEDvel antes do aparo/acabamento definitivo.",
-    evidencias: ["reserve-engine", "operation-graph"],
-    bloqueios: [
-      ...achados.filter((a) => a.gate === "G4_CONFECCAO_REVISADA").map((a) => `${a.codigo}: ${a.titulo}`),
-      ...bloqueiosDidaticaG4
-    ],
-    acoesUsuario: [],
-    responsavel: "construction/operation-graph"
-  });
-  const g5Fail = auditoriaDidatica && !auditoriaDidatica.aprovado;
-  const g5 = GateResultSchema.parse({
-    id: "G5_DIDATICA_REVISADA",
-    status: g5Fail ? "FAIL" : "PASS",
-    resumo: g5Fail ? "Iniciante virtual encontrou lacunas ou opera\xE7\xF5es irrevers\xEDveis antes da prova." : "Roteiro de micro-opera\xE7\xF5es aprovado na simula\xE7\xE3o de iniciante virtual (com guia de alinhavo e recupera\xE7\xE3o).",
-    evidencias: ["virtual-beginner-audit"],
-    bloqueios: auditoriaDidatica?.lacunas ?? [],
-    acoesUsuario: [],
-    responsavel: "pedagogy/virtual-beginner"
-  });
-  const gatesTecnicosOk = [g0, g1, g2, g3, g4, g5].every((g) => g.status === "PASS");
-  const provaAprovada = Boolean(provaFisicaRegistro?.aprovado);
-  const provaReprovada = Boolean(provaFisicaRegistro && provaFisicaRegistro.aprovado === false);
-  const g6 = GateResultSchema.parse({
-    id: "G6_PROVA_FISICA_PENDENTE",
-    status: !gatesTecnicosOk ? "FAIL" : provaAprovada || provaReprovada ? "PASS" : "PENDENTE",
-    resumo: !gatesTecnicosOk ? "Bloqueado para corte/prova por falha nos port\xF5es t\xE9cnicos G0\u2013G5." : demo ? "Modo DEMONSTRA\xC7\xC3O ativo \u2014 usar apenas para inspe\xE7\xE3o digital, N\xC3O cortar." : "Prot\xF3tipo liberado EXCLUSIVAMENTE para prova f\xEDsica revers\xEDvel no corpo antes de aparar reservas ou fechar definitivo.",
-    evidencias: gatesTecnicosOk ? ["gates-g0-g5-aprovados"] : [],
-    bloqueios: gatesTecnicosOk ? [] : ["Corrigir port\xF5es reprovados antes de liberar prot\xF3tipo."],
-    acoesUsuario: gatesTecnicosOk && !demo ? acoesProva : [],
-    responsavel: "quality/gates"
-  });
-  const g7 = GateResultSchema.parse({
-    id: "G7_PROVA_FISICA_APROVADA",
-    status: provaAprovada ? "PASS" : provaReprovada ? "FAIL" : "PENDENTE",
-    resumo: provaAprovada ? `Prova f\xEDsica aprovada pelo usu\xE1rio em ${provaFisicaRegistro.data}.` : provaReprovada ? "Prova f\xEDsica registrou necessidade de ajuste antes do corte definitivo." : "Aguardando prova f\xEDsica real no corpo (nenhum c\xE1lculo ou simula\xE7\xE3o substitui G7).",
-    evidencias: provaFisicaRegistro ? [`prova-${provaFisicaRegistro.data}`] : [],
-    bloqueios: provaReprovada ? [provaFisicaRegistro.relato] : [],
-    acoesUsuario: provaAprovada ? [] : [`Registrar prova real via ${comandoRegistrarProva} ap\xF3s testar caimento e movimento no corpo.`],
-    responsavel: "usuario-humano"
-  });
-  const gates = [g0, g1, g2, g3, g4, g5, g6, g7];
-  const liberadoParaPrototipoProva = gatesTecnicosOk && !demo;
-  const maturidade = MaturityRecordSchema.parse({
-    categoria,
-    construcao,
-    nivel: provaAprovada ? "M5" : "M3",
-    descricao: provaAprovada ? "M5: Provas f\xEDsicas reais aprovadas nas condi\xE7\xF5es documentadas." : "M3: M\xE9todo fundamentado, reservas de iniciante, auditoria independente e grafo revers\xEDvel aprovados; aguardando prova f\xEDsica real (M4/M5).",
-    permiteCorteDefinitivo: provaAprovada && !demo,
-    permitePrototipoProva: liberadoParaPrototipoProva,
-    limites: limitesMaturidade.length > 0 ? limitesMaturidade : [
-      "Validado para tecido plano sem elasticidade.",
-      "Caimento definitivo depende de prova individual no corpo (G7)."
-    ]
-  });
-  const statusLiberacao = !gatesTecnicosOk ? "BLOQUEADO_FALHA_ENGENHARIA" : demo ? "DEMONSTRACAO_NAO_CORTAR" : provaAprovada ? "APROVADO_EM_PROVA_FISICA" : "PROTOTIPO_PARA_PROVA_FISICA";
-  const truthReport = TruthReportSchema.parse({
-    schemaVersion: "2.0.0",
-    statusLiberacao,
-    comprovado: itensComprovados,
-    estimado: itensEstimados,
-    assumido: [
-      preLavado ? "Usu\xE1rio confirmou pr\xE9-lavagem do tecido." : "Pr\xE9-lavagem obrigat\xF3ria antes de riscar e cortar o tecido.",
-      ...itensAssumidos
-    ],
-    pendente: provaAprovada ? [] : ["Prova f\xEDsica real no corpo (em p\xE9, levantando bra\xE7os e sentada) para liberar G7 e acabamentos irrevers\xEDveis."],
-    refutado: conflitosEntrada.map((c) => c.mensagem).filter(Boolean),
-    desconhecido: itensDesconhecidos.length > 0 ? itensDesconhecidos : [
-      "Encolhimento real do seu lote espec\xEDfico de tecido at\xE9 executar pr\xE9-lavagem e treino em retalho.",
-      "Assimetria esquerda/direita real do corpo e mobilidade din\xE2mica (avaliadas somente na prova f\xEDsica G7)."
-    ]
-  });
-  return {
-    gates,
-    gatesTecnicosOk,
-    liberadoParaPrototipoProva,
-    maturidade,
-    truthReport
-  };
-}
-
 // src/v2/pedagogy/virtual-beginner.mjs
 function auditarInicianteVirtual({
   operationGraph,
@@ -78462,7 +79661,7 @@ var adicionar = (p, v) => p.map((n, i) => n + v[i]);
 var fail = (mensagem) => {
   throw new Error(mensagem);
 };
-var fita = (tipo, pontos2, id, texto6) => ({ tipo, pontos: pontos2, id, ...texto6 ? { texto: texto6 } : {} });
+var fita = (tipo, pontos2, id, texto7) => ({ tipo, pontos: pontos2, id, ...texto7 ? { texto: texto7 } : {} });
 var arred = (n) => Math.round(n * 1e3) / 1e3;
 function decoteValido(ps, lado) {
   if (ps[0][0] !== 0 || ps.at(-1)[1] !== 0 || ps[0][1] <= margem.decote || ps.slice(1).some(([x, y], i) => x <= ps[i][0] || y > ps[i][1])) {
@@ -78478,10 +79677,10 @@ function larguraNaAltura(pontos2, y) {
 }
 function modelar(dados, opcoes = {}) {
   const valores = entrada.parse(dados);
-  const { perfil: p, corte: c, estilo: e } = valores;
-  const perfilNivel = obterPerfilNivel(e.nivel ?? "intermediario");
-  const experienciaPerfil = resolverPerfilExperiencia(e.experiencia ?? EXPERIENCIA_PADRAO);
-  const perfilTecido = identificarPerfilTecido(e.tecido ?? "Tecido plano leve a m\xE9dio");
+  const { perfil: p, corte: c, estilo: e2 } = valores;
+  const perfilNivel = obterPerfilNivel(e2.nivel ?? "intermediario");
+  const experienciaPerfil = resolverPerfilExperiencia(e2.experiencia ?? EXPERIENCIA_PADRAO);
+  const perfilTecido = identificarPerfilTecido(e2.tecido ?? "Tecido plano leve a m\xE9dio");
   const margemLateral = perfilNivel.id === "iniciante" ? margem.lateral : 15;
   const politicasReserva = construirPoliticasReservaVestido({
     experienciaPerfil,
@@ -78501,7 +79700,7 @@ function modelar(dados, opcoes = {}) {
   const axila = lateral[0];
   const barra = lateral.at(-1);
   const cinturaY = mm(p.referencias.faixaCm);
-  const meiaAberturaExtra = mm(e.aberturaExtraMangaCm) / 2;
+  const meiaAberturaExtra = mm(e2.aberturaExtraMangaCm) / 2;
   const fim = [fimA[0], fimA[1] + meiaAberturaExtra];
   const pespontoFenda = 2;
   decoteValido(frente, "frente");
@@ -78564,7 +79763,7 @@ function modelar(dados, opcoes = {}) {
   const [oa, ob] = bordasDecote.slice(cruzOmbro - 1, cruzOmbro + 1);
   const ombroCorte = [meio(oa, ob, -oa[1] / (ob[1] - oa[1]))[0], 0];
   const inicioFenda = decoteCorteFrente[0];
-  const profundidade = mm(c.fendaCm + e.acrescimoFendaCm);
+  const profundidade = mm(c.fendaCm + e2.acrescimoFendaCm);
   const pontaFenda = [0, inicioFenda[1] + profundidade];
   if (pontaFenda[1] + 20 >= cinturaY || pontaFenda[1] <= frente[0][1] + 30) {
     fail("Fenda fora do intervalo para o revel desta prova. Confira a profundidade e a altura da faixa.");
@@ -78578,7 +79777,7 @@ function modelar(dados, opcoes = {}) {
   const meiaFrente = comprimento(frenteEfetiva);
   const meiaCostas = comprimento(costas);
   const compGola = 2 * (meiaFrente + meiaCostas);
-  const golaH = 2 * mm(e.golaAcabadaCm);
+  const golaH = 2 * mm(e2.golaAcabadaCm);
   const marcasGola = [meiaFrente, compGola / 2, compGola - meiaFrente];
   const linhaGola = [0, ...marcasGola, compGola].map((x) => [x, golaH]);
   const gola = retangulo(compGola, golaH);
@@ -78755,7 +79954,7 @@ function modelar(dados, opcoes = {}) {
     categoria: "vestido-midi-inteirico-gola-alta",
     construcao: `${perfilNivel.id} / exp=${experienciaPerfil.id}`,
     demo: valores.tipo === "demonstracao",
-    preLavado: Boolean(e.preLavado),
+    preLavado: Boolean(e2.preLavado),
     fontesG0: "Bloco inteiri\xE7o sim\xE9trico sem costura de ombro com controle de passagem de cabe\xE7a (decote + 2\xD7 fenda), reserva na gola e prova f\xEDsica obrigat\xF3ria.",
     evidenciasG0: ["contrato-vestido-inteirico-v2"],
     auditoriaIndependente,
@@ -78791,7 +79990,7 @@ function modelar(dados, opcoes = {}) {
       categoria: "vestido",
       tecidoNome: perfilTecido.nome,
       perfilTecido,
-      riscoTecido: e.riscoTecido ?? "medio",
+      riscoTecido: e2.riscoTecido ?? "medio",
       experiencia: experienciaPerfil.id,
       nivel: perfilNivel.id
     }),
@@ -79350,7 +80549,7 @@ var fmt3 = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 1 });
 var cotaCm = (n) => `${fmt3.format(n)} cm`;
 function desenharBriefingMolde(doc, briefing) {
   let y = 49;
-  for (const [titulo, texto6] of [
+  for (const [titulo, texto7] of [
     ["Pe\xE7a, caimento e acabamento vis\xEDvel", briefing.peca],
     ["Medidas que orientam o molde", briefing.medidas],
     ["Tecido, largura, consumo e aviamentos", briefing.materiais],
@@ -79362,9 +80561,9 @@ function desenharBriefingMolde(doc, briefing) {
     doc.fillColor("#254653").font("Helvetica-Bold").fontSize(4.2).text(titulo, 12, y, { lineBreak: false });
     const estilo2 = { width: 186, lineGap: 0.85 };
     doc.fillColor("#18242a").font("Helvetica").fontSize(3.85);
-    const altura = doc.heightOfString(texto6, estilo2);
+    const altura = doc.heightOfString(texto7, estilo2);
     if (y + 7 + altura > 279) throw new Error(`O briefing ultrapassa a p\xE1gina na se\xE7\xE3o \u201C${titulo}\u201D.`);
-    doc.text(texto6, 12, y + 7, estilo2);
+    doc.text(texto7, 12, y + 7, estilo2);
     y += 13 + altura;
   }
 }
@@ -79533,10 +80732,10 @@ function seloCruz(doc, cx, cy, letra, lado) {
   const pos = lado === "esq" ? [cx + 3.4, cy - 1.5] : lado === "dir" ? [cx - 6, cy - 1.5] : lado === "cima" ? [cx - 1.1, cy + 3.5] : [cx - 1.1, cy - 6];
   txt(doc, letra, pos[0], pos[1], { cor: "#164c44", tamanho: 2.75, negrito: true });
 }
-function rotuloRotacionado(doc, texto6, cx, cy, angulo, cor, tamanho) {
+function rotuloRotacionado(doc, texto7, cx, cy, angulo, cor, tamanho) {
   doc.save().translate(cx, cy).rotate(angulo).fillColor(cor).font("Helvetica-Bold").fontSize(tamanho);
-  const wStr = doc.widthOfString(texto6);
-  doc.text(texto6, -wStr / 2, -tamanho * 0.42, { lineBreak: false }).restore();
+  const wStr = doc.widthOfString(texto7);
+  doc.text(texto7, -wStr / 2, -tamanho * 0.42, { lineBreak: false }).restore();
 }
 function janelaImpressa(doc, molde, folha, formato = FOLHA) {
   const { x, y, recorteW: w, recorteH: h, sobreposicao, montagemFacilitada } = formato;
@@ -79672,9 +80871,9 @@ function cab(doc, titulo, descricao, numero2, badge) {
   txt(doc, "Costureira Lab 0.1  \xB7  Prova da parte de cima", 15, 284, { tamanho: 3, cor: SUB2 });
   txt(doc, numero2 + " / 3", 182, 284, { tamanho: 3, cor: SUB2 });
 }
-function bloco(doc, titulo, texto6, x, y, largura = 180) {
+function bloco(doc, titulo, texto7, x, y, largura = 180) {
   txt(doc, titulo, x, y, { tamanho: 4.4, cor: NAVY2, negrito: true });
-  paragrafo(doc, texto6, x, y + 8, largura);
+  paragrafo(doc, texto7, x, y + 8, largura);
 }
 function esquemaRevel(doc) {
   box(doc, 15, 109, 180, 47);
@@ -79731,7 +80930,7 @@ function montagem(doc, badge) {
 }
 function desenharMedicao(doc) {
   const p = (x, y) => [x + 20, y + 59];
-  const linha5 = (ps, e = forma, fechar = false) => traco(doc, ps.map(([x, y]) => p(x, y)), e, fechar);
+  const linha5 = (ps, e2 = forma, fechar = false) => traco(doc, ps.map(([x, y]) => p(x, y)), e2, fechar);
   box(doc, 15, 56, 180, 83);
   linha5([[42, 5], [42, 74]], { cor: SUB2, largura: 0.3, traco: [1, 1] });
   linha5([[42, 30], [149, 30]], { cor: SUB2, largura: 0.3, traco: [1, 1] });
@@ -79830,11 +81029,11 @@ var direito = "#abc7b4";
 var avesso = "#f1dfc4";
 var linha = "#874331";
 var sombra = "#52685a";
-function escapar(texto6) {
-  return String(texto6).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+function escapar(texto7) {
+  return String(texto7).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 }
 function rotulo(x, y, linhas, { alinhar = "start", forte = false } = {}) {
-  return '<text x="' + x + '" y="' + y + '" text-anchor="' + alinhar + '" fill="' + tinta + '" font-family="Segoe UI, system-ui, sans-serif" font-size="13.5" font-weight="' + (forte ? 700 : 540) + '">' + (Array.isArray(linhas) ? linhas : [linhas]).map((texto6, i) => '<tspan x="' + x + '"' + (i ? ' dy="16"' : "") + ">" + escapar(texto6) + "</tspan>").join("") + "</text>";
+  return '<text x="' + x + '" y="' + y + '" text-anchor="' + alinhar + '" fill="' + tinta + '" font-family="Segoe UI, system-ui, sans-serif" font-size="13.5" font-weight="' + (forte ? 700 : 540) + '">' + (Array.isArray(linhas) ? linhas : [linhas]).map((texto7, i) => '<tspan x="' + x + '"' + (i ? ' dy="16"' : "") + ">" + escapar(texto7) + "</tspan>").join("") + "</text>";
 }
 var risco = (d2, atributos = "") => '<path d="' + d2 + '" fill="none" stroke="' + tinta + '" stroke-linecap="round" stroke-linejoin="round" ' + atributos + "/>";
 var guia = (d2) => risco(d2, 'stroke-width="1.15"');
@@ -79937,7 +81136,7 @@ var tecido = (d2, face = "direito") => `<path d="${d2}" fill="${face === "direit
 var costura2 = (d2) => `<path d="${d2}" fill="none" stroke="${LINHA}" stroke-width="2.2" stroke-dasharray="5 4" stroke-linecap="round"/>`;
 var linhaAparo = (d2) => `<path d="${d2}" fill="none" stroke="#203d32" stroke-width="2" stroke-dasharray="2 4"/>`;
 var seta2 = (d2) => `<path d="${d2}" fill="none" stroke="${CONTORNO}" stroke-width="1.5" stroke-linecap="round"/>`;
-var legenda2 = (x, y, texto6, alinhamento = "start") => `<text x="${x}" y="${y}" text-anchor="${alinhamento}" fill="#203d32" font-family="Segoe UI, sans-serif" font-size="13" font-weight="600">${texto6}</text>`;
+var legenda2 = (x, y, texto7, alinhamento = "start") => `<text x="${x}" y="${y}" text-anchor="${alinhamento}" fill="#203d32" font-family="Segoe UI, sans-serif" font-size="13" font-weight="600">${texto7}</text>`;
 function quadroDeCostura(descricao, desenho, altura = 154) {
   return `<svg viewBox="0 0 360 ${altura}" role="img" aria-label="${descricao}" focusable="false">
     <rect width="360" height="${altura}" rx="12" fill="#edf2e8"/>
@@ -80193,6 +81392,7 @@ function roteiroVestidoBancada(modelo) {
     {
       id: "gola",
       titulo: "Costure o revel ao redor da marca da fenda",
+      gestosVisuais: ["Sobreponha revel e frente, direito com direito.", "Siga o risco de um lado do V.", "Reduza a velocidade na ponta; suba pelo outro lado."],
       acao: "Sobreponha o revel ao risco da frente, direito com direito. Costure um lado do V, pare perto da ponta e suba pelo outro. Use o risco como guia.",
       confira: "O avesso do revel est\xE1 \xE0 vista. As duas linhas do V ficam separadas pelo espa\xE7o que ser\xE1 cortado.",
       quadro: ilustrarFendaVestido(false),
@@ -80302,7 +81502,7 @@ function paginaDeBancadaVestido({ id, modelo, arquivosExtras = null }) {
 
 // src/svg.mjs
 var esc3 = (t2) => String(t2).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
-var texto = (x, y, t2, size, cor = "#18242a", peso = "normal") => `<text x="${x}" y="${y}" font-size="${size}" fill="${cor}" font-weight="${peso}">${esc3(t2)}</text>`;
+var texto2 = (x, y, t2, size, cor = "#18242a", peso = "normal") => `<text x="${x}" y="${y}" font-size="${size}" fill="${cor}" font-weight="${peso}">${esc3(t2)}</text>`;
 var linha2 = (ps, { cor, largura, traco: traco2 }, fechar = false, fill = "none", id = "") => `<path ${id ? 'id="' + id + '"' : ""} d="${d(ps, fechar)}" fill="${fill}" stroke="${cor}" stroke-width="${largura}"${traco2 ? ' stroke-dasharray="' + traco2.join(" ") + '"' : ""}/>`;
 var cab2 = (w, h, title2, unidade = "") => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}${unidade}" height="${h}${unidade}" viewBox="0 0 ${w} ${h}" font-family="Arial, sans-serif" role="img"><title>${esc3(title2)}</title><rect width="100%" height="100%" fill="#fff"/>`;
 function moldeSvg(prancha, versao, demo) {
@@ -80315,10 +81515,10 @@ function moldeSvg(prancha, versao, demo) {
       conteudo.push(...segmentos.map((s, i) => linha2(s, ESTILO[m.tipo], false, "none", i ? "" : m.id)));
     }
     const [x, y] = p.pos;
-    conteudo.push(texto(x, y - 5, p.nome + " \xB7 " + p.quantidade, 4, "#18242a", "bold"));
-    for (const t2 of p.texto) conteudo.push(...t2.linhas.map((s, i) => texto(t2.x, t2.y + i * 5, s, 4)));
+    conteudo.push(texto2(x, y - 5, p.nome + " \xB7 " + p.quantidade, 4, "#18242a", "bold"));
+    for (const t2 of p.texto) conteudo.push(...t2.linhas.map((s, i) => texto2(t2.x, t2.y + i * 5, s, 4)));
   }
-  return cab2(prancha.w, prancha.h + 12, nome, "mm") + texto(12, 9, (demo ? AVISO_DEMO : "PROVA PARCIAL") + "  |  " + nome, 4.5, "#a23444", "bold") + '<g transform="translate(0 12)">' + conteudo.join("\n") + "</g></svg>\n";
+  return cab2(prancha.w, prancha.h + 12, nome, "mm") + texto2(12, 9, (demo ? AVISO_DEMO : "PROVA PARCIAL") + "  |  " + nome, 4.5, "#a23444", "bold") + '<g transform="translate(0 12)">' + conteudo.join("\n") + "</g></svg>\n";
 }
 var navy = "#254653";
 var vinho = "#a23450";
@@ -80367,9 +81567,9 @@ function comparacaoSvg(a, b, ida, idb) {
   const partes = [
     cab2(w, 726, titulo),
     '<rect width="100%" height="96" fill="#f3f0e8"/>',
-    texto(40, 34, "COSTUREIRA LAB  /  ESTUDO DE MODELAGEM", 14, navy, "bold"),
-    texto(40, 72, titulo, 30, navy, "bold"),
-    texto(40, 126, demo ? AVISO_DEMO : "PROVA PARCIAL \xB7 RECONSTRU\xC7\xC3O MEDIDA", 15, vinho, "bold")
+    texto2(40, 34, "COSTUREIRA LAB  /  ESTUDO DE MODELAGEM", 14, navy, "bold"),
+    texto2(40, 72, titulo, 30, navy, "bold"),
+    texto2(40, 126, demo ? AVISO_DEMO : "PROVA PARCIAL \xB7 RECONSTRU\xC7\xC3O MEDIDA", 15, vinho, "bold")
   ];
   const escala2 = Math.min(
     0.32,
@@ -80380,7 +81580,7 @@ function comparacaoSvg(a, b, ida, idb) {
     const x = 256 + 488 * i;
     const ma = desenhoModelo(a, costas);
     const mb = desenhoModelo(b, costas);
-    partes.push(texto(x - 34, 172, costas ? "COSTAS" : "FRENTE", 15, navy, "bold"));
+    partes.push(texto2(x - 34, 172, costas ? "COSTAS" : "FRENTE", 15, navy, "bold"));
     partes.push(`<g transform="translate(${x} 227) scale(${escala2})">`);
     const largura = 1.6 / escala2;
     partes.push(linha2(ma.barra, { cor: "#87969a", largura, traco: [6 / escala2, 4 / escala2] }, false));
@@ -80404,11 +81604,11 @@ function comparacaoSvg(a, b, ida, idb) {
   }
   partes.push(
     '<rect x="40" y="614" width="920" height="78" rx="9" fill="#f3f0e8"/>',
-    texto(60, 642, comparando ? ida + " \xB7 linha cont\xEDnua" : "Vers\xE3o " + ida, 15, navy, "bold"),
-    comparando ? texto(420, 642, idb + " \xB7 altera\xE7\xE3o tracejada", 15, vinho, "bold") : "",
-    texto(60, 674, "Abertura de cada manga   " + comprimentoCm(a.medidas.aberturaMangaMm) + (comparando && !mudouFenda ? " \u2192 " + comprimentoCm(b.medidas.aberturaMangaMm) : "") + " cm", 17, navy),
-    mudouFenda ? texto(540, 674, "Fenda   " + comprimentoCm(a.medidas.fendaMm) + " \u2192 " + comprimentoCm(b.medidas.fendaMm) + " cm", 17, vinho) : "",
-    texto(40, 714, "Desenho esquem\xE1tico. A saia tracejada \xE9 ilustrativa. Queda e movimento ser\xE3o avaliados no tecido.", 13, navy),
+    texto2(60, 642, comparando ? ida + " \xB7 linha cont\xEDnua" : "Vers\xE3o " + ida, 15, navy, "bold"),
+    comparando ? texto2(420, 642, idb + " \xB7 altera\xE7\xE3o tracejada", 15, vinho, "bold") : "",
+    texto2(60, 674, "Abertura de cada manga   " + comprimentoCm(a.medidas.aberturaMangaMm) + (comparando && !mudouFenda ? " \u2192 " + comprimentoCm(b.medidas.aberturaMangaMm) : "") + " cm", 17, navy),
+    mudouFenda ? texto2(540, 674, "Fenda   " + comprimentoCm(a.medidas.fendaMm) + " \u2192 " + comprimentoCm(b.medidas.fendaMm) + " cm", 17, vinho) : "",
+    texto2(40, 714, "Desenho esquem\xE1tico. A saia tracejada \xE9 ilustrativa. Queda e movimento ser\xE3o avaliados no tecido.", 13, navy),
     "</svg>\n"
   );
   return partes.join("\n");
@@ -80420,26 +81620,26 @@ var idVersao = external_exports.string().regex(
   /^[A-Za-z0-9][A-Za-z0-9-]{0,27}$/,
   "Use at\xE9 28 letras, n\xFAmeros e h\xEDfens no nome da vers\xE3o."
 );
-var texto2 = external_exports.string().trim().min(1).max(2e3);
+var texto3 = external_exports.string().trim().min(1).max(2e3);
 var revisao = external_exports.object({
   anterior: idVersao,
   nova: idVersao,
   ajuste: external_exports.enum(["manga", "fenda"]),
   deltaCm: external_exports.number().finite().min(-20).max(20).refine((n) => n !== 0, "Informe um ajuste diferente de zero."),
-  pedido: texto2
+  pedido: texto3
 }).strict();
 var ficha2 = external_exports.object({
   id: idVersao,
   data: external_exports.string().date(),
-  tecido: texto2,
-  relato: texto2
+  tecido: texto3,
+  relato: texto3
 }).strict();
 var raizPadrao = fileURLToPath(new URL("../../", import.meta.url));
 var caminhoVersao = (raiz2, id) => id === "A" || id === "B" ? path2.join(raiz2, "output", "demonstracao", id) : path2.join(raiz2, "output", "revisoes", "v-" + idVersao.parse(id));
 var ler = async (f) => JSON.parse((await readFile(f, "utf8")).replace(/^\uFEFF/, ""));
 var json = (x) => JSON.stringify(x, null, 2) + "\n";
 var hash = (x) => createHash("sha256").update(JSON.stringify(x)).digest("hex");
-var existe = (f) => access(f).then(() => true, (e) => e.code === "ENOENT" ? false : Promise.reject(e));
+var existe = (f) => access(f).then(() => true, (e2) => e2.code === "ENOENT" ? false : Promise.reject(e2));
 var fmt4 = (v) => (v / 10).toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 2 });
 var status = (demo) => demo ? AVISO_DEMO : "PRONTA PARA PROVA F\xCDSICA";
 var nomes = {
@@ -80700,7 +81900,7 @@ async function provaPessoal(raiz2, id, pedido = "Reconstru\xE7\xE3o a partir das
   return publicar(destino, async (pasta) => {
     await imprimirGuia(path2.join(pasta, "kit.pdf"), false);
     await writeFile2(path2.join(pasta, "desenho.svg"), comparacaoSvg(modelo, modelo, id, id), "utf8");
-    return exportar(pasta, modelo, id, texto2.parse(pedido), null, null, raiz2, destino);
+    return exportar(pasta, modelo, id, texto3.parse(pedido), null, null, raiz2, destino);
   });
 }
 async function registro(raiz2, id) {
@@ -80729,9 +81929,9 @@ async function revisar(raiz2, args) {
   const a = reabrir(reg);
   const campo = ajuste === "manga" ? "aberturaExtraMangaCm" : "acrescimoFendaCm";
   const b = modelar({ ...reg.dados, estilo: { ...reg.dados.estilo, [campo]: reg.dados.estilo[campo] + deltaCm } });
-  const provaAnterior = await ler(path2.join(caminhoVersao(raiz2, anterior), "provas", "ficha.json")).catch((e) => {
-    if (e.code === "ENOENT") return null;
-    throw e;
+  const provaAnterior = await ler(path2.join(caminhoVersao(raiz2, anterior), "provas", "ficha.json")).catch((e2) => {
+    if (e2.code === "ENOENT") return null;
+    throw e2;
   });
   return publicar(destino, async (pasta) => {
     const saida = await exportar(pasta, b, nova, pedido, anterior, provaAnterior, raiz2, destino);
@@ -80752,7 +81952,7 @@ async function registrarProva(raiz2, args) {
 
 // src/auditar-blusinha.mjs
 var TOLERANCIA_JUNCAO_MM = 0.1;
-function trecho(p, de, ate) {
+function trecho2(p, de, ate) {
   const primeiro = p.linha.findIndex((v) => igual(v, de));
   const ultimo = p.linha.findIndex((v) => igual(v, ate));
   if (primeiro < 0 || ultimo < 0 || primeiro === ultimo) {
@@ -80779,9 +81979,9 @@ function comprimentoAtePique(peca2, id, caminho2) {
 }
 function auditarBlusinha(pecas, corpo3, manga2, { embebimentoMm, medidas }) {
   const [f, c, m, rf, rc] = pecas;
-  const par = (nome, p1, a, b, p2, d2, e, esperadoMm = 0) => {
-    const mmA = comprimento(trecho(p1, a, b));
-    const mmB = comprimento(trecho(p2, d2, e));
+  const par = (nome, p1, a, b, p2, d2, e2, esperadoMm = 0) => {
+    const mmA = comprimento(trecho2(p1, a, b));
+    const mmB = comprimento(trecho2(p2, d2, e2));
     if (Math.abs(mmB - mmA - esperadoMm) > TOLERANCIA_JUNCAO_MM) {
       throw new Error("Jun\xE7\xE3o fora da toler\xE2ncia no molde: " + nome + ".");
     }
@@ -80812,9 +82012,9 @@ function auditarBlusinha(pecas, corpo3, manga2, { embebimentoMm, medidas }) {
     )
   ];
   const referenciasPiques = [
-    ["frente-1", f, trecho(f, ponta, axila).toReversed(), trecho(m, axilaFrente, topo), 60],
-    ["costas-1", c, trecho(c, ponta, axila).toReversed(), trecho(m, topo, axilaCostas).toReversed(), 68],
-    ["costas-2", c, trecho(c, ponta, axila).toReversed(), trecho(m, topo, axilaCostas).toReversed(), 72]
+    ["frente-1", f, trecho2(f, ponta, axila).toReversed(), trecho2(m, axilaFrente, topo), 60],
+    ["costas-1", c, trecho2(c, ponta, axila).toReversed(), trecho2(m, topo, axilaCostas).toReversed(), 68],
+    ["costas-2", c, trecho2(c, ponta, axila).toReversed(), trecho2(m, topo, axilaCostas).toReversed(), 72]
   ];
   const piques2 = referenciasPiques.map(([id, peca2, cava, cap, esperadoMm]) => {
     const corpoMm = comprimentoAtePique(peca2, id, cava);
@@ -86584,10 +87784,10 @@ function gerarBenchmarkFreeSewingShorts({
     inseam: Math.max(680, 1020 - ganchoSentadaMm),
     ankle: 280
   };
-  const titan = new Titan({
+  const titan2 = new Titan({
     measurements: measurements2
   }).draft();
-  const paco = new Paco({
+  const paco2 = new Paco({
     measurements: measurements2,
     options: {
       frontPockets: false,
@@ -86595,10 +87795,10 @@ function gerarBenchmarkFreeSewingShorts({
       elasticatedCuff: false
     }
   }).draft();
-  const titanFront2 = normalizarPecaTitan(titan.parts[0]["titan.front"], false, comprimentoAbaixoCosMm);
-  const titanBack2 = normalizarPecaTitan(titan.parts[0]["titan.back"], true, comprimentoAbaixoCosMm);
-  const pacoFront2 = normalizarPecaTitan(paco.parts[0]["paco.front"], false, comprimentoAbaixoCosMm);
-  const pacoBack2 = normalizarPecaTitan(paco.parts[0]["paco.back"], true, comprimentoAbaixoCosMm);
+  const titanFront2 = normalizarPecaTitan(titan2.parts[0]["titan.front"], false, comprimentoAbaixoCosMm);
+  const titanBack2 = normalizarPecaTitan(titan2.parts[0]["titan.back"], true, comprimentoAbaixoCosMm);
+  const pacoFront2 = normalizarPecaTitan(paco2.parts[0]["paco.front"], false, comprimentoAbaixoCosMm);
+  const pacoBack2 = normalizarPecaTitan(paco2.parts[0]["paco.back"], true, comprimentoAbaixoCosMm);
   return {
     origem: "@freesewing/titan@4.10.2 & @freesewing/paco@4.10.2 (MIT)",
     medidasUsadasMm: measurements2,
@@ -86694,11 +87894,11 @@ function gerarBenchmarkFreeSewingBlusinha({
     wrist: Math.round(punhoCm * 10)
   };
   const bella = new Bella({ measurements: measurements2 }).draft();
-  const breanna = new Breanna({ measurements: measurements2 }).draft();
+  const breanna2 = new Breanna({ measurements: measurements2 }).draft();
   const bellaFrente = normalizarPecaCorpinho(bella.parts[0]["bella.frontSideDart"], { originPointKey: "cfNeck", flipX: false });
   const bellaCostas = normalizarPecaCorpinho(bella.parts[0]["bella.back"], { originPointKey: "cbNeck", flipX: false });
-  const breannaFrente = normalizarPecaCorpinho(breanna.parts[0]["breanna.front"], { originPointKey: "cfNeck", flipX: false });
-  const breannaCostas = normalizarPecaCorpinho(breanna.parts[0]["breanna.back"], { originPointKey: "cbNeck", flipX: false });
+  const breannaFrente = normalizarPecaCorpinho(breanna2.parts[0]["breanna.front"], { originPointKey: "cfNeck", flipX: false });
+  const breannaCostas = normalizarPecaCorpinho(breanna2.parts[0]["breanna.back"], { originPointKey: "cbNeck", flipX: false });
   return {
     origem: "@freesewing/bella@4.10.2 & @freesewing/breanna@4.10.2 (MIT)",
     medidasUsadasMm: measurements2,
@@ -86760,9 +87960,9 @@ function gerarBenchmarkFreeSewingKimono({
     shoulderToWrist: 560,
     wrist: 200
   };
-  const breanna = new Breanna({ measurements: measurements2 }).draft();
-  const breannaFrente = normalizarPecaCorpinho(breanna.parts[0]["breanna.front"], { originPointKey: "cfNeck", flipX: false });
-  const breannaCostas = normalizarPecaCorpinho(breanna.parts[0]["breanna.back"], { originPointKey: "cbNeck", flipX: false });
+  const breanna2 = new Breanna({ measurements: measurements2 }).draft();
+  const breannaFrente = normalizarPecaCorpinho(breanna2.parts[0]["breanna.front"], { originPointKey: "cfNeck", flipX: false });
+  const breannaCostas = normalizarPecaCorpinho(breanna2.parts[0]["breanna.back"], { originPointKey: "cbNeck", flipX: false });
   return {
     origem: "@freesewing/breanna@4.10.2 (MIT)",
     medidasUsadasMm: measurements2,
@@ -86826,8 +88026,8 @@ function corpo(m, largura, altura) {
   }
   const decoteFrente = [pe, ...bezierCubica(pe, [35 * fator, pe[1]], [58 * fator, 61 * fator], ombro)];
   const decoteCostas = [pc, ...bezierCubica(pc, [36 * fator, pc[1]], [61 * fator, 20 * fator], ombro)];
-  const cava = (a, b, c, d2, e) => {
-    const pontos2 = [[192, 31], ...bezierCubica([192, 31], a, b, c), ...bezierCubica(c, d2, e, [260, 219])];
+  const cava = (a, b, c, d2, e2) => {
+    const pontos2 = [[192, 31], ...bezierCubica([192, 31], a, b, c), ...bezierCubica(c, d2, e2, [260, 219])];
     return pontos2.map(([x, y]) => [
       ponta[0] + (x - 192) * (axila[0] - ponta[0]) / 68,
       ponta[1] + (y - 31) * (axila[1] - ponta[1]) / 188
@@ -86959,22 +88159,22 @@ function piques(caminho2, distanciaDaAxila, quantidade, sentido, lado) {
   return medidas.map((mm4, indice) => {
     for (const [i, a] of caminho2.slice(0, -1).entries()) {
       const b = caminho2[i + 1];
-      const trecho2 = distancia(a, b);
-      if (mm4 <= trecho2) {
-        const ini = meio(a, b, mm4 / trecho2);
+      const trecho3 = distancia(a, b);
+      if (mm4 <= trecho3) {
+        const ini = meio(a, b, mm4 / trecho3);
         const normal = deslocar(a, b, 8, sentido);
         return { ...marca2("pique", [ini, ini.map((x, j) => x + normal[j])]), id: lado + "-" + (indice + 1) };
       }
-      mm4 -= trecho2;
+      mm4 -= trecho3;
     }
     throw new Error("Pique fora da cava.");
   });
 }
-function peca(id, nome, quantidade, linha5, marcas, { dobra = false, tunel: tunel2 = false, texto: texto6 = [], margensPersonalizadas = null, margensTecnicas = null } = {}) {
+function peca(id, nome, quantidade, linha5, marcas, { dobra = false, tunel: tunel2 = false, texto: texto7 = [], margensPersonalizadas = null, margensTecnicas = null } = {}) {
   const margens = margensPersonalizadas ? [...margensPersonalizadas] : linha5.map(() => MARGEM);
   if (dobra) margens[margens.length - 1] = 0;
   if (tunel2) margens[margens.length - 3] = TUNEL;
-  const retorno = { id, nome, quantidade, linha: linha5, margens, corte: contorno(linha5, margens, nome), marcas, texto: texto6 };
+  const retorno = { id, nome, quantidade, linha: linha5, margens, corte: contorno(linha5, margens, nome), marcas, texto: texto7 };
   if (margensTecnicas) {
     const mt = [...margensTecnicas];
     if (dobra) mt[mt.length - 1] = 0;
@@ -87449,7 +88649,7 @@ function prepararBlusinha(doc, ctx) {
   ], "Com a viscose passada e o molde montado conforme a p\xE1gina 13, v\xE1 \xE0 p\xE1gina 4 para cortar e marcar.");
 }
 function costurarBlusinha(doc, ctx) {
-  const { modelo: { medidas: m, encaixesMm: e, politicasReserva: p, perfilNivel } } = ctx;
+  const { modelo: { medidas: m, encaixesMm: e2, politicasReserva: p, perfilNivel } } = ctx;
   const francesa = perfilNivel?.usaFrancesa !== false && p.lateral.margemTecnicaMm >= 15;
   instrucao(doc, ctx, 4, "Corte e transfira as marcas", "Cada margem j\xE1 faz parte da linha de corte do molde.", corte2, [
     ["Conte oito pe\xE7as de tecido", "Separe duas frentes, duas mangas e dois rev\xE9is da frente. Cada par \xE9 espelhado. Complete com costas inteiras e revel das costas inteiro. Se cortar numa camada, vire o molde do par para o outro lado. Espelhe no papel as pe\xE7as marcadas na dobra para obter a pe\xE7a inteira."],
@@ -87485,7 +88685,7 @@ function costurarBlusinha(doc, ctx) {
     ["Feche a manga em tubo", `Case a axila e as pontas do punho. ${uniaoDireta(p.lateral, francesa)}`],
     ["Coloque uma manga dentro do corpo", "Deixe a blusa do avesso e a manga do direito. Introduza a manga na cava. A ponta do punho fica dentro da blusa e as bordas da cabe\xE7a ficam junto \xE0 abertura. Assim os direitos se tocam."],
     ["Prenda na ordem das marcas", "Junte a costura da manga \xE0 costura lateral da blusa na axila. Prenda o pique do topo na costura do ombro. Case o pique simples com a frente e o duplo com as costas. Complete os espa\xE7os entre esses pontos."],
-    ["Acomode a pequena sobra no alto", `A cabe\xE7a tem ${numero(e.embebimentoTotal)} mm a mais que a cava. Entre os piques superiores, distribua essa diferen\xE7a com alfinetes pequenos ou um alinhavo de pontos curtos levemente puxado. Alise com os dedos at\xE9 a curva ficar uniforme.`],
+    ["Acomode a pequena sobra no alto", `A cabe\xE7a tem ${numero(e2.embebimentoTotal)} mm a mais que a cava. Entre os piques superiores, distribua essa diferen\xE7a com alfinetes pequenos ou um alinhavo de pontos curtos levemente puxado. Alise com os dedos at\xE9 a curva ficar uniforme.`],
     ["Prove, costure e acabe a cava", "Alfinete e costure a volta sobre a linha do molde. Prove com os bra\xE7os dobrados e levantados. Depois, chuleie as duas margens juntas e volte a blusa ao direito."]
   ], "Confira o movimento antes da costura definitiva. Repita na outra manga. Com as duas pregadas e os punhos abertos, siga para a p\xE1gina 10.");
   instrucao(doc, ctx, 10, "Fa\xE7a o t\xFAnel do el\xE1stico", "A dobra de 0,5 cm mais a de 1,7 cm usa os 2,2 cm do molde.", tunel, [
@@ -87745,9 +88945,9 @@ function rodape2(doc, n, total) {
   txt(doc, "BLUSINHA  /  MOLDE PARA PROVA NO TECIDO", 12, 288, { tamanho: 2.8, cor: SUB4 });
   txt(doc, n + " / " + total, 185, 288, { tamanho: 2.8, cor: SUB4 });
 }
-function bloco2(doc, titulo, texto6, y) {
+function bloco2(doc, titulo, texto7, y) {
   txt(doc, titulo, 15, y, { tamanho: 4.8, cor: VERDE3, negrito: true });
-  paragrafo(doc, texto6, 15, y + 8);
+  paragrafo(doc, texto7, 15, y + 8);
 }
 function calibracao2(doc, id, modelo, grupos, total, temAulas) {
   cab3(doc, id, "Blusinha de viscose", "Decote redondo, abotoamento frontal, barra arredondada e mangas com el\xE1stico.");
@@ -87864,12 +89064,12 @@ function ilustrar(doc, desenho, { centro, topo, escala: escala2, frente }) {
   }
   return { ponto: ponto3, externo };
 }
-function cotaHorizontal(doc, esquerda, direita, texto6) {
+function cotaHorizontal(doc, esquerda, direita, texto7) {
   traco(doc, [esquerda, direita], PROJECAO);
   for (const [x2, y2] of [esquerda, direita]) traco(doc, [[x2, y2 - 1.3], [x2, y2 + 1.3]], COTA);
   const [x, y] = meio(esquerda, direita, 0.71);
   box(doc, x - 2.6, y - 2, 10, 4.3, "#f4f9f8");
-  txt(doc, texto6, x - 1.5, y - 1.7, { tamanho: 2.9, cor: VERDE3, negrito: true });
+  txt(doc, texto7, x - 1.5, y - 1.7, { tamanho: 2.9, cor: VERDE3, negrito: true });
 }
 function miniatura(doc, id, modelo, total) {
   cab3(doc, id, "A blusinha em miniatura", "Medidas em cent\xEDmetros. Confira as larguras com a pe\xE7a estendida e abotoada.");
@@ -87923,11 +89123,11 @@ function miniatura(doc, id, modelo, total) {
 }
 function conferencia(doc, id, modelo, total) {
   cab3(doc, id, "Confer\xEAncia do molde", "As medidas abaixo foram calculadas pelas linhas de costura.");
-  const { medidas: m, entradas: e, auditoria: a } = modelo;
+  const { medidas: m, entradas: e2, auditoria: a } = modelo;
   bloco2(
     doc,
     "Do corpo \xE0 pe\xE7a pronta",
-    `Busto de ${cm6(e.bustoCm)} cm + ${cm6(e.folgaBustoCm)} cm de folga = ${cm6(m.bustoCm)} cm. Bra\xE7o de ${cm6(e.bracoCm)} cm + ${cm6(e.folgaBracoCm)} cm = ${cm6(m.voltaMangaNaCavaCm)} cm de volta na altura do b\xEDceps. Manga de ${cm6(m.mangaDesdePescocoCm)} cm desde o pesco\xE7o menos ${cm6(m.ombroCm)} cm de ombro = ${cm6(m.mangaDesdeOmbroCm)} cm do ombro ao punho.`,
+    `Busto de ${cm6(e2.bustoCm)} cm + ${cm6(e2.folgaBustoCm)} cm de folga = ${cm6(m.bustoCm)} cm. Bra\xE7o de ${cm6(e2.bracoCm)} cm + ${cm6(e2.folgaBracoCm)} cm = ${cm6(m.voltaMangaNaCavaCm)} cm de volta na altura do b\xEDceps. Manga de ${cm6(m.mangaDesdePescocoCm)} cm desde o pesco\xE7o menos ${cm6(m.ombroCm)} cm de ombro = ${cm6(m.mangaDesdeOmbroCm)} cm do ombro ao punho.`,
     54
   );
   bloco2(
@@ -88056,7 +89256,7 @@ function figurasBlusinha(modelo) {
 }
 function roteiroBlusinhaBancada(modelo) {
   const m = modelo.medidas;
-  const e = modelo.entradas;
+  const e2 = modelo.entradas;
   const p = modelo.politicasReserva;
   const usaFrancesa = modelo.perfilNivel?.usaFrancesa !== false && p.lateral.margemTecnicaMm >= 15;
   const latProvaCm = cm2(p.lateral.distanciaTotalCorteMm);
@@ -88069,7 +89269,7 @@ function roteiroBlusinhaBancada(modelo) {
     {
       id: "corte",
       titulo: "Imprima, pr\xE9-lave e corte com reservas estruturais",
-      acao: `Imprima a p\xE1gina 1 de molde-a4.pdf a 100% e confira o quadrado 5 \xD7 5 cm. Pr\xE9-lave e passe o tecido (${e.tecido}) antes de cortar. A linha externa j\xE1 inclui reservas no ombro (${ombroProvaCm} cm), lateral e sob-manga (${latProvaCm} cm), cava (${cavaCm} cm) e t\xFAnel do punho (2,2 cm).`,
+      acao: `Imprima a p\xE1gina 1 de molde-a4.pdf a 100% e confira o quadrado 5 \xD7 5 cm. Pr\xE9-lave e passe o tecido (${e2.tecido}) antes de cortar. A linha externa j\xE1 inclui reservas no ombro (${ombroProvaCm} cm), lateral e sob-manga (${latProvaCm} cm), cava (${cavaCm} cm) e t\xFAnel do punho (2,2 cm).`,
       confira: `1 Costas na dobra, 2 Frentes espelhadas, 2 Mangas espelhadas, 2 Rev\xE9is da frente espelhados e 1 Revel das costas na dobra. Transfira os 3 piques da cava (1 Frente / 2 Costas) e as marcas dos ${m.botoes} bot\xF5es a giz.`,
       comoTitulo: "Como cortar, marcar bot\xF5es e testar no retalho (Singer HD6805C)",
       comoPontos: [
@@ -88081,6 +89281,7 @@ function roteiroBlusinhaBancada(modelo) {
     {
       id: "montagem",
       titulo: "Costure os dois ombros",
+      gestosVisuais: [`Sobreponha frente e costas, ${usaFrancesa ? "avesso com avesso" : "direito com direito"}.`, `Alinhe e costure do decote \xE0 cava: ${usaFrancesa ? primeiraOmbro : ombroProvaCm} cm da borda.`, "Repita no outro ombro."],
       acao: `Ponha uma frente sobre as costas, ${usaFrancesa ? "avesso com avesso" : "direito com direito"}. Alinhe as bordas do ombro e siga do decote \xE0 cava a ${usaFrancesa ? primeiraOmbro : ombroProvaCm} cm da borda crua. Repita no outro ombro.`,
       confira: "As duas frentes se ligam \xE0s costas e as cavas continuam livres.",
       quadro: quadroDasCamadas("frente", "costas", usaFrancesa ? "avesso" : "direito", true),
@@ -88130,6 +89331,7 @@ function roteiroBlusinhaBancada(modelo) {
     {
       id: "revel-prender",
       titulo: "Alfinete o revel \xE0 borda da blusa",
+      gestosVisuais: ["Blusa aberta: direito para cima. Revel por cima: direito para baixo.", "Prenda meio das costas, ombros e pontas.", "Complete os alfinetes na curva."],
       acao: "Abra a blusa na mesa com o direito para cima. Ponha o revel por cima com o direito para baixo. Alfinete o meio das costas, os ombros e as pontas das frentes. Complete os espa\xE7os acompanhando a curva.",
       confira: "O avesso do revel est\xE1 \xE0 vista. As costuras dos ombros coincidem e as bordas cruas est\xE3o juntas.",
       quadro: quadroDasCamadas("revel", "blusa", "direito")
@@ -88294,17 +89496,17 @@ function roteiroBlusinhaBancada(modelo) {
 }
 function paginaDeBancadaBlusinha({ id, modelo, arquivosExtras = null }) {
   const m = modelo.medidas;
-  const e = modelo.entradas;
+  const e2 = modelo.entradas;
   const usaFrancesa = modelo.perfilNivel?.usaFrancesa !== false && m.margemEstruturalCm >= 1.5;
   const subtitulo = usaFrancesa ? "Costura francesa nos ombros, laterais e sob-manga, com confer\xEAncia antes do aparo." : "Costura simples com chuleado (1 cm) e reservas de prova preservadas at\xE9 G7.";
   const estado = modelo.statusMolde || "PROT\xD3TIPO PARA PROVA F\xCDSICA";
   const figuras = figurasBlusinha(modelo);
   const etapas = roteiroBlusinhaBancada(modelo);
-  const etapasHtml = renderizarEtapas(etapas, ilustracaoBlusinha, { fases: { corte: "Preparar e cortar", montagem: "Montar o corpo", prova: "Provar e ajustar", revel: "Revel, mangas e punhos", barra: "Barra e bot\xF5es" }, tecido: e.tecido });
+  const etapasHtml = renderizarEtapas(etapas, ilustracaoBlusinha, { fases: { corte: "Preparar e cortar", montagem: "Montar o corpo", prova: "Provar e ajustar", revel: "Revel, mangas e punhos", barra: "Barra e bot\xF5es" }, tecido: e2.tecido });
   const gatesHtml = (modelo.qualidade?.gates ?? []).length ? `<p><strong>Port\xF5es G0\u2013G7:</strong> ${modelo.qualidade.gates.map((g) => `<code>${esc2(g.id)}</code>: ${esc2(g.status)}`).join(" \xB7 ")}</p>` : "";
   const arquivosHtml = arquivosExtras ? `<p><strong>Arquivos t\xE9cnicos:</strong> <a href="${esc2(arquivosExtras.benchmarkSvg)}">Benchmark FreeSewing Bella/Breanna</a> \xB7 <a href="${esc2(arquivosExtras.kitProva)}">Kit de prova</a></p>` : "";
   const rodapeHtml = `
-    <p>Vers\xE3o <code>${esc2(id)}</code> \xB7 ${esc2(e.tecido)} \xB7 ${esc2(m.nivelRotulo)} \xB7 Experi\xEAncia: ${esc2(m.experiencia)}.</p>
+    <p>Vers\xE3o <code>${esc2(id)}</code> \xB7 ${esc2(e2.tecido)} \xB7 ${esc2(m.nivelRotulo)} \xB7 Experi\xEAncia: ${esc2(m.experiencia)}.</p>
     <p>Busto acabado: ${esc2(String(m.bustoCm))} cm \xB7 Cintura acabada: ${esc2(String(m.cinturaCm))} cm \xB7 Comprimento: ${esc2(String(m.comprimentoCm))} cm \xB7 Bot\xF5es: ${esc2(String(m.botoes))} (intervalo ${esc2(String(m.intervaloBotoesCm))} cm).</p>
     ${gatesHtml}
     ${arquivosHtml}
@@ -88399,7 +89601,7 @@ var pedidoBlusinha = external_exports.object({ id: idVersao, medidas: medidasBlu
 var fmt6 = (v) => Number(v).toLocaleString("pt-BR", { maximumFractionDigits: 2 });
 function construirKitProvaBlusinhaMd(id, modelo) {
   const m = modelo.medidas;
-  const e = modelo.entradas;
+  const e2 = modelo.entradas;
   const bench = modelo.benchmarkFreeSewing?.resumoComparativo ?? {};
   const gatesLinhas = (modelo.qualidade?.gates ?? []).map((g) => `| \`${g.id}\` | **${g.status}** | ${g.resumo} |`);
   const reservasLinhas = Object.values(modelo.politicasReserva ?? {}).map(
@@ -88410,7 +89612,7 @@ function construirKitProvaBlusinhaMd(id, modelo) {
     "",
     `Estado atual: **${modelo.statusMolde}**`,
     `N\xEDvel: **${m.nivelRotulo}** \xB7 Experi\xEAncia: **${m.experiencia}** \xB7 Maturidade: **${modelo.qualidade?.maturidade?.nivel ?? "M3"}**`,
-    `Tecido previsto: ${e.tecido}`,
+    `Tecido previsto: ${e2.tecido}`,
     "",
     "## 1. Port\xF5es Fail-Closed (G0\u2013G7)",
     "| Port\xE3o | Status | Resumo |",
@@ -88760,9 +89962,9 @@ async function blenderLocal() {
   const programas = process.env.ProgramFiles;
   if (process.platform === "win32" && programas) {
     const fundacao = path4.join(programas, "Blender Foundation");
-    const dirs = await readdir(fundacao, { withFileTypes: true }).catch((e) => {
-      if (e.code === "ENOENT") return [];
-      throw e;
+    const dirs = await readdir(fundacao, { withFileTypes: true }).catch((e2) => {
+      if (e2.code === "ENOENT") return [];
+      throw e2;
     });
     const ordenadas = dirs.filter((d2) => d2.isDirectory() && /^Blender \d/.test(d2.name)).map((d2) => d2.name).sort((a, b) => b.localeCompare(a, "en", { numeric: true }));
     for (const dir of ordenadas) {
@@ -88800,7 +90002,7 @@ async function renderizarAulas(pasta, programa) {
         saida = (saida + chunk.toString()).slice(-8e3);
       });
     }
-    processo.on("error", (e) => reject(e.code === "ENOENT" ? new Error("Blender n\xE3o encontrado. A configura\xE7\xE3o COSTUREIRA_BLENDER aceita o caminho completo do execut\xE1vel.") : e));
+    processo.on("error", (e2) => reject(e2.code === "ENOENT" ? new Error("Blender n\xE3o encontrado. A configura\xE7\xE3o COSTUREIRA_BLENDER aceita o caminho completo do execut\xE1vel.") : e2));
     processo.on("close", (code, signal) => code === 0 ? resolve() : reject(new Error("A renderiza\xE7\xE3o no Blender terminou com erro (" + (code ?? signal) + "). " + saida)));
   });
 }
@@ -89348,7 +90550,7 @@ function lineDxf(a, b, layer) {
     "0.000"
   ];
 }
-function textDxf(x, y, texto6, layer = 15, altura = 12) {
+function textDxf(x, y, texto7, layer = 15, altura = 12) {
   return [
     "0",
     "TEXT",
@@ -89363,7 +90565,7 @@ function textDxf(x, y, texto6, layer = 15, altura = 12) {
     "40",
     String(altura),
     "1",
-    texto6
+    texto7
   ];
 }
 function gerarBlocoPecaAama(nomeBloco, peca2, { espelho = false, somenteLinhaCostura = false } = {}) {
@@ -89645,7 +90847,7 @@ function construirFmeaShort(politicasReserva) {
       status: "MITIGADO"
     }
   ];
-  return entradas.map((e) => FmeaEntrySchema.parse(e));
+  return entradas.map((e2) => FmeaEntrySchema.parse(e2));
 }
 function avaliarPortoesShort({
   entradas,
@@ -89654,9 +90856,12 @@ function avaliarPortoesShort({
   auditoriaDidatica,
   provaFisicaRegistro = null
 }) {
-  const temCriticaG2 = auditoriaIndependente.achados.some((a) => a.gate === "G2_GEOMETRIA_CONFERIDA" && (a.severidade === "CRITICA" || a.severidade === "ALTA"));
-  const temCriticaG3 = auditoriaIndependente.achados.some((a) => a.gate === "G3_ANATOMIA_REVISADA" && (a.severidade === "CRITICA" || a.severidade === "ALTA"));
-  const temCriticaG4 = auditoriaIndependente.achados.some((a) => a.gate === "G4_CONFECCAO_REVISADA" && (a.severidade === "CRITICA" || a.severidade === "ALTA"));
+  const bloqueiosG2 = bloqueiosDaAuditoria(auditoriaIndependente, "G2_GEOMETRIA_CONFERIDA");
+  const temCriticaG2 = bloqueiosG2.length > 0;
+  const bloqueiosG3 = bloqueiosDaAuditoria(auditoriaIndependente, "G3_ANATOMIA_REVISADA");
+  const temCriticaG3 = bloqueiosG3.length > 0;
+  const bloqueiosG4 = bloqueiosDaAuditoria(auditoriaIndependente, "G4_CONFECCAO_REVISADA");
+  const temCriticaG4 = bloqueiosG4.length > 0;
   const g0 = GateResultSchema.parse({
     id: "G0_EVIDENCIA_TECNICA",
     status: "PASS",
@@ -89680,8 +90885,8 @@ function avaliarPortoesShort({
     id: "G2_GEOMETRIA_CONFERIDA",
     status: temCriticaG2 ? "FAIL" : "PASS",
     resumo: temCriticaG2 ? "Auditor geom\xE9trico independente detectou deforma\xE7\xE3o de contorno, desvio de costura ou falta de esquadro." : "Auditor geom\xE9trico independente aprovou pol\xEDgonos fechados, pares <= 0,2 mm, esquadro ~90\xB0 na cintura e truing em U.",
-    evidencias: auditoriaIndependente.comparacaoFreeSewing ? ["auditoria-independente", "freesewing-benchmark"] : ["auditoria-independente"],
-    bloqueios: auditoriaIndependente.achados.filter((a) => a.gate === "G2_GEOMETRIA_CONFERIDA").map((a) => `${a.codigo}: ${a.titulo} (${a.observado})`),
+    evidencias: temCriticaG2 ? [] : ["auditoria-independente", ...auditoriaIndependente.comparacaoFreeSewing ? ["freesewing-benchmark"] : []],
+    bloqueios: bloqueiosG2,
     acoesUsuario: [],
     responsavel: "audit/independent-auditor"
   });
@@ -89690,36 +90895,38 @@ function avaliarPortoesShort({
     status: temCriticaG3 ? "FAIL" : "PASS",
     resumo: temCriticaG3 ? "Risco anat\xF4mico cr\xEDtico detectado (sa\xEDda de gancho, altura sentada ou folga de passagem/coxa fora do envelope)." : "Dimens\xF5es medidas no molde atendem profundidade din\xE2mica sentada, sa\xEDdas de gancho F/C reais, coxa e passagem pelo quadril.",
     evidencias: ["envelope-aldrich-freesewing"],
-    bloqueios: auditoriaIndependente.achados.filter((a) => a.gate === "G3_ANATOMIA_REVISADA").map((a) => `${a.codigo}: ${a.titulo} (${a.observado} vs ${a.esperado})`),
+    bloqueios: bloqueiosG3,
     acoesUsuario: [],
     responsavel: "audit/independent-auditor"
   });
-  const bloqueiosDidaticaG4 = auditoriaDidatica?.bloqueiosPrecedencia ?? [];
+  const bloqueiosDidaticaG4 = Array.isArray(auditoriaDidatica?.bloqueiosPrecedencia) ? auditoriaDidatica.bloqueiosPrecedencia : ["Falta verifica\xE7\xE3o da preced\xEAncia das opera\xE7\xF5es."];
   const g4 = GateResultSchema.parse({
     id: "G4_CONFECCAO_REVISADA",
     status: temCriticaG4 || bloqueiosDidaticaG4.length > 0 ? "FAIL" : "PASS",
     resumo: temCriticaG4 || bloqueiosDidaticaG4.length > 0 ? "Falha na pol\xEDtica de reservas do iniciante, compatibilidade do c\xF3s ou preced\xEAncia revers\xEDvel de montagem." : "Grafo de opera\xE7\xF5es revers\xEDvel antes do aparo/acabamento, or\xE7amento de toler\xE2ncias aprovado e reservas de iniciante garantidas.",
     evidencias: ["reserve-engine", "operation-graph"],
     bloqueios: [
-      ...auditoriaIndependente.achados.filter((a) => a.gate === "G4_CONFECCAO_REVISADA").map((a) => `${a.codigo}: ${a.titulo}`),
+      ...bloqueiosG4,
       ...bloqueiosDidaticaG4
     ],
     acoesUsuario: [],
     responsavel: "construction/operation-graph"
   });
-  const g5Fail = auditoriaDidatica && !auditoriaDidatica.aprovado;
+  const bloqueiosG5 = bloqueiosDaDidatica(auditoriaDidatica);
+  const g5Fail = bloqueiosG5.length > 0;
   const g5 = GateResultSchema.parse({
     id: "G5_DIDATICA_REVISADA",
     status: g5Fail ? "FAIL" : "PASS",
     resumo: g5Fail ? "Iniciante virtual encontrou lacunas ou instru\xE7\xF5es irrevers\xEDveis no manual." : 'Manual de micro-opera\xE7\xF5es aprovado na simula\xE7\xE3o literal de iniciante virtual (com m\xE1quina HD6805C e recupera\xE7\xE3o "E se der errado?").',
-    evidencias: ["virtual-beginner-audit"],
-    bloqueios: auditoriaDidatica?.lacunas ?? [],
+    evidencias: g5Fail ? [] : ["virtual-beginner-audit"],
+    bloqueios: bloqueiosG5,
     acoesUsuario: [],
     responsavel: "pedagogy/virtual-beginner"
   });
-  const gatesTecnicosOk = [g0, g1, g2, g3, g4, g5].every((g) => g.status === "PASS");
-  const provaAprovada = Boolean(provaFisicaRegistro?.aprovado);
-  const provaReprovada = provaFisicaRegistro && provaFisicaRegistro.aprovado === false;
+  const gatesTecnicosOk = portoesTecnicosPendentes([g0, g1, g2, g3, g4, g5]).length === 0;
+  const ficha3 = avaliarFichaFisica(provaFisicaRegistro, { demo: entradas.demo, gatesTecnicosOk });
+  const provaAprovada = ficha3?.aprovado === true;
+  const provaReprovada = ficha3?.aprovado === false;
   const g6 = GateResultSchema.parse({
     id: "G6_PROVA_FISICA_PENDENTE",
     status: !gatesTecnicosOk ? "FAIL" : provaAprovada || provaReprovada ? "PASS" : "PENDENTE",
@@ -89732,9 +90939,9 @@ function avaliarPortoesShort({
   const g7 = GateResultSchema.parse({
     id: "G7_PROVA_FISICA_APROVADA",
     status: provaAprovada ? "PASS" : provaReprovada ? "FAIL" : "PENDENTE",
-    resumo: provaAprovada ? `Prova f\xEDsica aprovada pelo usu\xE1rio em ${provaFisicaRegistro.data}.` : provaReprovada ? "Prova f\xEDsica registrou necessidade de ajuste; retornar para revis\xE3o sem\xE2ntica antes de novo corte." : "Aguardando prova f\xEDsica real no corpo (nenhum c\xE1lculo ou simula\xE7\xE3o substitui G7).",
-    evidencias: provaFisicaRegistro ? [`prova-${provaFisicaRegistro.data}`] : [],
-    bloqueios: provaReprovada ? [provaFisicaRegistro.relato] : [],
+    resumo: provaAprovada ? `Prova f\xEDsica aprovada pelo usu\xE1rio em ${ficha3.data}.` : provaReprovada ? "Prova f\xEDsica registrou necessidade de ajuste; retornar para revis\xE3o sem\xE2ntica antes de novo corte." : "Aguardando prova f\xEDsica real no corpo (nenhum c\xE1lculo ou simula\xE7\xE3o substitui G7).",
+    evidencias: ficha3 ? [`prova-${ficha3.data}`] : [],
+    bloqueios: provaReprovada ? [ficha3.relato] : [],
     acoesUsuario: provaAprovada ? [] : ["Registrar prova real via registrar_prova_short ap\xF3s vestir, sentar e caminhar."],
     responsavel: "usuario-humano"
   });
@@ -89743,9 +90950,9 @@ function avaliarPortoesShort({
   const maturidade = MaturityRecordSchema.parse({
     categoria: "short-tecido-plano-cos-elastico",
     construcao: `${entradas.construcaoCos ?? "cos_aplicado_reto"} / ${entradas.nivel ?? "iniciante"}`,
-    nivel: provaAprovada ? "M5" : "M3",
-    descricao: provaAprovada ? "M5: Provas f\xEDsicas bem-sucedidas registradas nas condi\xE7\xF5es documentadas." : "M3: M\xE9todo fundamentado, auditoria independente e benchmark contra FreeSewing/Aldrich aprovados; aguardando nova prova f\xEDsica real (M4/M5).",
-    permiteCorteDefinitivo: provaAprovada && !entradas.demo,
+    nivel: !gatesTecnicosOk ? g0.status === "PASS" ? "M1" : "M0" : provaAprovada ? "M5" : "M3",
+    descricao: !gatesTecnicosOk ? "A constru\xE7\xE3o ainda precisa comprovar todos os port\xF5es t\xE9cnicos." : provaAprovada ? "M5: Provas f\xEDsicas bem-sucedidas registradas nas condi\xE7\xF5es documentadas." : "M3: M\xE9todo fundamentado, auditoria independente e benchmark contra FreeSewing/Aldrich aprovados; aguardando nova prova f\xEDsica real (M4/M5).",
+    permiteCorteDefinitivo: provaAprovada,
     permitePrototipoProva: liberadoParaPrototipoProva,
     limites: [
       "Validado para tecido plano sem elasticidade (viscose, linho, tricoline, crepe).",
@@ -89757,11 +90964,11 @@ function avaliarPortoesShort({
   const truthReport = TruthReportSchema.parse({
     schemaVersion: "2.0.0",
     statusLiberacao,
-    comprovado: [
+    comprovado: gatesTecnicosOk ? [
       "Geometria fechada sem autointerse\xE7\xF5es e casamentos de costura medidos nos pol\xEDgonos finais (desvio <= 0,2 mm).",
       "Sa\xEDda de gancho F/C e profundidade vertical confrontadas contra Aldrich (6\xAA ed.) e FreeSewing Titan/Paco v4.10.2.",
       `Reservas de seguran\xE7a do iniciante presentes na linha de corte (${entradas.construcaoCos === "cos_integrado" ? "c\xF3s integrado sem tira separada" : "tira do c\xF3s com +7,0 cm"}).`
-    ],
+    ] : [],
     estimado: [
       "Encolhimento residual previsto conforme perfil t\xEAxtil at\xE9 realiza\xE7\xE3o da pr\xE9-lavagem real.",
       "Ponto de partida provis\xF3rio do el\xE1stico (ajustar obrigatoriamente no corpo antes de cortar)."
@@ -89900,13 +91107,13 @@ function aplicarExtensaoCosIntegradoNoCorte(corteBase, cintura, alturaExtensaoMm
 function pique(caminho2, d2, sentido, comprimentoPique = 6) {
   for (const [i, a] of caminho2.slice(0, -1).entries()) {
     const b = caminho2[i + 1];
-    const trecho2 = distancia(a, b);
-    if (d2 <= trecho2) {
-      const p = meio(a, b, d2 / trecho2);
+    const trecho3 = distancia(a, b);
+    if (d2 <= trecho3) {
+      const p = meio(a, b, d2 / trecho3);
       const normal = deslocar(a, b, comprimentoPique, sentido);
       return { tipo: "pique", pontos: [p, p.map((x, j) => x + normal[j])] };
     }
-    d2 -= trecho2;
+    d2 -= trecho3;
   }
   throw new Error("Pique fora da costura do short.");
 }
@@ -90787,7 +91994,7 @@ function gerarDxfSimulacaoShort(modelo, id) {
 function construirCosturasCloShort(modelo, id) {
   const [frente, costas] = modelo.pecas;
   const m = modelo.medidas;
-  const e = modelo.entradas;
+  const e2 = modelo.entradas;
   const compLat = Math.round(comprimento(frente.bordas.lateral)) / 10;
   const compEnt = Math.round(comprimento(frente.bordas.interna)) / 10;
   const compGanchoF = Math.round(comprimento(frente.bordas.gancho)) / 10;
@@ -90893,11 +92100,11 @@ function construirCosturasCloShort(modelo, id) {
     unidades: "mm (DXF e OBJ em mil\xEDmetros)",
     ferramentaPrincipalClo: "Segment Sewing (tecla N) para pares 1\u20137 e Free Sewing (tecla M) para o c\xF3s (par 8)",
     elasticoClo: {
-      cinturaCorpoCm: e.cinturaCm,
+      cinturaCorpoCm: e2.cinturaCm,
       aberturaCosCm: compCinturaTotal,
       elasticRatioPct: m.elasticRatioPct,
       strengthSugerido: 10,
-      larguraElasticoCm: e.larguraElasticoCm,
+      larguraElasticoCm: e2.larguraElasticoCm,
       comoConfigurar: `Selecione a borda superior (ou linha interna) da pe\xE7a TIRA_COS com Edit Pattern (Z), ative a op\xE7\xE3o "Elastic" no Property Editor e defina Ratio = ${m.elasticRatioPct}% e Strength = 10.`
     },
     pares: pares2
@@ -91135,7 +92342,7 @@ async function escreverPacoteCloShort(pastaClo, id, modelo, raiz2 = null, pastaC
 }
 
 // src/catalogo-videos.mjs
-var NOTA_TRANSPARENCIA_VIDEOS = "V\xEDdeos externos s\xE3o apoio visual complementar: verifique sempre os passos na m\xE1quina Singer HD6805C e no guia da pe\xE7a (itens marcados sem minutagem exata foram catalogados como refer\xEAncia p\xFAblica de apoio e n\xE3o substituem este manual autossuficiente).";
+var NOTA_TRANSPARENCIA_VIDEOS = "V\xEDdeos externos ilustram gestos. Use as medidas e a sequ\xEAncia do guia da pe\xE7a. Confira o manual da Singer HD6805C para a sua m\xE1quina.";
 var VIDEO_COSTURA_RETA = {
   videoId: "ASKmwy7xklk",
   inicioSegundos: 821,
@@ -91374,36 +92581,35 @@ var CATALOGO_VIDEOS = Object.freeze([
     tecnicaId: "pernas_simples",
     niveis: ["iniciante"],
     statusVerificacao: "minutagem_registrada",
-    etapa: "Fechar laterais e entrepernas com costura simples (1 cm)",
+    etapa: "Fechar laterais e entrepernas com costura simples",
     titulo: "How to Sew Trouser Side Seams, Inseams & Crotch | Named Clothing",
     url: "https://www.youtube.com/watch?v=A1OM_XeoST4",
     idioma: "EN (visual direto)",
     duracao: "2m04s (0:00 entreperna \xB7 0:31 lateral)",
+    inicioSegundos: 0,
+    tempo: "0:00",
+    canal: "Named Clothing",
+    evidencia: { tipo: "capitulo_publicado_na_descricao", marcador: "How to sew the inseams of trousers", url: "https://www.youtube.com/watch?v=A1OM_XeoST4", consultadoEm: "2026-12-10" },
+    escopo: "Outra pe\xE7a de tecido plano. Siga as margens indicadas pelo seu molde.",
     observar: "Veja na mesa (0:00 a 0:55) como unir frente e costas com o direito encostado no direito na entreperna e na lateral."
   },
   {
+    ...VIDEOS_ATELIE.francesa_inicio,
     id: "costura_francesa_1",
     tecnicaId: "costura_francesa_1",
     niveis: ["intermediario", "avancado"],
-    statusVerificacao: "referencia_catalogada_nao_inspecionada_integralmente",
-    etapa: "Costura Francesa \u2014 1\xAA passada (0,5 cm pelo direito) e apara para 3 mm",
-    titulo: "Como Fazer Costura Francesa F\xE1cil [Passo a Passo Para Iniciantes] | Menino Costureiro",
-    url: "https://www.youtube.com/watch?v=IrBEmGWa00M",
-    idioma: "PT-BR",
-    duracao: "Tutorial passo a passo",
-    observar: "Observe os tecidos encostados avesso com avesso, a costura a 0,5 cm pelo direito e a tesoura aparando para 3 mm."
+    statusVerificacao: "minutagem_registrada",
+    etapa: "Costura francesa \xB7 primeira passada",
+    duracao: "Trecho a partir de " + VIDEOS_ATELIE.francesa_inicio.tempo
   },
   {
+    ...VIDEOS_ATELIE.francesa_fechar,
     id: "costura_francesa_2",
     tecnicaId: "costura_francesa_2",
     niveis: ["intermediario", "avancado"],
-    statusVerificacao: "referencia_catalogada_nao_inspecionada_integralmente",
-    etapa: "Costura Francesa \u2014 2\xAA passada (vincar no ferro e fechar a 1,0 cm pelo avesso)",
-    titulo: "Costura Francesa \u2014 Tutorial de Costura Passo a Passo | Mundo da Pri",
-    url: "https://www.youtube.com/watch?v=Ev8-vweJA0w",
-    idioma: "PT-BR",
-    duracao: "Tutorial passo a passo",
-    observar: "Veja como virar direito com direito, vincar a quina com o ferro e passar a 2\xAA costura a 1,0 cm prendendo os fios dentro do t\xFAnel."
+    statusVerificacao: "minutagem_registrada",
+    etapa: "Costura francesa \xB7 segunda passada",
+    duracao: "Trecho a partir de " + VIDEOS_ATELIE.francesa_fechar.tempo
   },
   {
     id: "gancho_tubos",
@@ -91415,6 +92621,11 @@ var CATALOGO_VIDEOS = Object.freeze([
     url: "https://www.youtube.com/watch?v=zRyB3JeUXAc&t=35s",
     idioma: "EN (visual direto)",
     duracao: "1m41s (0:00 tubos \xB7 0:35 encaixe)",
+    inicioSegundos: 35,
+    tempo: "0:35",
+    canal: "Named Clothing",
+    evidencia: { tipo: "capitulo_publicado_na_descricao", marcador: "How to sew the crotch seam", url: "https://www.youtube.com/watch?v=zRyB3JeUXAc", consultadoEm: "2026-12-10" },
+    escopo: "O v\xEDdeo usa cal\xE7a. Observe o encaixe e as faces, com os piques e as margens do seu molde.",
     observar: "Aos 0:35, observe uma perna (pelo direito) entrando dentro da outra (pelo avesso) para unir a curva em U."
   },
   {
@@ -91457,25 +92668,27 @@ var CATALOGO_VIDEOS = Object.freeze([
     id: "elastico_canal",
     tecnicaId: "elastico_canal",
     niveis: ["iniciante", "intermediario", "avancado"],
-    statusVerificacao: "referencia_catalogada_nao_inspecionada_integralmente",
+    statusVerificacao: "minutagem_registrada",
     etapa: "Passar o el\xE1stico no canal sem torcer",
-    titulo: "COMO COLOCAR EL\xC1STICO NO C\xD3S DO SHORT | Rosane Bonfim",
-    url: "https://www.youtube.com/watch?v=Q491blDQZ8c",
-    idioma: "PT-BR",
-    duracao: "7m17s",
+    titulo: "Passar o el\xE1stico no canal \xB7 Sew Bake Make",
+    url: localizarTrechoYoutube(VIDEO_ELASTICO).url,
+    idioma: "Ingl\xEAs",
+    duracao: "Trecho a partir de 20:43",
+    inicioSegundos: 1243,
+    tempo: "20:43",
+    canal: "Sew Bake Make",
+    evidencia: { tipo: "capitulo_publicado_na_descricao", marcador: "Elastic", url: "https://www.youtube.com/watch?v=EJ_Wc1XDHp4", consultadoEm: "2026-12-10" },
+    escopo: "A aula usa um c\xF3s el\xE1stico de outra pe\xE7a. Siga o v\xE3o, a largura e o fechamento indicados no seu guia.",
     observar: "Veja como usar o alfinete de seguran\xE7a na ponta e prender a outra extremidade fora do v\xE3o para o el\xE1stico n\xE3o escapar nem girar."
   },
   {
+    ...VIDEOS_ATELIE.barra_costurar,
     id: "barra_dupla",
     tecnicaId: "barra_dupla",
     niveis: ["iniciante", "intermediario", "avancado"],
-    statusVerificacao: "referencia_catalogada_nao_inspecionada_integralmente",
-    etapa: "Barra limpa de dobra dupla para tecido plano",
-    titulo: "Como fazer BARRA F\xC1CIL em qualquer tecido - Dicas para iniciantes | Costura Sem C\xE1lculos",
-    url: "https://www.youtube.com/watch?v=ZSL4CgEYf0o",
-    idioma: "PT-BR",
-    duracao: "Tutorial de barra dupla",
-    observar: "Veja como fazer as duas dobras no ferro (escondendo a borda que desfia) e costurar mantendo a largura constante."
+    statusVerificacao: "minutagem_registrada",
+    etapa: "Costurar uma barra de dobra dupla",
+    duracao: "Trecho a partir de " + VIDEOS_ATELIE.barra_costurar.tempo
   },
   {
     id: "ponto_atras",
@@ -91491,12 +92704,15 @@ var CATALOGO_VIDEOS = Object.freeze([
     opcionalMao: true
   }
 ]);
+function dadosPublicosVideo(v) {
+  const { id, etapa: etapa2, titulo, url, idioma, duracao, observar, statusVerificacao, evidencia, escopo, canal, tempo } = v;
+  return { id, etapa: etapa2, titulo, url, idioma, duracao, observar, statusVerificacao, evidencia, escopo, canal, tempo };
+}
 function videoPorTecnica(tecnicaId, nivel) {
   const { id: nivelNorm } = obterPerfilNivel(nivel);
   const achado = CATALOGO_VIDEOS.find((v) => v.tecnicaId === tecnicaId && v.niveis.includes(nivelNorm));
   if (!achado) return null;
-  const { id, etapa: etapa2, titulo, url, idioma, duracao, observar } = achado;
-  return { id, etapa: etapa2, titulo, url, idioma, duracao, observar };
+  return dadosPublicosVideo(achado);
 }
 
 // src/roteiro-short-3d.mjs
@@ -91504,8 +92720,8 @@ var cm9 = (valor) => Number(valor).toLocaleString("pt-BR", { maximumFractionDigi
 var SEGUNDOS_POR_PASSO_SHORT = 4;
 var QUADROS_POR_SEGUNDO_SHORT = 12;
 function roteiroShort(modelo) {
-  const { medidas: m, entradas: e } = modelo;
-  const perfil2 = obterPerfilNivel(e.nivel ?? m.nivel);
+  const { medidas: m, entradas: e2 } = modelo;
+  const perfil2 = obterPerfilNivel(e2.nivel ?? m.nivel);
   const nivel = perfil2.id;
   const iniciante = nivel === "iniciante";
   const intermediario = nivel === "intermediario";
@@ -91524,7 +92740,7 @@ function roteiroShort(modelo) {
   const mBarraStr = `${cm9(m.barraCm)} cm`;
   const altCosDobrado = cm9(Math.round(m.larguraTiraCosCm / 2 * 10) / 10);
   const elProvaCm = cm9(modelo.separacaoMedidas.corteCm.elasticoSeparado.pontoDePartidaProvaCm);
-  const elLargCm = cm9(e.larguraElasticoCm);
+  const elLargCm = cm9(e2.larguraElasticoCm);
   const reservaCosCm = cm9(m.reservaComprimentoTiraCosCm ?? 0);
   const difGanchoCm = cm9(Math.round(Math.abs(m.ganchoCostasComCosCm - m.ganchoFrenteComCosCm) * 10) / 10);
   const passoObj = (cfg) => ({
@@ -91575,7 +92791,7 @@ function roteiroShort(modelo) {
           titulo: avancado && vh ? "Reconhe\xE7a as 5 pe\xE7as + 2 tiras de Vi\xE9s Hong Kong" : "Diferencie Frente, Costas e C\xF3s na mesa",
           midia: "diagrama",
           pagina: 2,
-          contexto: `Vamos conhecer as pe\xE7as cortadas no tecido (${e.tecido}): 2 Frentes, 2 Costas (com o gancho ${difGanchoCm} cm mais alto atr\xE1s para acomodar ao sentar) e 1 tira do c\xF3s.`,
+          contexto: `Vamos conhecer as pe\xE7as cortadas no tecido (${e2.tecido}): 2 Frentes, 2 Costas (com o gancho ${difGanchoCm} cm mais alto atr\xE1s para acomodar ao sentar) e 1 tira do c\xF3s.`,
           ladoTecido: "Lado bonito (direito) virado para cima na mesa",
           margem: avancado ? `${mLatStr} laterais e entrepernas \xB7 ${mGanchoStr} gancho \xB7 ${mCinturaStr} cintura \xB7 ${mBarraStr} barra` : intermediario ? `${mLatStr} laterais e entrepernas (Francesa) \xB7 ${mGanchoStr} gancho e cintura \xB7 ${mBarraStr} barra` : `${mLatStr} em todas as costuras \xB7 ${mBarraStr} na barra`,
           passos: [
@@ -91956,12 +93172,12 @@ function roteiroShort(modelo) {
           titulo: `Passar el\xE1stico de ${elLargCm} cm, provar no corpo e travar`,
           midia: "diagrama",
           pagina: 6,
-          contexto: `O el\xE1stico dentro do t\xFAnel franze a abertura de ${cm9(m.aberturaAntesDoElasticoCm)} cm at\xE9 abra\xE7ar a sua cintura (${cm9(e.cinturaCm)} cm) com conforto.`,
+          contexto: `O el\xE1stico dentro do t\xFAnel franze a abertura de ${cm9(m.aberturaAntesDoElasticoCm)} cm at\xE9 abra\xE7ar a sua cintura (${cm9(e2.cinturaCm)} cm) com conforto.`,
           ladoTecido: `El\xE1stico de ${elLargCm} cm correndo dentro do canal de ${cm9(m.cosUtilCm)} cm`,
           margem: "2,5 cm de sobreposi\xE7\xE3o plana nas pontas do el\xE1stico",
           passos: [
             `N\xE3o corte o el\xE1stico no tamanho final ainda: comece com cerca de ${elProvaCm} cm (+ 2,5 cm para sobrepor). Prenda um alfinete de seguran\xE7a numa ponta e outro alfinete prendendo a outra ponta FORA do v\xE3o de 8 cm para n\xE3o escapar l\xE1 dentro.`,
-            `Conduza o el\xE1stico pelo t\xFAnel sem deixar torcer. Sobreponha 2,5 cm e prenda com o alfinete; vista o shorts e teste se passa folgado pelo quadril (${cm9(e.quadrilCm)} cm) e se fica confort\xE1vel ao sentar.`,
+            `Conduza o el\xE1stico pelo t\xFAnel sem deixar torcer. Sobreponha 2,5 cm e prenda com o alfinete; vista o shorts e teste se passa folgado pelo quadril (${cm9(e2.quadrilCm)} cm) e se fica confort\xE1vel ao sentar.`,
             "Corte a sobra, costure as pontas sobrepostas num quadrado com um X no meio, recolha para dentro, feche os 8 cm do v\xE3o sem pegar no el\xE1stico. Se a fita virar durante o uso, fixe-a numa costura lateral."
           ],
           confira: "O shorts sobe pelo quadril sem estalar linha, o franzido fica bem repartido e o el\xE1stico n\xE3o dobra dentro do canal.",
@@ -92037,7 +93253,7 @@ function roteiroShort(modelo) {
           ladoTecido: "Pe\xE7a pronta pelo direito e avesso conferido",
           margem: iniciante ? "Costuras limpas e refor\xE7adas" : "Avesso limpo conforme o n\xEDvel escolhido",
           passos: [
-            `Teste 1 \u2014 Passar pelo quadril (${cm9(e.quadrilCm)} cm): o c\xF3s de ${cm9(m.aberturaAntesDoElasticoCm)} cm sobe sem for\xE7ar nem estalar as costuras?`,
+            `Teste 1 \u2014 Passar pelo quadril (${cm9(e2.quadrilCm)} cm): o c\xF3s de ${cm9(m.aberturaAntesDoElasticoCm)} cm sobe sem for\xE7ar nem estalar as costuras?`,
             `Teste 2 \u2014 El\xE1stico de ${elLargCm} cm: fica plano, confort\xE1vel ao respirar fundo e sem enrolar?`,
             "Teste 3 \u2014 Sentar e agachar: ao sentar numa cadeira plana, o gancho acompanha com folga sem repuxar?",
             `Teste 4 \u2014 Espelho e acabamento: lateral (${cm9(m.lateralProntaCm)} cm), abertura da perna (${cm9(m.bocaPernaCm)} cm) e avesso ficaram como voc\xEA esperava?`
@@ -92070,8 +93286,8 @@ function construirProgramaSiteShort({
   arquivosRelativos = null
 }) {
   const m = modelo.medidas;
-  const e = modelo.entradas;
-  const perfil2 = obterPerfilNivel(e.nivel ?? m.nivel);
+  const e2 = modelo.entradas;
+  const perfil2 = obterPerfilNivel(e2.nivel ?? m.nivel);
   const arquivos = arquivosRelativos ?? [
     { label: "Molde A4 (PDF)", href: "../01-molde-short-a4.pdf" },
     { label: "Guia Ilustrado (PDF)", href: "../02-guia-ilustrado-short.pdf" },
@@ -92088,7 +93304,7 @@ function construirProgramaSiteShort({
     tipoPeca: "short",
     pecaNome: "Shorts de Tecido Plano com C\xF3s de El\xE1stico",
     statusMolde: modelo.statusMolde,
-    demo: Boolean(e.demo),
+    demo: Boolean(e2.demo),
     nivel: perfil2.id,
     nivelRotulo: perfil2.rotuloCompleto,
     experiencia: modelo.experienciaPerfil?.id ?? "iniciante",
@@ -92108,7 +93324,7 @@ function construirProgramaSiteShort({
     planoValidacaoProgressiva: modelo.planoValidacaoProgressiva ?? null,
     comparativoConstrucaoCos: modelo.comparativoConstrucaoCos ?? null,
     comparativoSequenciaMontagem: modelo.comparativoSequenciaMontagem ?? null,
-    sequenciaMontagem: e.sequenciaMontagem ?? "tubos_primeiro",
+    sequenciaMontagem: e2.sequenciaMontagem ?? "tubos_primeiro",
     qualidade: modelo.qualidade ?? null,
     briefingPngs: briefingPngs ?? {
       emPe: "../briefing/01-onde-medir-em-pe.png",
@@ -92122,7 +93338,7 @@ function construirProgramaSiteShort({
     arquivos,
     pecas: modelo.pecas,
     medidas: m,
-    entradas: e,
+    entradas: e2,
     aulas: roteiroShort(modelo).map((cap) => ({
       ...cap,
       estagio: cap.id === "corte" ? "estagio_1_corte" : /prova|pernas|gancho/i.test(cap.id) ? "estagio_2_prova_reversivel" : "estagio_3_acabamento_definitivo"
@@ -92150,9 +93366,9 @@ async function blenderLocal2() {
   const programas = process.env.ProgramFiles;
   if (process.platform === "win32" && programas) {
     const fundacao = path9.join(programas, "Blender Foundation");
-    const dirs = await readdir2(fundacao, { withFileTypes: true }).catch((e) => {
-      if (e.code === "ENOENT") return [];
-      throw e;
+    const dirs = await readdir2(fundacao, { withFileTypes: true }).catch((e2) => {
+      if (e2.code === "ENOENT") return [];
+      throw e2;
     });
     const ordenadas = dirs.filter((d2) => d2.isDirectory() && /^Blender \d/.test(d2.name)).map((d2) => d2.name).sort((a, b) => b.localeCompare(a, "en", { numeric: true }));
     for (const dir of ordenadas) {
@@ -92190,7 +93406,7 @@ async function renderizarAulasShort(pasta, programa) {
         saida = (saida + chunk.toString()).slice(-8e3);
       });
     }
-    processo.on("error", (e) => reject(e.code === "ENOENT" ? new Error("Blender n\xE3o encontrado. Defina COSTUREIRA_BLENDER com o caminho completo do execut\xE1vel.") : e));
+    processo.on("error", (e2) => reject(e2.code === "ENOENT" ? new Error("Blender n\xE3o encontrado. Defina COSTUREIRA_BLENDER com o caminho completo do execut\xE1vel.") : e2));
     processo.on("close", (code, signal) => code === 0 ? resolve() : reject(new Error("A renderiza\xE7\xE3o no Blender terminou com erro (" + (code ?? signal) + "). " + saida)));
   });
 }
@@ -92549,12 +93765,12 @@ function figurasShort(modelo) {
 }
 function roteiroShortBancada(modelo) {
   const m = modelo.medidas;
-  const e = modelo.entradas;
+  const e2 = modelo.entradas;
   const p = modelo.politicasReserva;
   const ehIniciante = m.nivel === "iniciante";
   const ehAvancado = m.nivel === "avancado";
   const usaFrancesa = !ehIniciante;
-  const borboleta = e.sequenciaMontagem === "ganchos_primeiro";
+  const borboleta = e2.sequenciaMontagem === "ganchos_primeiro";
   const cosIntegrado = m.construcaoCos === "cos_integrado";
   const latProvaCm = cm2(p.lateral.distanciaTotalCorteMm);
   const latFinalCm = cm2(p.lateral.margemTecnicaMm);
@@ -92584,6 +93800,7 @@ function roteiroShortBancada(modelo) {
     quadro: quadroCosturaPerna("entreperna", rosto),
     maquina: { cota: `${usaFrancesa ? intPrimeiraCm : intProvaCm} cm`, guia: "Use a guia indicada da borda crua da entreperna." }
   }, {
+    gestosVisuais: ["Coloque o topo da lateral sob a sapatilha.", `Costure do c\xF3s \xE0 barra, na guia de ${usaFrancesa ? latPrimeiraCm : latProvaCm} cm.`, "Repita na outra lateral."],
     id: "laterais",
     titulo: usaFrancesa ? "Fa\xE7a a primeira passada das laterais" : "Costure as duas laterais",
     acao: `Ponha o topo da lateral sob a sapatilha. Siga do c\xF3s at\xE9 a barra, mantendo a borda na marca de ${usaFrancesa ? latPrimeiraCm : latProvaCm} cm. Fa\xE7a igual na outra lateral.`,
@@ -92628,6 +93845,7 @@ function roteiroShortBancada(modelo) {
     maquina: { cota: `${ganchoCm} cm`, guia: "Guie a borda crua da curva." }
   };
   const ganchoEmTubos = [{
+    gestosVisuais: ["Vire uma perna pelo direito; deixe a outra pelo avesso.", "Enfie a primeira na segunda, come\xE7ando pela barra.", "Alinhe o topo das duas pernas."],
     id: "gancho-encaixar",
     titulo: "Enfie a perna pelo direito dentro da perna pelo avesso",
     acao: "Vire s\xF3 uma perna para o lado bonito ficar por fora. Deixe a outra pelo avesso. Introduza a primeira, come\xE7ando pela barra, at\xE9 o topo das duas pernas coincidir.",
@@ -92636,12 +93854,14 @@ function roteiroShortBancada(modelo) {
     quadroLargo: true,
     animacao: "pernas"
   }, {
+    gestosVisuais: ["Prenda primeiro o cruzamento das entrepernas.", "Alfinete as pontas da frente e das costas.", "Complete os alfinetes na curva."],
     id: "gancho-alfinetar",
     titulo: "Prenda o encontro das entrepernas",
     acao: "Encontre as duas costuras das entrepernas no fundo do U. Ponha o primeiro alfinete bem nesse encontro. Prenda as pontas de frente e costas. Complete com alfinetes no restante da curva.",
     confira: "As entrepernas se encontram no mesmo ponto e n\xE3o h\xE1 tecido sobrando dobrado no meio. Se esse \xFAnico encontro deslizar, alinhave s\xF3 ali.",
     quadro: quadroGanchoShort("prender")
   }, {
+    gestosVisuais: [`Comece na frente, a ${ganchoCm} cm da borda.`, "Passe pela cruz das entrepernas e suba at\xE9 as costas.", "Afaste as camadas soltas da agulha."],
     id: "costurar-gancho",
     titulo: "Costure a curva do gancho em U",
     acao: `Comece no topo da frente. Costure a ${ganchoCm} cm da borda, passe pelo encontro das entrepernas e suba at\xE9 o topo das costas. Afaste da agulha o resto das pernas.`,
@@ -92663,7 +93883,7 @@ function roteiroShortBancada(modelo) {
       comoTitulo: "Se preferir cortar o tecido dobrado",
       comoPontos: ["Dobre o tecido com os direitos juntos e alinhe as ourelas. Corte uma vez em volta da frente e uma vez em volta das costas. Cada corte forma um par. Corte a tira do c\xF3s uma vez, em camada \xFAnica, quando seu molde incluir uma tira."],
       quadroExtra: quadroCorteShort(true),
-      acao: `Abra o tecido ${e.tecido}, j\xE1 preparado, em uma camada, com o direito para cima. A ourela \xE9 a beirada de f\xE1brica. Me\xE7a da mesma ourela at\xE9 cada ponta da seta do fio. Acerte o papel at\xE9 as duas dist\xE2ncias coincidirem. Corte uma frente, vire o papel e corte o par. Repita com as costas.${cosIntegrado ? "" : " Recorte tamb\xE9m a tira indicada na prancha, com a sobra no comprimento."}`,
+      acao: `Abra o tecido ${e2.tecido}, j\xE1 preparado, em uma camada, com o direito para cima. A ourela \xE9 a beirada de f\xE1brica. Me\xE7a da mesma ourela at\xE9 cada ponta da seta do fio. Acerte o papel at\xE9 as duas dist\xE2ncias coincidirem. Corte uma frente, vire o papel e corte o par. Repita com as costas.${cosIntegrado ? "" : " Recorte tamb\xE9m a tira indicada na prancha, com a sobra no comprimento."}`,
       confira: "Ao p\xF4r os pares na mesa com o direito para cima, uma frente aponta para um lado e a outra para o lado oposto. Fa\xE7a a mesma confer\xEAncia com as costas."
     },
     {
@@ -92720,7 +93940,7 @@ function roteiroShortBancada(modelo) {
 }
 function paginaDeBancadaShort({ id, modelo, briefingPngs = null, arquivosExtras = null }) {
   const m = modelo.medidas;
-  const e = modelo.entradas;
+  const e2 = modelo.entradas;
   const ehIniciante = m.nivel === "iniciante";
   const cos3 = {
     cos_aplicado_reto: "C\xF3s aplicado",
@@ -92729,16 +93949,16 @@ function paginaDeBancadaShort({ id, modelo, briefingPngs = null, arquivosExtras 
   }[m.construcaoCos];
   const acabamento = ehIniciante ? "Costura simples com chuleado" : "Costura francesa nas pernas" + (m.nivel === "avancado" ? " e gancho com vi\xE9s Hong Kong" : "");
   const aviso = ehIniciante ? PROVA_SHORT_SIMPLES : AVISO_SHORT_FRANCESA + " " + SHORT_FRANCESA_DIRETA;
-  const estado = modelo.statusMolde || (e.demo ? "DEMONSTRA\xC7\xC3O \u2014 N\xC3O USAR PARA CORTAR" : "PROT\xD3TIPO PARA PROVA F\xCDSICA");
+  const estado = modelo.statusMolde || (e2.demo ? "DEMONSTRA\xC7\xC3O \u2014 N\xC3O USAR PARA CORTAR" : "PROT\xD3TIPO PARA PROVA F\xCDSICA");
   const figuras = figurasShort(modelo);
   const etapas = roteiroShortBancada(modelo);
-  const videoFrancesa = m.nivel === "intermediario" && m.construcaoCos === "cos_aplicado_reto" && e.sequenciaMontagem !== "ganchos_primeiro";
+  const videoFrancesa = m.nivel === "intermediario" && m.construcaoCos === "cos_aplicado_reto" && e2.sequenciaMontagem !== "ganchos_primeiro";
   if (videoFrancesa) {
     for (const etapa2 of etapas) etapa2.videoGerado = !["francesa-conferir", "francesa-aparar", "barras", "barra-costurar"].includes(etapa2.id);
   }
   const etapasHtml = renderizarEtapas(etapas, ilustracaoShort, {
-    fases: { corte: "Preparar e cortar", [etapas.some((e2) => e2.id === "gancho-aberto") ? "gancho-aberto" : "montagem"]: "Montar", prova: "Provar e ajustar", acabamento: "Acabar" },
-    tecido: e.tecido
+    fases: { corte: "Preparar e cortar", [etapas.some((e3) => e3.id === "gancho-aberto") ? "gancho-aberto" : "montagem"]: "Montar", prova: "Provar e ajustar", acabamento: "Acabar" },
+    tecido: e2.tecido
   });
   const imagensMedicao = briefingPngs ? `<figure class="croqui croqui-duplo">
         <img src="${esc2(briefingPngs.emPe)}" alt="Ilustra\xE7\xE3o mostrando onde medir cintura, quadril e coxa em p\xE9.">
@@ -92747,7 +93967,7 @@ function paginaDeBancadaShort({ id, modelo, briefingPngs = null, arquivosExtras 
   const gatesHtml = (modelo.qualidade?.gates ?? []).length ? `<p><strong>Port\xF5es G0\u2013G7:</strong> ${modelo.qualidade.gates.map((g) => `<code>${esc2(g.id)}</code>: ${esc2(g.status)}`).join(" \xB7 ")}</p>` : "";
   const arquivosHtml = arquivosExtras ? `<p><strong>Arquivos t\xE9cnicos:</strong> <a href="${esc2(arquivosExtras.guiaPdf)}">Guia ilustrado PDF</a> \xB7 <a href="${esc2(arquivosExtras.svgTecnico)}">Desenho t\xE9cnico</a> \xB7 <a href="${esc2(arquivosExtras.svgCorte)}">Plano de corte</a> \xB7 <a href="${esc2(arquivosExtras.svgBenchmark)}">Benchmark FreeSewing</a> \xB7 <a href="${esc2(arquivosExtras.kitProva)}">Kit de prova</a></p>` : "";
   const rodapeHtml = `
-    <p>Vers\xE3o <code>${esc2(id)}</code> \xB7 ${esc2(e.tecido)} \xB7 ${esc2(m.nivelRotulo)} \xB7 Experi\xEAncia: ${esc2(m.experiencia)}.</p>
+    <p>Vers\xE3o <code>${esc2(id)}</code> \xB7 ${esc2(e2.tecido)} \xB7 ${esc2(m.nivelRotulo)} \xB7 Experi\xEAncia: ${esc2(m.experiencia)}.</p>
     <p>Quadril pronto: ${esc2(String(m.quadrilMoldeCm))} cm \xB7 Coxa pronta: ${esc2(String(m.coxaMoldeCm))} cm \xB7 Lateral pronta: ${esc2(String(m.lateralProntaCm))} cm \xB7 Abertura antes do el\xE1stico: ${esc2(String(m.aberturaAntesDoElasticoCm))} cm.</p>
     ${gatesHtml}
     ${arquivosHtml}
@@ -92802,13 +94022,13 @@ function cabecalho2(doc, id, titulo, subtitulo, demo = false, nivelRotulo = "") 
     txt(doc, subtitulo, 14, 30.5, { cor: SUB5, tamanho: 3.1 });
   }
 }
-function rodape3(doc, texto6, numero2, total) {
-  txt(doc, texto6, 14, 287, { tamanho: 2.75, cor: SUB5 });
+function rodape3(doc, texto7, numero2, total) {
+  txt(doc, texto7, 14, 287, { tamanho: 2.75, cor: SUB5 });
   txt(doc, numero2 + " / " + total, 183, 287, { tamanho: 2.75, negrito: true });
 }
-function blocoCompacto(doc, x, y, w, titulo, texto6, corTitulo = VERDE4) {
+function blocoCompacto(doc, x, y, w, titulo, texto7, corTitulo = VERDE4) {
   txt(doc, titulo, x, y, { cor: corTitulo, tamanho: 3.3, negrito: true });
-  doc.fillColor(TEXTO).font("Helvetica").fontSize(3.05).text(texto6, x, y + 4.8, { width: w, lineGap: 0.65 });
+  doc.fillColor(TEXTO).font("Helvetica").fontSize(3.05).text(texto7, x, y + 4.8, { width: w, lineGap: 0.65 });
   return doc.y;
 }
 function mapa2(doc, grupo, x, primeira, larguraCol = 55) {
@@ -92927,7 +94147,7 @@ function construirPecaCosPdf(modelo) {
     { tipo: "dobra", pontos: [[largMm - 8, q3], [largMm, q3]] },
     ...reservaMm > 0 ? [{ tipo: "fenda", pontos: [[0, compNominalComMargem - mCintMm], [largMm, compNominalComMargem - mCintMm]] }] : []
   ];
-  const texto6 = [
+  const texto7 = [
     {
       x: 14,
       y: 18,
@@ -92947,7 +94167,7 @@ function construirPecaCosPdf(modelo) {
   for (const yIni of [110, 335, 580, 835]) {
     if (yIni + 85 <= compMm - 10) {
       marcas.push({ tipo: "fio", pontos: [[xFio, yIni], [xFio, yIni + 85]] });
-      texto6.push({ x: xFio + 4.5, y: yIni + 22, linhas: ["SENTIDO DO FIO", "Paralelo \xE0 ourela", "(medir 2 pontas iguais)"] });
+      texto7.push({ x: xFio + 4.5, y: yIni + 22, linhas: ["SENTIDO DO FIO", "Paralelo \xE0 ourela", "(medir 2 pontas iguais)"] });
     }
   }
   return {
@@ -92958,7 +94178,7 @@ function construirPecaCosPdf(modelo) {
     linha: [costura3],
     corte: corte3,
     marcas,
-    texto: texto6
+    texto: texto7
   };
 }
 async function imprimirMoldeShort(arquivo, id, modelo) {
@@ -93053,11 +94273,11 @@ function silhueta2(doc, peca2, x, y, escala2, espelho = false, costuras = false)
   }
 }
 function paginaOndeMedir(doc, id, modelo, total) {
-  const e = modelo.entradas;
+  const e2 = modelo.entradas;
   const m = modelo.medidas;
   const sep = modelo.separacaoMedidas;
   const ref = sep.referenciaRoupaCm;
-  cabecalho2(doc, id, "Onde medir e separa\xE7\xE3o de dados", "Corpo, refer\xEAncia (quando houver), folgas, pe\xE7a pronta e corte \u2014 sem misturar.", Boolean(e.demo), m.nivelRotulo);
+  cabecalho2(doc, id, "Onde medir e separa\xE7\xE3o de dados", "Corpo, refer\xEAncia (quando houver), folgas, pe\xE7a pronta e corte \u2014 sem misturar.", Boolean(e2.demo), m.nivelRotulo);
   box(doc, 15, 42, 87, 78, PAPEL2);
   txt(doc, "CORPO SENTADO (GANCHO VERTICAL)", 19, 46, { cor: VERDE4, tamanho: 3.1, negrito: true });
   traco(doc, [[28, 97], [68, 97], [68, 113]], { cor: "#7d8a8e", largura: 0.8 });
@@ -93066,11 +94286,11 @@ function paginaOndeMedir(doc, id, modelo, total) {
   traco(doc, [[49, 56], [51, 74], [73, 84], [76, 113]], { cor: TEXTO, largura: 0.6 });
   traco(doc, [[38, 69], [50, 69]], { cor: VERDE4, largura: 0.6 });
   traco(doc, [[30, 69], [30, 95]], { cor: VINHO2, largura: 0.6 });
-  txt(doc, `${fmt10(e.alturaGanchoSentadaCm)} cm`, 17, 81, { cor: VINHO2, tamanho: 2.9, negrito: true });
+  txt(doc, `${fmt10(e2.alturaGanchoSentadaCm)} cm`, 17, 81, { cor: VINHO2, tamanho: 2.9, negrito: true });
   txt(doc, "Topo do c\xF3s at\xE9 a cadeira", 18, 102, { cor: VINHO2, tamanho: 2.5 });
   txt(doc, "N\xC3O \xE9 a costura curva!", 18, 108, { cor: TEXTO, tamanho: 2.6, negrito: true });
-  txt(doc, `Coxa: ${fmt10(e.coxaCm)} cm`, 62, 62, { cor: VERDE4, tamanho: 2.7, negrito: true });
-  txt(doc, `Quadril: ${fmt10(e.quadrilCm)} cm`, 62, 69, { cor: SUB5, tamanho: 2.6 });
+  txt(doc, `Coxa: ${fmt10(e2.coxaCm)} cm`, 62, 62, { cor: VERDE4, tamanho: 2.7, negrito: true });
+  txt(doc, `Quadril: ${fmt10(e2.quadrilCm)} cm`, 62, 69, { cor: SUB5, tamanho: 2.6 });
   box(doc, 108, 42, 87, 78, PAPEL2);
   txt(doc, ref.usadaComoEstilo ? "REFER\xCANCIA DE ESTILO (APENAS COMP.)" : "PE\xC7A PRONTA PREVISTA NA MESA", 112, 46, { cor: VERDE4, tamanho: 3, negrito: true });
   traco(doc, [[128, 56], [174, 56], [178, 92], [156, 92], [151, 79], [146, 92], [124, 92]], CONTORNO2, true);
@@ -93098,7 +94318,7 @@ function paginaOndeMedir(doc, id, modelo, total) {
     15,
     y,
     180,
-    "3. Folgas aplicadas para tecido plano sem elasticidade (" + e.tecido + ")",
+    "3. Folgas aplicadas para tecido plano sem elasticidade (" + e2.tecido + ")",
     `Folga no quadril: +${fmt10(sep.folgasCm.folgaQuadrilCm)} cm | Folga na coxa: +${fmt10(sep.folgasCm.folgaCoxaCm)} cm | Folga din\xE2mica p/ sentar: +${fmt10(sep.folgasCm.folgaDinamicaSentarCm ?? 2.2)} cm | Passagem sem z\xEDper sobre quadril: +${fmt10(sep.folgasCm.folgaAberturaSobreQuadrilCm)} cm (${sep.folgasCm.passaPeloQuadril ? "PASSA" : "REVISAR"}) | Franzido cintura: ${fmt10(sep.folgasCm.tecidoParaFranzirNaCinturaCm)} cm.`
   ) + 3.5;
   y = blocoCompacto(
@@ -93110,16 +94330,16 @@ function paginaOndeMedir(doc, id, modelo, total) {
     `Lateral pronta: ${fmt10(m.lateralProntaCm)} cm (${fmt10(m.lateralAbaixoDoCosCm)} cm abaixo do c\xF3s + ${fmt10(m.cosUtilCm)} cm do c\xF3s) | Entreperna: ${fmt10(m.entrepernaCm)} cm | Gancho frente ${fmt10(m.ganchoFrenteComCosCm)} cm / costas ${fmt10(m.ganchoCostasComCosCm)} cm | Abertura do c\xF3s: ${fmt10(m.aberturaAntesDoElasticoCm)} cm | Boca perna: ${fmt10(m.bocaPernaCm)} cm.`
   ) + 3.5;
   const cosResumoCorte = m.construcaoCos === "cos_integrado" ? "C\xF3s Integrado dobrado no pr\xF3prio corpo (sem tira separada)." : `1 tira de c\xF3s (${fmt10(m.comprimentoTiraCosCm)} \xD7 ${fmt10(m.larguraTiraCosCm)} cm \u2014 j\xE1 inclui +${fmt10(m.reservaComprimentoTiraCosCm ?? 0)} cm de reserva para medir no short montado antes de fechar!).`;
-  const textoBloco5 = `${m.nivelRotulo} (Experi\xEAncia: ${m.experiencia}) \u2014 Cortar 2 Frentes e 2 Costas espelhadas com reservas de prova (Lat ${fmt10(m.margemLateralCm)} cm, Ent ${fmt10(m.margemEntrepernaCm)} cm, Gancho ${fmt10(m.margemGanchoCm)} cm, Barra ${fmt10(m.barraCm)} cm) + ${cosResumoCorte} El\xE1stico ${fmt10(e.larguraElasticoCm)} cm: come\xE7ar com ${fmt10(sep.corteCm.elasticoSeparado.pontoDePartidaProvaCm)} cm e ajustar no corpo.`;
+  const textoBloco5 = `${m.nivelRotulo} (Experi\xEAncia: ${m.experiencia}) \u2014 Cortar 2 Frentes e 2 Costas espelhadas com reservas de prova (Lat ${fmt10(m.margemLateralCm)} cm, Ent ${fmt10(m.margemEntrepernaCm)} cm, Gancho ${fmt10(m.margemGanchoCm)} cm, Barra ${fmt10(m.barraCm)} cm) + ${cosResumoCorte} El\xE1stico ${fmt10(e2.larguraElasticoCm)} cm: come\xE7ar com ${fmt10(sep.corteCm.elasticoSeparado.pontoDePartidaProvaCm)} cm e ajustar no corpo.`;
   blocoCompacto(doc, 15, y, 180, "5. Medidas de corte com reservas de seguran\xE7a e el\xE1stico", textoBloco5);
   rodape3(doc, "P\xE1gina 1 \xB7 Refer\xEAncia de medi\xE7\xE3o e valores separados", 1, total);
 }
 function paginaGlossarioECorte(doc, id, modelo, total) {
-  const e = modelo.entradas;
+  const e2 = modelo.entradas;
   const m = modelo.medidas;
   const enc = modelo.encaixeTecido;
   const nivel = m.nivel;
-  cabecalho2(doc, id, "Gloss\xE1rio e corte no tecido", "Termos essenciais na mesa + como cortar as pe\xE7as em espelho.", Boolean(e.demo), m.nivelRotulo);
+  cabecalho2(doc, id, "Gloss\xE1rio e corte no tecido", "Termos essenciais na mesa + como cortar as pe\xE7as em espelho.", Boolean(e2.demo), m.nivelRotulo);
   const caixaPecas = modelo.pecas.map((p) => caixa(p.corte));
   const maxAltura = Math.max(...caixaPecas.map(({ y: y2, baixo }) => baixo - y2));
   const maxLargura = Math.max(...caixaPecas.map(({ x, direita }) => direita - x));
@@ -93136,7 +94356,7 @@ function paginaGlossarioECorte(doc, id, modelo, total) {
   const vh = m.viesHongKongGancho;
   const textoTermos = nivel === "avancado" ? "\u2022 Direito e Avesso: direito \xE9 a face externa/estampada; avesso \xE9 a interna. Na Costura Francesa voc\xEA costura 1\xBA pelo Direito (0,5 cm), apara para 3 mm e fecha pelo Avesso (1,0 cm) \u2014 consumindo 1,5 cm e escondendo 100% dos fios!\n\u2022 Vi\xE9s Hong Kong (45\xB0): tira fina a 45\xB0 (2,5 cm) que encapa a margem aberta de 1,5 cm do gancho (Claire Shaeffer PDF p. 400).\n\u2022 C\xF3s Embutido na vala: dobra vincada de 1 cm no c\xF3s (com +3 mm de folga) que cobre a costura interna pelo avesso sem bordas cruas.\n\u2022 Fio e Piques: seta do fio paralela \xE0 ourela. Piques com at\xE9 3 mm: 1 pique = lateral; 2 piques = entreperna." : nivel === "intermediario" ? "\u2022 Direito e Avesso: direito \xE9 o lado bonito/estampado que fica para fora; avesso \xE9 o lado interno.\n\u2022 Costura Francesa (1,5 cm nas pernas): 1\xAA costura com avesso encostado no avesso (0,5 cm pelo direito), apara para 3 mm, vira direito com direito e costura a 1,0 cm pelo avesso \u2014 esconde todos os fios das pernas sem precisar de overloque.\n\u2022 Gancho e C\xF3s Pr\xE1ticos (1,0 cm): o gancho e o c\xF3s mant\xEAm margem simples de 1,0 cm com zigue-zague/chuleado para agilizar a montagem.\n\u2022 Fio e Piques curtos (m\xE1x. 3 mm): 1 pique = lateral; 2 piques = entreperna." : '\u2022 Direito e Avesso: direito \xE9 o lado bonito/estampado que fica para fora; avesso \xE9 o lado interno. "Direito com direito" significa encostar as duas faces bonitas juntas para costurar pelo avesso.\n\u2022 Ourela e Fio do tecido: ourela \xE9 a borda de f\xE1brica que n\xE3o desfia. A seta do fio no molde deve ficar \xE0 mesma dist\xE2ncia da ourela nas duas pontas para o shorts n\xE3o torcer na perna.\n\u2022 Margem de costura (1 cm) e Piques: margem \xE9 a faixa entre a borda cortada e a linha tracejada onde voc\xEA costura. Piques s\xE3o risquinhos curtos: 1 pique = lateral; 2 piques = entreperna.\n\u2022 Alinhavo, Ponto Atr\xE1s e Retrocesso: alinhavo \xE9 costura provis\xF3ria frouxa para testar antes da costura definitiva. Ponto atr\xE1s \xE9 costura firme \xE0 m\xE3o. Retrocesso s\xE3o 3 pontinhos para frente e para tr\xE1s na m\xE1quina para n\xE3o descosturar.';
   y = blocoCompacto(doc, 15, y, 180, "Termos que voc\xEA vai usar neste n\xEDvel", textoTermos) + 4;
-  const textoCorte = nivel === "avancado" && vh ? `1) Lave, seque e passe o tecido (${e.tecido}) antes de cortar. 2) Corte pela LINHA CONT\xCDNUA EXTERNA (j\xE1 inclui reservas de prova nas laterais/barra) e risque a giz pelo avesso a LINHA NOMINAL tracejada. 3) ${m.construcaoCos === "cos_integrado" ? "Sem tira separada (c\xF3s integrado)." : `Corte 1 tira do c\xF3s (${fmt10(m.comprimentoTiraCosCm)} \xD7 ${fmt10(m.larguraTiraCosCm)} cm, com reserva para medir no short).`} 4) Corte ${vh.quantidadeTiras} tiras de vi\xE9s a 45\xB0 (${fmt10(vh.larguraCorteCm)} \xD7 ${vh.comprimentoCadaTiraCm} cm).` : `1) Lave, seque e passe a ferro o tecido (${e.tecido}) antes de cortar. 2) Estenda numa camada s\xF3 (ou dobre direito com direito) e corte pela LINHA CONT\xCDNUA EXTERNA (que j\xE1 inclui reservas de seguran\xE7a para ajustar na prova!). 3) Transfira para o avesso a giz a LINHA NOMINAL tracejada e os piques (1 lateral, 2 entreperna). 4) ${m.construcaoCos === "cos_integrado" ? "Sem tira separada: o c\xF3s integrado j\xE1 est\xE1 no topo de Frente e Costas." : `Corte tamb\xE9m 1 tira do c\xF3s de ${fmt10(m.comprimentoTiraCosCm)} \xD7 ${fmt10(m.larguraTiraCosCm)} cm (j\xE1 inclui +${fmt10(m.reservaComprimentoTiraCosCm ?? 7)} cm de sobra!).`}`;
+  const textoCorte = nivel === "avancado" && vh ? `1) Lave, seque e passe o tecido (${e2.tecido}) antes de cortar. 2) Corte pela LINHA CONT\xCDNUA EXTERNA (j\xE1 inclui reservas de prova nas laterais/barra) e risque a giz pelo avesso a LINHA NOMINAL tracejada. 3) ${m.construcaoCos === "cos_integrado" ? "Sem tira separada (c\xF3s integrado)." : `Corte 1 tira do c\xF3s (${fmt10(m.comprimentoTiraCosCm)} \xD7 ${fmt10(m.larguraTiraCosCm)} cm, com reserva para medir no short).`} 4) Corte ${vh.quantidadeTiras} tiras de vi\xE9s a 45\xB0 (${fmt10(vh.larguraCorteCm)} \xD7 ${vh.comprimentoCadaTiraCm} cm).` : `1) Lave, seque e passe a ferro o tecido (${e2.tecido}) antes de cortar. 2) Estenda numa camada s\xF3 (ou dobre direito com direito) e corte pela LINHA CONT\xCDNUA EXTERNA (que j\xE1 inclui reservas de seguran\xE7a para ajustar na prova!). 3) Transfira para o avesso a giz a LINHA NOMINAL tracejada e os piques (1 lateral, 2 entreperna). 4) ${m.construcaoCos === "cos_integrado" ? "Sem tira separada: o c\xF3s integrado j\xE1 est\xE1 no topo de Frente e Costas." : `Corte tamb\xE9m 1 tira do c\xF3s de ${fmt10(m.comprimentoTiraCosCm)} \xD7 ${fmt10(m.larguraTiraCosCm)} cm (j\xE1 inclui +${fmt10(m.reservaComprimentoTiraCosCm ?? 7)} cm de sobra!).`}`;
   y = blocoCompacto(doc, 15, y, 180, "Como cortar certo (sem inverter os lados)", textoCorte) + 4;
   blocoCompacto(
     doc,
@@ -93370,7 +94590,7 @@ function paginaGancho(doc, id, modelo, total) {
 }
 function paginaCos(doc, id, modelo, total) {
   const m = modelo.medidas;
-  const e = modelo.entradas;
+  const e2 = modelo.entradas;
   const cosIntegrado = m.construcaoCos === "cos_integrado";
   const couture = m.construcaoCos === "cos_embutido_vala";
   cabecalho2(
@@ -93378,7 +94598,7 @@ function paginaCos(doc, id, modelo, total) {
     id,
     cosIntegrado ? "Etapa 3 \xB7 C\xF3s Integrado dobrado (ap\xF3s prova f\xEDsica)" : couture ? "Etapa 3 \xB7 C\xF3s Embutido medido no short" : "Etapa 3 \xB7 C\xF3s Reto c/ Reserva (+7 cm)",
     cosIntegrado ? "O pr\xF3prio topo estendido das pe\xE7as dobra para o avesso formando o t\xFAnel do el\xE1stico." : "Me\xE7a na cintura do shorts. Costure sobre o risco antes de aparar.",
-    Boolean(e.demo),
+    Boolean(e2.demo),
     m.nivelRotulo
   );
   box(doc, 15, 42, 180, 48, FUNDO);
@@ -93394,7 +94614,7 @@ function paginaCos(doc, id, modelo, total) {
     txt(doc, "Me\xE7a no short -> marque -> apare sobra", 24, 58, { tamanho: 2.6 });
   }
   for (const pts of seta([[88, 64.5], [103, 64.5]])) traco(doc, pts, DESTAQUE);
-  txt(doc, `Canal \xFAtil: ${fmt10(m.cosUtilCm)} cm (el\xE1stico ${fmt10(e.larguraElasticoCm)} cm)`, 111, 47, { cor: VERDE4, tamanho: 3, negrito: true });
+  txt(doc, `Canal \xFAtil: ${fmt10(m.cosUtilCm)} cm (el\xE1stico ${fmt10(e2.larguraElasticoCm)} cm)`, 111, 47, { cor: VERDE4, tamanho: 3, negrito: true });
   traco(doc, [[111, 58], [186, 58], [186, 70], [111, 70]], CONTORNO2, true);
   traco(doc, [[111, 67], [150, 67]], ESTILO.costura);
   traco(doc, [[165, 67], [186, 67]], ESTILO.costura);
@@ -93494,7 +94714,7 @@ function paginaCos(doc, id, modelo, total) {
       y + 3,
       172,
       "Confer\xEAncia antes do el\xE1stico",
-      `O el\xE1stico de ${fmt10(e.larguraElasticoCm)} cm deve correr liso no canal de ${fmt10(m.cosUtilCm)} cm. Antes do el\xE1stico, confira no corpo se a abertura de tecido passa pelo quadril.`,
+      `O el\xE1stico de ${fmt10(e2.larguraElasticoCm)} cm deve correr liso no canal de ${fmt10(m.cosUtilCm)} cm. Antes do el\xE1stico, confira no corpo se a abertura de tecido passa pelo quadril.`,
       VINHO2
     );
   }
@@ -93502,9 +94722,9 @@ function paginaCos(doc, id, modelo, total) {
 }
 function paginaElastico(doc, id, modelo, total) {
   const m = modelo.medidas;
-  const e = modelo.entradas;
+  const e2 = modelo.entradas;
   const pontoPartida = modelo.separacaoMedidas.corteCm.elasticoSeparado.pontoDePartidaProvaCm;
-  cabecalho2(doc, id, "Etapa 4 \xB7 Passe o el\xE1stico e ajuste no corpo", "N\xE3o corte o el\xE1stico definitivo no chute: prove antes no quadril e sentada.", Boolean(e.demo), m.nivelRotulo);
+  cabecalho2(doc, id, "Etapa 4 \xB7 Passe o el\xE1stico e ajuste no corpo", "N\xE3o corte o el\xE1stico definitivo no chute: prove antes no quadril e sentada.", Boolean(e2.demo), m.nivelRotulo);
   box(doc, 15, 42, 180, 42, FUNDO);
   traco(doc, [[28, 52], [112, 52], [112, 60], [28, 60]], CONTORNO2, true);
   traco(doc, [[95, 56], [176, 56], [176, 64], [95, 64]], CONTORNO2, true);
@@ -93518,7 +94738,7 @@ function paginaElastico(doc, id, modelo, total) {
     y,
     180,
     "1. Conduza o el\xE1stico sem torcer (Palmer PDF pp. 112 e 116)",
-    `Separe o el\xE1stico de ${fmt10(e.larguraElasticoCm)} cm (N\xC3O corte na medida final ainda; teste com ~${fmt10(pontoPartida)} cm + 2,5 cm de sobreposi\xE7\xE3o). Prenda um alfinete de seguran\xE7a grande numa ponta e prenda a outra ponta POR FORA do v\xE3o de 8 cm com outro alfinete para ela n\xE3o sumir l\xE1 dentro. Empurre o alfinete pelo t\xFAnel.`
+    `Separe o el\xE1stico de ${fmt10(e2.larguraElasticoCm)} cm (N\xC3O corte na medida final ainda; teste com ~${fmt10(pontoPartida)} cm + 2,5 cm de sobreposi\xE7\xE3o). Prenda um alfinete de seguran\xE7a grande numa ponta e prenda a outra ponta POR FORA do v\xE3o de 8 cm com outro alfinete para ela n\xE3o sumir l\xE1 dentro. Empurre o alfinete pelo t\xFAnel.`
   ) + 3.5;
   y = blocoCompacto(
     doc,
@@ -93526,7 +94746,7 @@ function paginaElastico(doc, id, modelo, total) {
     y,
     180,
     "2. Prove no corpo ANTES de costurar o el\xE1stico",
-    `Quando o alfinete sair pelo v\xE3o, passe os dedos pela cintura para confirmar que a fita n\xE3o virou. Sobreponha 2,5 cm das pontas e prenda com o alfinete de seguran\xE7a. Vista o short: (a) teste se passa pelo quadril (${fmt10(e.quadrilCm)} cm) sem for\xE7ar costura; (b) sente e respire para achar o ponto exato de conforto na cintura (${fmt10(e.cinturaCm)} cm).`
+    `Quando o alfinete sair pelo v\xE3o, passe os dedos pela cintura para confirmar que a fita n\xE3o virou. Sobreponha 2,5 cm das pontas e prenda com o alfinete de seguran\xE7a. Vista o short: (a) teste se passa pelo quadril (${fmt10(e2.quadrilCm)} cm) sem for\xE7ar costura; (b) sente e respire para achar o ponto exato de conforto na cintura (${fmt10(e2.cinturaCm)} cm).`
   ) + 3.5;
   y = blocoCompacto(
     doc,
@@ -93931,9 +95151,9 @@ var CATALOGO_DEFEITOS_CAIMENTO = Object.freeze([
   })
 ]);
 function diagnosticarProvaUnificado({ tipoPeca = "short", relato, etapaAtual = null, contextoModelo = null }) {
-  const texto6 = String(relato || "").trim();
+  const texto7 = String(relato || "").trim();
   const candidatos = CATALOGO_DEFEITOS_CAIMENTO.filter((d2) => d2.categoria === tipoPeca);
-  const achados = candidatos.filter((d2) => d2.padraoRegex.test(texto6));
+  const achados = candidatos.filter((d2) => d2.padraoRegex.test(texto7));
   const fallback = {
     id: `${tipoPeca}-inspecao-geral`,
     categoria: tipoPeca,
@@ -93949,7 +95169,7 @@ function diagnosticarProvaUnificado({ tipoPeca = "short", relato, etapaAtual = n
   const lista = achados.length > 0 ? achados : [fallback];
   return {
     tipoPeca,
-    relato: texto6,
+    relato: texto7,
     etapaAtual,
     diagnosticoDiferencial: lista.map((d2) => ({
       id: d2.id,
@@ -93970,7 +95190,7 @@ function diagnosticarProvaUnificado({ tipoPeca = "short", relato, etapaAtual = n
 // src/svg-short.mjs
 var esc5 = (t2) => String(t2).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
 var fmt11 = (v) => Number(v).toLocaleString("pt-BR", { maximumFractionDigits: 2 });
-var texto3 = (x, y, t2, size, cor = "#18242a", peso = "normal", ancora = "start") => `<text x="${x}" y="${y}" font-size="${size}" fill="${cor}" font-weight="${peso}" text-anchor="${ancora}">${esc5(t2)}</text>`;
+var texto4 = (x, y, t2, size, cor = "#18242a", peso = "normal", ancora = "start") => `<text x="${x}" y="${y}" font-size="${size}" fill="${cor}" font-weight="${peso}" text-anchor="${ancora}">${esc5(t2)}</text>`;
 var linha3 = (ps, { cor, largura, traco: traco2 }, fechar = false, fill = "none", id = "") => `<path ${id ? `id="${esc5(id)}"` : ""} d="${d(ps, fechar)}" fill="${fill}" stroke="${cor}" stroke-width="${largura}"${traco2 ? ` stroke-dasharray="${traco2.join(" ")}"` : ""}/>`;
 var cab4 = (w, h, title2, unidade = "") => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}${unidade}" height="${h}${unidade}" viewBox="0 0 ${w} ${h}" font-family="Segoe UI, Arial, sans-serif" role="img"><title>${esc5(title2)}</title><rect width="100%" height="100%" fill="#ffffff"/>`;
 var VERDE5 = "#205b59";
@@ -93986,7 +95206,7 @@ function cota(x1, y1, x2, y2, rotulo2, dx = 0, dy = 0, cor = VERDE5) {
     `<circle cx="${x1}" cy="${y1}" r="2.4" fill="${cor}"/>`,
     `<circle cx="${x2}" cy="${y2}" r="2.4" fill="${cor}"/>`,
     `<rect x="${mx - 34}" y="${my - 10}" width="68" height="16" rx="3" fill="#ffffff" fill-opacity="0.92"/>`,
-    texto3(mx, my + 2, rotulo2, 11.5, cor, "bold", "middle")
+    texto4(mx, my + 2, rotulo2, 11.5, cor, "bold", "middle")
   ].join("\n");
 }
 function resumoMargensTexto(m) {
@@ -93994,7 +95214,7 @@ function resumoMargensTexto(m) {
   return m.viesHongKongGancho ? `${base2} + ${m.viesHongKongGancho.quantidadeTiras} tiras vi\xE9s 45\xB0 (${fmt11(m.viesHongKongGancho.larguraCorteCm)} \xD7 ${m.viesHongKongGancho.comprimentoCadaTiraCm} cm)` : base2;
 }
 function desenhoTecnicoShortSvg(modelo, id) {
-  const { medidas: m, entradas: e, separacaoMedidas: sep, statusMolde } = modelo;
+  const { medidas: m, entradas: e2, separacaoMedidas: sep, statusMolde } = modelo;
   const [frente, costas] = modelo.pecas;
   const boxC = caixa(costas.linha);
   const escala2 = Math.min(0.62, 230 / (boxC.baixo - boxC.y), 165 / (boxC.direita - boxC.x));
@@ -94014,7 +95234,7 @@ function desenhoTecnicoShortSvg(modelo, id) {
     const barInt = barra[0];
     const entTopo = entre4[0];
     return [
-      texto3(cx, topoY - 22, rotulo2, 15, VERDE5, "bold", "middle"),
+      texto4(cx, topoY - 22, rotulo2, 15, VERDE5, "bold", "middle"),
       linha3([...ptsEsq, ...ptsDir], { cor: TEXTO2, largura: 2 }, true, "#f7faf9"),
       linha3(cosPol, { cor: TEXTO2, largura: 1.8 }, true, "#dcebe6"),
       ...Array.from({ length: 7 }, (_, i) => {
@@ -94043,34 +95263,34 @@ function desenhoTecnicoShortSvg(modelo, id) {
   };
   const w = 1040;
   const h = 760;
-  const corStatus = e.demo ? VINHO3 : VERDE5;
-  const refLinha = sep.referenciaRoupaCm.usada ? `Lateral ${fmt11(sep.referenciaRoupaCm.lateralTotalCm)} cm (${fmt11(sep.referenciaRoupaCm.corpoAbaixoDoCosCm)} + ${fmt11(sep.referenciaRoupaCm.alturaCosCm)} c\xF3s) | Entreperna ${fmt11(sep.referenciaRoupaCm.entrepernaCm)} cm | Acr\xE9scimo ${fmt11(e.acrescimoLateralCm)} cm` : `Bloco calculado pelas medidas do corpo (sem pe\xE7a de refer\xEAncia externa) | Acr\xE9scimo na barra ${fmt11(e.acrescimoLateralCm)} cm`;
+  const corStatus = e2.demo ? VINHO3 : VERDE5;
+  const refLinha = sep.referenciaRoupaCm.usada ? `Lateral ${fmt11(sep.referenciaRoupaCm.lateralTotalCm)} cm (${fmt11(sep.referenciaRoupaCm.corpoAbaixoDoCosCm)} + ${fmt11(sep.referenciaRoupaCm.alturaCosCm)} c\xF3s) | Entreperna ${fmt11(sep.referenciaRoupaCm.entrepernaCm)} cm | Acr\xE9scimo ${fmt11(e2.acrescimoLateralCm)} cm` : `Bloco calculado pelas medidas do corpo (sem pe\xE7a de refer\xEAncia externa) | Acr\xE9scimo na barra ${fmt11(e2.acrescimoLateralCm)} cm`;
   const linhasTabela = [
-    ["Corpo informado", `Cintura ${fmt11(e.cinturaCm)} cm | Quadril ${fmt11(e.quadrilCm)} cm | Coxa ${fmt11(e.coxaCm)} cm | Gancho sentada ${fmt11(e.alturaGanchoSentadaCm)} cm`],
+    ["Corpo informado", `Cintura ${fmt11(e2.cinturaCm)} cm | Quadril ${fmt11(e2.quadrilCm)} cm | Coxa ${fmt11(e2.coxaCm)} cm | Gancho sentada ${fmt11(e2.alturaGanchoSentadaCm)} cm`],
     ["Origem / Ref.", refLinha],
-    ["Folgas aplicadas", `Quadril +${fmt11(e.folgaQuadrilCm)} cm | Coxa +${fmt11(e.folgaCoxaCm)} cm | Passagem quadril +${fmt11(m.folgaPassagemQuadrilCm)} cm (${sep.folgasCm.passaPeloQuadril ? "passa sem z\xEDper" : "REVISAR PASSAGEM"})`],
-    ["Roupa pronta", `Lateral ${fmt11(m.lateralProntaCm)} cm | C\xF3s \xFAtil ${fmt11(m.cosUtilCm)} cm (el\xE1stico ${fmt11(e.larguraElasticoCm)} cm) | Abertura s/ el\xE1stico ${fmt11(m.aberturaAntesDoElasticoCm)} cm | Boca ${fmt11(m.bocaPernaCm)} cm`],
+    ["Folgas aplicadas", `Quadril +${fmt11(e2.folgaQuadrilCm)} cm | Coxa +${fmt11(e2.folgaCoxaCm)} cm | Passagem quadril +${fmt11(m.folgaPassagemQuadrilCm)} cm (${sep.folgasCm.passaPeloQuadril ? "passa sem z\xEDper" : "REVISAR PASSAGEM"})`],
+    ["Roupa pronta", `Lateral ${fmt11(m.lateralProntaCm)} cm | C\xF3s \xFAtil ${fmt11(m.cosUtilCm)} cm (el\xE1stico ${fmt11(e2.larguraElasticoCm)} cm) | Abertura s/ el\xE1stico ${fmt11(m.aberturaAntesDoElasticoCm)} cm | Boca ${fmt11(m.bocaPernaCm)} cm`],
     ["Corte e n\xEDvel", `${m.nivelRotulo} \xB7 ${resumoMargensTexto(m)} \xB7 Tira c\xF3s ${fmt11(m.comprimentoTiraCosCm)} \xD7 ${fmt11(m.larguraTiraCosCm)} cm`]
   ];
   return [
     cab4(w, h, `Desenho t\xE9cnico \u2014 Short ${id}`),
     `<rect width="${w}" height="94" fill="${FUNDO2}"/>`,
-    texto3(36, 32, `COSTUREIRA LAB  /  DESENHO T\xC9CNICO  /  ${id.toUpperCase()}  /  ${m.nivelRotulo.toUpperCase()}`, 13, VERDE5, "bold"),
-    texto3(36, 64, "Shorts soltinho de tecido plano com canal para el\xE1stico", 26, TEXTO2, "bold"),
-    texto3(36, 84, `${statusMolde}  \xB7  Tecido alvo: ${e.tecido}`, 13.5, corStatus, "bold"),
+    texto4(36, 32, `COSTUREIRA LAB  /  DESENHO T\xC9CNICO  /  ${id.toUpperCase()}  /  ${m.nivelRotulo.toUpperCase()}`, 13, VERDE5, "bold"),
+    texto4(36, 64, "Shorts soltinho de tecido plano com canal para el\xE1stico", 26, TEXTO2, "bold"),
+    texto4(36, 84, `${statusMolde}  \xB7  Tecido alvo: ${e2.tecido}`, 13.5, corStatus, "bold"),
     desenharFace(frente, 280, 155, "FRENTE"),
     desenharFace(costas, 760, 155, "COSTAS"),
     `<rect x="36" y="492" width="${w - 72}" height="236" rx="10" fill="${FUNDO2}" stroke="#d5e1dc" stroke-width="1.2"/>`,
-    texto3(56, 520, "SEPARA\xC7\xC3O OBRIGAT\xD3RIA DE MEDIDAS (CORPO \xD7 REFER\xCANCIA \xD7 FOLGAS \xD7 ROUPA PRONTA \xD7 CORTE)", 13, VERDE5, "bold"),
+    texto4(56, 520, "SEPARA\xC7\xC3O OBRIGAT\xD3RIA DE MEDIDAS (CORPO \xD7 REFER\xCANCIA \xD7 FOLGAS \xD7 ROUPA PRONTA \xD7 CORTE)", 13, VERDE5, "bold"),
     ...linhasTabela.flatMap(([chave, desc], idx) => [
-      texto3(56, 550 + idx * 34, chave + ":", 13, TEXTO2, "bold"),
-      texto3(195, 550 + idx * 34, desc, 12.5, SUB6)
+      texto4(56, 550 + idx * 34, chave + ":", 13, TEXTO2, "bold"),
+      texto4(195, 550 + idx * 34, desc, 12.5, SUB6)
     ]),
     "</svg>\n"
   ].join("\n");
 }
 function ondeMedirShortSvg(modelo) {
-  const { entradas: e, medidas: m, separacaoMedidas: sep } = modelo;
+  const { entradas: e2, medidas: m, separacaoMedidas: sep } = modelo;
   const ref = sep.referenciaRoupaCm;
   const w = 1040;
   const h = 640;
@@ -94083,29 +95303,29 @@ function ondeMedirShortSvg(modelo) {
   return [
     cab4(w, h, "Onde medir no corpo e no shorts"),
     `<rect width="${w}" height="82" fill="${FUNDO2}"/>`,
-    texto3(36, 30, `COSTUREIRA LAB  /  GUIA DE MEDI\xC7\xC3O  /  ${m.nivelRotulo.toUpperCase()}`, 13, VERDE5, "bold"),
-    texto3(36, 62, "Onde medir: corpo sentado (gancho vertical) vs shorts aberto na mesa", 23, TEXTO2, "bold"),
+    texto4(36, 30, `COSTUREIRA LAB  /  GUIA DE MEDI\xC7\xC3O  /  ${m.nivelRotulo.toUpperCase()}`, 13, VERDE5, "bold"),
+    texto4(36, 62, "Onde medir: corpo sentado (gancho vertical) vs shorts aberto na mesa", 23, TEXTO2, "bold"),
     `<rect x="36" y="106" width="468" height="498" rx="10" fill="#fbfcfb" stroke="#d5e1dc" stroke-width="1.2"/>`,
-    texto3(58, 136, "1. NO CORPO (GANCHO SENTADA \u2260 COSTURA DO GANCHO)", 13.5, VERDE5, "bold"),
+    texto4(58, 136, "1. NO CORPO (GANCHO SENTADA \u2260 COSTURA DO GANCHO)", 13.5, VERDE5, "bold"),
     linha3([[115, 420], [320, 420], [320, 495]], { cor: "#79888c", largura: 4 }),
     linha3([[130, 420], [130, 495]], { cor: "#79888c", largura: 4 }),
-    texto3(255, 438, "Assento plano", 12, SUB6),
+    texto4(255, 438, "Assento plano", 12, SUB6),
     linha3([[145, 210], [150, 320], [150, 416], [285, 416], [305, 495]], { cor: TEXTO2, largura: 3 }),
     linha3([[205, 210], [212, 315], [325, 368], [340, 495]], { cor: TEXTO2, largura: 3 }),
     linha3([[148, 285], [210, 285]], { cor: VERDE5, largura: 3 }),
-    texto3(220, 289, `Cintura (altura do c\xF3s): ${fmt11(e.cinturaCm)} cm`, 12.5, VERDE5, "bold"),
+    texto4(220, 289, `Cintura (altura do c\xF3s): ${fmt11(e2.cinturaCm)} cm`, 12.5, VERDE5, "bold"),
     linha3([[148, 355], [242, 355]], { cor: VERDE5, largura: 2.5, traco: [4, 3] }),
-    texto3(250, 358, `Quadril (parte + larga): ${fmt11(e.quadrilCm)} cm`, 12.5, VERDE5),
-    cota(112, 285, 112, 418, `${fmt11(e.alturaGanchoSentadaCm)} cm`, -44, 0, VINHO3),
-    texto3(60, 260, "Come\xE7a no topo do c\xF3s", 11.5, VINHO3, "bold"),
-    texto3(56, 442, "Termina na cadeira", 11.5, VINHO3, "bold"),
+    texto4(250, 358, `Quadril (parte + larga): ${fmt11(e2.quadrilCm)} cm`, 12.5, VERDE5),
+    cota(112, 285, 112, 418, `${fmt11(e2.alturaGanchoSentadaCm)} cm`, -44, 0, VINHO3),
+    texto4(60, 260, "Come\xE7a no topo do c\xF3s", 11.5, VINHO3, "bold"),
+    texto4(56, 442, "Termina na cadeira", 11.5, VINHO3, "bold"),
     linha3([[245, 368], [245, 418]], { cor: "#b25b28", largura: 3 }),
-    texto3(256, 396, `Coxa (volta): ${fmt11(e.coxaCm)} cm`, 12.5, "#b25b28", "bold"),
-    texto3(58, 535, `Regra cr\xEDtica: gancho sentada (${fmt11(e.alturaGanchoSentadaCm)} cm) \xE9 uma linha RETA vertical`, 12.5, TEXTO2, "bold"),
-    texto3(58, 557, "na lateral, da cintura at\xE9 o assento. A costura do gancho \xE9 CURVA", 12.5, SUB6),
-    texto3(58, 577, "e por isso \xE9 maior (frente + costas contornam entre as pernas).", 12.5, SUB6),
+    texto4(256, 396, `Coxa (volta): ${fmt11(e2.coxaCm)} cm`, 12.5, "#b25b28", "bold"),
+    texto4(58, 535, `Regra cr\xEDtica: gancho sentada (${fmt11(e2.alturaGanchoSentadaCm)} cm) \xE9 uma linha RETA vertical`, 12.5, TEXTO2, "bold"),
+    texto4(58, 557, "na lateral, da cintura at\xE9 o assento. A costura do gancho \xE9 CURVA", 12.5, SUB6),
+    texto4(58, 577, "e por isso \xE9 maior (frente + costas contornam entre as pernas).", 12.5, SUB6),
     `<rect x="536" y="106" width="468" height="498" rx="10" fill="#fbfcfb" stroke="#d5e1dc" stroke-width="1.2"/>`,
-    texto3(558, 136, ref.usada ? "2. NO SHORTS DE REFER\xCANCIA (ABERTO NA MESA)" : "2. MEDIDAS CALCULADAS DA PE\xC7A PRONTA", 13.5, VERDE5, "bold"),
+    texto4(558, 136, ref.usada ? "2. NO SHORTS DE REFER\xCANCIA (ABERTO NA MESA)" : "2. MEDIDAS CALCULADAS DA PE\xC7A PRONTA", 13.5, VERDE5, "bold"),
     `<path d="M 650 205 L 890 205 L 890 226 L 915 395 L 795 395 L 770 328 L 745 395 L 625 395 L 650 226 Z" fill="#eaf2ef" stroke="${TEXTO2}" stroke-width="2.2"/>`,
     linha3([[650, 226], [890, 226]], { cor: VERDE5, largura: 1.8, traco: [4, 3] }),
     cota(612, 205, 612, 395, `${fmt11(latMostrada)} cm`, -36, 0, VERDE5),
@@ -94113,15 +95333,15 @@ function ondeMedirShortSvg(modelo) {
     cota(934, 226, 934, 395, `${fmt11(corpoMostrado)} cm`, 50, 0, VERDE5),
     cota(770, 328, 795, 395, `Ent ${fmt11(entMostrada)} cm`, 58, 6, "#b25b28"),
     linha3([[770, 205], [770, 328]], { cor: VINHO3, largura: 2.2, traco: [5, 3] }),
-    texto3(776, 272, "Gancho (medir pelo avesso:", 11.5, VINHO3, "bold"),
-    texto3(776, 288, `F ${fmt11(ganchoFMostrado)} / C ${fmt11(ganchoCMostrado)} cm)`, 11.5, VINHO3),
+    texto4(776, 272, "Gancho (medir pelo avesso:", 11.5, VINHO3, "bold"),
+    texto4(776, 288, `F ${fmt11(ganchoFMostrado)} / C ${fmt11(ganchoCMostrado)} cm)`, 11.5, VINHO3),
     cota(650, 185, 890, 185, ref.usada ? `C\xF3s repouso ${ref.voltaCosEmRepousoCm ? fmt11(ref.voltaCosEmRepousoCm) + " cm" : "a medir"}` : `Abertura c\xF3s ${fmt11(m.aberturaAntesDoElasticoCm)} cm`, 0, -14, VERDE5),
-    texto3(558, 452, "\u2022 C\xF3s em repouso: el\xE1stico relaxado, sem esticar.", 12.5, SUB6),
-    texto3(558, 474, "\u2022 C\xF3s aberto: estique s\xF3 at\xE9 o tecido do canal ficar liso.", 12.5, SUB6),
-    texto3(558, 496, "\u2022 Lateral total: do topo do c\xF3s \xE0 barra (n\xE3o pare na costura do c\xF3s).", 12.5, SUB6),
-    texto3(558, 518, "\u2022 Gancho F e C: vire do avesso e siga a curva do topo do c\xF3s \xE0 cruz.", 12.5, SUB6),
-    texto3(558, 555, "Aten\xE7\xE3o: malha estica no corpo; tecido plano precisa de", 12.5, TEXTO2, "bold"),
-    texto3(558, 577, "abertura de tecido maior que a volta do quadril para vestir.", 12.5, TEXTO2, "bold"),
+    texto4(558, 452, "\u2022 C\xF3s em repouso: el\xE1stico relaxado, sem esticar.", 12.5, SUB6),
+    texto4(558, 474, "\u2022 C\xF3s aberto: estique s\xF3 at\xE9 o tecido do canal ficar liso.", 12.5, SUB6),
+    texto4(558, 496, "\u2022 Lateral total: do topo do c\xF3s \xE0 barra (n\xE3o pare na costura do c\xF3s).", 12.5, SUB6),
+    texto4(558, 518, "\u2022 Gancho F e C: vire do avesso e siga a curva do topo do c\xF3s \xE0 cruz.", 12.5, SUB6),
+    texto4(558, 555, "Aten\xE7\xE3o: malha estica no corpo; tecido plano precisa de", 12.5, TEXTO2, "bold"),
+    texto4(558, 577, "abertura de tecido maior que a volta do quadril para vestir.", 12.5, TEXTO2, "bold"),
     "</svg>\n"
   ].join("\n");
 }
@@ -94155,7 +95375,7 @@ function moldeVetorialShortSvg(modelo, id) {
       for (const s of segs) out.push(linha3(s, ESTILO[mk.tipo] ?? ESTILO.costura));
     }
     for (const t2 of peca2.texto) {
-      t2.linhas.forEach((l, i) => out.push(texto3(t2.x + dx, t2.y + dy + i * 6, l, 4.5, TEXTO2, i === 0 ? "bold" : "normal")));
+      t2.linhas.forEach((l, i) => out.push(texto4(t2.x + dx, t2.y + dy + i * 6, l, 4.5, TEXTO2, i === 0 ? "bold" : "normal")));
     }
     return out.join("\n");
   };
@@ -94177,10 +95397,10 @@ function moldeVetorialShortSvg(modelo, id) {
       linha3([[cosX + mCinturaMm, cosDobraY], [cosX + cosW - mCinturaMm, cosDobraY]], ESTILO.dobra),
       ...reservaMm > 0 ? [linha3([[cosX + cosW - reservaMm - mCinturaMm, cosY], [cosX + cosW - reservaMm - mCinturaMm, cosY + cosH]], ESTILO.fenda)] : [],
       ...seta([[cosX + 35, cosY + cosH * 0.25], [cosX + 115, cosY + cosH * 0.25]]).map((s) => linha3(s, ESTILO.fio)),
-      texto3(cosX + 14, cosY + cosH * 0.43, rotuloCos, 4.5, TEXTO2, "bold")
+      texto4(cosX + 14, cosY + cosH * 0.43, rotuloCos, 4.5, TEXTO2, "bold")
     );
   } else {
-    blocosCos.push(texto3(cosX, cosY - 8, "C\xD3S INTEGRADO: a extens\xE3o dobrada do el\xE1stico j\xE1 faz parte do topo de Frente e Costas.", 4.5, VERDE5, "bold"));
+    blocosCos.push(texto4(cosX, cosY - 8, "C\xD3S INTEGRADO: a extens\xE3o dobrada do el\xE1stico j\xE1 faz parte do topo de Frente e Costas.", 4.5, VERDE5, "bold"));
   }
   const blocosVies = [];
   if (vh) {
@@ -94190,14 +95410,14 @@ function moldeVetorialShortSvg(modelo, id) {
       blocosVies.push(
         linha3(vc, ESTILO.corte, true, "none", `VIES-${idx + 1}-corte`),
         linha3([[cosX, vy + 6], [cosX + viesW, vy + 6]], ESTILO.costura),
-        texto3(cosX + 12, vy + viesH * 0.65, `TIRA DE VI\xC9S HONG KONG ${idx + 1} (${fmt11(vh.comprimentoCadaTiraCm)} \xD7 ${fmt11(vh.larguraCorteCm)} cm a 45\xB0)`, 4.2, TEXTO2, "bold")
+        texto4(cosX + 12, vy + viesH * 0.65, `TIRA DE VI\xC9S HONG KONG ${idx + 1} (${fmt11(vh.comprimentoCadaTiraCm)} \xD7 ${fmt11(vh.larguraCorteCm)} cm a 45\xB0)`, 4.2, TEXTO2, "bold")
       );
     }
   }
   return [
     cab4(w, h, `Molde vetorial 1:1 \u2014 Short ${id}`, "mm"),
-    texto3(pad, 14, `${modelo.statusMolde}  |  Short ${id}  |  ${m.nivelRotulo}  |  Escala 1:1 (mm)`, 5.2, modelo.entradas.demo ? VINHO3 : VERDE5, "bold"),
-    texto3(pad, 22, `Linha cont\xEDnua = corte c/ reserva (${resumoMargensTexto(m)})  \xB7  Pontilhada = margem p\xF3s-prova  \xB7  Tracejado = costura nominal`, 3.6, SUB6),
+    texto4(pad, 14, `${modelo.statusMolde}  |  Short ${id}  |  ${m.nivelRotulo}  |  Escala 1:1 (mm)`, 5.2, modelo.entradas.demo ? VINHO3 : VERDE5, "bold"),
+    texto4(pad, 22, `Linha cont\xEDnua = corte c/ reserva (${resumoMargensTexto(m)})  \xB7  Pontilhada = margem p\xF3s-prova  \xB7  Tracejado = costura nominal`, 3.6, SUB6),
     renderPeca(frente, dxF, dyF),
     renderPeca(costas, dxC, dyC),
     ...blocosCos,
@@ -94219,17 +95439,17 @@ function comparacaoShortSvg(modeloA, modeloB, idA, idB) {
   return [
     cab4(w, h, `Compara\xE7\xE3o ${idA} vs ${idB}`),
     `<rect width="${w}" height="82" fill="${FUNDO2}"/>`,
-    texto3(36, 30, "COSTUREIRA LAB  /  COMPARA\xC7\xC3O DE VERS\xD5ES", 13, VERDE5, "bold"),
-    texto3(36, 62, `${idA} (${modeloA.medidas.nivelRotulo})  \u2192  ${idB} (${modeloB.medidas.nivelRotulo})`, 20, TEXTO2, "bold"),
-    texto3(140, 125, "FRENTE", 14, VERDE5, "bold"),
+    texto4(36, 30, "COSTUREIRA LAB  /  COMPARA\xC7\xC3O DE VERS\xD5ES", 13, VERDE5, "bold"),
+    texto4(36, 62, `${idA} (${modeloA.medidas.nivelRotulo})  \u2192  ${idB} (${modeloB.medidas.nivelRotulo})`, 20, TEXTO2, "bold"),
+    texto4(140, 125, "FRENTE", 14, VERDE5, "bold"),
     linha3(tr(fA.corte, 120, 150), { cor: VERDE5, largura: 2 }, true),
     linha3(tr(fB.corte, 120, 150), { cor: VINHO3, largura: 2.2, traco: [7, 4] }, true),
-    texto3(600, 125, "COSTAS", 14, VERDE5, "bold"),
+    texto4(600, 125, "COSTAS", 14, VERDE5, "bold"),
     linha3(tr(cA.corte, 580, 150), { cor: VERDE5, largura: 2 }, true),
     linha3(tr(cB.corte, 580, 150), { cor: VINHO3, largura: 2.2, traco: [7, 4] }, true),
     `<rect x="36" y="512" width="${w - 72}" height="80" rx="8" fill="${FUNDO2}"/>`,
-    texto3(56, 540, `Lateral pronta: ${fmt11(modeloA.medidas.lateralProntaCm)} cm \u2192 ${fmt11(modeloB.medidas.lateralProntaCm)} cm   |   C\xF3s \xFAtil: ${fmt11(modeloA.medidas.cosUtilCm)} cm \u2192 ${fmt11(modeloB.medidas.cosUtilCm)} cm`, 14, TEXTO2, "bold"),
-    texto3(56, 566, `Entreperna: ${fmt11(modeloA.medidas.entrepernaCm)} cm \u2192 ${fmt11(modeloB.medidas.entrepernaCm)} cm   |   Abertura s/ el\xE1stico: ${fmt11(modeloA.medidas.aberturaAntesDoElasticoCm)} cm \u2192 ${fmt11(modeloB.medidas.aberturaAntesDoElasticoCm)} cm`, 13.5, SUB6),
+    texto4(56, 540, `Lateral pronta: ${fmt11(modeloA.medidas.lateralProntaCm)} cm \u2192 ${fmt11(modeloB.medidas.lateralProntaCm)} cm   |   C\xF3s \xFAtil: ${fmt11(modeloA.medidas.cosUtilCm)} cm \u2192 ${fmt11(modeloB.medidas.cosUtilCm)} cm`, 14, TEXTO2, "bold"),
+    texto4(56, 566, `Entreperna: ${fmt11(modeloA.medidas.entrepernaCm)} cm \u2192 ${fmt11(modeloB.medidas.entrepernaCm)} cm   |   Abertura s/ el\xE1stico: ${fmt11(modeloA.medidas.aberturaAntesDoElasticoCm)} cm \u2192 ${fmt11(modeloB.medidas.aberturaAntesDoElasticoCm)} cm`, 13.5, SUB6),
     "</svg>\n"
   ].join("\n");
 }
@@ -94286,7 +95506,7 @@ function planoDeCorteShortSvg(modelo, id = "peca") {
       linha3(pts, { cor: VERDE5, largura: 1.8 }, true, "#e6f0ee"),
       linha3(costuraPts, { cor: SUB6, largura: 1, traco: [4, 3] }, true, "none"),
       ...seta([[cx, cy - fioLen / 2], [cx, cy + fioLen / 2]]).map((s) => linha3(s, { cor: VINHO3, largura: 1.4 })),
-      texto3(cx, cy - fioLen / 2 - 8, rotulo2, 10.5, TEXTO2, "bold", "middle")
+      texto4(cx, cy - fioLen / 2 - 8, rotulo2, 10.5, TEXTO2, "bold", "middle")
     ].join("\n");
   };
   const blocos = [];
@@ -94312,7 +95532,7 @@ function planoDeCorteShortSvg(modelo, id = "peca") {
   const cosYmm = 22 + alturaPecasMm + 14;
   if (cosIntegrado) {
     blocos.push(
-      texto3(mx(margemLateralMm), my(cosYmm), "C\xF3s Integrado: extens\xE3o dobrada j\xE1 inclu\xEDda no topo das 4 pe\xE7as (sem tira separada).", 10.5, VERDE5, "bold")
+      texto4(mx(margemLateralMm), my(cosYmm), "C\xF3s Integrado: extens\xE3o dobrada j\xE1 inclu\xEDda no topo das 4 pe\xE7as (sem tira separada).", 10.5, VERDE5, "bold")
     );
   } else if (cosCabemInteiro) {
     const x1 = mx(margemLateralMm);
@@ -94324,7 +95544,7 @@ function planoDeCorteShortSvg(modelo, id = "peca") {
       `<rect x="${x1}" y="${y1}" width="${wRect}" height="${hRect}" fill="#fff7ec" stroke="${VERDE5}" stroke-width="1.8"/>`,
       ...reservaPx > 0 ? [`<rect x="${x1 + wRect - reservaPx}" y="${y1}" width="${reservaPx}" height="${hRect}" fill="#fdecee" stroke="${VINHO3}" stroke-width="1.2" stroke-dasharray="4 3"/>`] : [],
       `<line x1="${x1 + 12}" y1="${y1 + hRect / 2}" x2="${x1 + wRect - 12}" y2="${y1 + hRect / 2}" stroke="${VINHO3}" stroke-width="1.2" stroke-dasharray="5 3"/>`,
-      texto3(x1 + 10, y1 + hRect / 2 - 4, `TIRA DO C\xD3S (${fmt11(m.comprimentoTiraCosCm)} \xD7 ${fmt11(m.larguraTiraCosCm)} cm \xB7 inclui +${fmt11(m.reservaComprimentoTiraCosCm ?? 0)} cm reserva)`, 10.5, TEXTO2, "bold")
+      texto4(x1 + 10, y1 + hRect / 2 - 4, `TIRA DO C\xD3S (${fmt11(m.comprimentoTiraCosCm)} \xD7 ${fmt11(m.larguraTiraCosCm)} cm \xB7 inclui +${fmt11(m.reservaComprimentoTiraCosCm ?? 0)} cm reserva)`, 10.5, TEXTO2, "bold")
     );
   } else {
     const meioW = (tiraCompMm / 2 + 10) * escala2;
@@ -94334,8 +95554,8 @@ function planoDeCorteShortSvg(modelo, id = "peca") {
     blocos.push(
       `<rect x="${x1}" y="${y1}" width="${meioW}" height="${hRect}" fill="#fff7ec" stroke="${VERDE5}" stroke-width="1.8"/>`,
       `<rect x="${x1}" y="${y1 + hRect + 8}" width="${meioW}" height="${hRect}" fill="#fff7ec" stroke="${VERDE5}" stroke-width="1.8"/>`,
-      texto3(x1 + 8, y1 + hRect / 2 + 4, "TIRA DO C\xD3S (parte 1/2 \u2014 emendar pontas)", 10, TEXTO2, "bold"),
-      texto3(x1 + 8, y1 + hRect + 8 + hRect / 2 + 4, "TIRA DO C\xD3S (parte 2/2)", 10, TEXTO2, "bold")
+      texto4(x1 + 8, y1 + hRect / 2 + 4, "TIRA DO C\xD3S (parte 1/2 \u2014 emendar pontas)", 10, TEXTO2, "bold"),
+      texto4(x1 + 8, y1 + hRect + 8 + hRect / 2 + 4, "TIRA DO C\xD3S (parte 2/2)", 10, TEXTO2, "bold")
     );
   }
   if (vh) {
@@ -94347,28 +95567,28 @@ function planoDeCorteShortSvg(modelo, id = "peca") {
       `<line x1="${bx}" y1="${by + quadPx}" x2="${bx + quadPx}" y2="${by}" stroke="${VINHO3}" stroke-width="2"/>`,
       `<line x1="${bx + 22}" y1="${by + quadPx}" x2="${bx + quadPx}" y2="${by + 22}" stroke="${VINHO3}" stroke-width="1.6"/>`,
       `<line x1="${bx}" y1="${by + quadPx - 22}" x2="${bx + quadPx - 22}" y2="${by}" stroke="${VINHO3}" stroke-width="1.6"/>`,
-      texto3(bx + quadPx + 14, by + 22, `ZONA DE VI\xC9S A 45\xB0 (N\xEDvel 3 \u2014 Vi\xE9s Hong Kong do gancho)`, 11.5, VINHO3, "bold"),
-      texto3(bx + quadPx + 14, by + 40, `Cortar ${vh.quantidadeTiras} tiras em vi\xE9s verdadeiro (45\xB0 da ourela): ${fmt11(vh.larguraCorteCm)} \xD7 ${fmt11(vh.comprimentoCadaTiraCm)} cm.`, 10.5, SUB6)
+      texto4(bx + quadPx + 14, by + 22, `ZONA DE VI\xC9S A 45\xB0 (N\xEDvel 3 \u2014 Vi\xE9s Hong Kong do gancho)`, 11.5, VINHO3, "bold"),
+      texto4(bx + quadPx + 14, by + 40, `Cortar ${vh.quantidadeTiras} tiras em vi\xE9s verdadeiro (45\xB0 da ourela): ${fmt11(vh.larguraCorteCm)} \xD7 ${fmt11(vh.comprimentoCadaTiraCm)} cm.`, 10.5, SUB6)
     );
   }
   return [
     cab4(wSvg, hSvg, `Plano de corte no tecido \u2014 Short ${id}`),
     `<rect width="${wSvg}" height="90" fill="${FUNDO2}"/>`,
-    texto3(36, 30, `COSTUREIRA LAB  /  PLANO DE CORTE NO TECIDO (${id})`, 13, VERDE5, "bold"),
-    texto3(36, 56, `${m.nivelRotulo}  \xB7  ${modelo.perfilTecido?.nome ?? modelo.entradas.tecido}`, 20, TEXTO2, "bold"),
-    texto3(36, 78, `${encaixe.disposicao}  (${encaixe.observacaoLargura})`, 11.5, SUB6),
+    texto4(36, 30, `COSTUREIRA LAB  /  PLANO DE CORTE NO TECIDO (${id})`, 13, VERDE5, "bold"),
+    texto4(36, 56, `${m.nivelRotulo}  \xB7  ${modelo.perfilTecido?.nome ?? modelo.entradas.tecido}`, 20, TEXTO2, "bold"),
+    texto4(36, 78, `${encaixe.disposicao}  (${encaixe.observacaoLargura})`, 11.5, SUB6),
     `<rect x="${padX}" y="${topY}" width="${tecidoW}" height="${tecidoH}" fill="#fbfcfd" stroke="#8aa0a7" stroke-width="1.5"/>`,
     `<rect x="${padX}" y="${topY}" width="${ourelaPx}" height="${tecidoH}" fill="#eaeff1"/>`,
     `<rect x="${padX + tecidoW - ourelaPx}" y="${topY}" width="${ourelaPx}" height="${tecidoH}" fill="#eaeff1"/>`,
     `<line x1="${padX + ourelaPx}" y1="${topY}" x2="${padX + ourelaPx}" y2="${topY + tecidoH}" stroke="#6c8289" stroke-dasharray="6 4"/>`,
     `<line x1="${padX + tecidoW - ourelaPx}" y1="${topY}" x2="${padX + tecidoW - ourelaPx}" y2="${topY + tecidoH}" stroke="#6c8289" stroke-dasharray="6 4"/>`,
-    texto3(padX + ourelaPx + 6, topY + 14, "OURELA ESQUERDA (sentido do fio \u2193)", 9.5, SUB6, "bold"),
-    texto3(padX + tecidoW - ourelaPx - 6, topY + 14, "OURELA DIREITA (sentido do fio \u2193)", 9.5, SUB6, "bold", "end"),
+    texto4(padX + ourelaPx + 6, topY + 14, "OURELA ESQUERDA (sentido do fio \u2193)", 9.5, SUB6, "bold"),
+    texto4(padX + tecidoW - ourelaPx - 6, topY + 14, "OURELA DIREITA (sentido do fio \u2193)", 9.5, SUB6, "bold", "end"),
     ...blocos,
     cota(padX, topY - 14, padX + tecidoW, topY - 14, `Largura \xFAtil: ${fmt11(encaixe.larguraUtilCm)} cm`),
     cota(padX - 28, topY, padX - 28, topY + tecidoH, `${fmt11(encaixe.consumoMinimoComMargemCm)} cm`),
-    texto3(padX, topY + tecidoH + 28, "Dica pr\xE1tica: coloque o tecido aberto (avesso para cima) com as ourelas paralelas para cortar as pe\xE7as em espelho sem risco de 2 pernas do mesmo lado.", 11.5, SUB6),
-    texto3(padX, topY + tecidoH + 46, `Consumo m\xEDnimo estimado com margens do n\xEDvel: ${fmt11(encaixe.consumoMinimoComMargemCm)} cm \xD7 ${fmt11(encaixe.larguraUtilCm)} cm (recomenda-se comprar ${fmt11(encaixe.consumoMinimoComMargemCm + 10)} cm ap\xF3s pr\xE9-lavagem).`, 11.5, VERDE5, "bold"),
+    texto4(padX, topY + tecidoH + 28, "Dica pr\xE1tica: coloque o tecido aberto (avesso para cima) com as ourelas paralelas para cortar as pe\xE7as em espelho sem risco de 2 pernas do mesmo lado.", 11.5, SUB6),
+    texto4(padX, topY + tecidoH + 46, `Consumo m\xEDnimo estimado com margens do n\xEDvel: ${fmt11(encaixe.consumoMinimoComMargemCm)} cm \xD7 ${fmt11(encaixe.larguraUtilCm)} cm (recomenda-se comprar ${fmt11(encaixe.consumoMinimoComMargemCm + 10)} cm ap\xF3s pr\xE9-lavagem).`, 11.5, VERDE5, "bold"),
     "</svg>\n"
   ].join("\n");
 }
@@ -94382,7 +95602,7 @@ function benchmarkFormasReaisShortSvg(modelo, id = "peca") {
   const tr = (pts, ox, oy) => pts.map(([px, py]) => [ox + px * escala2, oy + py * escala2]);
   const desenharComparacaoLado = (titulo, pecaLab, benchTitan, benchPaco, ox, oy) => {
     const out = [
-      texto3(ox, oy - 56, titulo, 15, VERDE5, "bold"),
+      texto4(ox, oy - 56, titulo, 15, VERDE5, "bold"),
       linha3([[ox - 10, oy], [ox + 340, oy]], { cor: "#b9c6c9", largura: 1, traco: [3, 3] }),
       linha3([[ox, oy - 35], [ox, oy + 280]], { cor: "#b9c6c9", largura: 1, traco: [3, 3] })
     ];
@@ -94403,25 +95623,25 @@ function benchmarkFormasReaisShortSvg(modelo, id = "peca") {
   return [
     cab4(w, h, `Benchmark com Formas Reais \u2014 Short ${id}`),
     `<rect width="${w}" height="96" fill="${FUNDO2}"/>`,
-    texto3(36, 30, `COSTUREIRA LAB 2.0  /  BENCHMARK CONTRA MODELOS REAIS (${id.toUpperCase()})`, 13, VERDE5, "bold"),
-    texto3(36, 58, "Sobreposi\xE7\xE3o normalizada: Costureira Lab 2.0 vs. FreeSewing Titan & Paco v4.10.2 (MIT)", 20, TEXTO2, "bold"),
-    texto3(36, 82, `Port\xF5es: ${gatesTxt}`, 11.5, SUB6, "bold"),
+    texto4(36, 30, `COSTUREIRA LAB 2.0  /  BENCHMARK CONTRA MODELOS REAIS (${id.toUpperCase()})`, 13, VERDE5, "bold"),
+    texto4(36, 58, "Sobreposi\xE7\xE3o normalizada: Costureira Lab 2.0 vs. FreeSewing Titan & Paco v4.10.2 (MIT)", 20, TEXTO2, "bold"),
+    texto4(36, 82, `Port\xF5es: ${gatesTxt}`, 11.5, SUB6, "bold"),
     // Legenda
     linha3([[36, 118], [76, 118]], { cor: VERDE5, largura: 2.6 }),
-    texto3(84, 122, "Costureira Lab 2.0 (linha nominal tecido plano)", 12, TEXTO2, "bold"),
+    texto4(84, 122, "Costureira Lab 2.0 (linha nominal tecido plano)", 12, TEXTO2, "bold"),
     linha3([[430, 118], [470, 118]], { cor: "#1d5fa7", largura: 2.2, traco: [6, 4] }),
-    texto3(478, 122, "FreeSewing Titan v4.10.2 (MIT)", 12, "#1d5fa7", "bold"),
+    texto4(478, 122, "FreeSewing Titan v4.10.2 (MIT)", 12, "#1d5fa7", "bold"),
     linha3([[720, 118], [760, 118]], { cor: "#b36b00", largura: 2, traco: [2, 3] }),
-    texto3(768, 122, "FreeSewing Paco v4.10.2 (MIT)", 12, "#b36b00", "bold"),
+    texto4(768, 122, "FreeSewing Paco v4.10.2 (MIT)", 12, "#b36b00", "bold"),
     desenharComparacaoLado("FRENTE (alinhada no topo lateral)", frente, bench?.titan?.frente, bench?.paco?.frente, 90, 210),
     desenharComparacaoLado("COSTAS (alinhada no topo lateral)", costas, bench?.titan?.costas, bench?.paco?.costas, 570, 210),
     `<rect x="36" y="545" width="${w - 72}" height="184" rx="10" fill="${FUNDO2}" stroke="#d5e1dc" stroke-width="1.2"/>`,
-    texto3(56, 573, "CONFRONTO QUANTITATIVO DE ANATOMIA & PROPOR\xC7\xD5ES (MEDIDO NOS POL\xCDGONOS FINAIS)", 13, VERDE5, "bold"),
-    texto3(56, 603, `Sa\xEDda do Gancho FRENTE: Lab = ${fmt11((cmp?.moldeSaidaGanchoFrenteMm ?? 0) / 10)} cm (raz\xE3o ${r?.saidaGanchoFrenteSobreQuadril ?? "-"})  |  FreeSewing Titan = ${fmt11((cmp?.titanSaidaGanchoFrenteMm ?? 0) / 10)} cm  |  Envelope Aldrich: 4,0%\u20138,2% do quadril`, 12, TEXTO2),
-    texto3(56, 629, `Sa\xEDda do Gancho COSTAS: Lab = ${fmt11((cmp?.moldeSaidaGanchoCostasMm ?? 0) / 10)} cm (raz\xE3o ${r?.saidaGanchoCostasSobreQuadril ?? "-"})  |  FreeSewing Titan = ${fmt11((cmp?.titanSaidaGanchoCostasMm ?? 0) / 10)} cm  |  Envelope Aldrich: 8,2%\u201314,5% do quadril`, 12, TEXTO2),
-    texto3(56, 655, `Profundidade vertical sentada (c/ c\xF3s): ${fmt11((dg?.profundidadeTotalComCosMm ?? 0) / 10)} cm (folga din\xE2mica +${fmt11((dg?.folgaVerticalSentarMm ?? 0) / 10)} cm sobre sentada)  |  Truing cruz: ${dg?.somaBicosGanchoGraus ?? "-"}\xB0`, 12, TEXTO2),
-    texto3(56, 681, `Cintura F/C: desn\xEDvel Frente ${fmt11((ind?.pecasMedicoes?.frente?.desnivelCinturaMm ?? 0) / 10)} cm / Costas ${fmt11((ind?.pecasMedicoes?.costas?.desnivelCinturaMm ?? 0) / 10)} cm  |  Reserva Tira C\xF3s: +${fmt11((dg?.reservaTiraCosMm ?? 0) / 10)} cm`, 12, TEXTO2),
-    texto3(56, 709, `Status da Entrega: ${modelo.statusMolde}  |  Maturidade: ${modelo.qualidade?.maturidade?.nivel ?? "M3"}`, 12.5, modelo.entradas.demo ? VINHO3 : VERDE5, "bold"),
+    texto4(56, 573, "CONFRONTO QUANTITATIVO DE ANATOMIA & PROPOR\xC7\xD5ES (MEDIDO NOS POL\xCDGONOS FINAIS)", 13, VERDE5, "bold"),
+    texto4(56, 603, `Sa\xEDda do Gancho FRENTE: Lab = ${fmt11((cmp?.moldeSaidaGanchoFrenteMm ?? 0) / 10)} cm (raz\xE3o ${r?.saidaGanchoFrenteSobreQuadril ?? "-"})  |  FreeSewing Titan = ${fmt11((cmp?.titanSaidaGanchoFrenteMm ?? 0) / 10)} cm  |  Envelope Aldrich: 4,0%\u20138,2% do quadril`, 12, TEXTO2),
+    texto4(56, 629, `Sa\xEDda do Gancho COSTAS: Lab = ${fmt11((cmp?.moldeSaidaGanchoCostasMm ?? 0) / 10)} cm (raz\xE3o ${r?.saidaGanchoCostasSobreQuadril ?? "-"})  |  FreeSewing Titan = ${fmt11((cmp?.titanSaidaGanchoCostasMm ?? 0) / 10)} cm  |  Envelope Aldrich: 8,2%\u201314,5% do quadril`, 12, TEXTO2),
+    texto4(56, 655, `Profundidade vertical sentada (c/ c\xF3s): ${fmt11((dg?.profundidadeTotalComCosMm ?? 0) / 10)} cm (folga din\xE2mica +${fmt11((dg?.folgaVerticalSentarMm ?? 0) / 10)} cm sobre sentada)  |  Truing cruz: ${dg?.somaBicosGanchoGraus ?? "-"}\xB0`, 12, TEXTO2),
+    texto4(56, 681, `Cintura F/C: desn\xEDvel Frente ${fmt11((ind?.pecasMedicoes?.frente?.desnivelCinturaMm ?? 0) / 10)} cm / Costas ${fmt11((ind?.pecasMedicoes?.costas?.desnivelCinturaMm ?? 0) / 10)} cm  |  Reserva Tira C\xF3s: +${fmt11((dg?.reservaTiraCosMm ?? 0) / 10)} cm`, 12, TEXTO2),
+    texto4(56, 709, `Status da Entrega: ${modelo.statusMolde}  |  Maturidade: ${modelo.qualidade?.maturidade?.nivel ?? "M3"}`, 12.5, modelo.entradas.demo ? VINHO3 : VERDE5, "bold"),
     "</svg>\n"
   ].join("\n");
 }
@@ -94512,7 +95732,7 @@ async function lerJson3(arquivo) {
 }
 function construirKitProvaMd(id, modelo) {
   const m = modelo.medidas;
-  const e = modelo.entradas;
+  const e2 = modelo.entradas;
   const sep = modelo.separacaoMedidas;
   const enc = modelo.encaixeTecido;
   const bp = modelo.briefingPreditivo;
@@ -94520,7 +95740,7 @@ function construirKitProvaMd(id, modelo) {
   const pred = bp.preditivaMatematica;
   const maq = bp.regulagemMaquina;
   const usaFrancesa = m.nivel !== "iniciante";
-  const status2 = e.demo ? `**${AVISO_DEMO_SHORT}** (h\xE1 par\xE2metros provis\xF3rios/fict\xEDcios para demonstra\xE7\xE3o)` : `**${STATUS_CONFERIDO_SHORT}** (ainda n\xE3o aprovado em prova f\xEDsica)`;
+  const status2 = e2.demo ? `**${AVISO_DEMO_SHORT}** (h\xE1 par\xE2metros provis\xF3rios/fict\xEDcios para demonstra\xE7\xE3o)` : `**${STATUS_CONFERIDO_SHORT}** (ainda n\xE3o aprovado em prova f\xEDsica)`;
   const margensResumo = m.nivel === "avancado" ? "1,5 cm laterais/entrepernas (Costura Francesa) e gancho (Vi\xE9s Hong Kong); 1,0 cm cintura (C\xF3s Embutido); 2,0 cm barra dupla" : m.nivel === "intermediario" ? "1,5 cm laterais/entrepernas (Costura Francesa); 1,0 cm gancho e cintura; 2,0 cm barra dupla" : "1,0 cm em todas as costuras; 2,0 cm na barra";
   const linhaVies = m.viesHongKongGancho ? `- **Vi\xE9s Hong Kong (gancho em U)**: ${m.viesHongKongGancho.quantidadeTiras} tiras de ${fmt12(m.viesHongKongGancho.larguraCorteCm)} \xD7 ${m.viesHongKongGancho.comprimentoCadaTiraCm} cm cortadas a ${m.viesHongKongGancho.orientacao}` : null;
   const linhaRef = sep.referenciaRoupaCm.usadaComoEstilo ? `- **Pe\xE7a de refer\xEAncia (estilo apenas)**: lateral total ${fmt12(sep.referenciaRoupaCm.lateralTotalCm)} cm | entreperna ref. ${fmt12(sep.referenciaRoupaCm.entrepernaCm)} cm (gancho recalculado pelo bloco tecido plano v2)` : "- **Pe\xE7a de refer\xEAncia**: n\xE3o utilizada (bloco anat\xF4mico tecido plano v2 + benchmark FreeSewing)";
@@ -94533,7 +95753,7 @@ function construirKitProvaMd(id, modelo) {
     "",
     `Estado atual: ${status2}`,
     `N\xEDvel: **${m.nivelRotulo}**`,
-    `Tecido previsto: ${e.tecido}`,
+    `Tecido previsto: ${e2.tecido}`,
     "",
     "## 1. Briefing \u2014 Passo 1: Reconfer\xEAncia das Medidas no Corpo (veja os PNGs)",
     "Antes de mexer no tecido, pegue a fita m\xE9trica e confira estes 4 pontos exatos usando as imagens desta pasta:",
@@ -94619,7 +95839,7 @@ function construirKitProvaMd(id, modelo) {
     `- **Pe\xE7a pronta prevista**: lateral ${fmt12(m.lateralProntaCm)} | abaixo do c\xF3s ${fmt12(m.lateralAbaixoDoCosCm)} | c\xF3s \xFAtil ${fmt12(m.cosUtilCm)} | abertura c\xF3s s/ el\xE1stico ${fmt12(m.aberturaAntesDoElasticoCm)} | boca perna ${fmt12(m.bocaPernaCm)}`,
     `- **Corte com reservas (${m.experiencia})**: 2 Frentes espelho + 2 Costas espelho (Lat ${fmt12(m.margemLateralCm)} cm, Ent ${fmt12(m.margemEntrepernaCm)} cm, Gancho ${fmt12(m.margemGanchoCm)} cm, Barra ${fmt12(m.barraCm)} cm) + ${cosResumoLinha}`,
     ...linhaVies ? [linhaVies] : [],
-    `- **El\xE1stico (separado para prova)**: largura ${fmt12(e.larguraElasticoCm)} cm; come\xE7ar com ${fmt12(sep.corteCm.elasticoSeparado.pontoDePartidaProvaCm)} cm provis\xF3rios e ajustar no corpo antes de cortar`,
+    `- **El\xE1stico (separado para prova)**: largura ${fmt12(e2.larguraElasticoCm)} cm; come\xE7ar com ${fmt12(sep.corteCm.elasticoSeparado.pontoDePartidaProvaCm)} cm provis\xF3rios e ajustar no corpo antes de cortar`,
     "",
     "### Encaixe no tecido",
     `- Largura \xFAtil considerada: **${fmt12(enc.larguraUtilCm)} cm** (${enc.larguraConfirmada ? "confirmada" : "estimada \u2014 confirmar entre ourelas"})`,
@@ -94861,9 +96081,9 @@ async function revisarShort(raiz2, args) {
 async function diagnosticarProvaShort(raiz2, args) {
   const { id, relato, etapaAtual } = diagnosticoShortSchema.parse(args);
   const reg = await lerJson3(path10.join(pastaShort(raiz2, id), "registro.json"));
-  const texto6 = relato.toLowerCase();
+  const texto7 = relato.toLowerCase();
   const achados = [];
-  if (/repuxa|puxa|prend.*sent|sentar|agach/.test(texto6)) {
+  if (/repuxa|puxa|prend.*sent|sentar|agach/.test(texto7)) {
     const ganchoCostasAtual = reg.entradas.ganchoCostasPijamaCm;
     achados.push({
       sintoma: "Repuxa ao sentar ou agachar",
@@ -94884,7 +96104,7 @@ async function diagnosticarProvaShort(raiz2, args) {
       }
     });
   }
-  if (/quadril|passa|apert.*vest|vestir|cós.*não.*sobe/.test(texto6)) {
+  if (/quadril|passa|apert.*vest|vestir|cós.*não.*sobe/.test(texto7)) {
     achados.push({
       sintoma: "Dificuldade para passar o c\xF3s pelo quadril",
       causasProvaveis: [
@@ -94899,7 +96119,7 @@ async function diagnosticarProvaShort(raiz2, args) {
       }
     });
   }
-  if (/compr|curto|longo|barra/.test(texto6)) {
+  if (/compr|curto|longo|barra/.test(texto7)) {
     achados.push({
       sintoma: "Comprimento lateral ou da perna",
       causasProvaveis: [
@@ -94909,12 +96129,12 @@ async function diagnosticarProvaShort(raiz2, args) {
         `Lateral pronta atual: ${fmt12(reg.medidas.lateralProntaCm)} cm (${fmt12(reg.medidas.lateralAbaixoDoCosCm)} cm abaixo do c\xF3s + ${fmt12(reg.medidas.cosUtilCm)} cm do c\xF3s).`
       ],
       ajusteLocalizadoSugerido: {
-        deltaComprimentoCm: /curto|aument|mais/.test(texto6) ? 2 : -2,
+        deltaComprimentoCm: /curto|aument|mais/.test(texto7) ? 2 : -2,
         preservarCos: true
       }
     });
   }
-  if (/parei aqui|travei|dúvida|como|foto/.test(texto6) || achados.length === 0) {
+  if (/parei aqui|travei|dúvida|como|foto/.test(texto7) || achados.length === 0) {
     achados.push({
       sintoma: etapaAtual ? `D\xFAvida na etapa: ${etapaAtual}` : "Orienta\xE7\xE3o de montagem / foto enviada",
       causasProvaveis: [
@@ -94954,6 +96174,7 @@ async function registrarProvaShort(raiz2, args) {
   if (reg.demo && f.aprovado) {
     throw new Error("Vers\xE3o marcada como DEMONSTRA\xC7\xC3O \u2014 N\xC3O USAR PARA CORTAR n\xE3o pode ser aprovada em prova f\xEDsica.");
   }
+  aplicarFichaFisicaAoRegistro(reg.qualidade, f, { demo: reg.demo });
   const estado = f.aprovado ? "aprovado-em-prova-fisica" : "prova-registrada-aguardando-ajuste";
   const dados = {
     ...f,
@@ -94965,18 +96186,6 @@ async function registrarProvaShort(raiz2, args) {
     return dados;
   });
   reg.provaFisica = estado;
-  if (reg.qualidade?.gates) {
-    const g7 = reg.qualidade.gates.find((g) => g.id === "G7_PROVA_FISICA_APROVADA");
-    if (g7) {
-      g7.status = f.aprovado ? "PASS" : "FAIL";
-      g7.resumo = f.aprovado ? `Prova f\xEDsica aprovada em ${f.data}.` : `Prova f\xEDsica pediu ajuste: ${f.relato}`;
-    }
-    if (f.aprovado && reg.qualidade.maturidade) {
-      reg.qualidade.maturidade.nivel = "M5";
-      reg.qualidade.maturidade.permiteCorteDefinitivo = true;
-      reg.qualidade.truthReport.statusLiberacao = "APROVADO_EM_PROVA_FISICA";
-    }
-  }
   await writeFile9(regPath, JSON.stringify(reg, null, 2) + "\n", "utf8");
   return dados;
 }
@@ -95687,7 +96896,7 @@ var medidasKimono = external_exports.object({
   acabamentoInterno: nivelOpcionalSchema4,
   experiencia: experienciaOpcionalSchema3,
   incluirReservasEstruturais: external_exports.boolean().default(false).describe("Quando true, adiciona reservas estruturais de prova (+1 cm lateral/sob-manga, +0,5 cm ombro, +1,5 cm barra) com degrau na axila."),
-  provaFisicaRegistro: external_exports.any().optional(),
+  provaFisicaRegistro: external_exports.unknown().optional().transform(() => void 0).describe("Campo legado. Registre a prova f\xEDsica com a ferramenta registrar_prova_kimono."),
   demo: external_exports.boolean().default(false)
 }).strict();
 var arred2 = (v) => Math.round(v * 10) / 10;
@@ -95922,7 +97131,7 @@ function resolverFmeaKimono(medidas, politicasReserva) {
       status: "MITIGADO"
     }
   ];
-  return entradas.map((e) => FmeaEntrySchema.parse(e));
+  return entradas.map((e2) => FmeaEntrySchema.parse(e2));
 }
 function planejarCorteKimono({ pecas, larguraUtilCm, politicasReserva, experiencia }) {
   const larguraUtilMm = mm3(larguraUtilCm);
@@ -96052,32 +97261,32 @@ function planejarCorteKimono({ pecas, larguraUtilCm, politicasReserva, experienc
   };
 }
 function modelarKimono(entrada2 = {}, { previaBancada = false } = {}) {
-  const e = medidasKimono.parse(entrada2);
-  const perfilNivel = obterPerfilNivel(e.nivel ?? e.acabamentoInterno ?? (previaBancada ? "intermediario" : "intermediario"));
-  const experienciaPerfil = resolverPerfilExperiencia(e.experiencia ?? EXPERIENCIA_PADRAO);
+  const e2 = medidasKimono.parse(entrada2);
+  const perfilNivel = obterPerfilNivel(e2.nivel ?? e2.acabamentoInterno ?? (previaBancada ? "intermediario" : "intermediario"));
+  const experienciaPerfil = resolverPerfilExperiencia(e2.experiencia ?? EXPERIENCIA_PADRAO);
   const nivel = perfilNivel.id;
-  const modoBancada = previaBancada || !e.incluirReservasEstruturais;
+  const modoBancada = previaBancada || !e2.incluirReservasEstruturais;
   const usaFrancesa = previaBancada || perfilNivel.usaFrancesa;
-  const perfilTecido = identificarPerfilTecido(e.tecido);
-  const bustoCm = e.bustoCm;
-  const quadrilCm = e.quadrilCm;
+  const perfilTecido = identificarPerfilTecido(e2.tecido);
+  const bustoCm = e2.bustoCm;
+  const quadrilCm = e2.quadrilCm;
   const medidasEstimadas = [];
-  const cinturaCm = e.cinturaCm ?? (() => {
+  const cinturaCm = e2.cinturaCm ?? (() => {
     const v = arred2(bustoCm * 0.84);
     medidasEstimadas.push(`cinturaCm estimada (${v} cm) por propor\xE7\xE3o de busto`);
     return v;
   })();
-  const pescocoCm = e.pescocoCm ?? (() => {
+  const pescocoCm = e2.pescocoCm ?? (() => {
     const v = arred2(clamp2(32, 46, bustoCm * 0.38));
     medidasEstimadas.push(`pescocoCm estimado (${v} cm)`);
     return v;
   })();
-  const ombroCm = e.ombroCm ?? (() => {
+  const ombroCm = e2.ombroCm ?? (() => {
     const v = arred2(clamp2(10.5, 16, 11.2 + (bustoCm - 84) * 0.06));
     medidasEstimadas.push(`ombroCm anat\xF4mico estimado (${v} cm)`);
     return v;
   })();
-  const bracoCm = e.bracoCm ?? (() => {
+  const bracoCm = e2.bracoCm ?? (() => {
     const v = arred2(clamp2(25, 44, 27 + (bustoCm - 88) * 0.25));
     medidasEstimadas.push(`bracoCm (b\xEDceps) estimado (${v} cm) \u2014 conferir na prova do bra\xE7o erguido`);
     return v;
@@ -96099,15 +97308,15 @@ function modelarKimono(entrada2 = {}, { previaBancada = false } = {}) {
   const bustoMm = mm3(bustoCm);
   const quadrilMm = mm3(quadrilCm);
   const baseCorpoMm = Math.max(bustoMm, quadrilMm);
-  const folgaCorpoMm = mm3(e.folgaCorpoCm);
-  const larguraFaixaFrontalMm = mm3(e.larguraFaixaFrontalCm);
-  const comprimentoMm = mm3(e.comprimentoCm);
-  const comprimentoMangaMm = mm3(e.comprimentoMangaDoOmbroCm);
-  const aberturaPunhoMm = mm3(e.aberturaPunhoCm);
+  const folgaCorpoMm = mm3(e2.folgaCorpoCm);
+  const larguraFaixaFrontalMm = mm3(e2.larguraFaixaFrontalCm);
+  const comprimentoMm = mm3(e2.comprimentoCm);
+  const comprimentoMangaMm = mm3(e2.comprimentoMangaDoOmbroCm);
+  const aberturaPunhoMm = mm3(e2.aberturaPunhoCm);
   const pescocoMm = mm3(pescocoCm);
   const bracoMm = mm3(bracoCm);
   const meiaLarguraCostasMm = arred2((baseCorpoMm + folgaCorpoMm - 2 * larguraFaixaFrontalMm) / 4);
-  const xCentroFrenteBarra = e.estilo === "robe_transpassado" ? -60 : 0;
+  const xCentroFrenteBarra = e2.estilo === "robe_transpassado" ? -60 : 0;
   const meiaLarguraFrenteMm = arred2(meiaLarguraCostasMm - xCentroFrenteBarra);
   const largDecoteMm = arred2(Math.max(pescocoMm * 0.22, 74));
   const profDecoteCostasMm = 22;
@@ -96344,7 +97553,7 @@ function modelarKimono(entrada2 = {}, { previaBancada = false } = {}) {
         fita2("fio", [[Math.round(meiaLarguraCostasMm * 0.45), 140], [Math.round(meiaLarguraCostasMm * 0.45), Math.min(comprimentoMm - 90, 480)]], "fio-frente")
       ],
       texto: [
-        { x: xCentroFrenteBarra + 32, y: 170, linhas: ["02 \xB7 FRENTE \xD72", "Cortar 2 em espelho", e.estilo === "robe_transpassado" ? "Com transpasse (+6 cm)" : "Cardig\xE3 aberto (s/ transpasse)"] },
+        { x: xCentroFrenteBarra + 32, y: 170, linhas: ["02 \xB7 FRENTE \xD72", "Cortar 2 em espelho", e2.estilo === "robe_transpassado" ? "Com transpasse (+6 cm)" : "Cardig\xE3 aberto (s/ transpasse)"] },
         { x: xCentroFrenteBarra + 12, y: yQuebraFrenteMm - 6, linhas: ["Pique quebra do decote"] },
         { x: meiaLarguraCostasMm - 42, y: yAxilaMm - 18, linhas: ["1 pique (Frente)", `Cava ${rotuloCavaCm} cm`] }
       ]
@@ -96413,7 +97622,7 @@ function modelarKimono(entrada2 = {}, { previaBancada = false } = {}) {
       ]
     }
   ];
-  if (e.incluirBolsos) {
+  if (e2.incluirBolsos) {
     const bw = 160;
     const bh = 180;
     const linhaBolso = [[0, 0], [bw, 0], [bw, bh], [0, bh]];
@@ -96438,7 +97647,7 @@ function modelarKimono(entrada2 = {}, { previaBancada = false } = {}) {
       texto: [{ x: 18, y: 78, linhas: ["05 \xB7 BOLSO \xD72", "Boca dupla 2,5 cm"] }]
     });
   }
-  if (e.incluirFaixaCintura) {
+  if (e2.incluirFaixaCintura) {
     const larguraFita = 80;
     const meiaFitaComp = arred2(Math.max(700, mm3(cinturaCm) * 0.85));
     const linhaCinto = [[0, 0], [larguraFita, 0], [larguraFita, meiaFitaComp], [0, meiaFitaComp]];
@@ -96464,7 +97673,7 @@ function modelarKimono(entrada2 = {}, { previaBancada = false } = {}) {
   }
   const dropOmbroMm = arred2(meiaLarguraCostasMm - largDecoteMm - mm3(ombroCm));
   const medidas = {
-    estilo: e.estilo,
+    estilo: e2.estilo,
     nivel,
     nivelRotulo: modoBancada ? usaFrancesa ? "Francesa padr\xE3o \xB7 guia de bancada" : "Costura simples \xB7 guia de bancada" : perfilNivel.rotuloCompleto,
     experiencia: experienciaPerfil.id,
@@ -96474,12 +97683,12 @@ function modelarKimono(entrada2 = {}, { previaBancada = false } = {}) {
     pescocoCm,
     ombroCm,
     bracoEstimadoCm: bracoCm,
-    comprimentoCm: e.comprimentoCm,
-    comprimentoMangaDoOmbroCm: e.comprimentoMangaDoOmbroCm,
-    aberturaPunhoCm: e.aberturaPunhoCm,
-    larguraFaixaFrontalCm: e.larguraFaixaFrontalCm,
-    folgaCorpoCm: e.folgaCorpoCm,
-    fendaLateralCm: e.fendaLateralCm,
+    comprimentoCm: e2.comprimentoCm,
+    comprimentoMangaDoOmbroCm: e2.comprimentoMangaDoOmbroCm,
+    aberturaPunhoCm: e2.aberturaPunhoCm,
+    larguraFaixaFrontalCm: e2.larguraFaixaFrontalCm,
+    folgaCorpoCm: e2.folgaCorpoCm,
+    fendaLateralCm: e2.fendaLateralCm,
     meiaLarguraCostasCm: arred2(meiaLarguraCostasMm / 10),
     meiaLarguraFrenteCm: arred2(meiaLarguraFrenteMm / 10),
     voltaTotalComFaixaCm: arred2((2 * meiaLarguraCostasMm + 2 * meiaLarguraFrenteMm + 2 * larguraFaixaFrontalMm) / 10),
@@ -96509,17 +97718,17 @@ function modelarKimono(entrada2 = {}, { previaBancada = false } = {}) {
     pescocoCm,
     ombroCm,
     bracoCm,
-    comprimentoCm: e.comprimentoCm
+    comprimentoCm: e2.comprimentoCm
   });
   const planoCorte = planejarCorteKimono({
     pecas,
-    larguraUtilCm: e.larguraUtilTecidoCm,
+    larguraUtilCm: e2.larguraUtilTecidoCm,
     politicasReserva,
     experiencia: experienciaPerfil.id
   });
   const auditoriaIndependente = auditarKimonoIndependente({
     pecas,
-    entradas: e,
+    entradas: e2,
     medidas,
     politicasReserva,
     benchmarkFreeSewing,
@@ -96527,7 +97736,7 @@ function modelarKimono(entrada2 = {}, { previaBancada = false } = {}) {
   });
   const grafo = construirGrafoOperacoesKimono({
     medidas,
-    entradas: e,
+    entradas: e2,
     nivel,
     politicasReserva,
     experiencia: experienciaPerfil.id,
@@ -96541,7 +97750,7 @@ function modelarKimono(entrada2 = {}, { previaBancada = false } = {}) {
   });
   const planoValidacaoProgressiva = construirPlanoValidacaoProgressiva({
     categoria: "kimono",
-    riscoTecido: e.riscoTecido,
+    riscoTecido: e2.riscoTecido,
     perfilTecido,
     nivel,
     experiencia: experienciaPerfil.id
@@ -96549,14 +97758,13 @@ function modelarKimono(entrada2 = {}, { previaBancada = false } = {}) {
   const fmea = resolverFmeaKimono(medidas, politicasReserva);
   const qualidade = avaliarPortoesPecaGenerico({
     categoria: "kimono",
-    construcao: e.estilo === "robe_transpassado" ? "drop_shoulder_faixa_transpassada" : "drop_shoulder_cardiga_faixa_continua",
-    demo: Boolean(e.demo),
-    preLavado: Boolean(e.preLavado),
+    construcao: e2.estilo === "robe_transpassado" ? "drop_shoulder_faixa_transpassada" : "drop_shoulder_cardiga_faixa_continua",
+    demo: Boolean(e2.demo),
+    preLavado: Boolean(e2.preLavado),
     fontesG0: "Winifred Aldrich (4th Ed. pp. 134\u2013137 & 6th Ed. Cap. 11), Helen Joseph-Armstrong (3rd Ed. Cap. 15 pp. 358\u2013379), Reader's Digest (Front Bands pp. 172\u2013173), Claire Shaeffer (p. 141) & FreeSewing Breanna v4.10.2 (MIT)",
     evidenciasG0: CATALOGO_FONTES_V2.filter((f) => ["aldrich-4ed-flat-overgarment-kimono", "joseph-armstrong-3ed-cap15-drop-shoulder", "readers-digest-front-band-kimono", "shaeffer-2008-dropped-shoulder-plain-weave", "shaeffer-2008-fabric-guide"].includes(f.sourceId)).map((f) => f.sourceId),
     auditoriaIndependente,
     auditoriaDidatica,
-    provaFisicaRegistro: e.provaFisicaRegistro ?? null,
     limitesMaturidade: [
       "Validado geometricamente para kimono drop-shoulder de tecido plano (sem elastano).",
       "Caimento dos ombros, altura da barra e equil\xEDbrio da faixa dependem de prova f\xEDsica real no corpo (G7).",
@@ -96568,11 +97776,11 @@ function modelarKimono(entrada2 = {}, { previaBancada = false } = {}) {
       `Or\xE7amento de toler\xE2ncia da Faixa Frontal aprovado com sobra de +${(auditoriaIndependente.dimensoesObservadasMm.reservaFaixaDisponivelMm / 10).toFixed(1)} cm.`
     ],
     itensEstimados: [
-      `Consumo estimado de tecido (${planoCorte.consumoMinimoCm} a ${Math.round(planoCorte.consumoRecomendadoM * 100)} cm em ${e.larguraUtilTecidoCm} cm) para largura \xFAtil t\xEDpica.`,
+      `Consumo estimado de tecido (${planoCorte.consumoMinimoCm} a ${Math.round(planoCorte.consumoRecomendadoM * 100)} cm em ${e2.larguraUtilTecidoCm} cm) para largura \xFAtil t\xEDpica.`,
       ...medidasEstimadas
     ],
     itensAssumidos: [
-      `Comprimento do kimono definido em ${e.comprimentoCm} cm e manga drop em ${e.comprimentoMangaDoOmbroCm} cm (ajust\xE1veis antes de cortar ou na prova).`
+      `Comprimento do kimono definido em ${e2.comprimentoCm} cm e manga drop em ${e2.comprimentoMangaDoOmbroCm} cm (ajust\xE1veis antes de cortar ou na prova).`
     ],
     itensDesconhecidos: [
       "Encolhimento exato do seu lote de tecido at\xE9 pr\xE9-lavar e treinar no retalho 15\xD715 cm.",
@@ -96589,8 +97797,8 @@ function modelarKimono(entrada2 = {}, { previaBancada = false } = {}) {
   return {
     schemaVersion: "2.0.0",
     modelo: "kimono-drop-shoulder-faixa",
-    statusMolde: e.demo ? AVISO_DEMO_KIMONO : STATUS_CONFERIDO_KIMONO,
-    entradas: e,
+    statusMolde: e2.demo ? AVISO_DEMO_KIMONO : STATUS_CONFERIDO_KIMONO,
+    entradas: e2,
     medidas,
     perfilTecido,
     perfilNivel,
@@ -96669,16 +97877,16 @@ function quadroProvaKimono(ehRobe) {
   );
 }
 function roteiro(modelo) {
-  const e = modelo.entradas ?? {};
+  const e2 = modelo.entradas ?? {};
   const m = modelo.medidas ?? {};
   const p = modelo.politicasReserva;
   const usaFrancesa = modelo.perfilNivel?.usaFrancesa !== false && p.lateral.margemTecnicaMm >= 15;
   const temReservaEstrutural = p.lateral.reservaAjusteMm > 0 || p.ombro.reservaAjusteMm > 0 || p.barra_e_punho.reservaAjusteMm > 0;
-  const fendaCm = Number(e.fendaLateralCm ?? 0);
-  const incluirBolsos = Boolean(e.incluirBolsos);
-  const incluirFaixaCintura = Boolean(e.incluirFaixaCintura);
-  const ehRobe = e.estilo === "robe_transpassado";
-  const tecido2 = e.tecido || "viscose fluida (tecido plano)";
+  const fendaCm = Number(e2.fendaLateralCm ?? 0);
+  const incluirBolsos = Boolean(e2.incluirBolsos);
+  const incluirFaixaCintura = Boolean(e2.incluirFaixaCintura);
+  const ehRobe = e2.estilo === "robe_transpassado";
+  const tecido2 = e2.tecido || "viscose fluida (tecido plano)";
   const distanciaInicial = (politica) => cm2(politica.distanciaTotalCorteMm - (usaFrancesa ? 10 : 0));
   const tecnicaReta = (politica) => usaFrancesa ? `Avesso com avesso, fa\xE7a a primeira passada a ${distanciaInicial(politica)} cm da borda.` : `Direito com direito, costure a ${distanciaInicial(politica)} cm da borda. Guarde a sobra at\xE9 a prova.`;
   const maquinaReta = (politica) => ({
@@ -96712,6 +97920,7 @@ function roteiro(modelo) {
     {
       id: "ombros",
       titulo: "Una os ombros",
+      gestosVisuais: [`Sobreponha frente e costas em cada ombro. ${usaFrancesa ? "Avesso com avesso." : "Direito com direito."}`, "Siga do decote \xE0 ponta do ombro.", tecnicaReta(p.ombro)],
       acao: `Sobreponha uma frente \xE0s costas em cada ombro. Comece no decote e siga at\xE9 a ponta do ombro. ${tecnicaReta(p.ombro)}`,
       maquina: maquinaReta(p.ombro),
       confira: usaFrancesa ? "As duas frentes se ligam \xE0s costas e abrem sem torcer. As bordas ainda est\xE3o \xE0 vista." : "Ombros alinhados no encontro do decote e bordas cruas planas.",
@@ -96831,14 +98040,14 @@ function paginaDeBancadaKimono({
   arquivosExtras = null,
   estadoRotulo = null
 }) {
-  const e = modelo.entradas ?? {};
+  const e2 = modelo.entradas ?? {};
   const m = modelo.medidas ?? {};
   const p = modelo.politicasReserva;
-  const ehRobe = e.estilo === "robe_transpassado";
+  const ehRobe = e2.estilo === "robe_transpassado";
   const usaFrancesa = modelo.perfilNivel?.usaFrancesa !== false && p.lateral.margemTecnicaMm >= 15;
   const tituloPeca = ehRobe ? "Kimono robe transpassado" : "Kimono aberto";
   const subtituloTecnica = usaFrancesa ? "Costura francesa nos ombros e do punho \xE0 barra." : "Costura simples com chuleado nos ombros e do punho \xE0 barra.";
-  const estado = estadoRotulo || modelo.statusMolde || (e.demo ? "DEMONSTRA\xC7\xC3O \u2014 N\xC3O USAR PARA CORTAR" : "PROT\xD3TIPO PARA PROVA F\xCDSICA (G6) \xB7 AGUARDANDO PROVA NO CORPO (G7)");
+  const estado = estadoRotulo || modelo.statusMolde || (e2.demo ? "DEMONSTRA\xC7\xC3O \u2014 N\xC3O USAR PARA CORTAR" : "PROT\xD3TIPO PARA PROVA F\xCDSICA (G6) \xB7 AGUARDANDO PROVA NO CORPO (G7)");
   const etapas = roteiro(modelo);
   const gatesHtml = (modelo.qualidade?.gates ?? []).length ? `<p><strong>Port\xF5es G0\u2013G7:</strong> ${modelo.qualidade.gates.map((g) => `<code>${esc2(g.id)}</code>: ${esc2(g.status)}`).join(" \xB7 ")}</p>` : "";
   const arquivosHtml = arquivosExtras ? `<p><strong>Arquivos t\xE9cnicos:</strong> <a href="${esc2(arquivosExtras.guiaPdf)}">Guia ilustrado PDF</a> \xB7 <a href="${esc2(arquivosExtras.svgTecnico)}">Desenho t\xE9cnico</a> \xB7 <a href="${esc2(arquivosExtras.svgCorte)}">Plano de corte</a> \xB7 <a href="${esc2(arquivosExtras.svgBenchmark)}">Benchmark FreeSewing</a> \xB7 <a href="${esc2(arquivosExtras.kitProva)}">Kit de prova</a></p>` : "";
@@ -96858,9 +98067,9 @@ function paginaDeBancadaKimono({
       { nome: "Comprimento do kimono", valor: `${cm2(m.comprimentoCm * 10)} cm`, linha: "M53 14V106", como: "Me\xE7a do ponto alto junto ao decote at\xE9 a barra, com a pe\xE7a pendurada e a faixa sem puxar.", etapa: "prova" },
       { nome: "Comprimento da faixa frontal", linha: "M52 106V35Q52 12 65 12Q78 12 78 35V106", como: "Passe a fita pela linha de uni\xE3o, da barra de uma frente at\xE9 a outra, contornando o decote pelas costas. Marque a tira sobre a pe\xE7a montada.", etapa: "faixa" }
     ],
-    etapasHtml: renderizarEtapas(etapas, ilustracao, { fases: { corte: "Preparar e cortar", ombros: "Montar", prova: "Provar e ajustar", barras: "Barras e faixa" }, tecido: e.tecido || "viscose fluida (tecido plano)" }),
+    etapasHtml: renderizarEtapas(etapas, ilustracao, { fases: { corte: "Preparar e cortar", ombros: "Montar", prova: "Provar e ajustar", barras: "Barras e faixa" }, tecido: e2.tecido || "viscose fluida (tecido plano)" }),
     rodapeHtml: `
-    <p>${origemAnterior ? `Revis\xE3o do v-${esc2(origemAnterior)} (vers\xE3o <code>${esc2(id)}</code>). ` : `Vers\xE3o <code>${esc2(id)}</code>. `}${esc2(e.tecido || "Viscose plana")}, ${ehRobe ? "robe transpassado" : "cardig\xE3 aberto"} com faixa frontal cont\xEDnua. Ombros/laterais: ${usaFrancesa ? "costura francesa (1,5 cm)" : "costura simples (1,0 cm) + Tecla 6"}. Cava: ${cm2(p.cava_drop.margemTecnicaMm)} cm com ponto reto e chuleado para limitar o volume na axila.</p>
+    <p>${origemAnterior ? `Revis\xE3o do v-${esc2(origemAnterior)} (vers\xE3o <code>${esc2(id)}</code>). ` : `Vers\xE3o <code>${esc2(id)}</code>. `}${esc2(e2.tecido || "Viscose plana")}, ${ehRobe ? "robe transpassado" : "cardig\xE3 aberto"} com faixa frontal cont\xEDnua. Ombros/laterais: ${usaFrancesa ? "costura francesa (1,5 cm)" : "costura simples (1,0 cm) + Tecla 6"}. Cava: ${cm2(p.cava_drop.margemTecnicaMm)} cm com ponto reto e chuleado para limitar o volume na axila.</p>
     <p>As sobras ficam nas pontas da faixa, ${cm2(p.faixa_frontal_comprimento.reservaCorteMm / 2)} cm por lado, para medir na pe\xE7a montada. Consumo estimado: ~${esc2(String(modelo.planoCorte?.consumoRecomendadoM ?? "-"))} m (${esc2(String(modelo.planoCorte?.larguraUtilTecidoCm ?? 140))} cm \xFAteis). Volta pronta c/ faixa: ${esc2(String(m.voltaTotalComFaixaCm ?? "-"))} cm.</p>
     ${gatesHtml}
     ${arquivosHtml}
@@ -96898,13 +98107,13 @@ function cabecalho3(doc, id, titulo, subtitulo, demo = false, nivelRotulo = "") 
     txt(doc, subtitulo, 14, 30.5, { cor: SUB7, tamanho: 3 });
   }
 }
-function rodape4(doc, texto6, numero2, total) {
-  txt(doc, texto6, 14, 287, { tamanho: 2.75, cor: SUB7 });
+function rodape4(doc, texto7, numero2, total) {
+  txt(doc, texto7, 14, 287, { tamanho: 2.75, cor: SUB7 });
   txt(doc, numero2 + " / " + total, 183, 287, { tamanho: 2.75, negrito: true });
 }
-function blocoCompacto2(doc, x, y, w, titulo, texto6, corTitulo = VERDE6) {
+function blocoCompacto2(doc, x, y, w, titulo, texto7, corTitulo = VERDE6) {
   txt(doc, titulo, x, y, { cor: corTitulo, tamanho: 3.25, negrito: true });
-  doc.fillColor(TEXTO3).font("Helvetica").fontSize(2.98).text(texto6, x, y + 4.6, { width: w, lineGap: 0.58 });
+  doc.fillColor(TEXTO3).font("Helvetica").fontSize(2.98).text(texto7, x, y + 4.6, { width: w, lineGap: 0.58 });
   return doc.y;
 }
 function mapa3(doc, grupo, x, primeira, larguraCol = 42) {
@@ -97021,8 +98230,8 @@ function desenharPranchaPecas(doc, figuras) {
 }
 function imprimirMoldeKimono(arquivo, id, modelo, opcoes = {}) {
   const m = modelo.medidas;
-  const e = modelo.entradas;
-  const modoBancada = opcoes.previaBancada === true || !e.incluirReservasEstruturais;
+  const e2 = modelo.entradas;
+  const modoBancada = opcoes.previaBancada === true || !e2.incluirReservasEstruturais;
   const nivelRotulo = opcoes.previaBancada === true ? "Pr\xE9via de bancada" : m.nivelRotulo;
   const usaFrancesa = modelo.perfilNivel?.usaFrancesa !== false && m.margemEstruturalCm >= 1.5;
   const pecas = modoBancada ? modelo.pecas.map((peca2) => ({
@@ -97055,7 +98264,7 @@ function imprimirMoldeKimono(arquivo, id, modelo, opcoes = {}) {
       id,
       "Molde em tamanho real \xB7 Kimono Drop-Shoulder",
       "Costas (dobra), Frente (\xD72), Manga Drop (\xD72) e Faixa (+reserva).",
-      Boolean(e.demo),
+      Boolean(e2.demo),
       nivelRotulo
     );
     const textoCal = '1. Imprima S\xD3 esta p\xE1gina em A4 a 100% (Tamanho real, sem "ajustar \xE0 p\xE1gina") e confira o quadrado 5\xD75 cm ao lado. 2. Monte um grupo por vez: apare bordas tracejadas vermelhas (ESQ/TOPO) e cole alinhando os c\xEDrculos (A+A) sobre a faixa verde de 5 mm.';
@@ -97109,7 +98318,7 @@ function imprimirMoldeKimono(arquivo, id, modelo, opcoes = {}) {
         `Cava a ${fmt14(m.margemCavaCm)} cm. Barra e punho com 2 dobras de 1 cm. Faixa e decote com 1 cm de margem, mais ${fmt14(m.reservaFaixaCm / 2)} cm em cada ponta inferior para medir na pe\xE7a.`
       );
       desenharPranchaPecas(doc, figuras);
-      if (e.demo) {
+      if (e2.demo) {
         box(doc, 15, 256.5, 180, 7.5, "#f8eaec");
         txt(
           doc,
@@ -97149,7 +98358,7 @@ function imprimirMoldeKimono(arquivo, id, modelo, opcoes = {}) {
         h: 43,
         lateral: modelo.politicasReserva?.lateral
       });
-      if (e.demo) {
+      if (e2.demo) {
         box(doc, 15, 251, 180, 10, "#f8eaec");
         txt(
           doc,
@@ -97165,7 +98374,7 @@ function imprimirMoldeKimono(arquivo, id, modelo, opcoes = {}) {
     let numero2 = 2;
     for (const g of grupos) {
       for (const folha of g.paginas) {
-        cabecalhoFolhaMolde2(doc, id, folha, g.nome, Boolean(e.demo), nivelRotulo, figuras.find((figura) => figura.sigla === g.id)?.tinta);
+        cabecalhoFolhaMolde2(doc, id, folha, g.nome, Boolean(e2.demo), nivelRotulo, figuras.find((figura) => figura.sigla === g.id)?.tinta);
         janelaImpressa(doc, g, folha, FOLHA_KIMONO);
         corteNaFolhaKimono(doc, g, folha);
         legenda4(doc, 279, false, modoBancada);
@@ -97176,10 +98385,10 @@ function imprimirMoldeKimono(arquivo, id, modelo, opcoes = {}) {
 }
 function imprimirGuiaKimono(arquivo, id, modelo) {
   const m = modelo.medidas;
-  const e = modelo.entradas;
+  const e2 = modelo.entradas;
   const total = 6;
   return criarPdf(arquivo, `Guia ilustrado do kimono / ${id}`, (doc) => {
-    cabecalho3(doc, id, "Guia Ilustrado \xB7 Kimono Drop-Shoulder", `Ficha t\xE9cnica, reservas v2, dist\xE2ncia na chapa (${MAQUINA_ATELIE.nome}) e treino em retalho.`, Boolean(e.demo), m.nivelRotulo);
+    cabecalho3(doc, id, "Guia Ilustrado \xB7 Kimono Drop-Shoulder", `Ficha t\xE9cnica, reservas v2, dist\xE2ncia na chapa (${MAQUINA_ATELIE.nome}) e treino em retalho.`, Boolean(e2.demo), m.nivelRotulo);
     let y = 41;
     box(doc, 15, y, 180, 38, FUNDO3);
     y = blocoCompacto2(
@@ -97188,7 +98397,7 @@ function imprimirGuiaKimono(arquivo, id, modelo) {
       y + 3,
       172,
       "1. Resumo da Pe\xE7a e Reservas de Seguran\xE7a (Linha Nominal Preservada)",
-      `\u2022 Estilo: ${e.estilo === "robe_transpassado" ? "Robe Transpassado" : "Cardig\xE3 Aberto c/ Faixa Frontal Cont\xEDnua"} \xB7 Comprimento pronto ${fmt14(m.comprimentoCm)} cm \xB7 Manga Drop ${fmt14(m.comprimentoMangaDoOmbroCm)} cm \xB7 Punho ${fmt14(m.aberturaPunhoCm)} cm.
+      `\u2022 Estilo: ${e2.estilo === "robe_transpassado" ? "Robe Transpassado" : "Cardig\xE3 Aberto c/ Faixa Frontal Cont\xEDnua"} \xB7 Comprimento pronto ${fmt14(m.comprimentoCm)} cm \xB7 Manga Drop ${fmt14(m.comprimentoMangaDoOmbroCm)} cm \xB7 Punho ${fmt14(m.aberturaPunhoCm)} cm.
 \u2022 Vestibilidade: Busto ${fmt14(m.bustoCm)} cm / Quadril ${fmt14(m.quadrilCm)} cm \xB7 Folga +${fmt14(m.folgaCorpoCm)} cm \xB7 Volta pronta total ${fmt14(m.voltaTotalComFaixaCm)} cm.
 \u2022 Reservas de iniciante inclu\xEDdas no corte: +${fmt14(m.reservaLateralCm)} cm lateral/sob-manga, +${fmt14(m.reservaOmbroCm)} cm ombro, +${fmt14(m.reservaBarraCm)} cm barra/punho e +${fmt14(m.reservaFaixaCm)} cm na Faixa Frontal.`
     ) + 5;
@@ -97211,7 +98420,7 @@ function imprimirGuiaKimono(arquivo, id, modelo) {
       ry = doc.y + 2;
     }
     rodape4(doc, "P\xE1gina 1 \xB7 Ficha t\xE9cnica, chapa HD6805C e retalho", 1, total);
-    cabecalho3(doc, id, "Etapa 1 \xB7 Pr\xE9-lavagem, Fio e Plano de Corte", `Tecido: ${e.tecido} \xB7 Consumo estimado ${modelo.planoCorte.consumoMinimoCm} cm (recom. ${fmt14(modelo.planoCorte.consumoRecomendadoM)} m).`, Boolean(e.demo), m.nivelRotulo);
+    cabecalho3(doc, id, "Etapa 1 \xB7 Pr\xE9-lavagem, Fio e Plano de Corte", `Tecido: ${e2.tecido} \xB7 Consumo estimado ${modelo.planoCorte.consumoMinimoCm} cm (recom. ${fmt14(modelo.planoCorte.consumoRecomendadoM)} m).`, Boolean(e2.demo), m.nivelRotulo);
     let y2 = 42;
     y2 = blocoCompacto2(
       doc,
@@ -97239,7 +98448,7 @@ Agulha: ${modelo.perfilTecido.agulha} \xB7 Ponto definitivo: ${modelo.perfilTeci
       txt(doc, p.rotulo, ox + p.y * sc + 1.5, oy + p.x * sc + 2.5, { tamanho: 2.2, negrito: true });
     }
     rodape4(doc, "P\xE1gina 2 \xB7 Plano de corte e tecido", 2, total);
-    cabecalho3(doc, id, "Etapa 2 \xB7 Montagem do corpo e das mangas", "Costure ombros, encaixe a manga com o corpo aberto e feche do punho \xE0 barra.", Boolean(e.demo), m.nivelRotulo);
+    cabecalho3(doc, id, "Etapa 2 \xB7 Montagem do corpo e das mangas", "Costure ombros, encaixe a manga com o corpo aberto e feche do punho \xE0 barra.", Boolean(e2.demo), m.nivelRotulo);
     let y3 = 42;
     for (const op of modelo.operationGraph.slice(1, 4)) {
       box(doc, 15, y3, 180, 62, PAPEL3);
@@ -97258,7 +98467,7 @@ Agulha: ${modelo.perfilTecido.agulha} \xB7 Ponto definitivo: ${modelo.perfilTeci
       y3 += 67;
     }
     rodape4(doc, "P\xE1gina 3 \xB7 Montagem direta", 3, total);
-    cabecalho3(doc, id, "Vista o kimono e confira o caimento", "Confira se os ombros assentam e se voc\xEA consegue levantar e cruzar os bra\xE7os.", Boolean(e.demo), m.nivelRotulo);
+    cabecalho3(doc, id, "Vista o kimono e confira o caimento", "Confira se os ombros assentam e se voc\xEA consegue levantar e cruzar os bra\xE7os.", Boolean(e2.demo), m.nivelRotulo);
     let y4 = 42;
     box(doc, 15, y4, 180, 96, FUNDO3);
     const sobraNaLateral = modelo.politicasReserva.lateral.reservaAjusteMm > 0;
@@ -97289,7 +98498,7 @@ Agulha: ${modelo.perfilTecido.agulha} \xB7 Ponto definitivo: ${modelo.perfilTeci
       VERDE6
     );
     rodape4(doc, "P\xE1gina 4 \xB7 Prova f\xEDsica e diagrama de reservas", 4, total);
-    cabecalho3(doc, id, "Etapa 3 \xB7 Acabamento e Faixa Frontal Cont\xEDnua (P\xF3s-G7)", "Depois da prova, acabe as bordas e me\xE7a a faixa sobre a pe\xE7a montada.", Boolean(e.demo), m.nivelRotulo);
+    cabecalho3(doc, id, "Etapa 3 \xB7 Acabamento e Faixa Frontal Cont\xEDnua (P\xF3s-G7)", "Depois da prova, acabe as bordas e me\xE7a a faixa sobre a pe\xE7a montada.", Boolean(e2.demo), m.nivelRotulo);
     let y5 = 42;
     for (const op of modelo.operationGraph.slice(5)) {
       box(doc, 15, y5, 180, 82, PAPEL3);
@@ -97309,7 +98518,7 @@ Agulha: ${modelo.perfilTecido.agulha} \xB7 Ponto definitivo: ${modelo.perfilTeci
       y5 += 88;
     }
     rodape4(doc, "P\xE1gina 5 \xB7 Acabamento definitivo p\xF3s-G7", 5, total);
-    cabecalho3(doc, id, "Fontes T\xE9cnicas, Diagn\xF3stico R\xE1pido e V\xEDdeos", `Refer\xEAncias auditadas (Norma \xA73 & \xA714) para ${m.nivelRotulo}.`, Boolean(e.demo), m.nivelRotulo);
+    cabecalho3(doc, id, "Fontes T\xE9cnicas, Diagn\xF3stico R\xE1pido e V\xEDdeos", `Refer\xEAncias auditadas (Norma \xA73 & \xA714) para ${m.nivelRotulo}.`, Boolean(e2.demo), m.nivelRotulo);
     let y6 = 42;
     box(doc, 15, y6, 180, 62, FUNDO3);
     blocoCompacto2(
@@ -97335,14 +98544,14 @@ async function gerarPreviaKimono(raiz2, anterior, nova) {
   nova = idVersao.parse(nova).toLowerCase();
   const origem = path12.join(raiz2, "output", "kimonos", "v-" + anterior);
   const registroOrigem = JSON.parse((await readFile9(path12.join(origem, "registro.json"), "utf8")).replace(/^\uFEFF/, ""));
-  const e = registroOrigem.entradas;
-  if (registroOrigem.modelo !== "kimono-drop-shoulder-faixa" || e?.estilo !== "cardiga_aberto" || e.fendaLateralCm || e.incluirBolsos || e.incluirFaixaCintura || !/viscose/i.test(e.tecido)) {
+  const e2 = registroOrigem.entradas;
+  if (registroOrigem.modelo !== "kimono-drop-shoulder-faixa" || e2?.estilo !== "cardiga_aberto" || e2.fendaLateralCm || e2.incluirBolsos || e2.incluirFaixaCintura || !/viscose/i.test(e2.tecido)) {
     throw new Error("A pr\xE9via de bancada est\xE1 dispon\xEDvel para kimono aberto de viscose, com faixa frontal e sem fenda, bolso ou cinto.");
   }
-  const demo = Boolean(e.demo);
+  const demo = Boolean(e2.demo);
   const entradas = {
-    ...e,
-    experiencia: registroOrigem.experiencia ?? e.experiencia,
+    ...e2,
+    experiencia: registroOrigem.experiencia ?? e2.experiencia,
     nivel: "intermediario",
     incluirReservasEstruturais: false,
     demo
@@ -97439,7 +98648,7 @@ var VERDE7 = "#164c44";
 var VINHO5 = "#a23444";
 var TEXTO4 = "#18242a";
 var SUB8 = "#52656b";
-var texto4 = (x, y, t2, size, cor = TEXTO4, peso = "normal", ancora = "start") => `<text x="${x}" y="${y}" font-size="${size}" fill="${cor}" font-weight="${peso}" text-anchor="${ancora}">${esc6(t2)}</text>`;
+var texto5 = (x, y, t2, size, cor = TEXTO4, peso = "normal", ancora = "start") => `<text x="${x}" y="${y}" font-size="${size}" fill="${cor}" font-weight="${peso}" text-anchor="${ancora}">${esc6(t2)}</text>`;
 var linha4 = (ps, { cor, largura, traco: traco2 }, fechar = false, fill = "none") => `<path d="${d(ps, fechar)}" fill="${fill}" stroke="${cor}" stroke-width="${largura}"${traco2 ? ` stroke-dasharray="${traco2.join(" ")}"` : ""}/>`;
 function cota2(x1, y1, x2, y2, rotulo2, dx = 0, dy = 0, cor = VERDE7) {
   const mx = (x1 + x2) / 2 + dx;
@@ -97449,11 +98658,11 @@ function cota2(x1, y1, x2, y2, rotulo2, dx = 0, dy = 0, cor = VERDE7) {
     `<circle cx="${x1}" cy="${y1}" r="2.3" fill="${cor}"/>`,
     `<circle cx="${x2}" cy="${y2}" r="2.3" fill="${cor}"/>`,
     `<rect x="${mx - 42}" y="${my - 9}" width="84" height="15" rx="3" fill="#ffffff" fill-opacity="0.92"/>`,
-    texto4(mx, my + 2, rotulo2, 11, cor, "bold", "middle")
+    texto5(mx, my + 2, rotulo2, 11, cor, "bold", "middle")
   ].join("\n");
 }
 function desenhoTecnicoKimonoSvg(modelo, id) {
-  const { medidas: m, entradas: e, statusMolde } = modelo;
+  const { medidas: m, entradas: e2, statusMolde } = modelo;
   const [costas, frente, manga2] = modelo.pecas;
   const boxC = caixa(costas.linha);
   const sc = Math.min(0.48, 360 / (boxC.baixo - boxC.y), 230 / (boxC.direita - boxC.x));
@@ -97469,16 +98678,16 @@ function desenhoTecnicoKimonoSvg(modelo, id) {
   const compPx = m.comprimentoCm * 10 * sc;
   const ombF = trPts(frente.bordas.ombro, 300 + faixaPx * 1.1, false);
   const axF = ombF[1];
-  const corStatus = e.demo ? VINHO5 : VERDE7;
+  const corStatus = e2.demo ? VINHO5 : VERDE7;
   return `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" font-family="Segoe UI, Arial, sans-serif">
   <rect width="${w}" height="${h}" fill="#ffffff"/>
   <rect x="28" y="24" width="${w - 56}" height="82" rx="10" fill="#f2f6f4" stroke="#cfe0db"/>
-  ${texto4(48, 52, `03 \xB7 Desenho T\xE9cnico \xB7 Kimono Drop-Shoulder (${id})`, 20, VERDE7, "bold")}
-  ${texto4(48, 74, `Estilo: ${e.estilo === "robe_transpassado" ? "Robe c/ Transpasse" : "Cardig\xE3 Aberto c/ Faixa Cont\xEDnua"} \xB7 Tecido: ${e.tecido}`, 12.5, SUB8)}
-  ${texto4(48, 92, `${statusMolde} | Reservas: +${fmt15(m.reservaLateralCm)} cm lat \xB7 +${fmt15(m.reservaBarraCm)} cm barra \xB7 +${fmt15(m.reservaFaixaCm)} cm faixa`, 11.5, corStatus, "bold")}
+  ${texto5(48, 52, `03 \xB7 Desenho T\xE9cnico \xB7 Kimono Drop-Shoulder (${id})`, 20, VERDE7, "bold")}
+  ${texto5(48, 74, `Estilo: ${e2.estilo === "robe_transpassado" ? "Robe c/ Transpasse" : "Cardig\xE3 Aberto c/ Faixa Cont\xEDnua"} \xB7 Tecido: ${e2.tecido}`, 12.5, SUB8)}
+  ${texto5(48, 92, `${statusMolde} | Reservas: +${fmt15(m.reservaLateralCm)} cm lat \xB7 +${fmt15(m.reservaBarraCm)} cm barra \xB7 +${fmt15(m.reservaFaixaCm)} cm faixa`, 11.5, corStatus, "bold")}
 
-  ${texto4(300, 134, "VISTA FRONTAL (C/ FAIXA CONT\xCDNUA)", 14, VERDE7, "bold", "middle")}
+  ${texto5(300, 134, "VISTA FRONTAL (C/ FAIXA CONT\xCDNUA)", 14, VERDE7, "bold", "middle")}
   ${linha4(fEsqPts, { cor: TEXTO4, largura: 2 }, true, "#f7faf9")}
   ${linha4(fDirPts, { cor: TEXTO4, largura: 2 }, true, "#f7faf9")}
   <rect x="${(300 - faixaPx * 1.08).toFixed(1)}" y="${(y0 + 18).toFixed(1)}" width="${(faixaPx * 0.96).toFixed(1)}" height="${(compPx - 18).toFixed(1)}" fill="#e5f0ed" stroke="${VERDE7}" stroke-width="1.6"/>
@@ -97486,15 +98695,15 @@ function desenhoTecnicoKimonoSvg(modelo, id) {
   ${cota2(axF[0] + 18, y0, axF[0] + 18, y0 + compPx, `Comp ${fmt15(m.comprimentoCm)} cm`, 42, 0)}
   ${cota2(ombF[0][0], ombF[0][1] - 24, ombF[1][0], ombF[1][1] - 24, `Drop +${fmt15(m.dropOmbroAlemAcrCm)} cm`, 0, -14, VINHO5)}
 
-  ${texto4(780, 134, "VISTA TRASEIRA (COSTAS NA DOBRA)", 14, VERDE7, "bold", "middle")}
+  ${texto5(780, 134, "VISTA TRASEIRA (COSTAS NA DOBRA)", 14, VERDE7, "bold", "middle")}
   ${linha4([...cPtsEsq.slice().reverse(), ...cPtsDir], { cor: TEXTO4, largura: 2 }, true, "#f7faf9")}
   ${cota2(780 - m.meiaLarguraCostasCm * 10 * sc, y0 + compPx + 24, 780 + m.meiaLarguraCostasCm * 10 * sc, y0 + compPx + 24, `Volta c/ faixa ${fmt15(m.voltaTotalComFaixaCm)} cm`, 0, 16)}
 
   <rect x="28" y="620" width="${w - 56}" height="114" rx="10" fill="#eef5f2" stroke="#b9d6ce"/>
-  ${texto4(48, 648, "Medidas Principais da Pe\xE7a Pronta (Linha Nominal)", 14, VERDE7, "bold")}
-  ${texto4(48, 672, `Busto/Quadril base: ${fmt15(m.bustoCm)} / ${fmt15(m.quadrilCm)} cm \xB7 Folga aplicada: +${fmt15(m.folgaCorpoCm)} cm \xB7 Volta pronta total: ${fmt15(m.voltaTotalComFaixaCm)} cm`, 12.5, TEXTO4)}
-  ${texto4(48, 694, `Manga Drop (da costura ca\xEDda): ${fmt15(m.comprimentoMangaDoOmbroCm)} cm \xB7 Cava total: ${fmt15(m.aberturaCavaTotalCm)} cm \xB7 Punho: ${fmt15(m.aberturaPunhoCm)} cm \xB7 Faixa pronta: ${fmt15(m.larguraFaixaFrontalCm)} cm`, 12.5, TEXTO4)}
-  ${texto4(48, 716, `Cabe\xE7a da manga plana (embebimento 0 mm) \xB7 Corte com +${fmt15(m.reservaLateralCm)} cm lateral/sob-manga, +${fmt15(m.reservaOmbroCm)} cm ombro, +${fmt15(m.reservaBarraCm)} cm barra, +${fmt15(m.reservaFaixaCm)} cm faixa`, 12, SUB8)}
+  ${texto5(48, 648, "Medidas Principais da Pe\xE7a Pronta (Linha Nominal)", 14, VERDE7, "bold")}
+  ${texto5(48, 672, `Busto/Quadril base: ${fmt15(m.bustoCm)} / ${fmt15(m.quadrilCm)} cm \xB7 Folga aplicada: +${fmt15(m.folgaCorpoCm)} cm \xB7 Volta pronta total: ${fmt15(m.voltaTotalComFaixaCm)} cm`, 12.5, TEXTO4)}
+  ${texto5(48, 694, `Manga Drop (da costura ca\xEDda): ${fmt15(m.comprimentoMangaDoOmbroCm)} cm \xB7 Cava total: ${fmt15(m.aberturaCavaTotalCm)} cm \xB7 Punho: ${fmt15(m.aberturaPunhoCm)} cm \xB7 Faixa pronta: ${fmt15(m.larguraFaixaFrontalCm)} cm`, 12.5, TEXTO4)}
+  ${texto5(48, 716, `Cabe\xE7a da manga plana (embebimento 0 mm) \xB7 Corte com +${fmt15(m.reservaLateralCm)} cm lateral/sob-manga, +${fmt15(m.reservaOmbroCm)} cm ombro, +${fmt15(m.reservaBarraCm)} cm barra, +${fmt15(m.reservaFaixaCm)} cm faixa`, 12, SUB8)}
 </svg>`;
 }
 function ondeMedirKimonoSvg(modelo, id) {
@@ -97502,8 +98711,8 @@ function ondeMedirKimonoSvg(modelo, id) {
   return `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 620" width="980" height="620" font-family="Segoe UI, Arial, sans-serif">
   <rect width="980" height="620" fill="#fbf9f4"/>
-  ${texto4(36, 42, `05 \xB7 Onde Medir no Corpo p/ Kimono (${id})`, 20, VERDE7, "bold")}
-  ${texto4(36, 65, "Fita m\xE9trica nivelada sem apertar \xB7 Use o maior valor entre busto e quadril como base de vestibilidade", 13, SUB8)}
+  ${texto5(36, 42, `05 \xB7 Onde Medir no Corpo p/ Kimono (${id})`, 20, VERDE7, "bold")}
+  ${texto5(36, 65, "Fita m\xE9trica nivelada sem apertar \xB7 Use o maior valor entre busto e quadril como base de vestibilidade", 13, SUB8)}
 
   <!-- Silhueta did\xE1tica simplificada -->
   <g transform="translate(80, 95)">
@@ -97511,30 +98720,30 @@ function ondeMedirKimonoSvg(modelo, id) {
     <ellipse cx="190" cy="60" rx="26" ry="30" fill="#f3e5d8" stroke="#52656b" stroke-width="1.5"/>
     <path d="M 164,84 L 115,108 L 80,255 L 118,262 L 138,162 L 136,410 L 244,410 L 242,162 L 262,262 L 300,255 L 265,108 L 216,84 Z" fill="#e9f1ee" stroke="#205b59" stroke-width="2"/>
     <line x1="130" y1="168" x2="250" y2="168" stroke="${VINHO5}" stroke-width="2.8"/>
-    ${texto4(258, 172, `Busto: ${fmt15(m.bustoCm)} cm`, 12.5, VINHO5, "bold")}
+    ${texto5(258, 172, `Busto: ${fmt15(m.bustoCm)} cm`, 12.5, VINHO5, "bold")}
     <line x1="132" y1="226" x2="248" y2="226" stroke="#1f5ca8" stroke-width="2.2" stroke-dasharray="4 3"/>
-    ${texto4(258, 230, `Cintura: ${fmt15(m.cinturaCm)} cm`, 12, "#1f5ca8", "bold")}
+    ${texto5(258, 230, `Cintura: ${fmt15(m.cinturaCm)} cm`, 12, "#1f5ca8", "bold")}
     <line x1="126" y1="285" x2="254" y2="285" stroke="${VINHO5}" stroke-width="2.8"/>
-    ${texto4(258, 289, `Quadril: ${fmt15(m.quadrilCm)} cm`, 12.5, VINHO5, "bold")}
+    ${texto5(258, 289, `Quadril: ${fmt15(m.quadrilCm)} cm`, 12.5, VINHO5, "bold")}
     <line x1="108" y1="112" x2="108" y2="410" stroke="#9e5a10" stroke-width="2.4" stroke-dasharray="5 3"/>
-    ${texto4(18, 290, `Comp: ${fmt15(m.comprimentoCm)} cm`, 12, "#9e5a10", "bold")}
+    ${texto5(18, 290, `Comp: ${fmt15(m.comprimentoCm)} cm`, 12, "#9e5a10", "bold")}
     <line x1="252" y1="120" x2="288" y2="252" stroke="${VERDE7}" stroke-width="2.4"/>
-    ${texto4(256, 200, `Manga: ${fmt15(m.comprimentoMangaDoOmbroCm)} cm`, 11.5, VERDE7, "bold")}
+    ${texto5(256, 200, `Manga: ${fmt15(m.comprimentoMangaDoOmbroCm)} cm`, 11.5, VERDE7, "bold")}
   </g>
 
   <g transform="translate(490, 95)">
     <rect x="0" y="0" width="450" height="480" rx="12" fill="#ffffff" stroke="#d5ddd9"/>
-    ${texto4(24, 38, "Guia R\xE1pido das Medidas no Kimono", 16, VERDE7, "bold")}
-    ${texto4(24, 74, `1. Busto (${fmt15(m.bustoCm)} cm) e Quadril (${fmt15(m.quadrilCm)} cm):`, 13, TEXTO4, "bold")}
-    ${texto4(24, 94, "   Fita horizontal sem prender a respira\xE7\xE3o. O maior define a folga base.", 12, SUB8)}
-    ${texto4(24, 132, `2. Comprimento (${fmt15(m.comprimentoCm)} cm):`, 13, TEXTO4, "bold")}
-    ${texto4(24, 152, "   Do ponto alto do ombro (ao lado do pesco\xE7o) reto at\xE9 a altura desejada.", 12, SUB8)}
-    ${texto4(24, 190, `3. Manga Drop (${fmt15(m.comprimentoMangaDoOmbroCm)} cm a partir da costura ca\xEDda):`, 13, TEXTO4, "bold")}
-    ${texto4(24, 210, `   Como o ombro j\xE1 cai +${fmt15(m.dropOmbroAlemAcrCm)} cm al\xE9m do osso, ${fmt15(m.comprimentoMangaDoOmbroCm)} cm alcan\xE7am 7/8\u2013longa.`, 12, SUB8)}
-    ${texto4(24, 248, `4. Abertura do Punho (${fmt15(m.aberturaPunhoCm)} cm total):`, 13, TEXTO4, "bold")}
-    ${texto4(24, 268, "   Volta desejada na boca da manga. Dica: me\xE7a uma blusa soltinha que goste.", 12, SUB8)}
-    ${texto4(24, 306, "Status das Medidas Secund\xE1rias:", 13, medidasEstimadas.length ? VINHO5 : VERDE7, "bold")}
-    ${medidasEstimadas.slice(0, 4).map((txtEst, i) => texto4(24, 330 + i * 22, `\u2022 ${txtEst}`, 11.5, TEXTO4)).join("\n") || texto4(24, 330, "\u2022 Todas as medidas corporais confirmadas.", 12, VERDE7)}
+    ${texto5(24, 38, "Guia R\xE1pido das Medidas no Kimono", 16, VERDE7, "bold")}
+    ${texto5(24, 74, `1. Busto (${fmt15(m.bustoCm)} cm) e Quadril (${fmt15(m.quadrilCm)} cm):`, 13, TEXTO4, "bold")}
+    ${texto5(24, 94, "   Fita horizontal sem prender a respira\xE7\xE3o. O maior define a folga base.", 12, SUB8)}
+    ${texto5(24, 132, `2. Comprimento (${fmt15(m.comprimentoCm)} cm):`, 13, TEXTO4, "bold")}
+    ${texto5(24, 152, "   Do ponto alto do ombro (ao lado do pesco\xE7o) reto at\xE9 a altura desejada.", 12, SUB8)}
+    ${texto5(24, 190, `3. Manga Drop (${fmt15(m.comprimentoMangaDoOmbroCm)} cm a partir da costura ca\xEDda):`, 13, TEXTO4, "bold")}
+    ${texto5(24, 210, `   Como o ombro j\xE1 cai +${fmt15(m.dropOmbroAlemAcrCm)} cm al\xE9m do osso, ${fmt15(m.comprimentoMangaDoOmbroCm)} cm alcan\xE7am 7/8\u2013longa.`, 12, SUB8)}
+    ${texto5(24, 248, `4. Abertura do Punho (${fmt15(m.aberturaPunhoCm)} cm total):`, 13, TEXTO4, "bold")}
+    ${texto5(24, 268, "   Volta desejada na boca da manga. Dica: me\xE7a uma blusa soltinha que goste.", 12, SUB8)}
+    ${texto5(24, 306, "Status das Medidas Secund\xE1rias:", 13, medidasEstimadas.length ? VINHO5 : VERDE7, "bold")}
+    ${medidasEstimadas.slice(0, 4).map((txtEst, i) => texto5(24, 330 + i * 22, `\u2022 ${txtEst}`, 11.5, TEXTO4)).join("\n") || texto5(24, 330, "\u2022 Todas as medidas corporais confirmadas.", 12, VERDE7)}
   </g>
 </svg>`;
 }
@@ -97552,13 +98761,13 @@ function planoDeCorteKimonoSvg(modelo, id) {
   return `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${wSvg} ${hSvg}" width="${wSvg}" height="${hSvg}" font-family="Segoe UI, Arial, sans-serif">
   <rect width="${wSvg}" height="${hSvg}" fill="#ffffff"/>
-  ${texto4(36, 40, `06 \xB7 Plano de Corte c/ Reservas de Iniciante (${id})`, 20, VERDE7, "bold")}
-  ${texto4(36, 64, `Tecido: ${modelo.entradas.tecido} \xB7 Largura \xFAtil: ${pc.larguraUtilTecidoCm} cm \xB7 Consumo m\xEDnimo: ${pc.consumoMinimoCm} cm (recom. ${fmt15(pc.consumoRecomendadoM)} m)`, 13, TEXTO4)}
-  ${texto4(36, 86, pc.alertaTecidoEstreito ? `ALERTA TECIDO ESTREITO: ${pc.alertaTecidoEstreito}` : `Reservas preservadas integralmente (+${fmt15(modelo.medidas.reservaLateralCm)} cm lat, +${fmt15(modelo.medidas.reservaBarraCm)} cm barra, +${fmt15(modelo.medidas.reservaFaixaCm)} cm faixa).`, 11.8, pc.alertaTecidoEstreito ? VINHO5 : VERDE7, "bold")}
+  ${texto5(36, 40, `06 \xB7 Plano de Corte c/ Reservas de Iniciante (${id})`, 20, VERDE7, "bold")}
+  ${texto5(36, 64, `Tecido: ${modelo.entradas.tecido} \xB7 Largura \xFAtil: ${pc.larguraUtilTecidoCm} cm \xB7 Consumo m\xEDnimo: ${pc.consumoMinimoCm} cm (recom. ${fmt15(pc.consumoRecomendadoM)} m)`, 13, TEXTO4)}
+  ${texto5(36, 86, pc.alertaTecidoEstreito ? `ALERTA TECIDO ESTREITO: ${pc.alertaTecidoEstreito}` : `Reservas preservadas integralmente (+${fmt15(modelo.medidas.reservaLateralCm)} cm lat, +${fmt15(modelo.medidas.reservaBarraCm)} cm barra, +${fmt15(modelo.medidas.reservaFaixaCm)} cm faixa).`, 11.8, pc.alertaTecidoEstreito ? VINHO5 : VERDE7, "bold")}
 
   <rect x="${ox}" y="${oy}" width="${rectW.toFixed(1)}" height="${rectH.toFixed(1)}" fill="#f8faf9" stroke="${VERDE7}" stroke-width="2" stroke-dasharray="6 4"/>
-  ${texto4(ox + rectW / 2, oy - 10, `OURELA SUPERIOR \u2014 ${pc.consumoMinimoCm} cm (sentido do fio longitudinal ->)`, 12, SUB8, "bold", "middle")}
-  ${texto4(ox + rectW / 2, oy + rectH + 18, `OURELA INFERIOR \u2014 largura \xFAtil ${pc.larguraUtilTecidoCm} cm`, 12, SUB8, "bold", "middle")}
+  ${texto5(ox + rectW / 2, oy - 10, `OURELA SUPERIOR \u2014 ${pc.consumoMinimoCm} cm (sentido do fio longitudinal ->)`, 12, SUB8, "bold", "middle")}
+  ${texto5(ox + rectW / 2, oy + rectH + 18, `OURELA INFERIOR \u2014 largura \xFAtil ${pc.larguraUtilTecidoCm} cm`, 12, SUB8, "bold", "middle")}
 
   ${pc.pecas.map((p) => {
     const px = ox + p.y * sc;
@@ -97567,13 +98776,13 @@ function planoDeCorteKimonoSvg(modelo, id) {
     const ph = p.w * sc;
     return [
       `<rect x="${px.toFixed(1)}" y="${py.toFixed(1)}" width="${pw.toFixed(1)}" height="${ph.toFixed(1)}" rx="3" fill="${p.cor}" stroke="${TEXTO4}" stroke-width="1.3"/>`,
-      texto4(px + pw / 2, py + ph / 2 + 4, p.rotulo, 10, TEXTO4, "bold", "middle")
+      texto5(px + pw / 2, py + ph / 2 + 4, p.rotulo, 10, TEXTO4, "bold", "middle")
     ].join("\n");
   }).join("\n")}
 
   <rect x="36" y="${hSvg - 105}" width="${wSvg - 72}" height="74" rx="8" fill="#eef5f2" stroke="#b9d6ce"/>
-  ${texto4(54, hSvg - 76, "Aten\xE7\xE3o antes de cortar no tecido:", 13, VERDE7, "bold")}
-  ${texto4(54, hSvg - 54, pc.nota, 11.8, TEXTO4)}
+  ${texto5(54, hSvg - 76, "Aten\xE7\xE3o antes de cortar no tecido:", 13, VERDE7, "bold")}
+  ${texto5(54, hSvg - 54, pc.nota, 11.8, TEXTO4)}
 </svg>`;
 }
 function benchmarkFormasReaisKimonoSvg(modelo) {
@@ -97598,35 +98807,35 @@ function benchmarkFormasReaisKimonoSvg(modelo) {
   return `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${wSvg} ${hSvg}" width="${wSvg}" height="${hSvg}" font-family="Segoe UI, Arial, sans-serif">
   <rect width="${wSvg}" height="${hSvg}" fill="#fbf9f4"/>
-  ${texto4(36, 38, "07 \xB7 Benchmark Real do Kimono \u2014 Lab v2 Drop-Shoulder vs FreeSewing Breanna (MIT)", 20, VERDE7, "bold")}
-  ${texto4(36, 61, "Confrontando decote, largura do ombro estendido, profundidade de cava drop e largura de corpo contra bloco feminino sem pence.", 13, SUB8)}
+  ${texto5(36, 38, "07 \xB7 Benchmark Real do Kimono \u2014 Lab v2 Drop-Shoulder vs FreeSewing Breanna (MIT)", 20, VERDE7, "bold")}
+  ${texto5(36, 61, "Confrontando decote, largura do ombro estendido, profundidade de cava drop e largura de corpo contra bloco feminino sem pence.", 13, SUB8)}
 
   <rect x="36" y="76" width="1008" height="40" rx="8" fill="#ffffff" stroke="#ded6c6"/>
   <line x1="56" y1="96" x2="102" y2="96" stroke="${VERDE7}" stroke-width="3.2"/>
-  ${texto4(110, 100, "Kimono Lab v2 (linha nominal)", 12.5, VERDE7, "bold")}
+  ${texto5(110, 100, "Kimono Lab v2 (linha nominal)", 12.5, VERDE7, "bold")}
   <line x1="355" y1="96" x2="401" y2="96" stroke="#c86836" stroke-width="2" stroke-dasharray="4 3"/>
-  ${texto4(409, 100, "Lab v2 (corte c/ degrau de reserva)", 12.5, "#9a451c", "bold")}
+  ${texto5(409, 100, "Lab v2 (corte c/ degrau de reserva)", 12.5, "#9a451c", "bold")}
   <line x1="680" y1="96" x2="726" y2="96" stroke="#1f5ca8" stroke-width="2.2" stroke-dasharray="6 4"/>
-  ${texto4(734, 100, "FreeSewing Breanna v4.10.2 (bloco base)", 12.5, "#1f5ca8", "bold")}
+  ${texto5(734, 100, "FreeSewing Breanna v4.10.2 (bloco base)", 12.5, "#1f5ca8", "bold")}
 
   <g>
-    ${texto4(95, 148, "METADE DA FRENTE (DECOTE + OMBRO DROP)", 15, TEXTO4, "bold")}
+    ${texto5(95, 148, "METADE DA FRENTE (DECOTE + OMBRO DROP)", 15, TEXTO4, "bold")}
     <path d="${toPath(f.corte, 110, 175)} Z" fill="none" stroke="#c86836" stroke-width="1.6" stroke-dasharray="4 3"/>
     <path d="${toPath(f.linha, 110, 175)} Z" fill="rgba(22,76,68,0.06)" stroke="${VERDE7}" stroke-width="2.8"/>
     <path d="${toPath(bF, 110, 175)}" fill="none" stroke="#1f5ca8" stroke-width="2.1" stroke-dasharray="6 4"/>
   </g>
 
   <g>
-    ${texto4(570, 148, "METADE DAS COSTAS (DOBRA + OMBRO DROP)", 15, TEXTO4, "bold")}
+    ${texto5(570, 148, "METADE DAS COSTAS (DOBRA + OMBRO DROP)", 15, TEXTO4, "bold")}
     <path d="${toPath(c.corte, 570, 175)} Z" fill="none" stroke="#c86836" stroke-width="1.6" stroke-dasharray="4 3"/>
     <path d="${toPath(c.linha, 570, 175)} Z" fill="rgba(22,76,68,0.06)" stroke="${VERDE7}" stroke-width="2.8"/>
     <path d="${toPath(bC, 570, 175)}" fill="none" stroke="#1f5ca8" stroke-width="2.1" stroke-dasharray="6 4"/>
   </g>
 
   <rect x="36" y="622" width="1008" height="92" rx="10" fill="#eef5f2" stroke="#b9d6ce"/>
-  ${texto4(54, 648, "Confronto Quantitativo (Bloco Overgarment Drop-Shoulder + Reservas)", 13.5, VERDE7, "bold")}
-  ${texto4(54, 671, `Kimono Lab v2: Meia largura ${fmt15(m.meiaLarguraCostasCm)} cm \xB7 Drop al\xE9m do ombro +${fmt15(m.dropOmbroAlemAcrCm)} cm \xB7 Cava ${fmt15(m.alturaCavaDropCm)} cm \xB7 Queda ${fmt15(m.quedaOmbroGraus)}\xB0`, 12.5, TEXTO4)}
-  ${texto4(54, 693, `FreeSewing Breanna v4.10.2 (corpo justo sem folga kimono): 1/4 Frente ${fmt15((comp.breannaLarguraFrenteMm ?? 0) / 10)} cm \xB7 1/4 Costas ${fmt15((comp.breannaLarguraCostasMm ?? 0) / 10)} cm \xB7 Ombro ${fmt15((comp.breannaOmbroFrenteMm ?? 0) / 10)} cm`, 12.5, "#1f5ca8")}
+  ${texto5(54, 648, "Confronto Quantitativo (Bloco Overgarment Drop-Shoulder + Reservas)", 13.5, VERDE7, "bold")}
+  ${texto5(54, 671, `Kimono Lab v2: Meia largura ${fmt15(m.meiaLarguraCostasCm)} cm \xB7 Drop al\xE9m do ombro +${fmt15(m.dropOmbroAlemAcrCm)} cm \xB7 Cava ${fmt15(m.alturaCavaDropCm)} cm \xB7 Queda ${fmt15(m.quedaOmbroGraus)}\xB0`, 12.5, TEXTO4)}
+  ${texto5(54, 693, `FreeSewing Breanna v4.10.2 (corpo justo sem folga kimono): 1/4 Frente ${fmt15((comp.breannaLarguraFrenteMm ?? 0) / 10)} cm \xB7 1/4 Costas ${fmt15((comp.breannaLarguraCostasMm ?? 0) / 10)} cm \xB7 Ombro ${fmt15((comp.breannaOmbroFrenteMm ?? 0) / 10)} cm`, 12.5, "#1f5ca8")}
 </svg>`;
 }
 
@@ -97688,18 +98897,18 @@ async function resolverEntradasKimono(raiz2, overrideMedidas) {
   }
 }
 function modeloCompativelComCroquiPadrao(modelo) {
-  const e = modelo.entradas;
-  return e.estilo === "cardiga_aberto" && e.comprimentoCm >= 62 && e.comprimentoCm <= 95 && !e.incluirFaixaCintura;
+  const e2 = modelo.entradas;
+  return e2.estilo === "cardiga_aberto" && e2.comprimentoCm >= 62 && e2.comprimentoCm <= 95 && !e2.incluirFaixaCintura;
 }
 function construirBriefingVisualMd(id, modelo, imagens) {
   const m = modelo.medidas;
-  const e = modelo.entradas;
+  const e2 = modelo.entradas;
   const pc = modelo.planoCorte;
   return [
     `# Briefing Visual c/ Imagens \xB7 Kimono \`${id}\``,
     "",
     `Estado atual: **${modelo.statusMolde}**`,
-    `Modelo: **${e.estilo === "robe_transpassado" ? "Robe Transpassado" : "Kimono-Cardig\xE3 Aberto"}** \xB7 Comprimento **${fmt16(m.comprimentoCm)} cm** \xB7 Manga Drop **${fmt16(m.comprimentoMangaDoOmbroCm)} cm** \xB7 Faixa **${fmt16(m.larguraFaixaFrontalCm)} cm**`,
+    `Modelo: **${e2.estilo === "robe_transpassado" ? "Robe Transpassado" : "Kimono-Cardig\xE3 Aberto"}** \xB7 Comprimento **${fmt16(m.comprimentoCm)} cm** \xB7 Manga Drop **${fmt16(m.comprimentoMangaDoOmbroCm)} cm** \xB7 Faixa **${fmt16(m.larguraFaixaFrontalCm)} cm**`,
     "",
     "> **Nota de transpar\xEAncia (Norma \xA714 e A.9):** As figuras abaixo orientam visualmente o estilo, o caimento pretendido e a l\xF3gica de montagem na mesa. Elas **n\xE3o substituem a prova f\xEDsica no corpo (G7)**.",
     "",
@@ -97726,7 +98935,7 @@ function construirBriefingVisualMd(id, modelo, imagens) {
     ...m.medidasEstimadas?.length ? ["- **Campos estimados nesta gera\xE7\xE3o (podem ser ajustados antes do corte ou na prova G7):**", ...m.medidasEstimadas.map((x) => `  - ${x}`)] : ["- Todas as medidas corporais secund\xE1rias foram fornecidas explicitamente."],
     "",
     "## 5. Checklist R\xE1pido Pr\xE9-Corte",
-    `- [ ] Tecido (${e.tecido}) pr\xE9-lavado, seco \xE0 sombra e passado do avesso?`,
+    `- [ ] Tecido (${e2.tecido}) pr\xE9-lavado, seco \xE0 sombra e passado do avesso?`,
     "- [ ] P\xE1gina 1 de [`01-molde-kimono-a4.pdf`](./01-molde-kimono-a4.pdf) impressa em **100% (Tamanho real)** e quadrado **5\xD75 cm** medido?",
     "- [ ] Checklist de **5 testes no retalho 15\xD715 cm** executado antes da pe\xE7a principal?",
     `- [ ] Conferir as margens na chapa HD6805C (Cava \`${fmt16(m.margemCavaCm)} cm\` vs. Lateral/Sob-manga \`${fmt16(m.margemLateralCorteCm)} cm\`${modelo.politicasReserva.lateral.distanciaTotalCorteMm > modelo.politicasReserva.cava_drop.distanciaTotalCorteMm + 0.05 ? " com o degrau de 90\xB0 na axila" : ""})?`,
@@ -97735,7 +98944,7 @@ function construirBriefingVisualMd(id, modelo, imagens) {
 }
 function construirKitProvaKimonoMd(id, modelo) {
   const m = modelo.medidas;
-  const e = modelo.entradas;
+  const e2 = modelo.entradas;
   const pc = modelo.planoCorte;
   const gatesLinhas = (modelo.qualidade?.gates ?? []).map((g) => `| \`${g.id}\` | **${g.status}** | ${g.resumo} |`);
   const reservasLinhas = Object.values(modelo.politicasReserva ?? {}).map(
@@ -97745,8 +98954,8 @@ function construirKitProvaKimonoMd(id, modelo) {
     `# Briefing & Kit de Prova \xB7 Kimono \`${id}\``,
     "",
     `Estado atual: **${modelo.statusMolde}**`,
-    `Estilo: **${e.estilo}** \xB7 N\xEDvel: **${m.nivelRotulo}** \xB7 Experi\xEAncia: **${m.experiencia}** \xB7 Maturidade: **${modelo.qualidade?.maturidade?.nivel ?? "M3"}**`,
-    `Tecido previsto: ${e.tecido} (largura \xFAtil ${pc.larguraUtilTecidoCm} cm \xB7 consumo m\xEDnimo ${pc.consumoMinimoCm} cm / recom. ${fmt16(pc.consumoRecomendadoM)} m)`,
+    `Estilo: **${e2.estilo}** \xB7 N\xEDvel: **${m.nivelRotulo}** \xB7 Experi\xEAncia: **${m.experiencia}** \xB7 Maturidade: **${modelo.qualidade?.maturidade?.nivel ?? "M3"}**`,
+    `Tecido previsto: ${e2.tecido} (largura \xFAtil ${pc.larguraUtilTecidoCm} cm \xB7 consumo m\xEDnimo ${pc.consumoMinimoCm} cm / recom. ${fmt16(pc.consumoRecomendadoM)} m)`,
     ...pc.alertaTecidoEstreito ? ["", `> **ALERTA DE TECIDO ESTREITO:** ${pc.alertaTecidoEstreito}`] : [],
     "",
     "## 1. Port\xF5es Fail-Closed (G0\u2013G7)",
@@ -97934,6 +99143,7 @@ async function registrarProvaKimono(raiz2, args) {
   if (reg.demo && f.aprovado) {
     throw new Error("Vers\xE3o marcada como DEMONSTRA\xC7\xC3O \u2014 N\xC3O USAR PARA CORTAR n\xE3o pode ser aprovada em prova f\xEDsica.");
   }
+  aplicarFichaFisicaAoRegistro(reg.qualidade, f, { demo: reg.demo });
   const estado = f.aprovado ? "aprovado-em-prova-fisica" : "prova-registrada-aguardando-ajuste";
   const dados = { ...f, estado, geometriaSha256: reg.geometriaSha256 };
   await publicar(path13.join(pasta, "provas"), async (p) => {
@@ -97941,18 +99151,6 @@ async function registrarProvaKimono(raiz2, args) {
     return dados;
   });
   reg.provaFisica = estado;
-  if (reg.qualidade?.gates) {
-    const g7 = reg.qualidade.gates.find((g) => g.id === "G7_PROVA_FISICA_APROVADA");
-    if (g7) {
-      g7.status = f.aprovado ? "PASS" : "FAIL";
-      g7.resumo = f.aprovado ? `Prova f\xEDsica aprovada em ${f.data}.` : `Prova f\xEDsica pediu ajuste: ${f.relato}`;
-    }
-    if (f.aprovado && reg.qualidade.maturidade) {
-      reg.qualidade.maturidade.nivel = "M5";
-      reg.qualidade.maturidade.permiteCorteDefinitivo = true;
-      reg.qualidade.truthReport.statusLiberacao = "APROVADO_EM_PROVA_FISICA";
-    }
-  }
   await writeFile12(regPath, JSON.stringify(reg, null, 2) + "\n", "utf8");
   return dados;
 }
@@ -98188,7 +99386,7 @@ function modelarCafetaDemonstracao() {
   };
   return { pecas, medidas, consumo };
 }
-function quadroPeca(trecho2) {
+function quadroPeca(trecho3) {
   const trajetos = {
     ombro: "M125 38L39 52M235 38L321 52",
     lateral: "M39 109Q113 109 116 157L95 251M321 109Q247 109 244 157L265 251",
@@ -98196,8 +99394,8 @@ function quadroPeca(trecho2) {
     barra: "M95 251H265"
   };
   return quadroDeCostura(
-    "Vista do cafet\xE3 \xB7 regi\xE3o da " + trecho2,
-    tecido("M125 38L39 52V109Q113 109 116 157L95 251H265L244 157Q247 109 321 109V52L235 38L180 88Z") + costura2(trajetos[trecho2]) + legenda2(23, 270, "Cafet\xE3 aberto sobre a mesa"),
+    "Vista do cafet\xE3 \xB7 regi\xE3o da " + trecho3,
+    tecido("M125 38L39 52V109Q113 109 116 157L95 251H265L244 157Q247 109 321 109V52L235 38L180 88Z") + costura2(trajetos[trecho3]) + legenda2(23, 270, "Cafet\xE3 aberto sobre a mesa"),
     282
   );
 }
@@ -98398,7 +99596,7 @@ async function gerarCafetaDemonstracao(raiz2, id = "demo-faixa-briefing") {
     await copyFile5(origemArte, path14.join(site, "cafeta-faixa.png"));
     const lateral = { margemTecnicaMm: 15, reservaAjusteMm: 10, distanciaTotalCorteMm: 25 };
     const molde = "molde-cafeta-a4.pdf";
-    const arte = "data:image/png;base64," + await readFile11(origemArte, "base64");
+    const arte2 = "data:image/png;base64," + await readFile11(origemArte, "base64");
     const { medidas, consumo } = modelo;
     const briefing = {
       peca: "Vestido midi soltinho, de vestir pela cabe\xE7a. A manga faz parte do corpo do vestido. Uma faixa aparente cobre a borda do decote em V na frente e contorna a nuca. A faixa pode acompanhar a cor do vestido ou ser contrastante.",
@@ -98413,7 +99611,7 @@ async function gerarCafetaDemonstracao(raiz2, id = "demo-faixa-briefing") {
       {
         titulo: "Medidas do corpo no croqui",
         nota: "Valores fict\xEDcios usados para elaborar este molde",
-        desenhar: (doc) => desenharMedidasCorpoCafeta(doc, arte, exemplo2)
+        desenhar: (doc) => desenharMedidasCorpoCafeta(doc, arte2, exemplo2)
       },
       {
         titulo: "Medidas escolhidas e da pe\xE7a pronta",
@@ -98487,22 +99685,22 @@ async function gerarCafetaDemonstracao(raiz2, id = "demo-faixa-briefing") {
 }
 
 // src/briefing-atelie.mjs
-var texto5 = external_exports.string().trim().min(1).max(1e3);
+var texto6 = external_exports.string().trim().min(1).max(1e3);
 var medida2 = external_exports.object({
-  nome: texto5,
+  nome: texto6,
   tipo: external_exports.enum(["corpo", "roupa_desejada", "peca_de_referencia", "tecido", "aviamento"]),
-  comoMedir: texto5.describe("Onde vai a fita, a posi\xE7\xE3o do corpo ou da pe\xE7a e o trajeto da medida."),
+  comoMedir: texto6.describe("Onde vai a fita, a posi\xE7\xE3o do corpo ou da pe\xE7a e o trajeto da medida."),
   valorCm: external_exports.number().finite().positive().optional(),
   origem: external_exports.enum(["medida_confirmada", "escolha_confirmada", "estimativa", "ficticia"]).optional(),
   indispensavel: external_exports.boolean().default(true)
 }).strict();
 var pedidoBriefingAtelie = external_exports.object({
-  referencia: texto5.optional().describe("Foto, link, pe\xE7a existente ou descri\xE7\xE3o da ideia."),
-  proposta: texto5.optional().describe("Silhueta, partes que ser\xE3o mantidas e adapta\xE7\xF5es explicadas \xE0 pessoa."),
+  referencia: texto6.optional().describe("Foto, link, pe\xE7a existente ou descri\xE7\xE3o da ideia."),
+  proposta: texto6.optional().describe("Silhueta, partes que ser\xE3o mantidas e adapta\xE7\xF5es explicadas \xE0 pessoa."),
   croquiApresentado: external_exports.boolean().default(false),
-  tecido: texto5.optional().describe("Escolha proposta ou verificada, com efeito no caimento e no trabalho."),
+  tecido: texto6.optional().describe("Escolha proposta ou verificada, com efeito no caimento e no trabalho."),
   medidas: external_exports.array(medida2).max(40).default([]),
-  pendencias: external_exports.array(texto5).max(20).default([]).describe("Decis\xF5es ainda abertas que afetam o molde ou a prova."),
+  pendencias: external_exports.array(texto6).max(20).default([]).describe("Decis\xF5es ainda abertas que afetam o molde ou a prova."),
   confirmado: external_exports.boolean().default(false).describe("A pessoa aceitou a proposta e as escolhas que afetam o molde.")
 }).strict();
 function conferirBriefingAtelie({ referencia, proposta, croquiApresentado, tecido: tecido2, medidas, pendencias, confirmado }) {
@@ -98526,15 +99724,15 @@ function conferirBriefingAtelie({ referencia, proposta, croquiApresentado, tecid
 var plugin_default = {
   $schema: "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   name: "costureira-lab",
-  version: "2.0.0-alpha.17",
+  version: "2.0.0-alpha.18",
   description: "Moldes A4 de short, blusinha, vestido e kimono com croquis vestidos, guia ilustrado de costura e prova proporcional ao risco.",
   extensions: {
     "com.openai": {
       requires_local_executor: true,
       interface: {
         displayName: "Costureira Lab",
-        shortDescription: "Moldes A4 e guias visuais de costura para quatro pe\xE7as",
-        longDescription: "Confira a silhueta, as pe\xE7as e onde medir em Croqui / Molde. Siga a montagem em Como costurar, com ponto, sapatilha, guia da chapa, v\xEDdeos e demonstra\xE7\xF5es animadas das manobras por dentro.",
+        shortDescription: "Moldes A4 e escola de costura",
+        longDescription: "Confira a silhueta, as pe\xE7as e onde medir. Siga a montagem por imagens, com ponto, sapatilha, guia da chapa e anima\xE7\xF5es. No Ateli\xEA, pratique em retalhos, compare tecidos e aprenda acabamentos.",
         developerName: "Projeto Costureira Lab",
         category: "Productivity",
         capabilities: [
@@ -98582,6 +99780,36 @@ function ferramenta(nome, description, schema, readOnly, executar) {
     }
   });
 }
+ferramenta("catalogo_atelie_visual", "Lista exerc\xEDcios, tecidos, acabamentos, refer\xEAncias em v\xEDdeo e fam\xEDlias de roupas.", {}, true, () => ({
+  familias: FAMILIAS_ATELIE,
+  tecidos: TECIDOS_ESTUDO,
+  escola: ESCOLA_ATELIE,
+  acabamentos: ACABAMENTOS_ATELIE,
+  diagnosticos: DIAGNOSTICOS_BANCADA,
+  videos: VIDEOS_ATELIE
+}));
+ferramenta("diagnosticar_falha_bancada", "Mostra hip\xF3teses, teste revers\xEDvel e limites para falha de costura; nunca confirma diagn\xF3stico automaticamente.", { id: external_exports.string().trim().min(1).max(100) }, true, ({ id }) => diagnosticarBancada(id));
+ferramenta("planejar_nova_familia", "Organiza a pesquisa por constru\xE7\xE3o, com m\xE9todos candidatos e evid\xEAncias exigidas. Informe o id da variante quando conhecido.", {
+  id: external_exports.string().trim().min(1).max(100),
+  construcao: external_exports.string().trim().min(1).max(100).optional()
+}, true, ({ id, construcao }) => planejarFamilia(id, construcao));
+var medicaoRetalho = external_exports.object({
+  antesCm: external_exports.number().positive().optional(),
+  depoisCm: external_exports.number().positive().optional(),
+  repousoCm: external_exports.number().positive().optional(),
+  esticadoCm: external_exports.number().positive().optional(),
+  recuperadoCm: external_exports.number().positive().optional()
+}).strict();
+ferramenta("estudar_amostra_tecido", "Calcula as medidas de um retalho no comprimento e na largura, distingue estrutura e composi\xE7\xE3o e lista pend\xEAncias.", {
+  ...medicaoRetalho.shape,
+  eixos: external_exports.object({ comprimento: medicaoRetalho.optional(), largura: medicaoRetalho.optional() }).strict().optional(),
+  estrutura: external_exports.enum(["plano", "malha", "desconhecida"]).optional(),
+  composicao: external_exports.string().max(200).optional(),
+  larguraUtilCm: external_exports.number().positive().optional(),
+  desfia: external_exports.enum(["pouco", "muito", "nao_testado"]).optional(),
+  ferro: external_exports.enum(["ok", "problema", "nao_testado"]).optional(),
+  costura: external_exports.enum(["ok", "problema", "nao_testado"]).optional()
+}, true, estudarAmostra);
 ferramenta(
   "conferir_briefing_de_atelie",
   "Organiza a conversa sobre uma roupa nova e indica o pr\xF3ximo passo antes do molde. Confere proposta visual, tecido, medidas indispens\xE1veis e aceite. Use a skill briefing-de-atelie para conversar e mostrar as imagens.",

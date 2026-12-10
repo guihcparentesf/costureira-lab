@@ -1,7 +1,7 @@
 # Costureira Lab 2.0 — Regras Operacionais
 
 - **Norma vinculante**. Aplique as regras operacionais deste arquivo em todas as categorias. No repositório, consulte também a [Norma Geral de Engenharia e Validação Empírica](../../docs/NORMA-GERAL-ENGENHARIA-E-VALIDACAO.md) e a [Proposta de Refundação V2](../../docs/PROPOSTA-REFUNDACAO-V2.md).
-- Nunca altere `C:\Users\GCHA\Documents\ChatGPT\Costureira Lab` nem `C:\Users\GCHA\Documents\ChatGPT\Bordadeira`. Todo o trabalho fica em `f:\_COSTUREIRA LAB - Google`.
+- Trabalhe na cópia do repositório indicada para desenvolvimento. Preserve a pasta de dados de produção e os outros projetos. A instalação pode usar `COSTUREIRA_RAIZ` para acessar a pasta local do ateliê.
 - Não publique nem exponha medidas pessoais ou fotos privadas em código, fixtures, templates, testes ou documentações públicas (`privado/` e `output/` permanecem locais).
 - Use o motor paramétrico canônico em `costureira-lab/src/` via MCP `costureira-lab-local` como única fonte da verdade para PDF A4 1:1, SVGs (`03..07`), `kit-de-prova.md` e `site/index.html`.
 - **Sem CLO 3D**: A integração obrigatória com CLO Standalone 6.0 foi removida na v2. Simulações opcionais no Blender 5.2 servem apenas como apoio didático visual e nunca substituem prova física.

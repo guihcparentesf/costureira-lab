@@ -1,6 +1,6 @@
 {
   "name": "costureira-lab",
-  "version": "2.0.0-alpha.17",
+  "version": "2.0.0-alpha.18",
   "private": true,
   "type": "module",
   "engines": {
@@ -11,6 +11,7 @@
     "test": "node --test",
     "piloto": "node src/cli.mjs piloto",
     "comparar": "node src/cli.mjs comparar",
+    "demonstracao": "node scripts/gerar-demonstracao.mjs",
     "build": "node scripts/build.mjs"
   },
   "dependencies": {

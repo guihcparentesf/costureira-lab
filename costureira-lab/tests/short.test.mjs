@@ -76,7 +76,10 @@ test('O guia limita o MP4 à montagem da variante e à operação que ele demons
     { sequenciaMontagem: 'ganchos_primeiro' },
     { nivel: 'iniciante' },
   ]) {
-    assert.doesNotMatch(gerarHtml(outraVariante), /<video|youtube\.com\/watch/);
+    const [guiaDaPeca, atelie] = gerarHtml(outraVariante).split('<section id="estudo-atelie">');
+    assert.ok(atelie);
+    assert.doesNotMatch(guiaDaPeca, /<video|youtube\.com\/watch/);
+    assert.match(atelie, /youtube\.com\/watch\?v=Hi2FF6B9o30/);
   }
 });
 
@@ -309,7 +312,7 @@ test('Isolamento estrito de nível (iniciante sem contaminação) e entrega comp
   const siteHtml = await readFile(value.siteHtml, 'utf8');
   assert.match(siteHtml, /prancha-pecas/);
   assert.match(siteHtml, /como-costurar/);
-  assert.match(siteHtml, /Costura Francesa/i);
+  assert.match(siteHtml.split('<section id="estudo-atelie"')[0], /Costura Francesa/i);
   assert.match(siteHtml, /Singer HD6805C/);
   assert.match(siteHtml, /Imprimir molde A4/);
   assert.match(siteHtml, /G0_EVIDENCIA_TECNICA/);
@@ -328,8 +331,10 @@ test('Isolamento estrito de nível (iniciante sem contaminação) e entrega comp
   assert.ok(animacoesIni.length <= 3, 'Animações devem ficar restritas às manobras espaciais');
   const kitCorpoIni = (await readFile(simplesOut.kitDeProva, 'utf8')).split('## 6. Referências')[0];
   const siteHtmlIni = await readFile(simplesOut.siteHtml, 'utf8');
+  const [guiaDaPecaIni, biblioteca] = siteHtmlIni.split('<section id="estudo-atelie"');
+  assert.match(biblioteca, /Costura Francesa/i, 'A biblioteca transversal continua disponível.');
   const videosIni = listarVideosDoNivel('iniciante');
-  for (const textoPublico of [JSON.stringify(roteiroIni), kitCorpoIni, siteHtmlIni, JSON.stringify(videosIni)]) {
+  for (const textoPublico of [JSON.stringify(roteiroIni), kitCorpoIni, guiaDaPecaIni, JSON.stringify(videosIni)]) {
     assert.doesNotMatch(textoPublico, /Costura Francesa/i);
     assert.doesNotMatch(textoPublico, /Hong Kong/i);
     assert.doesNotMatch(textoPublico, /Cós Embutido/i);

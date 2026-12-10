@@ -105,7 +105,10 @@ test('Kimono v2: francesa padrão no guia contínuo, respeito a nivel: iniciante
   assert.match(siteHtml, /prancha-pecas/);
   assert.match(siteHtml, /como-costurar/);
   assert.match(siteHtml, /Singer HD6805C/);
-  assert.doesNotMatch(siteHtml, /youtube\.com\/watch|<video/);
+  const [guiaDaPeca, atelie] = siteHtml.split('<section id="estudo-atelie">');
+  assert.ok(atelie);
+  assert.doesNotMatch(guiaDaPeca, /youtube\.com\/watch|<video/);
+  assert.match(atelie, /youtube\.com\/watch\?v=Hi2FF6B9o30/);
   assert.match(siteHtml, /Confira ombros e laterais antes de aparar/);
   assert.ok(siteHtml.includes('01-croqui-kimono-vestido.png'));
   const briefingMd = await readFile(out.briefingVisualMd, 'utf8');

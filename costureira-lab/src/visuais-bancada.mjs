@@ -15,7 +15,7 @@ export function amostraDaChapa({ guia, origem = 'borda do tecido', id, trecho = 
       <title id="chapa-${id}">${trecho ? trecho + '. ' : ''}Guia ilustrada de ${guia} entre a agulha e a ${origem}. As marcas de referência estão em milímetros.</title>
       <rect x="3" y="3" width="304" height="138" rx="14" fill="#e5e9e3"/>
       ${marcas}
-      <text x="300" y="15" text-anchor="end">mm</text>
+      <text x="16" y="15">mm</text>
       <path d="M16 24H${borda}V100H16Z" fill="#adc2b7" fill-opacity=".83"/>
       <path d="M${borda} 21V101" stroke="#925239" stroke-width="3"/>
       <path d="M74 30v41q0 8 8 8t8-8V30" fill="none" stroke="#48665a" stroke-width="5"/>
@@ -54,6 +54,21 @@ const definicoes = `<defs>
 </defs>`;
 
 const cenas = {
+  barraDupla: {
+    titulo: 'A borda por dentro da dobra',
+    legenda: 'O retalho começa com o avesso para cima. Na primeira dobra, a borda vira para dentro. Na segunda, a dobra guarda a borda e o ponto atravessa as camadas.',
+    desenho: `<g font-weight="700">
+        <text x="22" y="50">Avesso para cima</text><text x="155" y="50">Primeira dobra</text><text x="291" y="50">Segunda dobra</text>
+      </g>
+      <path d="M25 117H119M151 117H231q11 0 11-8t-11-8h-25" fill="none" stroke="#709783" stroke-width="8" stroke-linecap="round"/>
+      <path d="M285 117H381q12 0 12-15t-12-15h-45q-9 0-9 7.5t9 7.5h30" fill="none" stroke="#709783" stroke-width="8" stroke-linecap="round"/>
+      <circle cx="119" cy="117" r="4" fill="#78442f"/><circle cx="206" cy="101" r="4" fill="#78442f"/><circle cx="366" cy="102" r="4" fill="#78442f"/>
+      <path d="M343 74v56" class="costura-gesto"/>
+      <path d="M121 80h19m-6-5 6 5-6 5M254 80h19m-6-5 6 5-6 5" fill="none" stroke="#9a4e32" stroke-width="2"/>
+      <path d="M25 147H118" stroke="#78442f" stroke-width="3" stroke-linecap="round"
+        data-gesto="translateX(0px)|translateX(130px)|translateX(262px)"/>
+      <text x="28" y="174">Borda crua</text><text x="155" y="174">Borda virada</text><text x="296" y="174">Borda embutida</text>`,
+  },
   pernas: {
     titulo: 'Por dentro do gancho',
     legenda: 'Uma perna fica no direito e entra na que está pelo avesso. A janela mostra a camada de dentro. Faça coincidir as costuras das entrepernas antes de costurar o U.',

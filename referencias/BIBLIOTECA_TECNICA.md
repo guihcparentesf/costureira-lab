@@ -68,3 +68,32 @@ Winifred Aldrich (org.) · Blackwell Science, 2ª ed., 1994 · 200 pp. de PDF.
 2. **Guiar a prova pelo que a pessoa vê.** Registrar se a cintura desce ao sentar e se a linha do quadril inclina. Comparar a mesma vista depois de uma alteração localizada. Veblen, PDF 774 e 828.
 3. **Adaptar o teste ao tecido escolhido.** Para a viscose, mostrar lado a lado um ponto falhado, uma costura franzida e uma amostra plana. Associar o teste do ferro ao retalho do próprio projeto. Shaeffer, PDF 83–85.
 4. **Explicar o plano de corte na largura disponível.** Mostrar a largura útil entre ourelas e quais peças cabem lado a lado. Identificar a edição e o bloco usados em cada comparação de modelagem. Walsh, PDF 88–89, e Aldrich, 4ª ed. PDF 137 e 6ª ed. PDF 170.
+
+## Pesquisa por construção no Ateliê
+
+A triagem consulta a documentação pública do FreeSewing e indica o que vale comparar para cada construção. Os candidatos documentais precisam ter versão e licença verificadas antes de entrar no motor. O método principal, uma comparação independente e a medição dos contornos finais são evidências distintas. [Catálogo de projetos FreeSewing](https://freesewing.eu/designs/)
+
+| Construção | Ponto de partida | O que falta conferir |
+| --- | --- | --- |
+| Saia evasê por abertura de pences | Sarah é um bloco de saia de cintura natural derivado de Aldrich. [Sarah](https://freesewing.eu/designs/sarah/) | Validar a transformação, o equilíbrio e a folga da variante. A origem comum impede usar Sarah e seu próprio método de origem como duas evidências independentes. |
+| Saia godê | Sandy varia a abertura pela fração do círculo. [Sandy](https://freesewing.eu/designs/sandy/) | Conferir passagem, cota da cintura, comportamento das regiões no viés e acabamento da barra. |
+| Calça com cós de elástico | Titan oferece um bloco de calça. Paco fornece uma construção de verão para comparação. [Titan](https://freesewing.eu/designs/titan/) · [Paco](https://freesewing.eu/designs/paco/) | Confrontar cintura, gancho e mobilidade sentada nas mesmas condições. O benchmark já aplicado ao shorts exige nova revisão para uma calça. |
+| Camisa e camiseta | Simon documenta o fecho por botões. Teagan documenta faixa de decote e montagem para camiseta. [Simon](https://freesewing.eu/designs/simon/) · [Teagan](https://freesewing.eu/designs/teagan/) | Tratar folga de tecido plano e elasticidade recuperada de malha como entradas de métodos diferentes. |
+
+A saída da triagem informa o contrato do adaptador e os portões G0–G7. A liberação de um protótipo depende da execução de seu próprio adaptador, do grafo de operações e das auditorias. O registro de prova física pertence à versão efetivamente confeccionada.
+
+
+## Fontes abertas para escola, tecidos e acabamentos
+
+Consulta em 10 de dezembro de 2026. As referências abaixo foram lidas para conferir os gestos e os testes de retalho. O plugin usa esquemas próprios e guarda links para as fontes.
+
+| Tema | O que conferimos | Limite no ateliê |
+| --- | --- | --- |
+| Preparar e diagnosticar a HD6805C | O manual em português, pp. 13–19 e 35–38, mostra agulha, passagem de linha, bobina, tensão e solução de problemas. A assistência da Singer também distingue laçadas acima e abaixo. [Manual HD6800C/HD6805C](https://svpworldwide.widen.net/content/fx2vrqbuia/pdf/HD6800C_PT.pdf?u=cko5pg#page=13) · [Singer Machine FAQs](https://help.singer.com/en-US/singer-machine-faqs-399901) | Começar pelo percurso da linha e da bobina. Comparar dois retalhos antes de inferir causa ou mudar tensão. |
+| Elasticidade, recuperação e agulha | A Utah State University e a Seamwork descrevem a extensão a partir de um trecho marcado e a medição depois de soltar. A Schmetz relaciona agulhas a estruturas e espessuras. [Utah State University, Considerations for Knit Fabrics](https://extension.usu.edu/sewing/files/3pub__6760052.pdf#page=1) · [Seamwork, Guide to Shopping for Knits](https://www.seamwork.com/fabric-guides/guide-to-shopping-knits) · [Guia Schmetz](https://www.schmetzneedles.com/blogs/blog/needle-fabric-recommendations) | Registre medidas reais em cada sentido, composição da etiqueta e comportamento da amostra. Confirme a agulha no retalho com as camadas da união. |
+| Francesa | A cartilha FCS2-304 documenta a primeira união com os avessos juntos e a segunda pelo avesso, pela dobra, encerrando as bordas aparadas. [University of Kentucky, p. 3](https://publications.mgcafe.uky.edu/sites/publications.ca.uky.edu/files/fcs2304.pdf#page=3) | As guias da cartilha são as do exemplo. Use a linha e o momento de aparo do projeto. |
+| Chuleio em zigue-zague | O manual de ensino mostra o acabamento na borda da margem e a alternativa de três pontinhos quando a beirada enrola. [Utah State University, Zig Zag Seam Finish](https://extension.usu.edu/sewing/files/sewing_skills.pdf#page=37) | Confira no retalho o transporte e a planura da borda. |
+| Hong Kong | O viés envolve cada margem. A beirada de trás do viés fica estendida e o ponto prende pelo sulco inicial. [Seamwork, How to Sew a Hong Kong Seam](https://www.seamwork.com/sewing-tutorials/sewing-specifics-5) | Compare volume e acesso em um cruzamento antes de escolher a técnica. |
+| Barra dupla | Duas dobras cobrem a borda crua e o pesponto prende a dobra interna. [Scandinavian Academy of Fashion Design, Double Fold Hem](https://hub.safd.dk/technique/double-fold-hem/) | O exemplo publicado usa uma variante ampla. Ajuste a largura à curva da peça e ao molde. |
+| Revel assentado | O ponto atravessa o revel e as margens e deixa o corpo livre. [Seamwork, How to Understitch](https://www.seamwork.com/sewing-tutorials/understitching) | Teste o acesso da sapatilha. Preserve a ordem de conferência, aparo e virada da construção. |
+| Zíper invisível | A demonstração escrita da Singer mostra fita aberta, alinhavo de posição, sapatilha compatível e fechamento abaixo do cursor. [Singer, How to Insert an Invisible Zipper](https://singerco.co.nz/howto/how-to-insert-an-invisible-zipper/) | Planeje o acesso antes de fechar a roupa e confira as alturas com o zíper fechado. |

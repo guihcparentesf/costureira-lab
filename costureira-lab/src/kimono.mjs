@@ -55,7 +55,8 @@ export const medidasKimono = z.object({
   experiencia: experienciaOpcionalSchema,
   incluirReservasEstruturais: z.boolean().default(false)
     .describe('Quando true, adiciona reservas estruturais de prova (+1 cm lateral/sob-manga, +0,5 cm ombro, +1,5 cm barra) com degrau na axila.'),
-  provaFisicaRegistro: z.any().optional(),
+  provaFisicaRegistro: z.unknown().optional().transform(() => undefined)
+    .describe('Campo legado. Registre a prova física com a ferramenta registrar_prova_kimono.'),
   demo: z.boolean().default(false),
 }).strict();
 
@@ -1021,7 +1022,6 @@ export function modelarKimono(entrada = {}, { previaBancada = false } = {}) {
       .map(f => f.sourceId),
     auditoriaIndependente,
     auditoriaDidatica,
-    provaFisicaRegistro: e.provaFisicaRegistro ?? null,
     limitesMaturidade: [
       'Validado geometricamente para kimono drop-shoulder de tecido plano (sem elastano).',
       'Caimento dos ombros, altura da barra e equilíbrio da faixa dependem de prova física real no corpo (G7).',

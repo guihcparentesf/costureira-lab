@@ -1131,7 +1131,7 @@
           <span id="txt-erro"></span>
         </div>
 
-        <a class="yt-card" id="link-yt" href="#" target="_blank" rel="noopener" hidden>
+        <a class="yt-card" id="link-yt" href="#" target="_blank" rel="noopener noreferrer" hidden>
           <div class="yt-icon">▶</div>
           <div>
             <div class="yt-kicker" id="yt-kicker">Ver técnica em vídeo</div>
@@ -2347,10 +2347,10 @@ function passoAtual(i) {
   if (p.video && p.video.url) {
     el('link-yt').hidden = false;
     el('link-yt').href = p.video.url;
-    const seloVideo = p.video.statusVerificacao === 'minutagem_registrada' ? 'Minutagem verificada' : 'Referência complementar';
-    el('yt-kicker').textContent = `Ver técnica em vídeo (${p.video.idioma || 'YouTube'} · ${seloVideo})`;
+    const seloVideo = p.video.statusVerificacao === 'minutagem_registrada' ? 'Trecho conferido' : 'Minutagem pendente';
+    el('yt-kicker').textContent = `Ver técnica em vídeo (${[p.video.idioma || 'YouTube', p.video.tempo, seloVideo].filter(Boolean).join(' · ')})`;
     el('yt-title').textContent = p.video.titulo;
-    el('yt-note').textContent = p.video.observar || '';
+    el('yt-note').textContent = [p.video.observar, p.video.escopo].filter(Boolean).join(' ');
   } else {
     el('link-yt').hidden = true;
   }

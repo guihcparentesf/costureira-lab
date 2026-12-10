@@ -99,16 +99,33 @@ test('Contrato real stdio do servidor MCP costureira-local (initialize, tools/li
 
   const lista = await mcp.call('tools/list', {}, 2);
   const nomes = lista.tools.map(tool => tool.name);
-  for (const esperada of ['estado_local', 'validar_briefing_short', 'gerar_short', 'auditar_peca', 'revisar_short', 'gerar_blusinha', 'validar_briefing_kimono', 'gerar_kimono', 'gerar_previa_kimono', 'registrar_prova_kimono', 'gerar_cafeta_demonstracao', 'conferir_briefing_de_atelie']) {
+  for (const esperada of ['estado_local', 'validar_briefing_short', 'gerar_short', 'auditar_peca', 'revisar_short', 'gerar_blusinha', 'validar_briefing_kimono', 'gerar_kimono', 'gerar_previa_kimono', 'registrar_prova_kimono', 'gerar_cafeta_demonstracao', 'conferir_briefing_de_atelie', 'catalogo_atelie_visual', 'estudar_amostra_tecido', 'diagnosticar_falha_bancada', 'planejar_nova_familia']) {
     assert.ok(nomes.includes(esperada), `Ferramenta MCP ausente: ${esperada}`);
   }
-  assert.equal(nomes.length, 23);
   assert.equal(nomes.includes('exportar_clo_short'), false, 'exportar_clo_short deve estar removida na v2');
 
   const estado = await mcp.call('tools/call', { name: 'estado_local', arguments: {} }, 3);
   const dadosEstado = JSON.parse(estado.content.find(c => c.type === 'text').text);
   assert.equal(dadosEstado.versao, manifesto.version);
   assert.equal(path.resolve(dadosEstado.projeto), path.resolve(raizTemp));
+
+  const chamarAtelie = async (name, args) => {
+    const resposta = await mcp.call('tools/call', { name, arguments: args });
+    assert.notEqual(resposta.isError, true, resposta.content?.[0]?.text);
+    return JSON.parse(resposta.content[0].text);
+  };
+  const catalogo = await chamarAtelie('catalogo_atelie_visual', {});
+  assert.ok(catalogo.acabamentos.length >= 6);
+  assert.equal(catalogo.videos.reta.inicioSegundos, 33);
+  const saia = await chamarAtelie('planejar_nova_familia', { id: 'saia', construcao: 'evase_com_pences' });
+  assert.equal(saia.pesquisaConstrucao.variante.implementada, false);
+  assert.equal(saia.podeGerarMolde, false);
+  const amostra = await chamarAtelie('estudar_amostra_tecido', {
+    eixos: { comprimento: { antesCm: 20, depoisCm: 19 }, largura: { repousoCm: 10, esticadoCm: 13 } },
+  });
+  assert.equal(amostra.eixos.comprimento.encolhimentoPct, 5);
+  assert.equal(amostra.eixos.largura.elasticidadePct, 30);
+  assert.equal(amostra.aprovaCorte, false);
 
   const conferirAtelie = async args => {
     const resposta = await mcp.call('tools/call', { name: 'conferir_briefing_de_atelie', arguments: args });

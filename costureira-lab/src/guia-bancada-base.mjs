@@ -1,4 +1,5 @@
 import { renderizarAtelieVisual, CSS_ATELIE_VISUAL, JS_ATELIE_VISUAL } from './atelie-visual.mjs';
+import { CSS_BANCADA_EDITORIAL } from './bancada-editorial.mjs';
 import { CSS_BANCADA_VISUAL, HTML_PROGRESSO_BANCADA, HTML_CONFIRMACAO_BANCADA, HTML_TREINO_VISUAL, JS_BANCADA_VISUAL } from './didatica-visual-bancada.mjs';
 import { guiaDeLinhasDoMolde } from './v2/pedagogy/linhas-molde.mjs';
 import { identificarPerfilTecido, descreverTecidoParaBancada } from './tecidos.mjs';
@@ -8,9 +9,23 @@ import { copyFile, mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { existsSync } from 'node:fs';
 import { LIVROS_DE_BANCADA } from './fontes-tecnicas.mjs';
+import { localizarTrechoYoutube, MANUAL_SINGER_HD6805C } from './videos-atelie-verificados.mjs';
 
 export const esc = texto => String(texto ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 export const cm = mm => (mm / 10).toLocaleString('pt-BR', { maximumFractionDigits: 2 });
+
+function renderizarVideoReal(referencia) {
+  const video = localizarTrechoYoutube(referencia);
+  if (!video?.evidencia?.marcador) return '';
+  const { url, tempo, titulo, canal, idioma, observar, escopo } = video;
+  return `<section class="referencia-video">
+    <h3>Vídeo real</h3>
+    <a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(titulo)} · ${esc(tempo)} ↗</a>
+    <p>${esc(observar)}</p>
+    <small>${esc(canal)} · ${esc(idioma)} · ${esc(escopo)}</small>
+    <small>Trecho indicado pelo autor · requer internet.</small>
+  </section>`;
+}
 
 export function calcularPranchaPecas(itens, largura = 106, altura = 118) {
   const validos = itens.filter(it => Array.isArray(it.contorno) && it.contorno.length >= 3);
@@ -130,19 +145,21 @@ export function renderizarEtapas(etapas, ilustracao, { fases, tecido = null }) {
         <source src="./videos/${esc(id)}.mp4" type="video/mp4">
       </video>
     </details>` : '';
+    const videosReais = (etapa.videosReais ?? []).map(renderizarVideoReal).join('');
     const cotas = maquina?.guias ?? (maquina?.cota ? [maquina] : []);
-    const chapa = cotas.map(({ cota, origem, trecho }, i) => amostraDaChapa({
-      guia: cota, origem: esc(origem ?? 'borda do tecido'), id: `${id}-${i}`, trecho: esc(trecho),
+    const chapas = sufixo => cotas.map(({ cota, origem, trecho }, i) => amostraDaChapa({
+      guia: cota, origem: esc(origem ?? 'borda do tecido'), id: `${id}-${i}${sufixo}`, trecho: esc(trecho),
     })).join('');
-    const treino = etapa === primeiraCostura ? `<details class="como-costurar treino">
+    const treino = etapa === primeiraCostura ? `<details class="como-costurar treino"${etapa.fotoTreino ? ' open' : ''}>
       <summary>Primeira vez na máquina? Treine no retalho</summary>
+      ${etapa.fotoTreino ? `<figure class="foto-oficina"><img src="${esc(etapa.fotoTreino.src)}" alt="${esc(etapa.fotoTreino.alt)}" loading="lazy"><figcaption>${esc(etapa.fotoTreino.legenda)}</figcaption></figure>` : ''}
       ${HTML_TREINO_VISUAL}
       <ol>
         <li>Junte o mesmo número de camadas da peça. Com a máquina parada, ponha o retalho sob a sapatilha levantada. Use a borda ou dobra e a distância mostradas abaixo. Abaixe a sapatilha.</li>
         <li>Costure devagar olhando a borda passar junto à marca da chapa. Apoie o tecido sobre a mesa e deixe os dentes levarem o pano. Retire cada alfinete antes de chegar à sapatilha.</li>
         <li>Abra o retalho e compare os pontos nos dois lados. Meça da borda aos pontos no início, no meio e no fim. Se variar, ajuste a posição e tente em outro trecho. Se houver laçadas, confira a passagem das linhas e a bobina antes de mexer na tensão.</li>
       </ol>
-      ${chapa}
+      ${chapas('-treino')}
       <figure class="imagem-chapa">
         <svg viewBox="0 0 310 107" role="img" aria-label="Dois retalhos. No primeiro, os pontos ficam à mesma distância da borda. No segundo, a costura desvia.">
           <rect x="12" y="8" width="136" height="67" rx="5" fill="#abc6ba"/>
@@ -154,10 +171,10 @@ export function renderizarEtapas(etapas, ilustracao, { fases, tecido = null }) {
           <text x="230" y="95" text-anchor="middle">Costura desviou</text>
         </svg>
       </figure>
-        <p><a href="https://pt.support.singer.com/manuals" target="_blank" rel="noopener">Manual da Singer HD6805C</a></p>
+        <p><a href="${esc(MANUAL_SINGER_HD6805C)}#page=29" target="_blank" rel="noopener noreferrer">Manual da Singer HD6805C · ponto reto</a></p>
     </details>` : '';
     const dica = i === 0 && tecido ? dicaTextil(tecido) : '';
-    const visualMaquina = maquina?.visual === 'sapatilha-d' ? amostraDaSapatilhaD() : chapa;
+    const visualMaquina = maquina?.visual === 'sapatilha-d' ? amostraDaSapatilhaD() : chapas('');
     const quadro = etapa.quadro || (id !== 'corte' && ilustracao(etapa.figura ?? id, etapa.face));
     const navegacao = (passo, rotulo) => passo
       ? `<a href="#etapa-${esc(passo.id)}">${rotulo}<span>${esc(passo.titulo)}</span></a>` : '<span></span>';
@@ -172,12 +189,13 @@ export function renderizarEtapas(etapas, ilustracao, { fases, tecido = null }) {
       </div>
       ${maquina ? `<section class="maquina" aria-label="Regulagem da máquina"><dl><div><dt>Ponto · Singer HD6805C</dt><dd>${esc(maquina.ponto ?? 'Reto central · tecla 1')}</dd></div><div><dt>Sapatilha</dt><dd>${esc(maquina.sapatilha ?? 'T · uso geral')}</dd></div><div><dt>Guia na chapa</dt><dd>${esc(maquina.guia)}</dd></div></dl>
         ${visualMaquina}</section>` : ''}
-      ${HTML_CONFIRMACAO_BANCADA}
       ${dica}
       ${treino}
+      ${HTML_CONFIRMACAO_BANCADA}
       ${renderizarComoCosturar(etapa.comoTitulo, etapa.comoPontos, etapa.quadroExtra)}
       ${animacao ? `<details class="como-costurar"><summary>Ver o movimento</summary>${demonstracaoEspacial(animacao, id)}</details>` : ''}
       ${video}
+      ${videosReais}
       ${etapa.leitura ? `<details class="leitura"><summary>Consultar no livro</summary><p>${esc(etapa.leitura.observar)}</p><cite data-obra="${esc(etapa.leitura.obra)}" data-pagina="${etapa.leitura.pdf}">${esc(LIVROS_DE_BANCADA[etapa.leitura.obra].titulo)} · PDF p. ${etapa.leitura.pdf}</cite></details>` : ''}
       <nav class="trocar-etapa" aria-label="Passos vizinhos">${navegacao(anterior, '← Anterior')}${navegacao(seguinte, 'A seguir →')}</nav>
     </article></li>`;
@@ -296,8 +314,11 @@ export function montarPaginaBancada({
   etapasHtml,
   rodapeTitulo = 'Briefing, portões G0–G7 e detalhes técnicos',
   rodapeHtml,
+  editorial = null,
 }) {
-  const estadoVisivel = estado?.replaceAll('_', ' ').replace('PROTOTIPO', 'PROTÓTIPO').replace('FISICA', 'FÍSICA');
+  const estadoVisivel = estado === 'DEMONSTRACAO_NAO_CORTAR'
+    ? 'DEMONSTRAÇÃO · NÃO USAR PARA CORTAR'
+    : estado?.replaceAll('_', ' ').replace('PROTOTIPO', 'PROTÓTIPO').replace('FISICA', 'FÍSICA');
   return `<!doctype html>
 <html lang="pt-BR">
 <head>
@@ -468,17 +489,19 @@ export function montarPaginaBancada({
 ${CSS_GUIA_LINHAS}
 ${CSS_BANCADA_VISUAL}
 ${CSS_ATELIE_VISUAL}
+${CSS_BANCADA_EDITORIAL}
 </style>
 </head>
 <body>
 <div class="barra-guia"><nav class="navegacao" aria-label="Guia da peça">
-    <a id="ir-croqui" href="#croqui-molde">Molde</a>
+    <span class="marca-atelie">Costureira Lab</span>
+    <a id="ir-croqui" href="#croqui-molde">${editorial ? 'A peça' : 'Molde'}</a>
     <a id="ir-costura" href="#como-costurar">Como costurar</a>
     <a id="ir-estudo" href="#estudo-atelie">Ateliê</a>
   </nav></div>
 <main>
   <section id="croqui-molde" aria-labelledby="nome-peca">
-  <header class="abertura-com-croqui">
+  <header class="abertura-com-croqui${editorial ? ' abertura-editorial' : ''}">
     <div>
       <p class="estado">${esc(estadoVisivel)}</p>
       <h1 id="nome-peca" tabindex="-1">${esc(titulo)}</h1>
@@ -486,9 +509,11 @@ ${CSS_ATELIE_VISUAL}
       ${aviso ? `<p class="aviso">${esc(aviso)}</p>` : ''}
       ${linkBriefing ? `<p><a href="${esc(linkBriefing)}">Leia o briefing da peça</a></p>` : ''}
       ${linkMolde ? `<a class="imprimir" href="${esc(linkMolde)}">${esc(textoBotaoMolde)}</a>` : '<p class="estado">Sem molde liberado para corte.</p>'}
+      ${editorial ? `<a class="abrir-bancada" href="#como-costurar">Abrir a bancada <span aria-hidden="true">→</span></a>` : ''}
     </div>
     ${croquiHtml || croquiEditorial(tipo)}
   </header>
+  ${editorial?.sumarioHtml ?? ''}
   ${pranchaHtml}
   ${renderizarMedidas(tipo, medidas)}
   ${imagensMedicao}
@@ -502,7 +527,7 @@ ${CSS_ATELIE_VISUAL}
   </header>
   ${etapasHtml}
   </section>
-  <section id="estudo-atelie" hidden>${renderizarAtelieVisual()}</section>
+  <section id="estudo-atelie">${renderizarAtelieVisual(editorial?.tecido)}</section>
   <details class="rodape-tecnico">
     <summary>${esc(rodapeTitulo)}</summary>
     ${rodapeHtml}
@@ -523,9 +548,10 @@ ${CSS_ATELIE_VISUAL}
   function mostrarTela(mudouAncora = false) {
     const ancora = location.hash.slice(1);
     const passo = passos.find(etapa => etapa.id === ancora);
+    const destinoEstudo = ancora && document.getElementById(ancora);
     const verCostura = Boolean(passo) || ancora === costura.id;
     if (passo) ultimoPasso = passo;
-    const verEstudo = ancora === estudo.id;
+    const verEstudo = Boolean(destinoEstudo && estudo.contains(destinoEstudo));
     estudo.hidden = !verEstudo;
     croqui.hidden = verCostura || verEstudo;
     costura.hidden = !verCostura;
@@ -544,8 +570,17 @@ ${CSS_ATELIE_VISUAL}
     }
     if (!verCostura) ultimoPasso.querySelector('video')?.pause();
     if (mudouAncora || verCostura) {
-      if (!verEstudo) (verCostura ? ultimoPasso : document.getElementById('nome-peca')).focus({ preventScroll: true });
       window.scrollTo(0, 0);
+      if (verEstudo) {
+        const destino = destinoEstudo === estudo ? estudo.querySelector('h2') : destinoEstudo;
+        if (destino.tagName === 'DETAILS') destino.open = true;
+        const alvo = destino.querySelector('summary') ?? destino;
+        if (alvo.tagName !== 'SUMMARY') alvo.tabIndex = -1;
+        alvo.focus({ preventScroll: true });
+        if (destinoEstudo !== estudo) destino.scrollIntoView({ block: 'start' });
+      } else {
+        (verCostura ? ultimoPasso : document.getElementById('nome-peca')).focus({ preventScroll: true });
+      }
     }
   }
 

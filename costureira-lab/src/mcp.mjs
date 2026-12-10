@@ -36,7 +36,8 @@ import {
 import { medidasShort } from './short.mjs';
 import { gerarCafetaDemonstracao } from './cafeta.mjs';
 import { conferirBriefingAtelie, pedidoBriefingAtelie } from './briefing-atelie.mjs';
-import { FAMILIAS_ATELIE, TECIDOS_ESTUDO, ESCOLA_ATELIE, DIAGNOSTICOS_BANCADA, planejarFamilia, estudarAmostra, diagnosticarBancada } from './atelie-visual.mjs';
+import { ACABAMENTOS_ATELIE, FAMILIAS_ATELIE, TECIDOS_ESTUDO, ESCOLA_ATELIE, DIAGNOSTICOS_BANCADA, planejarFamilia, estudarAmostra, diagnosticarBancada } from './atelie-visual.mjs';
+import { VIDEOS_ATELIE } from './videos-atelie-verificados.mjs';
 import manifesto from '../plugin.json' with { type: 'json' };
 
 async function resolverRaiz() {
@@ -74,13 +75,31 @@ function ferramenta(nome, description, schema, readOnly, executar) {
   });
 }
 
-ferramenta('catalogo_atelie_visual', 'Lista exercícios, tecidos e famílias de roupas com estado real de implementação; pesquisa não libera corte.', {}, true, () => ({familias:FAMILIAS_ATELIE,tecidos:TECIDOS_ESTUDO,escola:ESCOLA_ATELIE,diagnosticos:DIAGNOSTICOS_BANCADA}));
+ferramenta('catalogo_atelie_visual', 'Lista exercícios, tecidos, acabamentos, referências em vídeo e famílias de roupas.', {}, true, () => ({
+  familias: FAMILIAS_ATELIE, tecidos: TECIDOS_ESTUDO, escola: ESCOLA_ATELIE,
+  acabamentos: ACABAMENTOS_ATELIE, diagnosticos: DIAGNOSTICOS_BANCADA, videos: VIDEOS_ATELIE,
+}));
 ferramenta('diagnosticar_falha_bancada', 'Mostra hipóteses, teste reversível e limites para falha de costura; nunca confirma diagnóstico automaticamente.', {id:z.string().trim().min(1).max(100)}, true, ({id})=>diagnosticarBancada(id));
-ferramenta('planejar_nova_familia', 'Organiza pesquisa para qualquer família de roupa e indica se existe motor. Não gera molde nem aprova corte.', {id:z.string().trim().min(1).max(100)}, true, ({id})=>planejarFamilia(id));
-ferramenta('estudar_amostra_tecido', 'Calcula observações de um retalho em um sentido por vez, distingue estrutura e composição e lista pendências. Não aprova corte.', {
- estrutura:z.enum(['plano','malha','desconhecida']).optional(), composicao:z.string().max(200).optional(),
- larguraUtilCm:z.number().positive().optional(), antesCm:z.number().positive().optional(), depoisCm:z.number().positive().optional(), repousoCm:z.number().positive().optional(), esticadoCm:z.number().positive().optional(), recuperadoCm:z.number().positive().optional(),
- desfia:z.enum(['pouco','muito','nao_testado']).optional(), ferro:z.enum(['ok','problema','nao_testado']).optional(), costura:z.enum(['ok','problema','nao_testado']).optional()
+ferramenta('planejar_nova_familia', 'Organiza a pesquisa por construção, com métodos candidatos e evidências exigidas. Informe o id da variante quando conhecido.', {
+  id: z.string().trim().min(1).max(100),
+  construcao: z.string().trim().min(1).max(100).optional(),
+}, true, ({ id, construcao }) => planejarFamilia(id, construcao));
+const medicaoRetalho = z.object({
+  antesCm: z.number().positive().optional(),
+  depoisCm: z.number().positive().optional(),
+  repousoCm: z.number().positive().optional(),
+  esticadoCm: z.number().positive().optional(),
+  recuperadoCm: z.number().positive().optional(),
+}).strict();
+ferramenta('estudar_amostra_tecido', 'Calcula as medidas de um retalho no comprimento e na largura, distingue estrutura e composição e lista pendências.', {
+  ...medicaoRetalho.shape,
+  eixos: z.object({ comprimento: medicaoRetalho.optional(), largura: medicaoRetalho.optional() }).strict().optional(),
+  estrutura: z.enum(['plano', 'malha', 'desconhecida']).optional(),
+  composicao: z.string().max(200).optional(),
+  larguraUtilCm: z.number().positive().optional(),
+  desfia: z.enum(['pouco', 'muito', 'nao_testado']).optional(),
+  ferro: z.enum(['ok', 'problema', 'nao_testado']).optional(),
+  costura: z.enum(['ok', 'problema', 'nao_testado']).optional(),
 }, true, estudarAmostra);
 
 ferramenta('conferir_briefing_de_atelie',

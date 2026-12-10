@@ -1,12 +1,15 @@
 import { obterPerfilNivel } from './niveis.mjs';
+import { localizarTrechoYoutube, VIDEOS_ATELIE } from './videos-atelie-verificados.mjs';
+
+export { localizarTrechoYoutube };
 
 /**
- * Catálogo único e verificado de vídeos de apoio, indexado por técnica e filtrado por nível.
- * Todas as URLs aqui listadas são verificadas no projeto (sem links inventados).
+ * Catálogo de vídeos de apoio por técnica e nível.
+ * A disponibilidade do link e a conferência da minutagem são verificações distintas.
  * Em aderência à Norma §3 e §14, cada item declara com transparência seu `statusVerificacao`.
  */
 export const NOTA_TRANSPARENCIA_VIDEOS =
-  'Vídeos externos são apoio visual complementar: verifique sempre os passos na máquina Singer HD6805C e no guia da peça (itens marcados sem minutagem exata foram catalogados como referência pública de apoio e não substituem este manual autossuficiente).';
+  'Vídeos externos ilustram gestos. Use as medidas e a sequência do guia da peça. Confira o manual da Singer HD6805C para a sua máquina.';
 
 // Inícios conferidos em 2026-12-02 nos capítulos publicados pelos próprios canais.
 // Salvo indicação em fonte, o capítulo está na descrição do vídeo no YouTube.
@@ -181,55 +184,41 @@ export const TRECHOS_YOUTUBE_VESTIDO_BANCADA = Object.freeze({
   },
 });
 
-export function localizarTrechoYoutube(referencia) {
-  if (!referencia || !/^[\w-]{11}$/.test(referencia.videoId) ||
-      !Number.isSafeInteger(referencia.inicioSegundos) || referencia.inicioSegundos < 0) {
-    return null;
-  }
-  const { videoId, inicioSegundos } = referencia;
-  const segundos = String(inicioSegundos % 60).padStart(2, '0');
-  const url = new URL('https://www.youtube.com/watch');
-  url.searchParams.set('v', videoId);
-  url.searchParams.set('t', `${inicioSegundos}s`);
-  return { ...referencia, url: url.href, tempo: `${Math.floor(inicioSegundos / 60)}:${segundos}` };
-}
-
 export const CATALOGO_VIDEOS = Object.freeze([
   {
     id: 'pernas_simples',
     tecnicaId: 'pernas_simples',
     niveis: ['iniciante'],
     statusVerificacao: 'minutagem_registrada',
-    etapa: 'Fechar laterais e entrepernas com costura simples (1 cm)',
+    etapa: 'Fechar laterais e entrepernas com costura simples',
     titulo: 'How to Sew Trouser Side Seams, Inseams & Crotch | Named Clothing',
     url: 'https://www.youtube.com/watch?v=A1OM_XeoST4',
     idioma: 'EN (visual direto)',
     duracao: '2m04s (0:00 entreperna · 0:31 lateral)',
+    inicioSegundos: 0,
+    tempo: '0:00',
+    canal: 'Named Clothing',
+    evidencia: { tipo: 'capitulo_publicado_na_descricao', marcador: 'How to sew the inseams of trousers', url: 'https://www.youtube.com/watch?v=A1OM_XeoST4', consultadoEm: '2026-12-10' },
+    escopo: 'Outra peça de tecido plano. Siga as margens indicadas pelo seu molde.',
     observar: 'Veja na mesa (0:00 a 0:55) como unir frente e costas com o direito encostado no direito na entreperna e na lateral.',
   },
   {
+    ...VIDEOS_ATELIE.francesa_inicio,
     id: 'costura_francesa_1',
     tecnicaId: 'costura_francesa_1',
     niveis: ['intermediario', 'avancado'],
-    statusVerificacao: 'referencia_catalogada_nao_inspecionada_integralmente',
-    etapa: 'Costura Francesa — 1ª passada (0,5 cm pelo direito) e apara para 3 mm',
-    titulo: 'Como Fazer Costura Francesa Fácil [Passo a Passo Para Iniciantes] | Menino Costureiro',
-    url: 'https://www.youtube.com/watch?v=IrBEmGWa00M',
-    idioma: 'PT-BR',
-    duracao: 'Tutorial passo a passo',
-    observar: 'Observe os tecidos encostados avesso com avesso, a costura a 0,5 cm pelo direito e a tesoura aparando para 3 mm.',
+    statusVerificacao: 'minutagem_registrada',
+    etapa: 'Costura francesa · primeira passada',
+    duracao: 'Trecho a partir de ' + VIDEOS_ATELIE.francesa_inicio.tempo,
   },
   {
+    ...VIDEOS_ATELIE.francesa_fechar,
     id: 'costura_francesa_2',
     tecnicaId: 'costura_francesa_2',
     niveis: ['intermediario', 'avancado'],
-    statusVerificacao: 'referencia_catalogada_nao_inspecionada_integralmente',
-    etapa: 'Costura Francesa — 2ª passada (vincar no ferro e fechar a 1,0 cm pelo avesso)',
-    titulo: 'Costura Francesa — Tutorial de Costura Passo a Passo | Mundo da Pri',
-    url: 'https://www.youtube.com/watch?v=Ev8-vweJA0w',
-    idioma: 'PT-BR',
-    duracao: 'Tutorial passo a passo',
-    observar: 'Veja como virar direito com direito, vincar a quina com o ferro e passar a 2ª costura a 1,0 cm prendendo os fios dentro do túnel.',
+    statusVerificacao: 'minutagem_registrada',
+    etapa: 'Costura francesa · segunda passada',
+    duracao: 'Trecho a partir de ' + VIDEOS_ATELIE.francesa_fechar.tempo,
   },
   {
     id: 'gancho_tubos',
@@ -241,6 +230,11 @@ export const CATALOGO_VIDEOS = Object.freeze([
     url: 'https://www.youtube.com/watch?v=zRyB3JeUXAc&t=35s',
     idioma: 'EN (visual direto)',
     duracao: '1m41s (0:00 tubos · 0:35 encaixe)',
+    inicioSegundos: 35,
+    tempo: '0:35',
+    canal: 'Named Clothing',
+    evidencia: { tipo: 'capitulo_publicado_na_descricao', marcador: 'How to sew the crotch seam', url: 'https://www.youtube.com/watch?v=zRyB3JeUXAc', consultadoEm: '2026-12-10' },
+    escopo: 'O vídeo usa calça. Observe o encaixe e as faces, com os piques e as margens do seu molde.',
     observar: 'Aos 0:35, observe uma perna (pelo direito) entrando dentro da outra (pelo avesso) para unir a curva em U.',
   },
   {
@@ -283,25 +277,27 @@ export const CATALOGO_VIDEOS = Object.freeze([
     id: 'elastico_canal',
     tecnicaId: 'elastico_canal',
     niveis: ['iniciante', 'intermediario', 'avancado'],
-    statusVerificacao: 'referencia_catalogada_nao_inspecionada_integralmente',
+    statusVerificacao: 'minutagem_registrada',
     etapa: 'Passar o elástico no canal sem torcer',
-    titulo: 'COMO COLOCAR ELÁSTICO NO CÓS DO SHORT | Rosane Bonfim',
-    url: 'https://www.youtube.com/watch?v=Q491blDQZ8c',
-    idioma: 'PT-BR',
-    duracao: '7m17s',
+    titulo: 'Passar o elástico no canal · Sew Bake Make',
+    url: localizarTrechoYoutube(VIDEO_ELASTICO).url,
+    idioma: 'Inglês',
+    duracao: 'Trecho a partir de 20:43',
+    inicioSegundos: 1243,
+    tempo: '20:43',
+    canal: 'Sew Bake Make',
+    evidencia: { tipo: 'capitulo_publicado_na_descricao', marcador: 'Elastic', url: 'https://www.youtube.com/watch?v=EJ_Wc1XDHp4', consultadoEm: '2026-12-10' },
+    escopo: 'A aula usa um cós elástico de outra peça. Siga o vão, a largura e o fechamento indicados no seu guia.',
     observar: 'Veja como usar o alfinete de segurança na ponta e prender a outra extremidade fora do vão para o elástico não escapar nem girar.',
   },
   {
+    ...VIDEOS_ATELIE.barra_costurar,
     id: 'barra_dupla',
     tecnicaId: 'barra_dupla',
     niveis: ['iniciante', 'intermediario', 'avancado'],
-    statusVerificacao: 'referencia_catalogada_nao_inspecionada_integralmente',
-    etapa: 'Barra limpa de dobra dupla para tecido plano',
-    titulo: 'Como fazer BARRA FÁCIL em qualquer tecido - Dicas para iniciantes | Costura Sem Cálculos',
-    url: 'https://www.youtube.com/watch?v=ZSL4CgEYf0o',
-    idioma: 'PT-BR',
-    duracao: 'Tutorial de barra dupla',
-    observar: 'Veja como fazer as duas dobras no ferro (escondendo a borda que desfia) e costurar mantendo a largura constante.',
+    statusVerificacao: 'minutagem_registrada',
+    etapa: 'Costurar uma barra de dobra dupla',
+    duracao: 'Trecho a partir de ' + VIDEOS_ATELIE.barra_costurar.tempo,
   },
   {
     id: 'ponto_atras',
@@ -318,12 +314,16 @@ export const CATALOGO_VIDEOS = Object.freeze([
   },
 ]);
 
+function dadosPublicosVideo(v) {
+  const { id, etapa, titulo, url, idioma, duracao, observar, statusVerificacao, evidencia, escopo, canal, tempo } = v;
+  return { id, etapa, titulo, url, idioma, duracao, observar, statusVerificacao, evidencia, escopo, canal, tempo };
+}
+
 export function videoPorTecnica(tecnicaId, nivel) {
   const { id: nivelNorm } = obterPerfilNivel(nivel);
   const achado = CATALOGO_VIDEOS.find(v => v.tecnicaId === tecnicaId && v.niveis.includes(nivelNorm));
   if (!achado) return null;
-  const { id, etapa, titulo, url, idioma, duracao, observar } = achado;
-  return { id, etapa, titulo, url, idioma, duracao, observar };
+  return dadosPublicosVideo(achado);
 }
 
 export function listarVideosDoNivel(nivel, { incluirOpcionaisMao = false } = {}) {
@@ -335,16 +335,7 @@ export function listarVideosDoNivel(nivel, { incluirOpcionaisMao = false } = {})
     if (!incluirOpcionaisMao && v.opcionalMao) continue;
     if (vistos.has(v.url)) continue;
     vistos.add(v.url);
-    lista.push({
-      id: v.id,
-      tecnicaId: v.tecnicaId,
-      etapa: v.etapa,
-      titulo: v.titulo,
-      url: v.url,
-      idioma: v.idioma,
-      duracao: v.duracao,
-      observar: v.observar,
-    });
+    lista.push({ ...dadosPublicosVideo(v), tecnicaId: v.tecnicaId });
   }
   return lista;
 }

@@ -1,18 +1,115 @@
+import { readFileSync } from 'node:fs';
 import { montarPaginaBancada, renderizarEtapas } from '../src/guia-bancada-base.mjs';
 import { quadroDeCostura, tecido, costura, legenda } from '../src/quadros-de-costura.mjs';
-const sil='M120 38H240L285 191Q180 207 75 191Z';
-const svg=(label,body)=>'<svg viewBox="0 0 360 224" role="img" aria-label="'+label+'">'+body+'</svg>';
-const croqui=svg('Saia midi evasê fictícia', '<rect width="360" height="224" fill="#f6efe2"/><path d="M150 12Q180 1 210 12L221 48H139Z" fill="#dfc0a1" stroke="#9d7b65"/><path d="'+sil+'" fill="#88a99a" stroke="#345b49" stroke-width="2"/><path d="M120 38H240V51H120Z" fill="#527e69"/><path d="M150 51L129 195M210 51L231 195" stroke="#597f6d" fill="none"/><path d="M151 199V221M210 199V221" stroke="#c49e7e" stroke-width="15"/><text x="180" y="23" text-anchor="middle" font-size="12" fill="#263d34">ESTUDO · SAIA MIDI</text>');
-const prancha='<figure class="prancha-pecas"><figcaption>Esquema das peças <small>Ilustrativo, não é molde.</small></figcaption>'+svg('Frente, costas e tira ilustrativas', '<rect width="360" height="224" fill="#fffdf7"/><path d="M52 36H126L151 154H25Z M234 36H308L335 154H207Z" fill="#abc7b4" stroke="#315648" stroke-width="2"/><path d="M89 55V138M271 55V138" stroke="#315648" stroke-dasharray="5 4"/><rect x="70" y="178" width="220" height="24" fill="#d7bd92" stroke="#84684a"/><g font-size="13" text-anchor="middle" fill="#233d34"><text x="89" y="26">Frente</text><text x="271" y="26">Costas</text><text x="180" y="219">Tira do cós</text></g>')+'</figure>';
-const q=(label,body)=>quadroDeCostura(label,body,210);
-const s=(id,titulo,acao,confira,quadro,gestosVisuais,extra={})=>({id,titulo,acao,confira,quadro,gestosVisuais,...extra});
-const etapas=[
-s('corte','Reconheça as peças no papel','Este guia é uma demonstração visual. Não use estes esquemas como molde nem recorte tecido para esta saia. Em uma peça validada, confirme escala e quantidade antes de cortar.','Você distingue frente, costas e faixa do cós.',svg('Contornos ilustrativos', '<path d="M60 35H140L170 175H30Z M220 35H300L330 175H190Z" fill="#abc7b4" stroke="#315648" stroke-width="2"/><path d="M100 50V155M260 50V155" stroke="#315648" stroke-dasharray="5 4"/><g fill="#233d34" text-anchor="middle" font-size="15"><text x="100" y="25">Frente</text><text x="260" y="25">Costas</text></g>'),['Identifique frente, costas e tira.','Confira o sentido do fio em um molde válido.','Neste estudo, não corte.']),
-s('lateral','Costure a lateral de treino','Use duas sobras de tecido, direito com direito. Para o exercício, alinhe a borda à guia de 1 cm. Comece devagar, sem puxar e retire os alfinetes antes da agulha.','Meça a margem em três lugares; os pontos estão uniformes.',q('Duas camadas e trajetória de costura',tecido('M56 38H230L260 180H26Z','avesso')+tecido('M92 28H270L299 170H63Z','direito')+costura('M260 41L285 157')+legenda(273,30,'Borda','end')+legenda(145,105,'Duas camadas','middle')+legenda(280,190,'Costura de treino','end')),['Direito com direito.','Guia de treino: 1 cm.','Costure devagar. Não puxe.'],{maquina:{cota:'1 cm',guia:'Borda crua do retalho.',ponto:'Reto central · 2,5 mm (teste)',sapatilha:'T · uso geral'}}),
-s('prova','Entenda a prova antes de finalizar','Em uma saia com molde válido, verifique cintura, quadril, passada e comprimento antes de aparar reservas. Nesta demonstração, observe as regiões, sem vestir uma peça inexistente.','Você sabe onde marcar um ajuste sem cortar.',q('Regiões de prova',tecido(sil)+costura('M120 51H240')+legenda(180,29,'Cintura','middle')+legenda(180,95,'Quadril','middle')+legenda(180,178,'Barra','middle')),['Confira cintura e quadril.','Caminhe e sente quando houver peça de prova.','Marque ajustes antes de aparar.'],{aviso:'A prova desta peça não foi realizada.'}),
-s('cos','Aprenda o encaixe do cós','Em retalhos, dobre a tira ao meio e encoste suas duas bordas cruas na borda de uma terceira peça. A construção e as margens finais dependem do molde escolhido.','Você encontra três bordas cruas juntas.',q('Seção de três bordas', '<path d="M36 45H300Q321 45 321 65T300 85H36" fill="none" stroke="#cba87a" stroke-width="16"/><path d="M36 110H300" stroke="#729b88" stroke-width="16"/><path d="M67 32V125" stroke="#994b35" stroke-width="3" stroke-dasharray="5 4"/>'+legenda(185,27,'Tira dobrada','middle')+legenda(185,141,'Corpo','middle')+legenda(67,159,'Três camadas','middle')),['Dobre a tira.','Alinhe as três bordas cruas.','Confira as camadas antes da máquina.']),
-s('barra','Treine a barra de dobra dupla','Em um retalho, dobre a borda para o avesso, vinque e dobre novamente. Costure após testar a largura que será usada no molde.','A borda crua desaparece e a dobra fica uniforme.',q('Corte lateral da dobra', '<path d="M34 63H310V91H75V80H310" fill="none" stroke="#88a99a" stroke-width="12" stroke-linejoin="round"/><path d="M275 48V105" stroke="#994b35" stroke-width="3" stroke-dasharray="4 3"/>'+legenda(170,44,'Duas dobras','middle')+legenda(275,126,'Ponto de treino','middle')),['Dobre e vinque.','Dobre de novo.','Costure e confira pelo avesso.']),
-];
-export function gerarHtmlDemonstracaoVisual(){
- return montarPaginaBancada({tipo:'saia',tituloPagina:'Costureira Lab · Saia fictícia',estado:'DEMONSTRACAO_NAO_CORTAR',titulo:'Saia midi · Jardim',subtitulo:'Estudo fictício · tricoline de algodão · cinco gestos',aviso:'Demonstração didática, sem molde geométrico, sem liberação de corte e sem prova física.',linkMolde:'',croquiHtml:'<figure class="croqui">'+croqui+'<figcaption>Ilustração esquemática da intenção estética.</figcaption></figure>',pranchaHtml:prancha,lateral:null,etapasHtml:renderizarEtapas(etapas,()=>'',{fases:{corte:'Preparar',lateral:'Costurar',prova:'Provar',cos:'Cós',barra:'Barra'},tecido:'tricoline'}),rodapeTitulo:'Escopo da demonstração',rodapeHtml:'<p>Esta página usa o renderizador compartilhado e passos sintéticos. A saia está em pesquisa; nenhuma medida ou geometria foi validada.</p>'});
+import { VIDEOS_ATELIE } from '../src/videos-atelie-verificados.mjs';
+
+const imagem = nome => 'data:image/webp;base64,' +
+  readFileSync(new URL('../assets/bancada/' + nome + '.webp', import.meta.url)).toString('base64');
+
+const saia = 'M125 40H235L284 188Q180 205 76 188Z';
+const painel = (nome, corpo) => quadroDeCostura(nome, corpo, 210);
+const pecas = painel('Frente, costas e tira de cós em vista esquemática',
+  tecido('M55 43H124L151 145H28Z') + tecido('M233 43H302L328 145H206Z') +
+  '<path d="M90 61V128m-5-62 5-5 5 5m-10 57 5 5 5-5M267 61V128m-5-62 5-5 5 5m-10 57 5 5 5-5" stroke="#315648" stroke-width="2" fill="none"/>' +
+  tecido('M76 166H284V188H76Z', 'avesso') +
+  legenda(90, 29, 'Frente', 'middle') + legenda(267, 29, 'Costas', 'middle') +
+  legenda(180, 202, 'Tira do cós', 'middle'));
+
+const lateral = painel('Avessos por fora, direitos em contato e trajetória do primeiro ponto',
+  tecido('M56 37H276V165H56Z', 'avesso') + tecido('M70 47H276V177H70Z', 'avesso') +
+  '<path d="M80 48Q70 55 70 81L128 47Z" fill="#82a493" stroke="#416557"/>' +
+  '<path d="M276 47V177m-16-45h16m-16-4v8m16-8v8" stroke="#4b6759" stroke-width="2"/>' +
+  costura('M260 55V169') + legenda(166, 94, 'Avesso por cima', 'middle') +
+  legenda(133, 22, 'Direitos em contato', 'middle') + legenda(250, 146, '1 cm', 'end') +
+  legenda(276, 196, 'Borda crua', 'end'));
+
+const cos = painel('Corte lateral de uma tira dobrada e um retalho, com três bordas cruas',
+  '<path d="M61 65H282q34 0 34 11t-34 11H61" fill="none" stroke="#bf9a77" stroke-width="10"/>' +
+  '<path d="M61 98H282" stroke="#789d89" stroke-width="10"/>' +
+  '<path d="M54 59H48V104h6M48 83H32M66 127L65 105M300 116l15-28" fill="none" stroke="#345b49" stroke-width="1.5"/>' +
+  legenda(177, 39, 'Avesso dentro da tira', 'middle') + legenda(316, 131, 'Dobra', 'middle') +
+  legenda(199, 148, 'Direito do retalho para cima', 'middle') + legenda(57, 181, 'Três bordas cruas') +
+  '<path d="M59 165V137L48 110" fill="none" stroke="#345b49" stroke-width="1.5"/>');
+
+const barra = painel('Seção da barra com duas dobras para o avesso e linha de costura',
+  '<path d="M45 117H294q14 0 14-18t-14-18H213q-10 0-10 9t10 9h61" fill="none" stroke="#709783" stroke-width="9" stroke-linecap="round"/>' +
+  '<circle cx="274" cy="99" r="4" fill="#78442f"/>' +
+  costura('M227 60V133') + legenda(94, 92, 'Avesso', 'middle') +
+  legenda(94, 143, 'Direito', 'middle') + legenda(227, 154, 'Trajeto do ponto', 'middle') +
+  legenda(322, 38, 'Borda crua guardada', 'end') +
+  '<path d="M274 45V68l-10 5v18" fill="none" stroke="#416557"/>');
+
+function etapasDeEstudo() {
+  return [
+    {
+      id: 'corte', titulo: 'Reconheça as peças no papel', quadro: pecas,
+      acao: 'Localize frente, costas e a tira do cós. As setas representam o sentido do fio. Num molde válido, confira a escala impressa e a quantidade de cada peça antes de preparar o corte.',
+      gestosVisuais: ['Aponte frente, costas e cós.', 'Encontre as setas do fio.', 'Use os desenhos para observar as formas.'],
+      confira: 'Você distingue as três partes.',
+      aviso: 'Estudo sem molde. Não use estes contornos para cortar.',
+    },
+    {
+      id: 'lateral', titulo: 'Faça a primeira costura', quadro: lateral,
+      acao: 'Sobreponha dois retalhos, com as faces externas (direitos) encostadas. O avesso fica visível por cima. Com a máquina parada, alinhe a borda crua à guia de treino de 1 cm e abaixe a sapatilha. Costure devagar, sem puxar. Retire os alfinetes antes de chegarem à agulha.',
+      gestosVisuais: ['Encoste direito com direito.', 'Alinhe a borda crua à guia de 1 cm.', 'Costure devagar. Retire os alfinetes antes da agulha.'],
+      confira: 'Meça 1 cm do ponto à borda no início, no meio e no fim. Olhe o ponto dos dois lados.',
+      maquina: { cota: '1 cm', origem: 'borda crua', guia: 'Borda crua do retalho · 1 cm da agulha.', ponto: 'Menu 1 · reto central · 2,5 mm no retalho', sapatilha: 'T · uso geral' },
+      fotoTreino: {
+        src: imagem('conducao-retalho'),
+        alt: 'Mãos apoiadas longe da agulha, com um retalho verde sob a sapatilha e a chapa de metal visível à direita.',
+        legenda: 'Ilustração gerada · apoie o pano nas laterais e observe a borda. Use o esquema abaixo para localizar a guia de 1 cm.',
+      },
+      videosReais: [VIDEOS_ATELIE.reta],
+    },
+    {
+      id: 'prova', titulo: 'Planeje a prova da saia',
+      quadro: painel('Zonas de prova na cintura, no quadril e na barra',
+        tecido(saia) + costura('M125 53H235M107 101H253') +
+        legenda(180, 26, 'Cintura', 'middle') + legenda(180, 91, 'Quadril', 'middle') +
+        legenda(180, 178, 'Comprimento', 'middle')),
+      acao: 'Em uma peça de prova, use o fecho provisório previsto no molde. Observe cintura e quadril em pé. Sente e caminhe para testar o movimento. Marque o comprimento e, se houver aperto, marque o local para ajustar a costura antes de decidir sobre as reservas.',
+      gestosVisuais: ['Em pé, confira cintura e quadril.', 'Sente e caminhe para testar a folga.', 'Marque ajustes antes de aparar reservas.'],
+      confira: 'Você sabe onde observar a folga antes da tesoura.',
+      aviso: 'A saia é fictícia e a prova no corpo está pendente.',
+    },
+    {
+      id: 'cos', titulo: 'Encaixe três bordas', quadro: cos,
+      acao: 'Dobre uma tira de retalho ao meio, com o avesso para dentro. Ponha a tira em cima de um terceiro retalho, com o direito do retalho voltado para a tira. Alinhe as três bordas cruas, mantendo a dobra afastada da união. Aperte de leve com os dedos para sentir as três pontas. Este ensaio termina antes da costura.',
+      gestosVisuais: ['Dobre a tira com o avesso para dentro.', 'Ponha a tira sobre o direito do retalho.', 'Alinhe e sinta as três bordas cruas.'],
+      confira: 'As três bordas cruas ficam juntas e a dobra da tira fica livre.',
+    },
+    {
+      id: 'barra', titulo: 'Esconda a borda na barra', quadro: barra, animacao: 'barraDupla',
+      acao: 'Use um retalho com o avesso voltado para cima. Dobre a borda crua para o avesso e vinque conforme a etiqueta do tecido. Dobre novamente para esconder a borda. Costure junto à dobra interna, mantendo a largura do teste. Em uma saia real, defina a largura no molde e confirme o comprimento na prova antes de fechar a barra.',
+      gestosVisuais: ['Dobre a borda para o avesso e vinque.', 'Dobre de novo para esconder a borda.', 'Pesponte junto à dobra interna.'],
+      confira: 'Vire o retalho. A borda crua sumiu e a barra continua plana.',
+      videosReais: [VIDEOS_ATELIE.barra_vincar, VIDEOS_ATELIE.barra_costurar],
+    },
+  ];
+}
+
+export function gerarHtmlDemonstracaoVisual() {
+  const sumarioHtml = '<nav class="sumario-editorial" aria-label="Comece por um exercício">' +
+    '<a href="#etapa-lateral"><strong>Primeiro ponto</strong><small>Treine a margem em duas camadas.</small></a>' +
+    '<a href="#etapa-barra"><strong>Barra limpa</strong><small>Veja a borda desaparecer sob a dobra.</small></a>' +
+    '<a href="#estudo-atelie"><strong>Biblioteca do ateliê</strong><small>Estude tecidos, pontos e acabamentos.</small></a></nav>';
+  return montarPaginaBancada({
+    tipo: 'saia',
+    tituloPagina: 'Costureira Lab · Saia Jardim',
+    estado: 'DEMONSTRACAO_NAO_CORTAR',
+    titulo: 'Saia Jardim',
+    subtitulo: 'Uma saia midi evasê e cinco exercícios de bancada para começar a costurar.',
+    linkMolde: '',
+    croquiHtml: '<figure class="croqui"><img src="' + imagem('saia-jardim') +
+      '" alt="Saia midi verde, com cós reto e barra evasê, vestida com blusa clara." width="920" height="1150">' +
+      '<figcaption>Ilustração de estilo gerada · saia fictícia.</figcaption></figure>',
+    pranchaHtml: '<figure class="prancha-pecas estudo-ilustrado"><figcaption>Como a saia se divide <small>Esquema sem escala.</small></figcaption>' + pecas + '</figure>',
+    etapasHtml: renderizarEtapas(etapasDeEstudo(), () => '', {
+      fases: { corte: 'Peças', lateral: 'Primeiro ponto', prova: 'Prova', cos: 'Cós', barra: 'Barra' },
+      tecido: 'linho misto de tecido plano',
+    }),
+    editorial: { sumarioHtml, tecido: 'linho misto de tecido plano' },
+    rodapeTitulo: 'Sobre este estudo',
+    rodapeHtml: '<p>A Saia Jardim é um estudo de gestos em retalho. A família da saia está em pesquisa. O estudo não inclui traçado, fecho validado, plano de corte nem teste de caimento.</p>',
+  });
 }
