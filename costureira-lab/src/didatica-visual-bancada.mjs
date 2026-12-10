@@ -1,5 +1,10 @@
 // Camada de apresentação transversal. Não altera geometria, margens ou prova.
 export const CSS_BANCADA_VISUAL = `
+  .bancada-treino-visual { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr)); gap:.6rem; list-style:none; padding:0 !important; margin:.6rem 0; }
+  .bancada-treino-visual li { border:1px solid var(--linha); border-radius:.5rem; background:#fcfaf3; padding:.5rem; text-align:center; }
+  .bancada-treino-visual svg { width:100%; max-height:145px; display:block; }
+  .bancada-treino-visual strong { display:block; font-size:.93rem; }
+  .bancada-treino-visual small { display:block; color:var(--suave); line-height:1.3; }
   .bancada-progresso { display:none; align-items:center; gap:.65rem; flex-wrap:wrap; margin:.7rem 0; font-size:.9rem; }
   .bancada-ativa .bancada-progresso { display:flex; }
   .bancada-progresso progress { flex:1; min-width:7rem; height:.7rem; accent-color:var(--verde); }
@@ -147,3 +152,39 @@ export const JS_BANCADA_VISUAL = `
   window.addEventListener('hashchange', () => { if (dialogo.open) dialogo.close(); });
 })();
 `;
+
+export const HTML_TREINO_VISUAL = `<ol class="bancada-treino-visual" aria-label="Treino do primeiro ponto em três gestos">
+  <li><svg viewBox="0 0 180 126" role="img" aria-label="Duas camadas de retalho sob sapatilha, máquina parada. A borda encosta na guia.">
+    <rect x="20" y="10" width="140" height="105" rx="8" fill="#dce0df" stroke="#64766c"/>
+    <rect x="28" y="27" width="91" height="85" rx="2" fill="#e5cfaa" stroke="#84684a"/>
+    <rect x="28" y="23" width="91" height="85" rx="2" fill="#abc7b4" stroke="#315648"/>
+    <path d="M119 12V115" stroke="#a45d2c" stroke-width="3"/>
+    <rect x="74" y="27" width="30" height="45" rx="5" fill="#f4f5f2" stroke="#64766c" stroke-width="2"/>
+    <path d="M89 16V55" stroke="#354940" stroke-width="2.5"/>
+    <circle cx="89" cy="55" r="3" fill="#354940"/>
+    <path d="M89 85V70" stroke="#315648" stroke-width="2" stroke-dasharray="3 3"/>
+    <path d="M145 87H125l6-5m-6 5 6 5" fill="none" stroke="#a45d2c" stroke-width="2"/>
+    <text x="144" y="103" text-anchor="middle" font-size="10" fill="#783d26">guia</text>
+  </svg><strong>1 · Posicione</strong><small>Máquina parada. Alinhe a borda e abaixe a sapatilha.</small></li>
+  <li><svg viewBox="0 0 180 126" role="img" aria-label="Tecido apoiado na mesa e avançando para trás. Mãos esquemáticas afastadas da agulha.">
+    <rect x="20" y="8" width="140" height="110" rx="8" fill="#dce0df" stroke="#64766c"/>
+    <rect x="26" y="13" width="98" height="103" rx="2" fill="#abc7b4" stroke="#315648"/>
+    <path d="M124 10V118" stroke="#a45d2c" stroke-width="3"/>
+    <rect x="75" y="25" width="28" height="43" rx="5" fill="#f4f5f2" stroke="#64766c" stroke-width="2"/>
+    <path d="M89 11V54" stroke="#354940" stroke-width="2.5"/>
+    <path d="M89 54V15" stroke="#315648" stroke-dasharray="3 3"/>
+    <path d="M55 93V65m-7 8 7-8 7 8" fill="none" stroke="#315648" stroke-width="3"/>
+    <path d="M16 110V91q0-6 6-6h6v-14q0-4 4-4t4 4v13h5V69q0-4 4-4t4 4v18h7q5 0 5 5v18zM130 111V97q0-5 5-5h5V79q0-4 4-4t4 4v12h4V78q0-4 4-4t4 4v15h4q4 0 4 5v13z" fill="#e3bd9f" stroke="#8b634c"/>
+    <circle cx="124" cy="78" r="7" fill="none" stroke="#a45d2c" stroke-width="2.5"/>
+  </svg><strong>2 · Conduza</strong><small>Olhe a guia. Não puxe. Retire os alfinetes antes da agulha.</small></li>
+  <li><svg viewBox="0 0 180 126" role="img" aria-label="Compare uma costura paralela à borda com uma costura que se afasta.">
+    <rect x="10" y="15" width="75" height="80" rx="5" fill="#abc7b4" stroke="#315648"/>
+    <rect x="95" y="15" width="75" height="80" rx="5" fill="#abc7b4" stroke="#315648"/>
+    <path d="M70 20V90M154 20Q133 55 154 90" stroke="#783d26" fill="none" stroke-width="2.5" stroke-dasharray="4 3"/>
+    <path d="M70 30H85M70 52H85M70 76H85" stroke="#315648" stroke-width="1.5"/>
+    <path d="M28 110l7 7 13-16" fill="none" stroke="#315648" stroke-width="3"/>
+    <path d="M125 102l14 14m0-14-14 14" stroke="#783d26" stroke-width="3"/>
+    <text x="60" y="113" text-anchor="middle" font-size="10" fill="#315648">igual</text>
+    <text x="153" y="113" text-anchor="middle" font-size="10" fill="#783d26">variou</text>
+  </svg><strong>3 · Confira</strong><small>Meça a margem no início, meio e fim. Examine os dois lados.</small></li>
+</ol><small>Esquemas de treino, sem escala. A distância da guia é a indicada no passo da sua roupa.</small>`;
