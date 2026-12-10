@@ -1,3 +1,4 @@
+import { CSS_BANCADA_VISUAL, HTML_PROGRESSO_BANCADA, HTML_CONFIRMACAO_BANCADA, JS_BANCADA_VISUAL } from './didatica-visual-bancada.mjs';
 import { guiaDeLinhasDoMolde } from './v2/pedagogy/linhas-molde.mjs';
 import { identificarPerfilTecido, descreverTecidoParaBancada } from './tecidos.mjs';
 import { caixa, d as caminhoSvg } from './geometria.mjs';
@@ -123,7 +124,7 @@ export function renderizarEtapas(etapas, ilustracao, { fases, tecido = null }) {
     const anterior = etapas[i - 1];
     const seguinte = etapas[i + 1];
     const video = etapa.videoGerado ? `<details class="video-gesto">
-      <summary>Ver demonstração em vídeo</summary>
+      <summary>Ver animação em vídeo · projeto</summary>
       <video controls playsinline preload="none" aria-label="${esc(etapa.titulo)}">
         <source src="./videos/${esc(id)}.mp4" type="video/mp4">
       </video>
@@ -164,11 +165,12 @@ export function renderizarEtapas(etapas, ilustracao, { fases, tecido = null }) {
       ${etapa.aviso ? `<p class="aviso">${esc(etapa.aviso)}</p>` : ''}
       <div class="gesto${quadro ? ' com-desenho' : ''}${etapa.quadroLargo ? ' quadro-largo' : ''}">
         <p class="acao">${esc(etapa.acao)}</p>
-        ${quadro ? `<figure class="desenho"><figcaption>Esquema da etapa · sem escala</figcaption>${quadro}</figure>` : ''}
+        ${quadro ? `<figure class="desenho"><figcaption>Esquema da etapa · sem escala <button type="button" class="ampliar-quadro" hidden>Ampliar desenho</button></figcaption>${quadro}</figure>` : ''}
         <p class="confira"><strong>Confira</strong> ${esc(etapa.confira)}</p>
       </div>
       ${maquina ? `<section class="maquina" aria-label="Regulagem da máquina"><dl><div><dt>Ponto · Singer HD6805C</dt><dd>${esc(maquina.ponto ?? 'Reto central · tecla 1')}</dd></div><div><dt>Sapatilha</dt><dd>${esc(maquina.sapatilha ?? 'T · uso geral')}</dd></div><div><dt>Guia na chapa</dt><dd>${esc(maquina.guia)}</dd></div></dl>
         ${visualMaquina}</section>` : ''}
+      ${HTML_CONFIRMACAO_BANCADA}
       ${dica}
       ${treino}
       ${renderizarComoCosturar(etapa.comoTitulo, etapa.comoPontos, etapa.quadroExtra)}
@@ -179,7 +181,7 @@ export function renderizarEtapas(etapas, ilustracao, { fases, tecido = null }) {
     </article></li>`;
   }).join('\n');
   const links = etapas.map(({ id, titulo }) => `<li><a href="#etapa-${esc(id)}">${esc(titulo)}</a></li>`).join('');
-  return `<nav class="atalhos-etapas" aria-label="Fases da costura">${atalhos}</nav>
+  return `${HTML_PROGRESSO_BANCADA}<nav class="atalhos-etapas" aria-label="Fases da costura">${atalhos}</nav>
     <div class="consulta">
       <details class="indice"><summary>Consultar passo</summary><ol>${links}</ol></details>
       <details class="legenda-desenhos"><summary>Legenda</summary><ul>
@@ -462,6 +464,7 @@ export function montarPaginaBancada({
     .estado, .aviso, .confira strong, .localizacao, .localizacao span, .desenho figcaption { color: black; }
   }
 ${CSS_GUIA_LINHAS}
+${CSS_BANCADA_VISUAL}
 </style>
 </head>
 <body>
@@ -566,6 +569,7 @@ ${CSS_GUIA_LINHAS}
       botao.textContent = 'Repetir animação';
     });
   }
+${JS_BANCADA_VISUAL}
 </script>
 </body>
 </html>
