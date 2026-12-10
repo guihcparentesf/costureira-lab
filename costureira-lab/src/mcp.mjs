@@ -36,7 +36,7 @@ import {
 import { medidasShort } from './short.mjs';
 import { gerarCafetaDemonstracao } from './cafeta.mjs';
 import { conferirBriefingAtelie, pedidoBriefingAtelie } from './briefing-atelie.mjs';
-import { FAMILIAS_ATELIE, TECIDOS_ESTUDO, ESCOLA_ATELIE, planejarFamilia, estudarAmostra } from './atelie-visual.mjs';
+import { FAMILIAS_ATELIE, TECIDOS_ESTUDO, ESCOLA_ATELIE, DIAGNOSTICOS_BANCADA, planejarFamilia, estudarAmostra, diagnosticarBancada } from './atelie-visual.mjs';
 import manifesto from '../plugin.json' with { type: 'json' };
 
 async function resolverRaiz() {
@@ -74,7 +74,8 @@ function ferramenta(nome, description, schema, readOnly, executar) {
   });
 }
 
-ferramenta('catalogo_atelie_visual', 'Lista exercícios, tecidos e famílias de roupas com estado real de implementação; pesquisa não libera corte.', {}, true, () => ({familias:FAMILIAS_ATELIE,tecidos:TECIDOS_ESTUDO,escola:ESCOLA_ATELIE}));
+ferramenta('catalogo_atelie_visual', 'Lista exercícios, tecidos e famílias de roupas com estado real de implementação; pesquisa não libera corte.', {}, true, () => ({familias:FAMILIAS_ATELIE,tecidos:TECIDOS_ESTUDO,escola:ESCOLA_ATELIE,diagnosticos:DIAGNOSTICOS_BANCADA}));
+ferramenta('diagnosticar_falha_bancada', 'Mostra hipóteses, teste reversível e limites para falha de costura; nunca confirma diagnóstico automaticamente.', {id:z.string().trim().min(1).max(100)}, true, ({id})=>diagnosticarBancada(id));
 ferramenta('planejar_nova_familia', 'Organiza pesquisa para qualquer família de roupa e indica se existe motor. Não gera molde nem aprova corte.', {id:z.string().trim().min(1).max(100)}, true, ({id})=>planejarFamilia(id));
 ferramenta('estudar_amostra_tecido', 'Calcula observações de um retalho em um sentido por vez, distingue estrutura e composição e lista pendências. Não aprova corte.', {
  estrutura:z.enum(['plano','malha','desconhecida']).optional(), composicao:z.string().max(200).optional(),
