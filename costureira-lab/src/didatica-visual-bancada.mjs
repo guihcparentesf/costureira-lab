@@ -118,7 +118,7 @@ export const JS_BANCADA_VISUAL = `
     ajuda.addEventListener('click', () => {
       caixa.hidden = !caixa.hidden;
       ajuda.setAttribute('aria-expanded', String(!caixa.hidden));
-      if (!caixa.hidden) artigo.querySelectorAll('.como-costurar, .video-gesto').forEach(d => { d.open = true; });
+      if (!caixa.hidden) artigo.querySelectorAll('.acao-completa, .como-costurar, .video-gesto').forEach(d => { d.open = true; });
     });
   }
   painel.querySelector('[data-reiniciar]').addEventListener('click', () => {
