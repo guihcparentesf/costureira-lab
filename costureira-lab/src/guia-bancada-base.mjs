@@ -1,4 +1,4 @@
-import { CSS_BANCADA_VISUAL, HTML_PROGRESSO_BANCADA, HTML_CONFIRMACAO_BANCADA, JS_BANCADA_VISUAL } from './didatica-visual-bancada.mjs';
+import { CSS_BANCADA_VISUAL, HTML_PROGRESSO_BANCADA, HTML_CONFIRMACAO_BANCADA, HTML_TREINO_VISUAL, JS_BANCADA_VISUAL } from './didatica-visual-bancada.mjs';
 import { guiaDeLinhasDoMolde } from './v2/pedagogy/linhas-molde.mjs';
 import { identificarPerfilTecido, descreverTecidoParaBancada } from './tecidos.mjs';
 import { caixa, d as caminhoSvg } from './geometria.mjs';
@@ -135,6 +135,7 @@ export function renderizarEtapas(etapas, ilustracao, { fases, tecido = null }) {
     })).join('');
     const treino = etapa === primeiraCostura ? `<details class="como-costurar treino">
       <summary>Primeira vez na máquina? Treine no retalho</summary>
+      ${HTML_TREINO_VISUAL}
       <ol>
         <li>Junte o mesmo número de camadas da peça. Com a máquina parada, ponha o retalho sob a sapatilha levantada. Use a borda ou dobra e a distância mostradas abaixo. Abaixe a sapatilha.</li>
         <li>Costure devagar olhando a borda passar junto à marca da chapa. Apoie o tecido sobre a mesa e deixe os dentes levarem o pano. Retire cada alfinete antes de chegar à sapatilha.</li>
