@@ -130,6 +130,7 @@ function roteiroVestidoBancada(modelo) {
     },
     {
       id: 'gola', titulo: 'Costure o revel ao redor da marca da fenda',
+      gestosVisuais: ['Sobreponha revel e frente, direito com direito.', 'Siga o risco de um lado do V.', 'Reduza a velocidade na ponta; suba pelo outro lado.'],
       acao: 'Sobreponha o revel ao risco da frente, direito com direito. Costure um lado do V, pare perto da ponta e suba pelo outro. Use o risco como guia.',
       confira: 'O avesso do revel está à vista. As duas linhas do V ficam separadas pelo espaço que será cortado.',
       quadro: ilustrarFendaVestido(false),
