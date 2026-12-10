@@ -1,5 +1,11 @@
 // Camada de apresentação transversal. Não altera geometria, margens ou prova.
 export const CSS_BANCADA_VISUAL = `
+  .gestos-curtos { margin:0; padding:0; list-style:none; counter-reset:gestos; display:grid; gap:.55rem; }
+  .gestos-curtos li { counter-increment:gestos; display:flex; gap:.6rem; align-items:baseline; }
+  .gestos-curtos li::before { content:counter(gestos); font-size:.9rem; font-weight:700; flex:none; display:grid; place-items:center; width:1.6rem; height:1.6rem; border-radius:50%; background:#e2ede6; color:#285649; }
+  .acao-completa { font-size:.9rem; margin-top:.5rem; }
+  .acao-impressa { display:none; }
+  @media print { .gestos-curtos,.acao-completa { display:none; } .acao-impressa { display:block; } }
   .bancada-treino-visual { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr)); gap:.6rem; list-style:none; padding:0 !important; margin:.6rem 0; }
   .bancada-treino-visual li { border:1px solid var(--linha); border-radius:.5rem; background:#fcfaf3; padding:.5rem; text-align:center; }
   .bancada-treino-visual svg { width:100%; max-height:145px; display:block; }
