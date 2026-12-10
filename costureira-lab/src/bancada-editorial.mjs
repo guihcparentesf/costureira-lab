@@ -43,9 +43,19 @@ export const CSS_BANCADA_EDITORIAL = `
   .prancha-pecas.estudo-ilustrado + .estudo-ilustrado { margin-top: 1rem; }
   .prancha-pecas.estudo-ilustrado svg { max-width: 37rem; margin: .5rem auto 0; }
   .estudo-briefing { margin: 0 0 1.2rem; }
-  .estudo-briefing > div { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: .6rem; align-items: start; }
+  .estudo-briefing { scroll-margin-top: 6rem; }
+  .estudo-briefing .opcoes-de-saia, .detalhes-da-saia { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; align-items: start; }
   .estudo-briefing details { background: var(--folha); border: 1px solid var(--linha); border-radius: .75rem; padding: .35rem 1rem .6rem; }
   .estudo-briefing details a { display: inline-block; padding-top: .35rem; }
+  .comparacao-saias { margin: .65rem 0; border: 1px solid var(--linha); border-radius: .8rem; background: var(--folha); overflow: hidden; }
+  .comparacao-saias img { display: block; width: 100%; height: auto; }
+  .comparacao-saias figcaption { display: grid; grid-template-columns: 28.6fr 42.8fr 28.6fr; text-align: center; line-height: 1.25; font-weight: 650; color: var(--verde); }
+  .comparacao-saias figcaption span { padding: .6rem .22rem; }
+  .ver-detalhes-jardim { margin-top: .7rem; }
+  .detalhes-da-saia figure { margin: 0; min-width: 0; }
+  .detalhes-da-saia img { width: 100%; height: auto; display: block; }
+  .detalhes-da-saia figcaption { padding: .45rem .2rem; line-height: 1.35; }
+  .detalhes-da-saia figcaption span { display: block; color: var(--suave); font-size: .85rem; }
   .cabecalho-costura h1 { font-size: clamp(2.15rem, 5vw, 4rem); }
   .bancada-ativa .etapa { background: var(--folha); padding: clamp(1rem, 3vw, 1.9rem); }
   .bancada-ativa .etapa :is(.desenho, .maquina) { border-radius: .65rem; }
@@ -79,6 +89,9 @@ export const CSS_BANCADA_EDITORIAL = `
     .sumario-editorial { grid-template-columns: minmax(0, 1fr); margin-bottom: 1rem; gap: .5rem; }
     .sumario-editorial a { min-height: 3.25rem; padding-block: .55rem; }
     .etapa, #estudo-atelie, .atelie-estudo > details { scroll-margin-top: 5.5rem; }
+    .estudo-briefing .opcoes-de-saia { grid-template-columns: 1fr; }
+    .comparacao-saias figcaption { font-size: .82rem; }
+    .detalhes-da-saia { grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }
   }
   @media print {
     main { width: 100%; }

@@ -578,6 +578,11 @@ ${CSS_BANCADA_EDITORIAL}
         if (alvo.tagName !== 'SUMMARY') alvo.tabIndex = -1;
         alvo.focus({ preventScroll: true });
         if (destinoEstudo !== estudo) destino.scrollIntoView({ block: 'start' });
+      } else if (!verCostura && destinoEstudo && destinoEstudo !== croqui && croqui.contains(destinoEstudo)) {
+        const alvo = destinoEstudo.querySelector('h2, figcaption') ?? destinoEstudo;
+        alvo.tabIndex = -1;
+        alvo.focus({ preventScroll: true });
+        destinoEstudo.scrollIntoView({ block: 'start' });
       } else {
         (verCostura ? ultimoPasso : document.getElementById('nome-peca')).focus({ preventScroll: true });
       }

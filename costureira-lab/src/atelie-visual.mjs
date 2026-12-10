@@ -1,3 +1,5 @@
+import { renderizarEsquemaAtelie as arte } from './esquemas-atelie.mjs';
+import { visualDeTecnica } from './termos-visuais-atelie.mjs';
 import { planejarPesquisaConstrucao } from './v2/garments/family-research.mjs';
 import { portoesTecnicosPendentes } from './v2/quality/evidence.mjs';
 import {
@@ -44,39 +46,6 @@ export function planejarFamilia(id, construcao) {
   };
 }
 const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const arte=(id)=>{
- const base='<rect x="15" y="10" width="170" height="95" rx="7" fill="#c3d6c7" stroke="#385b4a" stroke-width="2"/>';
- const d={preparo:'<rect x="35" y="25" width="130" height="62" rx="8" fill="#f7f1e4" stroke="#385b4a" stroke-width="2"/><path d="M45 38H100V69H63V92H45Z" fill="#d5d9d2" stroke="#385b4a"/><path d="M87 39V83" stroke="#385b4a" stroke-width="2"/><circle cx="139" cy="57" r="13" fill="none" stroke="#9e5335" stroke-width="3"/><path d="M132 57h14" stroke="#9e5335" stroke-width="2"/>',repuxo:'<path d="M25 45q15-18 30 0t30 0t30 0t30 0t30 0M25 70q15-18 30 0t30 0t30 0t30 0t30 0" stroke="#597f6d" fill="none" stroke-width="3"/><path d="M25 58H175" stroke="#9e5335" stroke-width="3" stroke-dasharray="4 3"/>',desvio:'<path d="M25 25H175" stroke="#385b4a" stroke-width="2"/><path d="M25 42Q95 100 175 44" stroke="#9e5335" stroke-width="3" fill="none" stroke-dasharray="5 4"/>',falha_ponto:'<path d="M25 60H55M62 60H78M108 60H125M132 60H175" stroke="#9e5335" stroke-width="3" stroke-dasharray="5 3"/><path d="M80 79V70H105V79" stroke="#385b4a" fill="none" stroke-width="2"/>',reta:'<path d="M35 25V90M50 25V90" stroke="#9e5335" stroke-width="3" stroke-dasharray="5 4"/><path d="M35 50H15M35 75H15" stroke="#385b4a"/>',curva:'<path d="M35 82Q45 23 97 26H150V82" fill="none" stroke="#9e5335" stroke-width="3" stroke-dasharray="5 4"/><circle cx="150" cy="26" r="6" fill="#9e5335"/>',francesa:'<path d="M35 80H105V39H140V80H170" fill="none" stroke="#385b4a" stroke-width="8"/><path d="M105 48H140M35 88H170" stroke="#9e5335" stroke-width="2" stroke-dasharray="4 3"/>',barra:'<path d="M25 68H165V86H35V77H165" fill="none" stroke="#385b4a" stroke-width="6"/><path d="M25 59H165" stroke="#9e5335" stroke-dasharray="5 4" stroke-width="2"/>',falhas:'<path d="M45 50q20-40 35 8t30 0t30 0M45 75q35-45 48 0t45-8" fill="none" stroke="#9e5335" stroke-width="3"/><circle cx="165" cy="28" r="12" fill="#9e5335"/><path d="M159 22l12 12m0-12-12 12" stroke="white" stroke-width="2"/>',plano:'<path d="M30 20V95M50 20V95M70 20V95M90 20V95M110 20V95M130 20V95M150 20V95M170 20V95M20 30H180M20 50H180M20 70H180M20 90H180" stroke="#6d9680" stroke-width="3"/>',malha:'<path d="M30 25q-15 24 0 40t20-40q-15 24 0 40t20-40q-15 24 0 40t20-40q-15 24 0 40t20-40q-15 24 0 40t20-40q-15 24 0 40t20-40q-15 24 0 40t20-40" fill="none" stroke="#385b4a" stroke-width="3"/>',medir:'<path d="M25 80H175M25 72V88M175 72V88" stroke="#9e5335" stroke-width="3"/><path d="M50 74v12m25-12v12m25-12v12m25-12v12m25-12v12" stroke="#385b4a"/><text x="100" y="55" text-anchor="middle" font-size="20" fill="#385b4a">cm</text>'};
- return '<svg viewBox="0 0 200 115" role="img" aria-label="'+e(NOMES_ESQUEMA[id] || 'Retalho')+'">'+base+(ARTE_COMPLEMENTAR[id] || d[id] || d.medir)+'</svg>';
-};
-const ARTE_COMPLEMENTAR = {
-  francesa: '<path d="M32 80H87Q91 77 91 70V58Q91 45 102 45Q113 45 113 58V70Q113 77 117 80H167" fill="none" stroke="#4c745d" stroke-width="5"/><path d="M97 75V60m10 15V60" stroke="#997152" stroke-width="3"/><path d="M84 70h36" stroke="#983e2e" stroke-width="2" stroke-dasharray="3 2"/><path d="M108 60l17-13h38" stroke="#75533e" fill="none"/><g font-size="10" fill="#263e31"><text x="31" y="35">Avesso</text><text x="123" y="41">Borda embutida</text><text x="31" y="96">Direito</text></g>',
-  barra: '<path d="M28 55H161Q173 55 173 67Q173 79 161 79H66Q58 79 58 73Q58 67 66 67H133" fill="none" stroke="#4c745d" stroke-width="5" stroke-linejoin="round"/><path d="M74 48v38" stroke="#983e2e" stroke-width="2" stroke-dasharray="3 2"/><path d="M133 67l9 24h19" stroke="#75533e" fill="none"/><g font-size="10" fill="#263e31"><text x="29" y="44">Direito</text><text x="28" y="94">Avesso</text><text x="99" y="102">Borda embutida</text></g>',
-
-  faces: '<path d="M33 34h103l32 50H64Z" fill="#4d8069"/><path d="M33 34L65 84h44L77 34Z" fill="#e0ebdf"/><path d="M65 84l49 2" stroke="#75482f" stroke-width="2"/><g font-size="11" font-weight="bold"><text x="44" y="26">Avesso</text><text x="97" y="66" fill="#fff">Direito</text></g>',
-  ziguezague: '<path d="M25 58H159" stroke="#476d59" stroke-width="16"/><path d="M32 48l9 20 9-20 9 20 9-20 9 20 9-20 9 20 9-20 9 20 9-20 9 20 9-20" stroke="#9a4833" stroke-width="2" fill="none"/><text x="170" y="62" font-size="10" text-anchor="end">Borda</text>',
-  hongkong: '<path d="M30 58H143" stroke="#5d836a" stroke-width="15"/><path d="M111 48h33q22 10 0 20h-46" stroke="#a4573e" stroke-width="5" fill="none"/><text x="158" y="38" font-size="11" text-anchor="middle">Viés</text>',
-  revel: '<path d="M28 49h132q20 0 6 12H89" fill="none" stroke="#5d836a" stroke-width="7"/><path d="M93 75h60q22-5 20-18" fill="none" stroke="#b77e56" stroke-width="7"/><path d="M124 55v28" stroke="#983e2e" stroke-width="2" stroke-dasharray="3 2"/><g font-size="11"><text x="45" y="39">Corpo livre</text><text x="99" y="96">Revel + margens</text></g>',
-  ziper: '<path d="M30 33H87V84H30ZM170 33H113V84H170Z" fill="#5d836a"/><path d="M93 35h14v47H93Z" fill="#c19170"/><path d="M93 39h14m-14 7h14m-14 7h14m-14 7h14m-14 7h14m-14 7h14" stroke="#78442d" stroke-width="2"/><path d="M99 70l-5 18h12l-5-18Z" fill="#b85e36"/>',
-  ponto_regular: '<path d="M27 60H175" stroke="#385b4a" stroke-width="3" stroke-dasharray="6 5"/>',
-  camadas: '<path d="M30 32H158V67H30Z" fill="#e1ebe0" stroke="#385b4a" stroke-width="2"/><path d="M30 49H172V82H30Z" fill="#769e85" stroke="#385b4a" stroke-width="2"/><path d="M158 32v50M172 36v47" stroke="#9e5335" stroke-width="3" stroke-dasharray="3 3"/>',
-  quebra_linha: '<path d="M25 59H79l5 5 8-9M111 57l6 8 6-6h52M78 60l10-8M117 65l-10 5" fill="none" stroke="#9e5335" stroke-width="2"/>',
-  eixos: '<rect x="44" y="21" width="112" height="74" fill="#dae7dc" stroke="#5c7c67" stroke-width="2"/><path d="M50 23v70m100-70v70" stroke="#7e9b85" stroke-width="3" stroke-dasharray="2 3"/><path d="M66 44h72m-66-5-6 5 6 5m60-10 6 5-6 5M67 56v29m-5-22 5-7 5 7m-10 15 5 7 5-7" fill="none" stroke="#355d48" stroke-width="2"/><text x="102" y="38" text-anchor="middle" font-size="11">Largura</text><text x="77" y="74" font-size="11">Comprimento</text>',
-};
-
-const NOMES_ESQUEMA = {
-  faces: 'Duas faces do tecido sobrepostas', preparo: 'Máquina com agulha e volante',
-  reta: 'Linha da costura paralela à borda', curva: 'Curva e canto marcados no retalho',
-  francesa: 'Bordas cruas embutidas na costura francesa', barra: 'Três camadas na barra dupla',
-  falhas: 'Laçadas no ponto', repuxo: 'Ondas em torno da linha de costura',
-  desvio: 'Linha de pontos curva diante de borda reta', falha_ponto: 'Trecho sem pontos',
-  ponto_regular: 'Linha reta de pontos regulares', camadas: 'Pontas em posições diferentes',
-  quebra_linha: 'Linha partida em duas pontas', eixos: 'Largura atravessa a ourela. Comprimento segue a ourela.',
-  ziguezague: 'Zigue-zague junto à margem', hongkong: 'Viés em torno da borda da margem',
-  revel: 'O ponto atravessa o revel e as margens e deixa o corpo livre',
-  ziper: 'Fitas do zíper e espiral alinhadas às peças',
-};
-
 const CAMPOS_AMOSTRA = [
   ['antesCm', 'Antes do cuidado'],
   ['depoisCm', 'Depois do cuidado'],
@@ -151,10 +120,17 @@ function renderizarEscola(aula) {
 }
 
 function renderizarAcabamento(item) {
-  return '<article>' + arte(item.figura) + '<small>' + e(item.parte) + '</small><h3>' + e(item.nome) + '</h3>'
-    + '<p>' + e(item.escolha) + '</p><details><summary>Treine o acabamento</summary>' + listaGestos(item.gestos)
+  const visual = visualDeTecnica(item.id);
+  return '<article>' + visual.svg + '<h3>' + e(visual.rotuloEmLinguagemComum) + '</h3><small>' + e(item.nome) + '</small>'
+    + '<p>' + e(visual.observe) + '</p><details><summary>Treine o acabamento</summary><p>' + e(item.escolha) + '</p>' + listaGestos(item.gestos)
     + resultadoHtml(item.confira) + '<p>' + e(item.limite) + '</p>'
     + videosHtml(VIDEOS_ACABAMENTOS[item.id]) + fonteHtml(item.fonte) + '</details></article>';
+}
+
+function renderizarTermo(id) {
+  const { svg, termo, rotuloEmLinguagemComum, observe } = visualDeTecnica(id);
+  return '<article>' + svg + '<h3>' + e(rotuloEmLinguagemComum) + '</h3><small>' + e(termo) + '</small><p>'
+    + e(observe) + '</p></article>';
 }
 
 function renderizarDiagnostico(item) {
@@ -194,6 +170,8 @@ export function renderizarAtelieVisual(tecido = '', { linkAcervo } = {}) {
     + fonteHtml(FONTES_ATELIE.agulhas) + '</details>'
     + '<details><summary>Enciclopédia de acabamentos</summary>'
     + '<div class="atelie-grid">' + ACABAMENTOS_ATELIE.map(renderizarAcabamento).join('') + '</div></details>'
+    + '<details><summary>Veja os detalhes da roupa</summary><div class="atelie-grid">'
+    + ['pence', 'cos', 'barra', 'braguilha', 'costura_elastica'].map(renderizarTermo).join('') + '</div></details>'
     + '<details><summary>Algo deu errado? · diagnóstico visual</summary>'
     + '<div class="atelie-grid">' + DIAGNOSTICOS_BANCADA.map(renderizarDiagnostico).join('') + '</div>'
     + '<p class="atelie-nota">Examine o direito e o avesso. O resultado do teste ajuda a investigar a causa.</p>'

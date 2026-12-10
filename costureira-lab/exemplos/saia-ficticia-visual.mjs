@@ -4,6 +4,7 @@ import { quadroDeCostura, tecido, costura, legenda } from '../src/quadros-de-cos
 import { VIDEOS_ATELIE } from '../src/videos-atelie-verificados.mjs';
 import { gerarEstudoSaiaJardim } from '../src/v2/freesewing/saia-jardim.mjs';
 import { proporModelagemAtelie } from '../src/propostas-atelie.mjs';
+import { imagemDaTecnica, imagemEmDataUrl } from '../src/briefing-visuais.mjs';
 
 const imagem = nome => 'data:image/webp;base64,' +
   readFileSync(new URL('../assets/bancada/' + nome + '.webp', import.meta.url)).toString('base64');
@@ -92,24 +93,36 @@ function etapasDeEstudo() {
 
 export function gerarHtmlDemonstracaoVisual() {
   const sumarioHtml = '<nav class="sumario-editorial" aria-label="Comece por um exercício">' +
-    '<a href="#etapa-lateral"><strong>Primeiro ponto</strong><small>Treine a margem em duas camadas.</small></a>' +
+    '<a href="#estilos-jardim"><strong>Compare três saias</strong><small>Veja o que muda no corpo.</small></a>' +
     '<a href="#etapa-barra"><strong>Barra limpa</strong><small>Veja a borda desaparecer sob a dobra.</small></a>' +
     '<a href="./acervo-freesewing.html"><strong>Acervo FreeSewing</strong><small>Explore as peças de 74 projetos.</small></a></nav>';
   const comparacao = gerarEstudoSaiaJardim();
-  const proposta = proporModelagemAtelie({ familia: 'saia', caimento: 'abertura_leve', estrutura: 'plano' });
-  const briefing = '<section class="estudo-briefing" aria-labelledby="briefing-jardim">' +
-    '<h2 id="briefing-jardim">Qual caimento você prefere?</h2><div>' +
-    proposta.opcoesDeModelo.map(opcao =>
+  const perfil = { familia: 'saia', estrutura: 'plano', espessura: 'leve' };
+  const proposta = proporModelagemAtelie({ ...perfil, caimento: 'abertura_leve' });
+  const lapis = proporModelagemAtelie({ ...perfil, caimento: 'ajustado', modeloEscolhido: 'penelope' }).opcoesDeModelo[0];
+  const tresSaias = [...proposta.opcoesDeModelo, lapis];
+  const briefing = '<section class="estudo-briefing" id="estilos-jardim" aria-labelledby="briefing-jardim">' +
+    '<h2 id="briefing-jardim">Como você quer que a saia fique no corpo?</h2>' +
+    '<figure class="comparacao-saias"><img src="' + imagemEmDataUrl({
+      arquivo: 'briefing/modelos/comparacao-saias.webp', mime: 'image/webp',
+    }) + '" alt="A mesma pessoa veste três saias. À esquerda, abre aos poucos abaixo do quadril. No meio, abre bastante e forma ondas. À direita, fica próxima das pernas." width="950" height="503">' +
+    '<figcaption><span>Abre um pouco</span><span>Abre bastante</span><span>Fica junto ao corpo</span></figcaption></figure><div class="opcoes-de-saia">' +
+    tresSaias.map(opcao =>
       '<details name="briefing-jardim"><summary>' + esc(opcao.titulo) + '</summary>' +
-      '<p>' + esc(opcao.efeito) + '</p><p>' + esc(opcao.tecidoSugerido) + '</p>' +
+      '<p><strong>' + esc(opcao.visual.termo) + '</strong> · ' + esc(opcao.visual.observe) + '</p>' +
+      (opcao.tecidoSugerido ? '<p>' + esc(opcao.tecidoSugerido) + '</p>' : '') +
       '<a href="./acervo-freesewing.html#' + esc(opcao.id) + '">Ver peças de ' + esc(opcao.nome) + ' →</a></details>').join('') +
-    '</div></section>';
+    '</div><details class="ver-detalhes-jardim"><summary>Onde ficam os detalhes na roupa?</summary>' +
+    '<div class="detalhes-da-saia">' + ['pence', 'cos', 'barra'].map(imagemDaTecnica).map(visual =>
+      '<figure><img src="' + imagemEmDataUrl(visual) + '" alt="' + esc(visual.alt) + '" loading="lazy">' +
+      '<figcaption><strong>' + esc(visual.rotulo) + '</strong><span>' + esc(visual.termo) + '</span></figcaption></figure>').join('') +
+    '</div></details></section>';
   return montarPaginaBancada({
     tipo: 'saia',
     tituloPagina: 'Costureira Lab · Saia Jardim',
     estado: 'DEMONSTRACAO_NAO_CORTAR',
     titulo: 'Saia Jardim',
-    subtitulo: 'Uma saia midi evasê e cinco exercícios de bancada para começar a costurar.',
+    subtitulo: 'Uma saia abaixo do joelho que se abre aos poucos. Compare como ela veste e pratique cinco gestos de costura.',
     linkMolde: '',
     croquiHtml: '<figure class="croqui"><img src="' + imagem('saia-jardim') +
       '" alt="Saia midi verde, com cós reto e barra evasê, vestida com blusa clara." width="920" height="1150">' +

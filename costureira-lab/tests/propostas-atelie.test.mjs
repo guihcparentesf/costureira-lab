@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { proporModelagemAtelie } from '../src/propostas-atelie.mjs';
 import { conferirBriefingAtelie, pedidoBriefingAtelie } from '../src/briefing-atelie.mjs';
+import { consultarTermoIlustrado } from '../src/briefing-visuais.mjs';
 
 test('o caimento muda o modelo principal e a pergunta explora uma escolha percebida ao vestir', () => {
   const comum = { familia: 'saia', estrutura: 'plano', espessura: 'leve' };
@@ -9,9 +10,20 @@ test('o caimento muda o modelo principal e a pergunta explora uma escolha perceb
   const gode = proporModelagemAtelie({ ...comum, caimento: 'amplo' });
   assert.deepEqual(evase.opcoesDeModelo.map(modelo => modelo.id), ['sarah', 'sandy']);
   assert.deepEqual(gode.opcoesDeModelo.map(modelo => modelo.id), ['sandy', 'sarah']);
-  assert.match(evase.proximaPergunta, /evasê suave.*godê/);
+  assert.match(evase.proximaPergunta, /abre um pouco.*abre bastante/);
+  assert.equal(evase.opcoesDeModelo[0].visual.termo, 'Evasê com pences');
+  assert.equal(evase.opcoesDeModelo[1].visual.termo, 'Godê');
+  assert.ok(evase.acabamentosPorUniao.every(item => item.visual?.tipo === 'esquema_da_costura'));
   assert.ok(evase.alternativasPorRegiao.some(item => item.id === 'ziper-invisivel'));
   assert.equal(gode.alternativasPorRegiao.length, 0);
+});
+
+test('o vocabulário aceita nomes usados por iniciantes e mantém a imagem junto do termo', () => {
+  assert.equal(consultarTermoIlustrado('saia godê').visual.tipo, 'roupa_vestida');
+  assert.equal(consultarTermoIlustrado('Cós elástico').visual.arquivo, 'briefing/modelos/shale.webp');
+  assert.equal(consultarTermoIlustrado('zigue-zague').visual.tipo, 'esquema_da_costura');
+  assert.equal(consultarTermoIlustrado('avesso').visual.termo, 'Direito e avesso');
+  assert.equal(consultarTermoIlustrado('oi-aleatorio').visual, null);
 });
 
 test('uma construção já definida limita candidatos e o tecido orienta a união', () => {

@@ -85,6 +85,7 @@ await rm(dist, { recursive: true, force: true });
 await mkdir(path.join(dist, 'scripts'), { recursive: true });
 await mkdir(path.join(dist, 'docs'), { recursive: true });
 await mkdir(path.join(dist, 'rules'), { recursive: true });
+execFileSync(process.execPath, [path.join(plugin, 'scripts', 'gerar-imagens-briefing.mjs')], { stdio: 'inherit' });
 execFileSync(process.execPath, [path.join(plugin, 'scripts', 'gerar-demonstracao.mjs')], { stdio: 'inherit' });
 
 await Promise.all([

@@ -1,4 +1,4 @@
-# Costureira Lab v2.0.0-alpha.19
+# Costureira Lab v2.0.0-alpha.20
 
 Sistema local no Windows para **engenharia de moldes paramétricos sob medida** com portões *fail-closed* (`G0–G7`), auditoria geométrica independente, benchmark contra blocos reais (**Winifred Aldrich 4ª/6ª ed.**, **Helen Joseph-Armstrong**, **Palmer & Alto**, **Reader's Digest**, **Claire Shaeffer** e **FreeSewing `Titan`/`Paco`/`Bella`/`Breanna` v4.10.2 MIT**) e guias para a máquina **Singer Heavy Duty HD6805 / HD6805C**.
 
@@ -6,7 +6,7 @@ Os geradores MCP de **kimono**, **short**, **blusinha** e **vestido** compartilh
 
 Baixe e abra [Saia Jardim](docs/demonstracoes/saia-ficticia-visual.html) e o [Acervo FreeSewing](docs/demonstracoes/acervo-freesewing.html) na mesma pasta. A Saia Jardim compara o bloco Sarah com um evasê de pences e oferece cinco exercícios em papel ou retalho. O acervo permite pesquisar 74 projetos e ampliar as 73 pranchas de geometria. [Registro da versão](docs/ACERVO-FREESEWING-ALPHA19.md) · [Fontes dos vídeos](docs/FONTES-VIDEO-DE-BANCADA.md)
 
-No briefing, `propor_modelagem_de_atelie` sugere uma construção e uma alternativa quando houver, explica o efeito no caimento, recomenda acabamentos por região e oferece uma pergunta para continuar a conversa. Use `conferir_briefing_de_atelie` para registrar a escolha, o tecido e as medidas confirmadas.
+No briefing, `propor_modelagem_de_atelie` mostra imagens da construção e das alternativas, explica a diferença em linguagem comum e sugere acabamentos por região. `explicar_termo_de_costura` mostra a figura de termos como pence, cós e braguilha. Use `conferir_briefing_de_atelie` para registrar a escolha, o tecido e as medidas confirmadas. [Briefing com imagens](docs/BRIEFING-VISUAL-ALPHA20.md)
 
 > **Documentos normativos da v2:** [`docs/NORMA-GERAL-ENGENHARIA-E-VALIDACAO.md`](docs/NORMA-GERAL-ENGENHARIA-E-VALIDACAO.md) e [`docs/PROPOSTA-REFUNDACAO-V2.md`](docs/PROPOSTA-REFUNDACAO-V2.md).
 

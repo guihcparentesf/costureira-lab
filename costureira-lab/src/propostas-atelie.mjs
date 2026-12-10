@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { ACABAMENTOS_ATELIE } from './atelie-conteudo.mjs';
 import { planejarFamilia } from './atelie-visual.mjs';
 import { obterDesignFreeSewing } from './v2/freesewing/catalogo.mjs';
+import { imagemDaTecnica, visualDoModelo } from './briefing-visuais.mjs';
 
 const identificador = z.string().trim().toLowerCase().regex(/^[a-z][a-z0-9_-]{0,70}$/);
 export const contextoDeModelagem = z.object({
@@ -95,16 +96,20 @@ const propostas = {
 };
 
 const fontes = Object.fromEntries(ACABAMENTOS_ATELIE.map(acabamento => [acabamento.id, acabamento]));
-const normalizarModelo = (modelo, referencia) => ({
-  id: modelo.id, nome: modelo.nome, tipo: modelo.tipo, fonte: modelo.url,
-  titulo: propostas[modelo.id]?.escolha ?? modelo.descricao,
-  efeito: propostas[modelo.id]?.explicacao ?? referencia?.aplicacao ?? modelo.descricao,
-  tradeoff: propostas[modelo.id]?.contrapartida ?? referencia?.limite
-    ?? 'Confira o material e a construção na documentação antes de adaptar.',
-  ...(propostas[modelo.id]?.tecido ? { tecidoSugerido: propostas[modelo.id].tecido } : {}),
-  ...(propostas[modelo.id]?.construcao ? { construcao: propostas[modelo.id].construcao } : {}),
-  status: 'REFERENCIA_DE_BRIEFING',
-});
+function normalizarModelo(modelo, referencia) {
+  const visual = visualDoModelo(modelo.id, modelo.descricao);
+  return {
+    id: modelo.id, nome: modelo.nome, tipo: modelo.tipo, fonte: modelo.url,
+    titulo: visual.tipo === 'roupa_vestida' ? visual.rotulo : propostas[modelo.id]?.escolha ?? modelo.descricao,
+    efeito: propostas[modelo.id]?.explicacao ?? referencia?.aplicacao ?? modelo.descricao,
+    tradeoff: propostas[modelo.id]?.contrapartida ?? referencia?.limite
+      ?? 'Confira o material e a construção na documentação antes de adaptar.',
+    ...(propostas[modelo.id]?.tecido ? { tecidoSugerido: propostas[modelo.id].tecido } : {}),
+    ...(propostas[modelo.id]?.construcao ? { construcao: propostas[modelo.id].construcao } : {}),
+    visual,
+    status: 'REFERENCIA_DE_BRIEFING',
+  };
+}
 
 function escolherModelos(contexto, pesquisa) {
   if (contexto.construcao && !pesquisa.variante) return { opcoes: [], impedimento: null };
@@ -199,7 +204,7 @@ function primeiraPergunta(contexto, modelos, acabamentos, impedimento) {
   if (!contexto.estrutura || contexto.estrutura === 'desconhecida') return 'Você já tem um tecido? Podemos conferir se ele é tecido plano ou malha.';
   if (acabamentos.observar) return 'Qual trecho você quer ajustar na prova? Vamos testar o acabamento preferido antes de fechar a união.';
   if ((contexto.construcao === 'evase_com_pences' || modelos[0]?.id === 'sarah') && modelos.length > 0) {
-    return 'Você prefere o cós bem marcado na cintura ou com uma folga maior para sentar?';
+    return 'Você prefere a faixa da cintura bem ajustada ou um pouco mais folgada para sentar?';
   }
   return 'Ao vestir, o que você quer conferir primeiro: a folga, a maneira de fechar ou o movimento?';
 }
@@ -221,6 +226,12 @@ export function proporModelagemAtelie(input) {
     ? 'O motor disponível nessa família é para tecido plano. Com a malha escolhida, confirme uma construção apropriada antes de traçar.'
     : impedimento;
   const pontoDeAtencao = incompatibilidade ?? escolhasParaGerar[0] ?? acabamentos.observar;
+  const termos = contexto.familia === 'saia' ? ['pence', 'cos', 'barra']
+    : opcoes.some(opcao => ['ashley', 'charlie'].includes(opcao.id)) ? ['braguilha', 'cos'] : [];
+  const comImagem = item => {
+    const visual = imagemDaTecnica(item.id);
+    return { ...item, visual, emLinguagemComum: visual?.rotulo ?? item.nome };
+  };
   return {
     familia: familia.id,
     estadoMotor: familia.estado,
@@ -230,8 +241,12 @@ export function proporModelagemAtelie(input) {
     construcoesDaFamilia: variantes,
     escolhasParaGerar,
     opcoesDeModelo: opcoes,
-    acabamentosPorUniao: acabamentos.sugere,
-    alternativasPorRegiao: sugerirDetalhes(contexto, opcoes[0]),
+    acabamentosPorUniao: acabamentos.sugere.map(comImagem),
+    alternativasPorRegiao: sugerirDetalhes(contexto, opcoes[0]).map(comImagem),
+    termosIlustrados: [
+      ...termos,
+      ...(!contexto.estrutura || contexto.estrutura === 'desconhecida' ? ['tecido-plano', 'malha'] : []),
+    ].map(imagemDaTecnica),
     pontoDeAtencao,
     proximaPergunta: tecidoIncompativel
       ? 'Você prefere manter a malha e explorar outra construção ou usar tecido plano nesta proposta?'

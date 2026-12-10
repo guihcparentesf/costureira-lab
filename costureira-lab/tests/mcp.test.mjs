@@ -143,6 +143,15 @@ test('Contrato real stdio do servidor MCP costureira-local (initialize, tools/li
   const propostaSaia = await chamarAtelie('propor_modelagem_de_atelie', ideiaSaia);
   assert.deepEqual(propostaSaia.opcoesDeModelo.map(item => item.id), ['sarah', 'sandy']);
   assert.equal(propostaSaia.acabamentosPorUniao[0].id, 'francesa');
+  const consultaVisual = await mcp.call('tools/call', { name: 'propor_modelagem_de_atelie', arguments: ideiaSaia });
+  assert.notEqual(consultaVisual.isError, true);
+  const imagens = consultaVisual.content.filter(item => item.type === 'image');
+  assert.deepEqual(imagens.slice(0, 2).map(item => item.mimeType), ['image/webp', 'image/webp']);
+  assert.ok(imagens.slice(2).some(item => item.mimeType === 'image/png'));
+  assert.equal(Buffer.from(imagens[0].data, 'base64').toString('ascii', 8, 12), 'WEBP');
+  const termo = await mcp.call('tools/call', { name: 'explicar_termo_de_costura', arguments: { termo: 'pence' } });
+  assert.equal(termo.content[2].mimeType, 'image/png');
+  assert.match(termo.content[1].text, /dobra costurada/i);
   const briefingSaia = await chamarAtelie('conferir_briefing_de_atelie', { referencia: 'Saia midi com cintura definida', modelagem: ideiaSaia });
   assert.equal(briefingSaia.etapa, 'apresentar_proposta_visual');
   assert.equal(briefingSaia.consultoria.opcoesDeModelo[0].id, 'sarah');

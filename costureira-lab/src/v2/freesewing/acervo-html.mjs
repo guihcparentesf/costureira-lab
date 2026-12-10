@@ -1,6 +1,9 @@
+import { readFileSync } from 'node:fs';
 import { CATALOGO_FREESEWING, FONTE_CATALOGO_FREESEWING, GRUPOS_CATALOGO_FREESEWING, VERSAO_FREESEWING } from './catalogo.mjs';
 import { consultarModeloFreeSewing, gerarPreviaFreeSewing } from './previa.mjs';
+import { obterExemploAcervo } from './visuais.mjs';
 import { CSS_BANCADA_EDITORIAL } from '../../bancada-editorial.mjs';
+import { imagemEmDataUrl, visualDoModelo } from '../../briefing-visuais.mjs';
 
 const escapar = valor => String(valor).replace(/[&<>"]/g, letra => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;',
@@ -29,26 +32,47 @@ function listaMedidas(medidas) {
     '/" target="_blank" rel="noopener noreferrer">' + escapar(nomesMedidas[chave] ?? chave) + '</a></li>').join('') + '</ul>';
 }
 
+const nomesComponentes = {
+  rectangle: 'Retângulo', sleeve: 'Manga', topsleeve: 'Parte de cima da manga',
+  undersleeve: 'Parte de baixo da manga', twoPartSleeve: 'Manga de duas partes',
+  threePartHood: 'Capuz de três partes', hoodCenter: 'Centro do capuz', hoodSide: 'Lateral do capuz',
+};
+
+function botaoImagem(src, alt, rotulo, classe) {
+  return '<button type="button" class="ver-prancha ' + classe + '" aria-label="Ampliar ' + escapar(rotulo) + '" title="' + escapar(alt) + '" data-ampliar>' +
+    '<img src="' + src + '" loading="lazy" decoding="async" alt="' + escapar(alt) + '"></button>';
+}
+
 function ficha(modelo) {
   const { id, nome, descricao, grupo, rotuloGrupo, url, permitePrevia, medidasObrigatorias, componentes } = modelo;
-  let visual = '<div class="componentes"><ul>' + componentes.map(item => '<li>' + escapar(item) + '</li>').join('') + '</ul></div>';
+  const referencia = obterExemploAcervo(id) ?? visualDoModelo(id, descricao);
+  const ilustra = referencia.tipo !== 'pecas_no_papel';
+  const tipoVisual = {
+    roupa_vestida: 'Exemplo vestido', desenho_tecnico: 'Desenho do modelo', exemplo_componentes: 'Exemplos de partes',
+  }[referencia.tipo];
+  const capa = ilustra ? '<figure class="visual-projeto">' +
+    botaoImagem(imagemEmDataUrl(referencia), referencia.alt, descricao, 'ver-modelo') +
+    '<figcaption>' + escapar(tipoVisual) + ' · ' + escapar(referencia.credito) + '</figcaption></figure>' : '';
+  let detalhamento = '<details><summary>Partes da biblioteca</summary><ul>' + componentes.map(
+    item => '<li>' + escapar(nomesComponentes[item.split('.').at(-1)] ?? item) + '</li>',
+  ).join('') + '</ul></details>';
   if (permitePrevia) {
     const previa = gerarPreviaFreeSewing({ id });
     const imagem = 'data:image/svg+xml;base64,' + Buffer.from(previa.svg).toString('base64');
-    visual = '<button type="button" class="ver-prancha" aria-label="Ampliar a prévia de ' + escapar(nome) + '" data-ampliar>' +
-      '<img src="' + imagem + '" loading="lazy" decoding="async" width="640" height="480" alt="Contornos de ' + escapar(nome) + '"></button>';
+    const prancha = botaoImagem(imagem, 'Peças de ' + nome + ' no papel, sem escala.', 'as peças de ' + nome, 'ver-contornos');
+    detalhamento = '<details><summary>Ver peças do molde</summary>' + prancha + '</details>' +
+      '<details><summary>Medidas exigidas</summary>' + listaMedidas(medidasObrigatorias) + '</details>';
   }
   return '<article id="' + escapar(id) + '" data-projeto data-grupo="' + escapar(grupo) + '" data-busca="' +
-    escapar([id, nome, descricao, rotuloGrupo].join(' ')) + '">' + visual +
-    '<div class="ficha"><small>' + escapar(rotuloGrupo) + '</small><h2>' + escapar(nome) + '</h2><p>' + escapar(descricao) + '</p>' +
-    (permitePrevia
-      ? '<details><summary>Medidas exigidas</summary>' + listaMedidas(medidasObrigatorias) + '</details>'
-      : '<p>Componentes para encaixar em um projeto hospedeiro.</p>') +
-    '<a href="' + escapar(url) + '" target="_blank" rel="noopener noreferrer">Documentação do projeto ↗</a></div></article>';
+    escapar([id, nome, descricao, rotuloGrupo, referencia.rotulo].join(' ')) + '">' + capa +
+    '<div class="ficha"><small>' + escapar(rotuloGrupo) + '</small><h2>' + escapar(referencia.rotulo) + '</h2>' +
+    '<p>' + escapar(nome) + (referencia.termo && referencia.termo !== referencia.rotulo ? ' · ' + escapar(referencia.termo) : '') + '</p>' +
+    detalhamento + '<a href="' + escapar(url) + '" target="_blank" rel="noopener noreferrer">Documentação do projeto ↗</a></div></article>';
 }
 
 export function renderizarAcervoFreeSewing() {
   const total = CATALOGO_FREESEWING.length;
+  const licenca = readFileSync(new URL('../../../assets/licenses/FreeSewing-4.10.2.txt', import.meta.url), 'utf8');
   const opcoes = Object.entries(GRUPOS_CATALOGO_FREESEWING).map(([id, rotulo]) =>
     '<option value="' + escapar(id) + '">' + escapar(rotulo) + '</option>').join('');
   const fichas = CATALOGO_FREESEWING.map(item => ficha(consultarModeloFreeSewing(item.id))).join('\n');
@@ -76,10 +100,14 @@ export function renderizarAcervoFreeSewing() {
   .projetos { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,17rem),1fr)); gap:1rem; align-items:stretch; }
   article { min-width:0; border:1px solid var(--linha); border-radius:.8rem; overflow:hidden; background:var(--folha); scroll-margin-top:1rem; }
   article:target { outline:3px solid var(--verde); outline-offset:2px; }
-  .ver-prancha { display:block; width:100%; padding:0; border:0; background:none; cursor:zoom-in; border-bottom:1px solid var(--linha); }
+  .visual-projeto { margin:0; background:#eeebe2; border-bottom:1px solid var(--linha); }
+  .visual-projeto figcaption { min-height:2rem; padding:.3rem .6rem; color:var(--suave); font-size:.72rem; }
+  .ver-prancha { display:block; width:100%; padding:0; border:0; background:none; cursor:zoom-in; }
   .ver-prancha:focus-visible { outline-offset:-4px; }
   img { display:block; max-width:100%; height:auto; }
-  .ver-prancha img { width:100%; }
+  .ver-modelo { aspect-ratio:4/3; }
+  .ver-modelo img { width:100%; height:100%; aspect-ratio:4/3; object-fit:contain; }
+  .ver-contornos img { width:100%; }
   .ficha { padding:.8rem 1rem 1rem; }
   .ficha h2 { margin:.1em 0; font:1.7rem/1.2 Georgia,serif; }
   .ficha p { margin:.3rem 0 .8rem; }
@@ -88,13 +116,12 @@ export function renderizarAcervoFreeSewing() {
   .ficha a { display:inline-block; }
   .medidas-projeto { margin:0; padding-left:1.15rem; }
   .medidas-projeto a { min-height:0; padding:.25rem 0; font-weight:500; }
-  .componentes { min-height:12rem; padding:.6rem 1rem; background:#e8ede2; overflow-wrap:anywhere; }
-  .componentes ul { padding-left:1.2rem; columns:2; font-size:.85rem; }
   dialog { width:min(60rem,96vw); max-height:94dvh; border:1px solid var(--linha); padding:1rem; border-radius:.8rem; background:var(--folha); }
   dialog::backdrop { background:#16251ec5; }
   dialog img { width:100%; max-height:75dvh; object-fit:contain; }
   dialog button { min-height:44px; padding:0 .8rem; margin-bottom:.6rem; background:var(--verde); color:white; border:0; border-radius:.45rem; font:inherit; cursor:pointer; }
   footer { margin-top:1.4rem; color:var(--suave); }
+  footer pre { white-space:pre-wrap; max-width:72ch; }
   @media(max-width:480px) { .filtros { grid-template-columns:1fr; } }
 ${CSS_BANCADA_EDITORIAL}
 </style>
@@ -104,8 +131,8 @@ ${CSS_BANCADA_EDITORIAL}
   <header>
     <span>Costureira Lab</span>
     <h1>Acervo FreeSewing</h1>
-    <p>${total} projetos da coleção ${VERSAO_FREESEWING}. Explore as peças e as medidas de cada construção.</p>
-    <p>Prévias com medidas fictícias · sem escala para corte.</p>
+    <p>${total} projetos da coleção ${VERSAO_FREESEWING}. Veja o formato da roupa ou do objeto e abra as peças do molde quando quiser.</p>
+    <p>Pranchas de estudo com medidas fictícias · sem escala para corte.</p>
     <a href="./saia-ficticia-visual.html#estudo-sarah">Veja o bloco Sarah aplicado à Saia Jardim →</a>
   </header>
   <form class="filtros" role="search" aria-label="Filtrar projetos">
@@ -114,9 +141,12 @@ ${CSS_BANCADA_EDITORIAL}
   </form>
   <p id="total" role="status">${total} projetos</p>
   <div class="projetos">${fichas}</div>
-  <footer><p>Catálogo de origem, autoria e instruções. <a href="${FONTE_CATALOGO_FREESEWING}" rel="noopener noreferrer">FreeSewing</a></p></footer>
+  <footer>
+    <p>Desenhos FreeSewing sob licença MIT. <a href="${FONTE_CATALOGO_FREESEWING}" rel="noopener noreferrer">Catálogo original</a></p>
+    <details><summary>Licença dos desenhos</summary><pre>${escapar(licenca)}</pre></details>
+  </footer>
 </main>
-<dialog aria-label="Prévia geométrica ampliada"><form method="dialog"><button>Fechar ampliação</button></form><img alt=""></dialog>
+<dialog aria-label="Prévia ampliada"><form method="dialog"><button>Fechar ampliação</button></form><img alt=""></dialog>
 <script>
   const busca = document.querySelector('#busca');
   const grupo = document.querySelector('#grupo');

@@ -1,0 +1,281 @@
+{
+  "desenhos": {
+    "aaron": {
+      "blob": "5680bb88bc9923efc29c82e4992624377b76978d",
+      "origem": "artwork/linedrawings/aaron.svg"
+    },
+    "albert": {
+      "blob": "cac433c625c7fc3f7414746610e9a92d9e47c39c",
+      "origem": "artwork/linedrawings/albert.svg"
+    },
+    "ashley": {
+      "blob": "ad97c87a4475b1285573076a85d5dbbfb9e2ea43",
+      "origem": "packages/react/components/LineDrawing/ashley.mjs"
+    },
+    "bee": {
+      "blob": "f0db824a52d3e1b12d4b06421d29d084580bd870",
+      "origem": "artwork/linedrawings/bee.svg"
+    },
+    "bella": {
+      "blob": "16c7a0980f27a54647f5b75e26d921d4952f99cc",
+      "origem": "artwork/linedrawings/bella.svg"
+    },
+    "benjamin": {
+      "blob": "0297860cf9cd823fedbba884d1deddd56ffe9ad0",
+      "origem": "artwork/linedrawings/benjamin.svg"
+    },
+    "bent": {
+      "blob": "494fbff4ba7774e1153b44fd721d148107a39019",
+      "origem": "artwork/linedrawings/bent.svg"
+    },
+    "bibi": {
+      "blob": "247bb05bd0227790cb382e55017c8bb3366ededa",
+      "origem": "packages/react/components/LineDrawing/bibi.mjs"
+    },
+    "bob": {
+      "blob": "00be194e0fec68ea18a9415ab4e330c8fdb0eed1",
+      "origem": "packages/react/components/LineDrawing/bob.mjs"
+    },
+    "breanna": {
+      "blob": "38e5648baa8231bc39ad1ed34bcdba3d631d26d9",
+      "origem": "artwork/linedrawings/breanna.svg"
+    },
+    "brian": {
+      "blob": "3c14bc4f3e13985d4406e77a6ad382cc06ee3c21",
+      "origem": "artwork/linedrawings/brian.svg"
+    },
+    "bruce": {
+      "blob": "ecb5c0e8214f3bc717c951e1b3e37428b2cbbdbb",
+      "origem": "artwork/linedrawings/bruce.svg"
+    },
+    "carlita": {
+      "blob": "d2be7a3e58f7feaab23f5989cba75a432c4bcd5a",
+      "origem": "artwork/linedrawings/carlita.svg"
+    },
+    "carlton": {
+      "blob": "1674cd239ecc5dfc52a2d91a39aeedd2fcb087cc",
+      "origem": "artwork/linedrawings/carlton.svg"
+    },
+    "cathrin": {
+      "blob": "22fa8b80d2520983df36aee564faa144ec385c15",
+      "origem": "artwork/linedrawings/cathrin.svg"
+    },
+    "charlie": {
+      "blob": "9f1b43120d13e259adbdb4b06238f0127d559592",
+      "origem": "artwork/linedrawings/charlie.svg"
+    },
+    "cornelius": {
+      "blob": "b8ae620ec7a49052303d36d22d2d6ccbd640d700",
+      "origem": "packages/react/components/LineDrawing/cornelius.mjs"
+    },
+    "crux": {
+      "blob": "2db0b98e1ebca4f7edb0435a8ffe232f3b88bd84",
+      "origem": "artwork/linedrawings/crux.svg"
+    },
+    "devon": {
+      "blob": "29a5e9de7686c348cfcf6c0a4822d34f69e2bc48",
+      "origem": "artwork/linedrawings/devon.svg"
+    },
+    "diana": {
+      "blob": "3b40e2d0456e8d47a45c92c75097dc4bf5655474",
+      "origem": "artwork/linedrawings/diana.svg"
+    },
+    "florence": {
+      "blob": "859cfaa6d3ec0bb2573416763c497f334b39bc5f",
+      "origem": "artwork/linedrawings/florence.svg"
+    },
+    "florent": {
+      "blob": "1dad76a7d5609a98106065b148e2903f1683d0ff",
+      "origem": "artwork/linedrawings/florent.svg"
+    },
+    "gozer": {
+      "blob": "6344f7b225e0a124c9b83c6f0e9b7ad1e3c40d64",
+      "origem": "packages/react/components/LineDrawing/gozer.mjs"
+    },
+    "hannah": {
+      "blob": "b57f3777f915c72b65326a6d46f41aa8b3500a59",
+      "origem": "packages/react/components/LineDrawing/hannah.mjs"
+    },
+    "hi": {
+      "blob": "d36bc4807a622c2714fea0257703cb1f33fefd40",
+      "origem": "packages/react/components/LineDrawing/hi.mjs"
+    },
+    "holmes": {
+      "blob": "4b5f3dc34be14c5034cdb524fdd5dce0a717360f",
+      "origem": "artwork/linedrawings/holmes.svg"
+    },
+    "hortensia": {
+      "blob": "4fd1f01dd28c3d5fcf447c02580571d55df4fae5",
+      "origem": "packages/react/components/LineDrawing/hortensia.mjs"
+    },
+    "huey": {
+      "blob": "24327c4a99bc26403850aac6009be9a34838e113",
+      "origem": "artwork/linedrawings/huey.svg"
+    },
+    "hugo": {
+      "blob": "ebd8d0e739f99c0daaabdb5f519e3565faff447c",
+      "origem": "artwork/linedrawings/hugo.svg"
+    },
+    "jaeger": {
+      "blob": "a8bd79f24eccc6ad350d047119396d3294504493",
+      "origem": "artwork/linedrawings/jaeger.svg"
+    },
+    "jane": {
+      "blob": "9e0dd4ae54345c202de8a9bf8b6587d1b9dfc253",
+      "origem": "packages/react/components/LineDrawing/jane.mjs"
+    },
+    "jett": {
+      "blob": "f0e2e80abbc9216016bdd5742865963fc69aeaf0",
+      "origem": "packages/react/components/LineDrawing/jett.mjs"
+    },
+    "lucy": {
+      "blob": "e14c13a31113a653da26eedfe3d3006c640dc0f0",
+      "origem": "artwork/linedrawings/lucy.svg"
+    },
+    "lumina": {
+      "blob": "e262536fa8bd461412823a7cc02a6984dcda5936",
+      "origem": "packages/react/components/LineDrawing/lumina.mjs"
+    },
+    "lumira": {
+      "blob": "3c0b49729c4b1a36d8af9b308b64248c1dba239c",
+      "origem": "packages/react/components/LineDrawing/lumira.mjs"
+    },
+    "lunetius": {
+      "blob": "a5cb8146f3d5dc40c4127e48ae6114cf3e5f70c8",
+      "origem": "artwork/linedrawings/lunetius.svg"
+    },
+    "noble": {
+      "blob": "8b8ba0d93b5ab1df54d5b9525fecae242d2b320d",
+      "origem": "packages/react/components/LineDrawing/noble.mjs"
+    },
+    "octoplushy": {
+      "blob": "ea0c9f787dea6015b1900b6288d9798e4f79ebc3",
+      "origem": "artwork/linedrawings/octoplushy.svg"
+    },
+    "onyx": {
+      "blob": "fde907efc92df4e9fcb436467ca489bebd3240db",
+      "origem": "artwork/linedrawings/onyx.svg"
+    },
+    "otis": {
+      "blob": "df842e78ad561fa2d7883713c817b888872041da",
+      "origem": "artwork/linedrawings/otis.svg"
+    },
+    "paco": {
+      "blob": "004313ca8a02a666b7330ba82fe33b1723df267d",
+      "origem": "artwork/linedrawings/paco.svg"
+    },
+    "penelope": {
+      "blob": "00dbc97ecceea39c941ffaa1f5da2ac126a3d788",
+      "origem": "artwork/linedrawings/penelope.svg"
+    },
+    "percy": {
+      "blob": "b8230b30881562b798ec59ed7595044729153e4b",
+      "origem": "artwork/linedrawings/percy.svg"
+    },
+    "polly": {
+      "blob": "a21161c8090b3d15f8de099816ffb529dc23c501",
+      "origem": "artwork/linedrawings/polly.svg"
+    },
+    "sabrina": {
+      "blob": "acc78422dc183c0ddac5b04df1bc086b32b468ce",
+      "origem": "packages/react/components/LineDrawing/sabrina.mjs"
+    },
+    "sandy": {
+      "blob": "81a15ac1f7bd6396d1e3dab3ab44f360785fab66",
+      "origem": "artwork/linedrawings/sandy.svg"
+    },
+    "sarah": {
+      "blob": "b7f30daeb70f02fade2cfef58d571735be9e34a7",
+      "origem": "artwork/linedrawings/sarah.svg"
+    },
+    "shale": {
+      "blob": "d3f994706328b21e17d1037e3a602f04e68a6148",
+      "origem": "packages/react/components/LineDrawing/shale.mjs"
+    },
+    "shelly": {
+      "blob": "090daebc1bfda4044e65d8bedce3968158636769",
+      "origem": "packages/react/components/LineDrawing/shelly.mjs"
+    },
+    "shin": {
+      "blob": "538ebdfd226b0036a9165fef70f19570770e4e38",
+      "origem": "artwork/linedrawings/shin.svg"
+    },
+    "simon": {
+      "blob": "b42c99c5b6ce2d07ce961772b69b98078759cf92",
+      "origem": "artwork/linedrawings/simon.svg"
+    },
+    "simone": {
+      "blob": "683071e751b536977f3b35401bf04f2e145fbd26",
+      "origem": "packages/react/components/LineDrawing/simone.mjs"
+    },
+    "skully": {
+      "blob": "953dbf3b7556c00b511b5bd3152f3eba9ab84a58",
+      "origem": "packages/react/components/LineDrawing/skully.mjs"
+    },
+    "sophie": {
+      "blob": "d21f97b98bc305ff6406f3b08237e3a7ffb6fd4d",
+      "origem": "packages/react/components/LineDrawing/sophie.mjs"
+    },
+    "sven": {
+      "blob": "a7337131df76cb3bb6cbf5c9ff0969492714ec85",
+      "origem": "artwork/linedrawings/sven.svg"
+    },
+    "tamiko": {
+      "blob": "7f7d51cfbcf5a7eafd7366ab9eb05b87850246a2",
+      "origem": "artwork/linedrawings/tamiko.svg"
+    },
+    "teagan": {
+      "blob": "be5dba9eda315bc2f53e30bb04944bff81244969",
+      "origem": "artwork/linedrawings/teagan.svg"
+    },
+    "tiberius": {
+      "blob": "05748a00d88b2b47f01842a19d95cb24dba3e26a",
+      "origem": "artwork/linedrawings/tiberius.svg"
+    },
+    "tina": {
+      "blob": "abb2947793dbd6eafb157f36990b6c137b451b13",
+      "origem": "packages/react/components/LineDrawing/tina.mjs"
+    },
+    "titan": {
+      "blob": "3d2dbf6bd54e38ac2767dfa32acd4bd9df0201dd",
+      "origem": "packages/react/components/LineDrawing/titan.mjs"
+    },
+    "toni": {
+      "blob": "aa76af531e5a035b1d7c8113ef0629a93658a52c",
+      "origem": "packages/react/components/LineDrawing/toni.mjs"
+    },
+    "trayvon": {
+      "blob": "726780a70afbc8864674441ad9d66ffd8e40e653",
+      "origem": "artwork/linedrawings/trayvon.svg"
+    },
+    "tristan": {
+      "blob": "f93cafb7694c16497f39628d35a3b6e0495493d8",
+      "origem": "packages/react/components/LineDrawing/tristan.mjs"
+    },
+    "uma": {
+      "blob": "df34225f8904ad9d43fabcc68a985d50f657d736",
+      "origem": "packages/react/components/LineDrawing/uma.mjs"
+    },
+    "umbra": {
+      "blob": "de26502fe75fa077f0f578f17f0e360b601d0f7b",
+      "origem": "packages/react/components/LineDrawing/umbra.mjs"
+    },
+    "wahid": {
+      "blob": "ac216c975e11e40c3d6bb98be24e27f7b0e0a669",
+      "origem": "artwork/linedrawings/wahid.svg"
+    },
+    "walburga": {
+      "blob": "e54d8c41fc939bf5a9819f763cd177861a374eca",
+      "origem": "artwork/linedrawings/walburga.svg"
+    },
+    "waralee": {
+      "blob": "c3f60020766255069e62f2574cce8dc52ed342fe",
+      "origem": "artwork/linedrawings/waralee.svg"
+    },
+    "yuri": {
+      "blob": "a47ce1765d99d9c68f9629f938690c58e4cd818e",
+      "origem": "artwork/linedrawings/yuri.svg"
+    }
+  },
+  "revisao": "3d290d25d0b6a65852dd31aec125c97bc8ca6e2c"
+}
