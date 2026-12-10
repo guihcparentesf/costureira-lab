@@ -165,7 +165,7 @@ export function renderizarEtapas(etapas, ilustracao, { fases, tecido = null }) {
       <h2 id="titulo-${esc(id)}">${esc(etapa.titulo)}</h2>
       ${etapa.aviso ? `<p class="aviso">${esc(etapa.aviso)}</p>` : ''}
       <div class="gesto${quadro ? ' com-desenho' : ''}${etapa.quadroLargo ? ' quadro-largo' : ''}">
-        <p class="acao">${esc(etapa.acao)}</p>
+        ${quadro && etapa.gestosVisuais?.length ? `<div class="acao acao-visual"><ol class="gestos-curtos">${etapa.gestosVisuais.map(gesto => `<li>${esc(gesto)}</li>`).join('')}</ol><details class="acao-completa"><summary>Explicação completa</summary><p>${esc(etapa.acao)}</p></details><p class="acao-impressa">${esc(etapa.acao)}</p></div>` : `<p class="acao">${esc(etapa.acao)}</p>`}
         ${quadro ? `<figure class="desenho"><figcaption>Esquema da etapa · sem escala <button type="button" class="ampliar-quadro" hidden>Ampliar desenho</button></figcaption>${quadro}</figure>` : ''}
         <p class="confira"><strong>Confira</strong> ${esc(etapa.confira)}</p>
       </div>
