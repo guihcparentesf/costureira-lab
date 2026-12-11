@@ -36,6 +36,14 @@ import {
 import { medidasShort } from './short.mjs';
 import { gerarCafetaDemonstracao } from './cafeta.mjs';
 import { conferirBriefingAtelie, pedidoBriefingAtelie } from './briefing-atelie.mjs';
+import { ACABAMENTOS_ATELIE, FAMILIAS_ATELIE, TECIDOS_ESTUDO, ESCOLA_ATELIE, DIAGNOSTICOS_BANCADA, planejarFamilia, estudarAmostra, diagnosticarBancada } from './atelie-visual.mjs';
+import { VIDEOS_ATELIE } from './videos-atelie-verificados.mjs';
+import { listarDesignsFreeSewing, VERSAO_FREESEWING } from './v2/freesewing/catalogo.mjs';
+import { consultarModeloFreeSewing, pedidoPreviaFreeSewing } from './v2/freesewing/previa.mjs';
+import { salvarEstudoSaiaJardim, salvarPreviaFreeSewing } from './v2/freesewing/exportar-previa.mjs';
+import { estudoSaiaJardimSchema } from './v2/freesewing/saia-jardim.mjs';
+import { contextoDeModelagem, proporModelagemAtelie } from './propostas-atelie.mjs';
+import { consultarTermoIlustrado, midiaDaTecnica, midiasDaConsultoria, visualDoModelo } from './briefing-visuais.mjs';
 import manifesto from '../plugin.json' with { type: 'json' };
 
 async function resolverRaiz() {
@@ -54,10 +62,10 @@ async function resolverRaiz() {
 
 const raiz = await resolverRaiz();
 const server = new McpServer({ name: 'costureira-local', version: manifesto.version }, {
-  instructions: 'Para pedidos de uma roupa nova a partir de foto, link, peça ou ideia, use a skill briefing-de-atelie antes dos geradores. Converse, mostre a proposta vestida, recomende tecido e ensine visualmente as medidas faltantes. Depois do aceite, valide as entradas no motor da categoria. Para uma demonstração explicitamente solicitada, preserve a indicação de medidas fictícias.',
+  instructions: 'Use a skill briefing-de-atelie para roupas novas. Antes de pedir uma escolha, chame propor_modelagem_de_atelie e mostre a imagem que acompanha cada opção. Aponte o detalhe visível em palavras simples antes do nome técnico. Mostre a roupa vestida quando a escolha depende do caimento e a vista de lado ou do avesso para um acabamento. Use explicar_termo_de_costura se uma palavra for nova para a pessoa. Reúna as escolhas confirmadas em conferir_briefing_de_atelie. Após o aceite, valide a variante disponível antes de gerar o molde. Identifique demonstrações com medidas fictícias.',
 });
 
-function ferramenta(nome, description, schema, readOnly, executar) {
+function ferramenta(nome, description, schema, readOnly, executar, ilustrar) {
   server.registerTool(nome, {
     description,
     inputSchema: z.object(schema).strict(),
@@ -66,16 +74,69 @@ function ferramenta(nome, description, schema, readOnly, executar) {
     },
   }, async args => {
     try {
-      return { content: [{ type: 'text', text: JSON.stringify(await executar(args), null, 2) }] };
+      const resultado = await executar(args);
+      return { content: [{ type: 'text', text: JSON.stringify(resultado, null, 2) }, ...(ilustrar?.(resultado) ?? [])] };
     } catch (err) {
       return { isError: true, content: [{ type: 'text', text: err.message }] };
     }
   });
 }
 
+ferramenta('catalogo_atelie_visual', 'Lista exercícios, tecidos, acabamentos, referências em vídeo e famílias de roupas.', {}, true, () => ({
+  familias: FAMILIAS_ATELIE, tecidos: TECIDOS_ESTUDO, escola: ESCOLA_ATELIE,
+  acabamentos: ACABAMENTOS_ATELIE, diagnosticos: DIAGNOSTICOS_BANCADA, videos: VIDEOS_ATELIE,
+}));
+ferramenta('catalogo_freesewing', 'Busca todos os projetos FreeSewing instalados por nome, descrição, grupo, família ou tipo.', {
+  consulta: z.string().trim().max(180).optional(),
+  grupo: z.string().trim().max(60).optional(),
+  familia: z.string().trim().max(60).optional(),
+  tipo: z.enum(['molde', 'bloco', 'componentes']).optional(),
+}, true, argumentos => {
+  const projetos = listarDesignsFreeSewing(argumentos);
+  return { versao: VERSAO_FREESEWING, total: projetos.length, projetos };
+});
+ferramenta('consultar_modelo_freesewing', 'Mostra a imagem, as medidas originais exigidas, a autoria e a documentação de um projeto.', {
+  id: pedidoPreviaFreeSewing.shape.id,
+}, true, ({ id }) => {
+  const modelo = consultarModeloFreeSewing(id);
+  return { ...modelo, visual: visualDoModelo(id, modelo.descricao) };
+}, midiaDaTecnica);
+ferramenta('gerar_previa_freesewing', 'Salva uma vista de estudo sem escala. Usa um perfil fictício ou medidas completas em milímetros, com ângulos em graus. A prévia não libera molde ou corte.',
+  pedidoPreviaFreeSewing.shape, false, argumentos => salvarPreviaFreeSewing(raiz, argumentos));
+ferramenta('estudar_saia_jardim', 'Compara o bloco Sarah real com o evasê Jardim nas linhas nominais e registra as pendências G0–G7. Saída sem escala para estudo.',
+  estudoSaiaJardimSchema.shape, false, argumentos => salvarEstudoSaiaJardim(raiz, argumentos));
+ferramenta('propor_modelagem_de_atelie', 'Use durante o briefing. Sugere referências de molde, explica o efeito do caimento, oferece acabamento por região e devolve uma pergunta para continuar a conversa.',
+  contextoDeModelagem.shape, true, proporModelagemAtelie, midiasDaConsultoria);
+ferramenta('explicar_termo_de_costura', 'Mostra a figura de bancada e a explicação em linguagem comum para um termo de costura.',
+  { termo: z.string().trim().min(1).max(80) }, true, ({ termo }) => consultarTermoIlustrado(termo), midiaDaTecnica);
+ferramenta('diagnosticar_falha_bancada', 'Mostra hipóteses, teste reversível e limites para falha de costura; nunca confirma diagnóstico automaticamente.', {id:z.string().trim().min(1).max(100)}, true, ({id})=>diagnosticarBancada(id));
+ferramenta('planejar_nova_familia', 'Organiza a pesquisa por construção, com métodos candidatos e evidências exigidas. Informe o id da variante quando conhecido.', {
+  id: z.string().trim().min(1).max(100),
+  construcao: z.string().trim().min(1).max(100).optional(),
+}, true, ({ id, construcao }) => planejarFamilia(id, construcao));
+const medicaoRetalho = z.object({
+  antesCm: z.number().positive().optional(),
+  depoisCm: z.number().positive().optional(),
+  repousoCm: z.number().positive().optional(),
+  esticadoCm: z.number().positive().optional(),
+  recuperadoCm: z.number().positive().optional(),
+}).strict();
+ferramenta('estudar_amostra_tecido', 'Calcula as medidas de um retalho no comprimento e na largura, distingue estrutura e composição e lista pendências.', {
+  ...medicaoRetalho.shape,
+  eixos: z.object({ comprimento: medicaoRetalho.optional(), largura: medicaoRetalho.optional() }).strict().optional(),
+  estrutura: z.enum(['plano', 'malha', 'desconhecida']).optional(),
+  composicao: z.string().max(200).optional(),
+  larguraUtilCm: z.number().positive().optional(),
+  desfia: z.enum(['pouco', 'muito', 'nao_testado']).optional(),
+  ferro: z.enum(['ok', 'problema', 'nao_testado']).optional(),
+  costura: z.enum(['ok', 'problema', 'nao_testado']).optional(),
+}, true, estudarAmostra);
+
 ferramenta('conferir_briefing_de_atelie',
-  'Organiza a conversa sobre uma roupa nova e indica o próximo passo antes do molde. Confere proposta visual, tecido, medidas indispensáveis e aceite. Use a skill briefing-de-atelie para conversar e mostrar as imagens.',
-  pedidoBriefingAtelie.shape, true, conferirBriefingAtelie);
+  'Organiza a conversa sobre uma roupa nova. Com modelagem, propõe moldes, acabamentos e a próxima pergunta. Confere croqui, tecido, medidas indispensáveis e aceite.',
+  pedidoBriefingAtelie.shape, true, conferirBriefingAtelie, resultado =>
+    resultado.etapa === 'apresentar_proposta_visual' && resultado.consultoria
+      ? midiasDaConsultoria(resultado.consultoria) : []);
 
 ferramenta('gerar_cafeta_demonstracao',
   'Gera o molde A4 e o guia de bancada de um vestido cafetã midi de medidas fictícias, para estudo.',

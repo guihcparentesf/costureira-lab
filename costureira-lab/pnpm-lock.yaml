@@ -4,7 +4,7 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
-packageExtensionsChecksum: sha256-e3h65DrqzkI5jpcljKTOf+QC8mdbHseKDuEO4s3pA5c=
+packageExtensionsChecksum: sha256-KNLZXwA7f4ri/+7l6oS19bjjYvsF31+RTofdsQYIbs4=
 
 importers:
 
@@ -16,12 +16,21 @@ importers:
       '@freesewing/breanna':
         specifier: 4.10.2
         version: 4.10.2(@freesewing/brian@4.10.2(@freesewing/core@4.10.2)(@freesewing/library@4.10.2(@freesewing/core@4.10.2))(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2)))(@freesewing/core@4.10.2)
+      '@freesewing/collection':
+        specifier: 4.10.2
+        version: 4.10.2(@freesewing/plugin-path-utils@4.10.2(@freesewing/core@4.10.2))(@freesewing/plugin-ringsector@4.10.2(@freesewing/core@4.10.2))
       '@freesewing/core':
+        specifier: 4.10.2
+        version: 4.10.2
+      '@freesewing/models':
         specifier: 4.10.2
         version: 4.10.2
       '@freesewing/paco':
         specifier: 4.10.2
         version: 4.10.2(@freesewing/core@4.10.2)(@freesewing/snapseries@4.10.2)(@freesewing/titan@4.10.2(@freesewing/core@4.10.2)(@freesewing/snapseries@4.10.2))
+      '@freesewing/sarah':
+        specifier: 4.10.2
+        version: 4.10.2(@freesewing/core@4.10.2)(@freesewing/plugin-path-utils@4.10.2(@freesewing/core@4.10.2))
       '@freesewing/titan':
         specifier: 4.10.2
         version: 4.10.2(@freesewing/core@4.10.2)(@freesewing/snapseries@4.10.2)
@@ -35,6 +44,9 @@ importers:
         specifier: 3.25.76
         version: 3.25.76
     devDependencies:
+      '@resvg/resvg-js':
+        specifier: 2.6.2
+        version: 2.6.2
       esbuild:
         specifier: 0.27.7
         version: 0.27.7
@@ -197,8 +209,61 @@ packages:
     cpu: [x64]
     os: [win32]
 
+  '@freesewing/aaron@4.10.2':
+    resolution: {integrity: sha512-yaqsGVm+tA9T8NxCJKbYSWtYWm55RmQ/V478qA6qTpQXk7ieoZHENzmJDPfIbGPpPF1WUptW60t1/TOIn7C3gQ==}
+    engines: {node: '>= 20'}
+    peerDependencies:
+      '@freesewing/brian': 4.10.2
+      '@freesewing/core': 4.10.2
+      '@freesewing/plugin-bust': 4.10.2
+
+  '@freesewing/albert@4.10.2':
+    resolution: {integrity: sha512-szMsp50HA5tykH9YKNJurwr+9lh2WvbjFTjaKtAXYHVre1HpjaG6sxVItAG/V6RJJeGuh2us/O+RdIIWCXiwyg==}
+    engines: {node: '>= 20'}
+    peerDependencies:
+      '@freesewing/core': 4.10.2
+
+  '@freesewing/ashley@4.10.2':
+    resolution: {integrity: sha512-m4rhPFb7o4o+dBeKxqk8txQpZBUB6BnpGPBKuhbeXEcaYQN5lAH6GjsU264N4VcaI/rDPvo8dg8VxWFiLdijig==}
+    engines: {node: '>= 20'}
+    peerDependencies:
+      '@freesewing/core': 4.10.2
+
+  '@freesewing/bee@4.10.2':
+    resolution: {integrity: sha512-OQOuY1f5h07vYfLwauX3Hr2JqEj3U5Ms5k3xVw981aWWjg1YyBWkyReEMFjqsjgdqP1quKaOHJWewRjB3F78yg==}
+    engines: {node: '>= 20'}
+    peerDependencies:
+      '@freesewing/bella': 4.10.2
+      '@freesewing/core': 4.10.2
+
   '@freesewing/bella@4.10.2':
     resolution: {integrity: sha512-+a9H2dSSNvGDrr5uX2k2FmhVzUXHnFjPONHN1FTxoKBoBdWf2oINrE2LQgwP2G06MWOu+E/ozXacGEfpriiiAg==}
+    engines: {node: '>= 20'}
+    peerDependencies:
+      '@freesewing/core': 4.10.2
+
+  '@freesewing/benjamin@4.10.2':
+    resolution: {integrity: sha512-nP7zFnH4xCFCbDOZCf8YpEOku8gX6BomMq3yweUl38veC43DoeJXnVR1Z37Zmvjol+WtqvoM3mKuncOXYlAFTw==}
+    engines: {node: '>= 20'}
+    peerDependencies:
+      '@freesewing/core': 4.10.2
+
+  '@freesewing/bent@4.10.2':
+    resolution: {integrity: sha512-9Sh4xM2DBCbK9XtzvcVM5PWGyPHNkUMHQ2oLkkWsWtUR90riwqRaGVIqI44u6BhIYWl8zkbXB1DSEP3vvpAO4g==}
+    engines: {node: '>= 20'}
+    peerDependencies:
+      '@freesewing/brian': 4.10.2
+      '@freesewing/core': 4.10.2
+      '@freesewing/plugin-bust': 4.10.2
+
+  '@freesewing/bibi@4.10.2':
+    resolution: {integrity: sha512-CjdC+GL5l1Jvs7PHNGZevoo987zauozZ2fMZ+u9wuex4ESMBGnFN8F/GudqmIr9cyolLypJWfhqMeBuU9nCz/w==}
+    engines: {node: '>= 20'}
+    peerDependencies:
+      '@freesewing/core': 4.10.2
+
+  '@freesewing/bob@4.10.2':
+    resolution: {integrity: sha512-MCp1ozprEJ2yHxlKXJoPCsqJ6Qo7kLik7SxKp6qgV6a31vWo34PI7vPN4eBrrq6xuhVfOGX/sSMSXp98oSOgEw==}
     engines: {node: '>= 20'}
     peerDependencies:
       '@freesewing/core': 4.10.2
@@ -218,6 +283,49 @@ packages:
       '@freesewing/library': 4.10.2
       '@freesewing/plugin-bust': 4.10.2
 
+  '@freesewing/bruce@4.10.2':
+    resolution: {integrity: sha512-dohYdovBf76NgER8jRWIkO7Yov3J91GI9ZkFzgQEEPT0zzpFWbYPHPowk1btE1V6sfjt/I+HOr3QU7ROAttC4w==}
+    engines: {node: '>= 20'}
+    peerDependencies:
+      '@freesewing/core': 4.10.2
+
+  '@freesewing/carlita@4.10.2':
+    resolution: {integrity: sha512-/wsFhxJToeej43vP/4e2ZkRMkUEckiDCb1W5s/sn+732llNbecHmJTtH/1lAQiVgZmeOHa3v/1P4rPILD/ERvg==}
+    engines: {node: '>= 20'}
+    peerDependencies:
+      '@freesewing/bent': 4.10.2
+      '@freesewing/brian': 4.10.2
+      '@freesewing/carlton': 4.10.2
+      '@freesewing/core': 4.10.2
+      '@freesewing/plugin-bust': 4.10.2
+
+  '@freesewing/carlton@4.10.2':
+    resolution: {integrity: sha512-LLbUkfBA1feWqiOw3oParddIvrgvE7q0Xb8hdNmZeU0viXjAm8epPM3C42WIcl6Y9xPidfHSX43SWTripcJKQA==}
+    engines: {node: '>= 20'}
+    peerDependencies:
+      '@freesewing/bent': 4.10.2
+      '@freesewing/brian': 4.10.2
+      '@freesewing/core': 4.10.2
+      '@freesewing/plugin-bust': 4.10.2
+
+  '@freesewing/cathrin@4.10.2':
+    resolution: {integrity: sha512-+R06keYV5ItR+TtakdAaVRGFiWmSbA7BZGUhyFb2Io0MvJvlGqE5PLtvU8Z63yf+YNodQ5UJWtRx0TWLexCf2g==}
+    engines: {node: '>= 20'}
+    peerDependencies:
+      '@freesewing/core': 4.10.2
+
+  '@freesewing/charlie@4.10.2':
+    resolution: {integrity: sha512-ZFN7hGXHrCAaeR7swLnzVmepEqIlYevChsieq18pEeaHrnSBW/8dLTLlZZsOK7elpn/UNOkCiV1tka47cosEDg==}
+    engines: {node: '>= 20'}
+    peerDependencies:
+      '@freesewing/core': 4.10.2
+      '@freesewing/snapseries': 4.10.2
+      '@freesewing/titan': 4.10.2
+
+  '@freesewing/collection@4.10.2':
+    resolution: {integrity: sha512-I82+qPFAnmOHp69mf9d9TfLKPz9eGroBDvKGXCGRK0r7M8C5uToQ12CK0+dNUPX/jvO90JmnSFmrPPegiE2Tzw==}
+    engines: {node: '>= 20'}
+
   '@freesewing/config@4.10.2':
     resolution: {integrity: sha512-pjJQzRNQPHaUr2I/0bLJeW8MbODe66GZ7mf7YRxTsK+rOuK6veSWrkg8OWVDBUlD4EZyj14P3+tIb3xRcrpxvw==}
     engines: {node: '>= 20'}
@@ -232,8 +340,187 @@ packages:
     resolution: {integrity: sha512-sq1uNV7jAx0ox3YHvlhPQvYviWq9SToF88ckSNBDBHoPRO+a2xRo5lgkIAatNzu6zk5j3D0lMZr35trUgJ8ajw==}
     engines: {node: '>= 20'}
 
+  '@freesewing/cornelius@4.10.2':
+    resolution: {integrity: sha512-+F6xt0W6lCz6+QdeXxPOglOzVWdCEZHaz4J54HtA19m8EIdQampSh9k4qzBh4x7WRWGHtrA9xXl9tVLuRF9wlg==}
+    engines: {node: '>= 20'}
+    peerDependencies:
+      '@freesewing/core': 4.10.2
+
+  '@freesewing/crux@4.10.2':
+    resolution: {integrity: sha512-DQoabij3vgictgMVo7aOY39xXCkEz8Nd1VzoEFNYcdgcqWuAaPM9c381QNhKdfsQGsi9NL/CxnprofoU04JoSA==}
+    engines: {node: '>= 20'}
+    peerDependencies:
+      '@freesewing/core': 4.10.2
+
+  '@freesewing/devon@4.10.2':
+    resolution: {integrity: sha512-ZNUUaLT8u1qjOAmBgqzK9mTqJwzu999A+0CN7ukbfVgMhDLCMaIvlQcirrY/HklVzodKGSumlu7ubz5ncsduUg==}
+    engines: {node: '>= 20'}
+    peerDependencies:
+      '@freesewing/core': 4.10.2
+
+  '@freesewing/diana@4.10.2':
+    resolution: {integrity: sha512-9xAQ2jbfr+4iq7yVqjkptNW9rzfEIMPVRdD0TOW6RhfVfZTlvoTiSKhP3+B4KK5gu6wqop6AHMPaQ6tgYuttww==}
+    engines: {node: '>= 20'}
+    peerDependencies:
+      '@freesewing/brian': 4.10.2
+      '@freesewing/core': 4.10.2
+      '@freesewing/plugin-bust': 4.10.2
+
+  '@freesewing/florence@4.10.2':
+    resolution: {integrity: sha512-pNJyXQ5fVTzQ6UzK2uEdLutU9AMgd8pkvB1yYCx56j+2FUSNIuvWsWQJUVha603XeMkMzoyC/TSYgnraiTUHQQ==}
+    engines: {node: '>= 20'}
+    peerDependencies:
+      '@freesewing/core': 4.10.2
+
+  '@freesewing/florent@4.10.2':
+    resolution: {integrity: sha512-dpzZhuv4eRywJFlPKbG8zpiHYhhYSxOv5MT9gxr2SjZT7A6NTHV1xZt1d4Q85bp33C+LvzIcRN8AbOUFeBULLg==}
+    engines: {node: '>= 20'}
+    peerDependencies:
+      '@freesewing/core': 4.10.2
+
+  '@freesewing/gozer@4.10.2':
+    resolution: {integrity: sha512-8hAt+AdGFGjVz6jlXYEQkMxp4QaWDFQAVh+NtIBjZH2m8eJ+nQuo4xLl1dVnuxbb13K2Kod21eFktqIydQBzWA==}
+    engines: {node: '>= 20'}
+    peerDependencies:
+      '@freesewing/core': 4.10.2
+
+  '@freesewing/hannah@4.10.2':
+    resolution: {integrity: sha512-vuJg8FYrr2Wiu+rA/fkNVhcBSlAc0OjzQAZc0zp7tSsg79jV+8/okUPa7k/D8I7XlRQI5KHsq0MBUM514ec1Eg==}
+    engines: {node: '>= 20'}
+    peerDependencies:
+      '@freesewing/core': 4.10.2
+
+  '@freesewing/hi@4.10.2':
+    resolution: {integrity: sha512-ci6/ysueJro6gq+1lnf+MUQ16GE2rzC73jkDISvZUmrCQQ4kwbCj91poUdBpSeH3hhgIkumxR07ZXkipZOoA+g==}
+    engines: {node: '>= 20'}
+    peerDependencies:
+      '@freesewing/core': 4.10.2
+
+  '@freesewing/holmes@4.10.2':
+    resolution: {integrity: sha512-6i9OGVIpL3FIfvJO4tUPhEIYMEpC4Ip+xBvVW1n4u6lcsn5v0jNHD8Io+oSv8LV/R7buIyd/FNbMGOVZUGCLQw==}
+    engines: {node: '>= 20'}
+    peerDependencies:
+      '@freesewing/core': 4.10.2
+      '@freesewing/plugin-bust': 4.10.2
+
+  '@freesewing/hortensia@4.10.2':
+    resolution: {integrity: sha512-S7lltNhSXZZpWK8EU0RflpY7LkDK1z7SbZi4hrVacQaRcvgy6JHGxCCYSXDgeyofycVTQ/P5Rab8ydCOadY+5A==}
+    engines: {node: '>= 20'}
+    peerDependencies:
+      '@freesewing/core': 4.10.2
+
+  '@freesewing/huey@4.10.2':
+    resolution: {integrity: sha512-QqSdz1MFZ7zW9xDOlDLv9sbWH2Zn5puvsJLCGpQWTZfXZcRb53cGs3JjsdZ6VU7Eadm+Bci1KzE33PZQ/QHn9g==}
+    engines: {node: '>= 20'}
+    peerDependencies:
+      '@freesewing/brian': 4.10.2
+      '@freesewing/core': 4.10.2
+      '@freesewing/plugin-bust': 4.10.2
+
+  '@freesewing/hugo@4.10.2':
+    resolution: {integrity: sha512-f7K98Xy0hrE7YDG/Psjr2qd5A3UdpUAyD+sLkC7wZZQwWU8KuxbZR5GQ1t0jC1ejfhWOU9Tatihpuvnr9lMvVQ==}
+    engines: {node: '>= 20'}
+    peerDependencies:
+      '@freesewing/brian': 4.10.2
+      '@freesewing/core': 4.10.2
+      '@freesewing/plugin-bust': 4.10.2
+
+  '@freesewing/i18n@4.10.2':
+    resolution: {integrity: sha512-7e4NC47SsrhbmMjGHEqu4WFszfINeUy8hkjr+m03BYWzgBMIpJ7TR0HTu9RX6/PpHCbK0OBI4R8tP0CwFy0GXw==}
+    engines: {node: '>= 20'}
+
+  '@freesewing/jaeger@4.10.2':
+    resolution: {integrity: sha512-tUS/ImAq/e2WIgEnCPRkmQD/7wlPTNJOiXkO6WLQGvfbDqtbvlKjm6rvcUGKtlX4g19NzIUi84YC5nBxkByK0w==}
+    engines: {node: '>= 20'}
+    peerDependencies:
+      '@freesewing/bent': 4.10.2
+      '@freesewing/brian': 4.10.2
+      '@freesewing/core': 4.10.2
+      '@freesewing/plugin-bust': 4.10.2
+
+  '@freesewing/jane@4.10.2':
+    resolution: {integrity: sha512-nsfAEYPRpdIO1ExzogGY2E3gvec3KZD+a7fqoTwC1nRTYYD4Y9UfhDrGQFKcH5mQsijuivL03+LRsrXPZyGGcg==}
+    engines: {node: '>= 20'}
+    peerDependencies:
+      '@freesewing/core': 4.10.2
+
+  '@freesewing/jett@4.10.2':
+    resolution: {integrity: sha512-tHyrq4FIaqi8EB3UcHuwcc2hzIDVUw18/gy/vl//oVzT9x/rv8W76t82P8NUaa55/fI/XuBHFi4bR5rXzQvPpg==}
+    engines: {node: '>= 20'}
+    peerDependencies:
+      '@freesewing/brian': 4.10.2
+      '@freesewing/core': 4.10.2
+      '@freesewing/plugin-bust': 4.10.2
+
   '@freesewing/library@4.10.2':
     resolution: {integrity: sha512-8NG6l6YP8HTrltGHXuSE4MoY2x9ICPgTT56CHh4Gs01K/HFRnecQLZpuZbU29UGLVnRUlcxRER8EBEIGxL3FDA==}
+    engines: {node: '>= 20'}
+    peerDependencies:
+      '@freesewing/core': 4.10.2
+
+  '@freesewing/lily@4.10.2':
+    resolution: {integrity: sha512-5DpKJ1YqM3gbS9ezwuAiTM7z5Ok7op5dwyXbMrT21nH5MRY7nMbfIS9Wp9shsF8PrMBcla6NFEWSXn0zNkcPGA==}
+    engines: {node: '>= 20'}
+    peerDependencies:
+      '@freesewing/core': 4.10.2
+      '@freesewing/paco': 4.10.2
+      '@freesewing/titan': 4.10.2
+
+  '@freesewing/lucy@4.10.2':
+    resolution: {integrity: sha512-wzOrDcxP/W4g1LIpdnbs5YS9IHweG74DEUBtXBgRgzGj2ZPENz2lBEFlQynVlkFZBNrCwlsv/h8WD3P0btLROg==}
+    engines: {node: '>= 20'}
+    peerDependencies:
+      '@freesewing/core': 4.10.2
+
+  '@freesewing/lumina@4.10.2':
+    resolution: {integrity: sha512-uQ8WgM8R6vZFSQ3rCA2Piqj4nGz3I9gsr0CGqEtiM+59DiC+k433yTvSUWgcW9yjX7ED2vzH7kC75mIfGfdTFw==}
+    engines: {node: '>= 20'}
+    peerDependencies:
+      '@freesewing/core': 4.10.2
+
+  '@freesewing/lumira@4.10.2':
+    resolution: {integrity: sha512-eG9+Df4E6lpkXUGzAD7UtxT4pB76asS+I5cKwP2VZ16uecnlgXKrm63CfU10ol3o743Zi3JcPHX7IJxyV75CPA==}
+    engines: {node: '>= 20'}
+    peerDependencies:
+      '@freesewing/core': 4.10.2
+
+  '@freesewing/lunetius@4.10.2':
+    resolution: {integrity: sha512-LPN/URCS1e/Us0N0uKSPaZ/DFIhnztQilXxBc9k2rprqcf0xWwOcpn5l8zUSsE8EsNmnW/tSy9Qt30nzOADJTA==}
+    engines: {node: '>= 20'}
+    peerDependencies:
+      '@freesewing/core': 4.10.2
+
+  '@freesewing/models@4.10.2':
+    resolution: {integrity: sha512-mTQ4iGcDR8M/q0Nd/nTnCJy0Cur4g9Ky5X4ZeBYGdvRqYGWrMiIX/UosowfMaup02BLwqPwx4WPYRSZM5lmsSw==}
+    engines: {node: '>= 20'}
+
+  '@freesewing/noble@4.10.2':
+    resolution: {integrity: sha512-+IiqJHv9f+9P1izruJzr74j6HFDtCKAnALHR9aLRj+xuKTfHQuRZapVHULf379hGj+JwQ6D0yrR/eironorKDg==}
+    engines: {node: '>= 20'}
+    peerDependencies:
+      '@freesewing/bella': 4.10.2
+      '@freesewing/core': 4.10.2
+
+  '@freesewing/octoplushy@4.10.2':
+    resolution: {integrity: sha512-Wz8uKgZ62st25p3mQ1V0nRy4GMwXoS7cm2BpEFzxEx6N61vmEK+pCm3q5yO1VvUEGt7m9XotejYn/4xN3UHsCg==}
+    engines: {node: '>= 20'}
+    peerDependencies:
+      '@freesewing/core': 4.10.2
+
+  '@freesewing/onyx@4.10.2':
+    resolution: {integrity: sha512-//xiZ4gkyMmmeW6JOX9xDsL5XChjnOIGDbeJ9Qd8i4VUvSFYy8nMbQXZUGkOP8qZkO0My27dyVTjqzaQs+lApA==}
+    engines: {node: '>= 20'}
+    peerDependencies:
+      '@freesewing/core': 4.10.2
+
+  '@freesewing/opal@4.10.2':
+    resolution: {integrity: sha512-ONit95+5rVt12tUCbI/M+0RbzSsjS0I4UuadafYvRjooO3De7XjOBcA8RTY3R6zenUYwl7Y+W3xU6//djRKtaQ==}
+    engines: {node: '>= 20'}
+    peerDependencies:
+      '@freesewing/core': 4.10.2
+
+  '@freesewing/otis@4.10.2':
+    resolution: {integrity: sha512-Xd18ejmTFsUvsg2gGbh1FLqMblHdPA4PQuHkDNq+ex1NIzWuTwIQNwwHmDYAli3HVjnu7JpnXk3B9bCBx+D1ug==}
     engines: {node: '>= 20'}
     peerDependencies:
       '@freesewing/core': 4.10.2
@@ -245,6 +532,18 @@ packages:
       '@freesewing/core': 4.10.2
       '@freesewing/snapseries': 4.10.2
       '@freesewing/titan': 4.10.2
+
+  '@freesewing/penelope@4.10.2':
+    resolution: {integrity: sha512-mYocTkS6DEAC9YQNlyekGbnYiTPo2bWF0aDxjcK5N2pSmAZpDZKL/o8MVx2JjorH1UaH9fxDRVa75E58pXnMDg==}
+    engines: {node: '>= 20'}
+    peerDependencies:
+      '@freesewing/core': 4.10.2
+
+  '@freesewing/percy@4.10.2':
+    resolution: {integrity: sha512-5vZQk/JzFA5FUxjUzM5ti39R99jBNaY0mykhft97TUV4Q82zqkbSmV2iT4sGmx2A95X7Z/N2MTIW6r8h84vMEQ==}
+    engines: {node: '>= 20'}
+    peerDependencies:
+      '@freesewing/core': 4.10.2
 
   '@freesewing/plugin-annotations@4.10.2':
     resolution: {integrity: sha512-VURDT//f5EvGA9F2ABhyQMyCDzHLJCfot/dJhYkDHljYDLm1QZWqlHyVgCWPI8gwAW2AIDSnwVeGUpRwfvxxJg==}
@@ -264,6 +563,18 @@ packages:
     peerDependencies:
       '@freesewing/core': 4.10.2
 
+  '@freesewing/plugin-flip@4.10.2':
+    resolution: {integrity: sha512-1allVk++mCvEmGSyRXkuyLH/VCJ4vcuh/h5fUOkq21vekwG5+Ab0+gkcL6s10/90NfZ0S4Dr9K4wnpPWB+7QCA==}
+    engines: {node: '>= 20'}
+    peerDependencies:
+      '@freesewing/core': 4.10.2
+
+  '@freesewing/plugin-gore@4.10.2':
+    resolution: {integrity: sha512-+pOg9fieNZAvzvZKgQLURhO1kOBiJtDc/wUjhf0Rs7sqOFWqTw9Ps+V2LNAakSYQweC/khU05xh/9zoCJinGKA==}
+    engines: {node: '>= 20'}
+    peerDependencies:
+      '@freesewing/core': 4.10.2
+
   '@freesewing/plugin-measurements@4.10.2':
     resolution: {integrity: sha512-0aPYQ4/zIZ+jA1frABSafeK/a7oODupJCUu954qphqbrn9XD2y657lZEdX29DgbS+vlZjLPcqeW9Zr5qVcG/cQ==}
     engines: {node: '>= 20'}
@@ -272,6 +583,18 @@ packages:
 
   '@freesewing/plugin-mirror@4.10.2':
     resolution: {integrity: sha512-KxPezYV7ms4wFLWZktxcq5T8C8C/pUYxpIRBsCcADPUt9LjOZsJ/DzD5/syQtKLgMUl0B7Md8pbIO/hEhPET3Q==}
+    engines: {node: '>= 20'}
+    peerDependencies:
+      '@freesewing/core': 4.10.2
+
+  '@freesewing/plugin-path-utils@4.10.2':
+    resolution: {integrity: sha512-nPOB5qg+7ZpGT3uu7LWOBCH7YnGrWgmufGCUlUuyRi3fsw7NM9G6XlBL3nFyuyJY8/+LaqNNGN+3cJid3m4NZg==}
+    engines: {node: '>= 20'}
+    peerDependencies:
+      '@freesewing/core': 4.10.2
+
+  '@freesewing/plugin-ringsector@4.10.2':
+    resolution: {integrity: sha512-NsKMplVECc8u39mfgGLEYU7NbNCD60070w0VqGE5LDqe9JgtWCcEXJZbkDswM30Q921yl1tUwgE6/W9KS9pOAw==}
     engines: {node: '>= 20'}
     peerDependencies:
       '@freesewing/core': 4.10.2
@@ -294,9 +617,136 @@ packages:
     peerDependencies:
       '@freesewing/core': 4.10.2
 
+  '@freesewing/polly@4.10.2':
+    resolution: {integrity: sha512-ki+X883+wS2etS1n+xYQ479xpeTOvUDrBINdTTFR86MSTd7vnqg6ihqwX0VFLMGQ4MblDGXq/dJjKiQAScL+ig==}
+    engines: {node: '>= 20'}
+    peerDependencies:
+      '@freesewing/core': 4.10.2
+
+  '@freesewing/sabrina@4.10.2':
+    resolution: {integrity: sha512-j6/EVBK1yOpMjBxypCxTGuNb89gMY999fHTz60Liwv0ST4ABfFNsS306s7cNmbuNV5xiNVlAOtUpnFn9tmSRtw==}
+    engines: {node: '>= 20'}
+    peerDependencies:
+      '@freesewing/core': 4.10.2
+      '@freesewing/plugin-path-utils': 4.10.2
+      '@freesewing/snapseries': 4.10.2
+
+  '@freesewing/sandy@4.10.2':
+    resolution: {integrity: sha512-mL+8QYEXgdX3orEQsFrAexU8X/eP6uukF7DHf9j0PmrFgc2Gy74x1SUQDmGdyJTN0eVzSttyhCT58yLd1Q3BwQ==}
+    engines: {node: '>= 20'}
+    peerDependencies:
+      '@freesewing/core': 4.10.2
+      '@freesewing/plugin-ringsector': 4.10.2
+      '@freesewing/snapseries': 4.10.2
+
+  '@freesewing/sarah@4.10.2':
+    resolution: {integrity: sha512-U6udy+fP/yKjAFGi+JDf+qxLon7EVlBkn6eLCiCKR6Shc6V1VFWHJDqb9A05YVMiEvqAnpy0Vy9LTMtEvgiGvA==}
+    engines: {node: '>= 20'}
+    peerDependencies:
+      '@freesewing/core': 4.10.2
+      '@freesewing/plugin-path-utils': 4.10.2
+
+  '@freesewing/sasha@4.10.2':
+    resolution: {integrity: sha512-EVtXSx38qTbkNdGf20yC+w10pqbdK2vS2r2zYjVeKZJHaLs43CEf0ynkr9vzXT+gRZiLpw8mPvr6SYr3V7n7xQ==}
+    engines: {node: '>= 20'}
+    peerDependencies:
+      '@freesewing/core': 4.10.2
+
+  '@freesewing/shale@4.10.2':
+    resolution: {integrity: sha512-P49dwOZlb3Dtzr01ua3EFFCwPn9rGa5gMlpcfkOMLmSVe0KyH5tCbC7CeEug/gzHCPcqGatM1W/T91RJwMx6ow==}
+    engines: {node: '>= 20'}
+    peerDependencies:
+      '@freesewing/core': 4.10.2
+
+  '@freesewing/shelly@4.10.2':
+    resolution: {integrity: sha512-Z9IV6ux6s9Uab9unL5t4yOAQb8501I+YILoK0jyAO49G2HxOYB5T7r9Rr/yl9QuUlncMcWo8xC0qMdW/jRcRBQ==}
+    engines: {node: '>= 20'}
+    peerDependencies:
+      '@freesewing/core': 4.10.2
+
+  '@freesewing/shin@4.10.2':
+    resolution: {integrity: sha512-ua4rRVJ5jFDx8fvBD5q192c43ZeUSYptihc7YLtR/cS0lAgLrqWoiwqvxl67DZiqgSotEEN5AIMSZPvYVbJciA==}
+    engines: {node: '>= 20'}
+    peerDependencies:
+      '@freesewing/core': 4.10.2
+      '@freesewing/snapseries': 4.10.2
+
+  '@freesewing/simon@4.10.2':
+    resolution: {integrity: sha512-SBwk8VFFbUsyxmJKxjsK4sfjx3t4d9qo2mTBc1X50Lqf9wHiHOp1Xaxf6uVkgJrPwmta7LRef+GEk9L2Q0XMVg==}
+    engines: {node: '>= 20'}
+    peerDependencies:
+      '@freesewing/brian': 4.10.2
+      '@freesewing/core': 4.10.2
+      '@freesewing/plugin-bust': 4.10.2
+      '@freesewing/plugin-flip': 4.10.2
+
+  '@freesewing/simone@4.10.2':
+    resolution: {integrity: sha512-kaOBX022f2gJxjIEF/An7/gWbhvEsNeyAa9iEOoIWfkuXGLeY73W5tKuuyB683vbFd5f+NYuAb6ruAeyuHpahw==}
+    engines: {node: '>= 20'}
+    peerDependencies:
+      '@freesewing/brian': 4.10.2
+      '@freesewing/core': 4.10.2
+      '@freesewing/plugin-bust': 4.10.2
+      '@freesewing/plugin-flip': 4.10.2
+      '@freesewing/simon': 4.10.2
+
+  '@freesewing/skully@4.10.2':
+    resolution: {integrity: sha512-7o+jqv/fsMhurIG3m6mpphtwKlzMTrYqPK7/htSjnsMPbTav7DkEW6g7VHiNzPgf2ePaVoPcCtEFFf4E1ZX3KA==}
+    engines: {node: '>= 20'}
+    peerDependencies:
+      '@freesewing/core': 4.10.2
+
   '@freesewing/snapseries@4.10.2':
     resolution: {integrity: sha512-2Mzsp3aGGBpb41KN92WCiWTgiaEnyM0q8TF8eBE3iEEOPRvwYMEWGrFy7HpGHMvieL/9Bp2AMCXoi0/AS4O/7Q==}
     engines: {node: '>= 20'}
+
+  '@freesewing/sophie@4.10.2':
+    resolution: {integrity: sha512-uTqFxoEctsLe+soBcGjdLADhmWzrDPeBAi94uU17LWPxZiB1pw3kzFFKwWqVQ7sepzEvF3puXPwv29bv8dNMyA==}
+    engines: {node: '>= 20'}
+    peerDependencies:
+      '@freesewing/core': 4.10.2
+
+  '@freesewing/sunny@4.10.2':
+    resolution: {integrity: sha512-d4BEJJxVoNo2SDFlgbOC1WC7DIf2CbSHRGXn6ExZAV8HOt4jDcoMgKChmJtHDCrRIeDyhDBv9sBg70YqAEX2dw==}
+    engines: {node: '>= 20'}
+    peerDependencies:
+      '@freesewing/core': 4.10.2
+      '@freesewing/plugin-path-utils': 4.10.2
+
+  '@freesewing/sven@4.10.2':
+    resolution: {integrity: sha512-zpNPo2Ij/Fq8zDbtGg3geT3Z+mKtUfRlZXwkto6FYsKSsCsgXJTHF9B1DSSJc1qQCkoN+LFU6Drjzvhdgm3UlQ==}
+    engines: {node: '>= 20'}
+    peerDependencies:
+      '@freesewing/brian': 4.10.2
+      '@freesewing/core': 4.10.2
+      '@freesewing/plugin-bust': 4.10.2
+
+  '@freesewing/tamiko@4.10.2':
+    resolution: {integrity: sha512-4Fld9CT03HcQFhdOmpJV3xRyIBiNXIn7d8KgJMu8nDr7jnrepa+VY742a6TCwPLOIjvYzeLMz3mNU7aROEx2mQ==}
+    engines: {node: '>= 20'}
+    peerDependencies:
+      '@freesewing/core': 4.10.2
+      '@freesewing/plugin-bust': 4.10.2
+
+  '@freesewing/teagan@4.10.2':
+    resolution: {integrity: sha512-bzG0DpFKYXJDBgzVPaR4vuQ8/1ch5cdKfYXX1xIGltZSrfx/Uh2YRltQjjlkMvp+PMZCjMTxxoLBzmh7vUlHHQ==}
+    engines: {node: '>= 20'}
+    peerDependencies:
+      '@freesewing/brian': 4.10.2
+      '@freesewing/core': 4.10.2
+      '@freesewing/plugin-bust': 4.10.2
+
+  '@freesewing/tiberius@4.10.2':
+    resolution: {integrity: sha512-fIML+yWck1aqfPln7foQCAHIUnxX3edaR6fYl2nZ+0kf7IlssnFI3/0qVdXGrj6bE5C4DcKIPTMjQjZGHRF70g==}
+    engines: {node: '>= 20'}
+    peerDependencies:
+      '@freesewing/core': 4.10.2
+
+  '@freesewing/tina@4.10.2':
+    resolution: {integrity: sha512-ZKCJXHYMw6laxY8znKkxcSPXDbYY0l8HaK0zslUCnN5kLVs+QXZV97uadrvxHYZOOEdyeyX5TS7baLMAB64/1w==}
+    engines: {node: '>= 20'}
+    peerDependencies:
+      '@freesewing/core': 4.10.2
 
   '@freesewing/titan@4.10.2':
     resolution: {integrity: sha512-euyXkYIboh7qPqyLT/e3yURKdmgg/rNKFIeQ9wBdV6Auzs67P1re6+jrpswVOi1vPecEI+ocFukhxkZvWT8u1w==}
@@ -304,6 +754,66 @@ packages:
     peerDependencies:
       '@freesewing/core': 4.10.2
       '@freesewing/snapseries': 4.10.2
+
+  '@freesewing/toni@4.10.2':
+    resolution: {integrity: sha512-HArvW7zA9oBBy6qRm5dkdr/5SjC33WcT71AT2X/X8ebj+uq/815+qv13joMcA/UQGRNClWCVImI+xURQJxtE5w==}
+    engines: {node: '>= 20'}
+    peerDependencies:
+      '@freesewing/core': 4.10.2
+
+  '@freesewing/trayvon@4.10.2':
+    resolution: {integrity: sha512-9Kqs0M72EQOc52qp9MdArVHqPQQzelL2CwVSvOKPc3CkjnBtmg77FB4P2OhQALcByYtp/pJSVTRKcE9ECGELNg==}
+    engines: {node: '>= 20'}
+    peerDependencies:
+      '@freesewing/core': 4.10.2
+      '@freesewing/snapseries': 4.10.2
+
+  '@freesewing/tristan@4.10.2':
+    resolution: {integrity: sha512-aL0cukUCKTr9VEVJfPuGcOpIli/CnNVjdxnQoY8qY+GvAh/1Phhxu4Qlo6l6u9crfAIyto/TMmGJ4EYOycwyHg==}
+    engines: {node: '>= 20'}
+    peerDependencies:
+      '@freesewing/core': 4.10.2
+
+  '@freesewing/uma@4.10.2':
+    resolution: {integrity: sha512-iYoShMQzvfvCd1sunmi05dYBhFvdRcCyP7dAsL+fQgPhJufE8iZp/bRLdxeXY4UvwNP7AtRd7uKM5Dl1jPdAyw==}
+    engines: {node: '>= 20'}
+    peerDependencies:
+      '@freesewing/core': 4.10.2
+
+  '@freesewing/umbra@4.10.2':
+    resolution: {integrity: sha512-vvEq0FtcrCGGIb1wDNWsOSv4U58opMhNMAXSOMBMrOgXnnrD5GPIPpBHLjxF2ahU1hUNxFsV+myOTRfH3yTZ+w==}
+    engines: {node: '>= 20'}
+    peerDependencies:
+      '@freesewing/core': 4.10.2
+      '@freesewing/plugin-path-utils': 4.10.2
+
+  '@freesewing/wahid@4.10.2':
+    resolution: {integrity: sha512-wotqp5qIhUlfNgBFZ5azZaSzxQUI8tA025G5zgrgGdcz24Ut2mo7vxaCCCxjS+UJ/HyWvQ5Bi75FzmfGZvZX/g==}
+    engines: {node: '>= 20'}
+    peerDependencies:
+      '@freesewing/brian': 4.10.2
+      '@freesewing/core': 4.10.2
+      '@freesewing/plugin-bust': 4.10.2
+
+  '@freesewing/walburga@4.10.2':
+    resolution: {integrity: sha512-M/m3TltB1IYdRe1poGAm1MIjUyR/CZdSwf0uqHmIKKidrZzxAdHIcrDHg22X4MImBcj1twLPFD+OPzX0TAblGg==}
+    engines: {node: '>= 20'}
+    peerDependencies:
+      '@freesewing/core': 4.10.2
+
+  '@freesewing/waralee@4.10.2':
+    resolution: {integrity: sha512-qNlQi4cRx5g+B9U4uiJ3NYlbYAJy2qRTQFVSNguZdVqXr5ZgmaffbH+fLhYuxyCIE7AzzPHs/8wjaG+eu3QNmw==}
+    engines: {node: '>= 20'}
+    peerDependencies:
+      '@freesewing/core': 4.10.2
+
+  '@freesewing/yuri@4.10.2':
+    resolution: {integrity: sha512-yMH4RNYqdPBgnw+Cz2cLMz+Cw9B+vyWH1gcQqyK3nyE7D7/RmiTX5q69H5qlU+AfM3bcZlJplLDwWjr0FE+8nQ==}
+    engines: {node: '>= 20'}
+    peerDependencies:
+      '@freesewing/brian': 4.10.2
+      '@freesewing/core': 4.10.2
+      '@freesewing/plugin-bust': 4.10.2
 
   '@hono/node-server@1.19.19':
     resolution: {integrity: sha512-Fy9R7PACOzHU9LDpfnuzVyuVYevKQRcEG2mZhmfc+DRdmayEd3RVfa2XOt2IgGcPNgA77Yk63KBszepcMFK5Ng==}
@@ -320,6 +830,86 @@ packages:
     peerDependenciesMeta:
       '@cfworker/json-schema':
         optional: true
+
+  '@resvg/resvg-js-android-arm-eabi@2.6.2':
+    resolution: {integrity: sha512-FrJibrAk6v29eabIPgcTUMPXiEz8ssrAk7TXxsiZzww9UTQ1Z5KAbFJs+Z0Ez+VZTYgnE5IQJqBcoSiMebtPHA==}
+    engines: {node: '>= 10'}
+    cpu: [arm]
+    os: [android]
+
+  '@resvg/resvg-js-android-arm64@2.6.2':
+    resolution: {integrity: sha512-VcOKezEhm2VqzXpcIJoITuvUS/fcjIw5NA/w3tjzWyzmvoCdd+QXIqy3FBGulWdClvp4g+IfUemigrkLThSjAQ==}
+    engines: {node: '>= 10'}
+    cpu: [arm64]
+    os: [android]
+
+  '@resvg/resvg-js-darwin-arm64@2.6.2':
+    resolution: {integrity: sha512-nmok2LnAd6nLUKI16aEB9ydMC6Lidiiq2m1nEBDR1LaaP7FGs4AJ90qDraxX+CWlVuRlvNjyYJTNv8qFjtL9+A==}
+    engines: {node: '>= 10'}
+    cpu: [arm64]
+    os: [darwin]
+
+  '@resvg/resvg-js-darwin-x64@2.6.2':
+    resolution: {integrity: sha512-GInyZLjgWDfsVT6+SHxQVRwNzV0AuA1uqGsOAW+0th56J7Nh6bHHKXHBWzUrihxMetcFDmQMAX1tZ1fZDYSRsw==}
+    engines: {node: '>= 10'}
+    cpu: [x64]
+    os: [darwin]
+
+  '@resvg/resvg-js-linux-arm-gnueabihf@2.6.2':
+    resolution: {integrity: sha512-YIV3u/R9zJbpqTTNwTZM5/ocWetDKGsro0SWp70eGEM9eV2MerWyBRZnQIgzU3YBnSBQ1RcxRZvY/UxwESfZIw==}
+    engines: {node: '>= 10'}
+    cpu: [arm]
+    os: [linux]
+
+  '@resvg/resvg-js-linux-arm64-gnu@2.6.2':
+    resolution: {integrity: sha512-zc2BlJSim7YR4FZDQ8OUoJg5holYzdiYMeobb9pJuGDidGL9KZUv7SbiD4E8oZogtYY42UZEap7dqkkYuA91pg==}
+    engines: {node: '>= 10'}
+    cpu: [arm64]
+    os: [linux]
+    libc: [glibc]
+
+  '@resvg/resvg-js-linux-arm64-musl@2.6.2':
+    resolution: {integrity: sha512-3h3dLPWNgSsD4lQBJPb4f+kvdOSJHa5PjTYVsWHxLUzH4IFTJUAnmuWpw4KqyQ3NA5QCyhw4TWgxk3jRkQxEKg==}
+    engines: {node: '>= 10'}
+    cpu: [arm64]
+    os: [linux]
+    libc: [musl]
+
+  '@resvg/resvg-js-linux-x64-gnu@2.6.2':
+    resolution: {integrity: sha512-IVUe+ckIerA7xMZ50duAZzwf1U7khQe2E0QpUxu5MBJNao5RqC0zwV/Zm965vw6D3gGFUl7j4m+oJjubBVoftw==}
+    engines: {node: '>= 10'}
+    cpu: [x64]
+    os: [linux]
+    libc: [glibc]
+
+  '@resvg/resvg-js-linux-x64-musl@2.6.2':
+    resolution: {integrity: sha512-UOf83vqTzoYQO9SZ0fPl2ZIFtNIz/Rr/y+7X8XRX1ZnBYsQ/tTb+cj9TE+KHOdmlTFBxhYzVkP2lRByCzqi4jQ==}
+    engines: {node: '>= 10'}
+    cpu: [x64]
+    os: [linux]
+    libc: [musl]
+
+  '@resvg/resvg-js-win32-arm64-msvc@2.6.2':
+    resolution: {integrity: sha512-7C/RSgCa+7vqZ7qAbItfiaAWhyRSoD4l4BQAbVDqRRsRgY+S+hgS3in0Rxr7IorKUpGE69X48q6/nOAuTJQxeQ==}
+    engines: {node: '>= 10'}
+    cpu: [arm64]
+    os: [win32]
+
+  '@resvg/resvg-js-win32-ia32-msvc@2.6.2':
+    resolution: {integrity: sha512-har4aPAlvjnLcil40AC77YDIk6loMawuJwFINEM7n0pZviwMkMvjb2W5ZirsNOZY4aDbo5tLx0wNMREp5Brk+w==}
+    engines: {node: '>= 10'}
+    cpu: [ia32]
+    os: [win32]
+
+  '@resvg/resvg-js-win32-x64-msvc@2.6.2':
+    resolution: {integrity: sha512-ZXtYhtUr5SSaBrUDq7DiyjOFJqBVL/dOBN7N/qmi/pO0IgiWW/f/ue3nbvu9joWE5aAKDoIzy/CxsY0suwGosQ==}
+    engines: {node: '>= 10'}
+    cpu: [x64]
+    os: [win32]
+
+  '@resvg/resvg-js@2.6.2':
+    resolution: {integrity: sha512-xBaJish5OeGmniDj9cW5PRa/PtmuVU3ziqrbr5xJj901ZDN4TosrVaNZpEiLZAxdfnhAe7uQ7QFWfjPe9d9K2Q==}
+    engines: {node: '>= 10'}
 
   '@swc/helpers@0.5.24':
     resolution: {integrity: sha512-6tcXo4kA8HgGO7AVmawB57RYi/piBPYVHVcO6dXjX+SZw8GoHmi262sp4v2Ha2kNP9Cx84qei27yT+fjS1lxgg==}
@@ -841,7 +1431,53 @@ snapshots:
   '@esbuild/win32-x64@0.27.7':
     optional: true
 
+  '@freesewing/aaron@4.10.2(@freesewing/brian@4.10.2(@freesewing/core@4.10.2)(@freesewing/library@4.10.2(@freesewing/core@4.10.2))(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2)))(@freesewing/core@4.10.2)(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2))':
+    dependencies:
+      '@freesewing/brian': 4.10.2(@freesewing/core@4.10.2)(@freesewing/library@4.10.2(@freesewing/core@4.10.2))(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2))
+      '@freesewing/core': 4.10.2
+      '@freesewing/plugin-bust': 4.10.2(@freesewing/core@4.10.2)
+
+  '@freesewing/albert@4.10.2(@freesewing/core@4.10.2)':
+    dependencies:
+      '@freesewing/core': 4.10.2
+
+  '@freesewing/ashley@4.10.2(@freesewing/core@4.10.2)(@freesewing/snapseries@4.10.2)':
+    dependencies:
+      '@freesewing/core': 4.10.2
+      '@freesewing/titan': 4.10.2(@freesewing/core@4.10.2)(@freesewing/snapseries@4.10.2)
+    transitivePeerDependencies:
+      - '@freesewing/snapseries'
+
+  '@freesewing/bee@4.10.2(@freesewing/bella@4.10.2(@freesewing/core@4.10.2))(@freesewing/core@4.10.2)':
+    dependencies:
+      '@freesewing/bella': 4.10.2(@freesewing/core@4.10.2)
+      '@freesewing/core': 4.10.2
+
   '@freesewing/bella@4.10.2(@freesewing/core@4.10.2)':
+    dependencies:
+      '@freesewing/core': 4.10.2
+      '@freesewing/library': 4.10.2(@freesewing/core@4.10.2)
+
+  '@freesewing/benjamin@4.10.2(@freesewing/core@4.10.2)':
+    dependencies:
+      '@freesewing/core': 4.10.2
+
+  '@freesewing/bent@4.10.2(@freesewing/brian@4.10.2(@freesewing/core@4.10.2)(@freesewing/library@4.10.2(@freesewing/core@4.10.2))(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2)))(@freesewing/core@4.10.2)(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2))':
+    dependencies:
+      '@freesewing/brian': 4.10.2(@freesewing/core@4.10.2)(@freesewing/library@4.10.2(@freesewing/core@4.10.2))(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2))
+      '@freesewing/core': 4.10.2
+      '@freesewing/library': 4.10.2(@freesewing/core@4.10.2)
+      '@freesewing/plugin-bust': 4.10.2(@freesewing/core@4.10.2)
+
+  '@freesewing/bibi@4.10.2(@freesewing/core@4.10.2)(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2))':
+    dependencies:
+      '@freesewing/brian': 4.10.2(@freesewing/core@4.10.2)(@freesewing/library@4.10.2(@freesewing/core@4.10.2))(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2))
+      '@freesewing/core': 4.10.2
+      '@freesewing/library': 4.10.2(@freesewing/core@4.10.2)
+    transitivePeerDependencies:
+      - '@freesewing/plugin-bust'
+
+  '@freesewing/bob@4.10.2(@freesewing/core@4.10.2)':
     dependencies:
       '@freesewing/core': 4.10.2
 
@@ -855,6 +1491,121 @@ snapshots:
       '@freesewing/core': 4.10.2
       '@freesewing/library': 4.10.2(@freesewing/core@4.10.2)
       '@freesewing/plugin-bust': 4.10.2(@freesewing/core@4.10.2)
+
+  '@freesewing/bruce@4.10.2(@freesewing/core@4.10.2)':
+    dependencies:
+      '@freesewing/core': 4.10.2
+
+  '@freesewing/carlita@4.10.2(e8d3c991187713cec9af501c1ed36134)':
+    dependencies:
+      '@freesewing/bent': 4.10.2(@freesewing/brian@4.10.2(@freesewing/core@4.10.2)(@freesewing/library@4.10.2(@freesewing/core@4.10.2))(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2)))(@freesewing/core@4.10.2)(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2))
+      '@freesewing/brian': 4.10.2(@freesewing/core@4.10.2)(@freesewing/library@4.10.2(@freesewing/core@4.10.2))(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2))
+      '@freesewing/carlton': 4.10.2(@freesewing/bent@4.10.2(@freesewing/brian@4.10.2(@freesewing/core@4.10.2)(@freesewing/library@4.10.2(@freesewing/core@4.10.2))(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2)))(@freesewing/core@4.10.2)(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2)))(@freesewing/brian@4.10.2(@freesewing/core@4.10.2)(@freesewing/library@4.10.2(@freesewing/core@4.10.2))(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2)))(@freesewing/core@4.10.2)(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2))
+      '@freesewing/core': 4.10.2
+      '@freesewing/plugin-bust': 4.10.2(@freesewing/core@4.10.2)
+
+  '@freesewing/carlton@4.10.2(@freesewing/bent@4.10.2(@freesewing/brian@4.10.2(@freesewing/core@4.10.2)(@freesewing/library@4.10.2(@freesewing/core@4.10.2))(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2)))(@freesewing/core@4.10.2)(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2)))(@freesewing/brian@4.10.2(@freesewing/core@4.10.2)(@freesewing/library@4.10.2(@freesewing/core@4.10.2))(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2)))(@freesewing/core@4.10.2)(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2))':
+    dependencies:
+      '@freesewing/bent': 4.10.2(@freesewing/brian@4.10.2(@freesewing/core@4.10.2)(@freesewing/library@4.10.2(@freesewing/core@4.10.2))(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2)))(@freesewing/core@4.10.2)(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2))
+      '@freesewing/brian': 4.10.2(@freesewing/core@4.10.2)(@freesewing/library@4.10.2(@freesewing/core@4.10.2))(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2))
+      '@freesewing/core': 4.10.2
+      '@freesewing/library': 4.10.2(@freesewing/core@4.10.2)
+      '@freesewing/plugin-bust': 4.10.2(@freesewing/core@4.10.2)
+
+  '@freesewing/cathrin@4.10.2(@freesewing/core@4.10.2)':
+    dependencies:
+      '@freesewing/core': 4.10.2
+
+  '@freesewing/charlie@4.10.2(@freesewing/core@4.10.2)(@freesewing/snapseries@4.10.2)(@freesewing/titan@4.10.2(@freesewing/core@4.10.2)(@freesewing/snapseries@4.10.2))':
+    dependencies:
+      '@freesewing/core': 4.10.2
+      '@freesewing/snapseries': 4.10.2
+      '@freesewing/titan': 4.10.2(@freesewing/core@4.10.2)(@freesewing/snapseries@4.10.2)
+
+  '@freesewing/collection@4.10.2(@freesewing/plugin-path-utils@4.10.2(@freesewing/core@4.10.2))(@freesewing/plugin-ringsector@4.10.2(@freesewing/core@4.10.2))':
+    dependencies:
+      '@freesewing/aaron': 4.10.2(@freesewing/brian@4.10.2(@freesewing/core@4.10.2)(@freesewing/library@4.10.2(@freesewing/core@4.10.2))(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2)))(@freesewing/core@4.10.2)(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2))
+      '@freesewing/albert': 4.10.2(@freesewing/core@4.10.2)
+      '@freesewing/ashley': 4.10.2(@freesewing/core@4.10.2)(@freesewing/snapseries@4.10.2)
+      '@freesewing/bee': 4.10.2(@freesewing/bella@4.10.2(@freesewing/core@4.10.2))(@freesewing/core@4.10.2)
+      '@freesewing/bella': 4.10.2(@freesewing/core@4.10.2)
+      '@freesewing/benjamin': 4.10.2(@freesewing/core@4.10.2)
+      '@freesewing/bent': 4.10.2(@freesewing/brian@4.10.2(@freesewing/core@4.10.2)(@freesewing/library@4.10.2(@freesewing/core@4.10.2))(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2)))(@freesewing/core@4.10.2)(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2))
+      '@freesewing/bibi': 4.10.2(@freesewing/core@4.10.2)(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2))
+      '@freesewing/bob': 4.10.2(@freesewing/core@4.10.2)
+      '@freesewing/breanna': 4.10.2(@freesewing/brian@4.10.2(@freesewing/core@4.10.2)(@freesewing/library@4.10.2(@freesewing/core@4.10.2))(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2)))(@freesewing/core@4.10.2)
+      '@freesewing/brian': 4.10.2(@freesewing/core@4.10.2)(@freesewing/library@4.10.2(@freesewing/core@4.10.2))(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2))
+      '@freesewing/bruce': 4.10.2(@freesewing/core@4.10.2)
+      '@freesewing/carlita': 4.10.2(e8d3c991187713cec9af501c1ed36134)
+      '@freesewing/carlton': 4.10.2(@freesewing/bent@4.10.2(@freesewing/brian@4.10.2(@freesewing/core@4.10.2)(@freesewing/library@4.10.2(@freesewing/core@4.10.2))(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2)))(@freesewing/core@4.10.2)(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2)))(@freesewing/brian@4.10.2(@freesewing/core@4.10.2)(@freesewing/library@4.10.2(@freesewing/core@4.10.2))(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2)))(@freesewing/core@4.10.2)(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2))
+      '@freesewing/cathrin': 4.10.2(@freesewing/core@4.10.2)
+      '@freesewing/charlie': 4.10.2(@freesewing/core@4.10.2)(@freesewing/snapseries@4.10.2)(@freesewing/titan@4.10.2(@freesewing/core@4.10.2)(@freesewing/snapseries@4.10.2))
+      '@freesewing/core': 4.10.2
+      '@freesewing/core-plugins': 4.10.2(@freesewing/core@4.10.2)
+      '@freesewing/cornelius': 4.10.2(@freesewing/core@4.10.2)
+      '@freesewing/crux': 4.10.2(@freesewing/core@4.10.2)
+      '@freesewing/devon': 4.10.2(@freesewing/bella@4.10.2(@freesewing/core@4.10.2))(@freesewing/core@4.10.2)(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2))
+      '@freesewing/diana': 4.10.2(@freesewing/brian@4.10.2(@freesewing/core@4.10.2)(@freesewing/library@4.10.2(@freesewing/core@4.10.2))(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2)))(@freesewing/core@4.10.2)(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2))
+      '@freesewing/florence': 4.10.2(@freesewing/core@4.10.2)
+      '@freesewing/florent': 4.10.2(@freesewing/core@4.10.2)
+      '@freesewing/gozer': 4.10.2(@freesewing/core@4.10.2)
+      '@freesewing/hannah': 4.10.2(@freesewing/core@4.10.2)
+      '@freesewing/hi': 4.10.2(@freesewing/core@4.10.2)
+      '@freesewing/holmes': 4.10.2(@freesewing/core@4.10.2)(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2))
+      '@freesewing/hortensia': 4.10.2(@freesewing/core@4.10.2)
+      '@freesewing/huey': 4.10.2(@freesewing/brian@4.10.2(@freesewing/core@4.10.2)(@freesewing/library@4.10.2(@freesewing/core@4.10.2))(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2)))(@freesewing/core@4.10.2)(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2))
+      '@freesewing/hugo': 4.10.2(@freesewing/brian@4.10.2(@freesewing/core@4.10.2)(@freesewing/library@4.10.2(@freesewing/core@4.10.2))(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2)))(@freesewing/core@4.10.2)(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2))
+      '@freesewing/jaeger': 4.10.2(@freesewing/bent@4.10.2(@freesewing/brian@4.10.2(@freesewing/core@4.10.2)(@freesewing/library@4.10.2(@freesewing/core@4.10.2))(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2)))(@freesewing/core@4.10.2)(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2)))(@freesewing/brian@4.10.2(@freesewing/core@4.10.2)(@freesewing/library@4.10.2(@freesewing/core@4.10.2))(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2)))(@freesewing/core@4.10.2)(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2))
+      '@freesewing/jane': 4.10.2(@freesewing/core@4.10.2)
+      '@freesewing/jett': 4.10.2(@freesewing/brian@4.10.2(@freesewing/core@4.10.2)(@freesewing/library@4.10.2(@freesewing/core@4.10.2))(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2)))(@freesewing/core@4.10.2)(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2))
+      '@freesewing/library': 4.10.2(@freesewing/core@4.10.2)
+      '@freesewing/lily': 4.10.2(@freesewing/core@4.10.2)(@freesewing/paco@4.10.2(@freesewing/core@4.10.2)(@freesewing/snapseries@4.10.2)(@freesewing/titan@4.10.2(@freesewing/core@4.10.2)(@freesewing/snapseries@4.10.2)))(@freesewing/titan@4.10.2(@freesewing/core@4.10.2)(@freesewing/snapseries@4.10.2))
+      '@freesewing/lucy': 4.10.2(@freesewing/core@4.10.2)
+      '@freesewing/lumina': 4.10.2(@freesewing/core@4.10.2)
+      '@freesewing/lumira': 4.10.2(@freesewing/core@4.10.2)
+      '@freesewing/lunetius': 4.10.2(@freesewing/core@4.10.2)
+      '@freesewing/noble': 4.10.2(@freesewing/bella@4.10.2(@freesewing/core@4.10.2))(@freesewing/core@4.10.2)
+      '@freesewing/octoplushy': 4.10.2(@freesewing/core@4.10.2)
+      '@freesewing/onyx': 4.10.2(@freesewing/core@4.10.2)
+      '@freesewing/opal': 4.10.2(@freesewing/core@4.10.2)
+      '@freesewing/otis': 4.10.2(@freesewing/core@4.10.2)
+      '@freesewing/paco': 4.10.2(@freesewing/core@4.10.2)(@freesewing/snapseries@4.10.2)(@freesewing/titan@4.10.2(@freesewing/core@4.10.2)(@freesewing/snapseries@4.10.2))
+      '@freesewing/penelope': 4.10.2(@freesewing/core@4.10.2)
+      '@freesewing/percy': 4.10.2(@freesewing/core@4.10.2)(@freesewing/snapseries@4.10.2)
+      '@freesewing/plugin-bust': 4.10.2(@freesewing/core@4.10.2)
+      '@freesewing/plugin-flip': 4.10.2(@freesewing/core@4.10.2)
+      '@freesewing/polly': 4.10.2(@freesewing/core@4.10.2)
+      '@freesewing/sabrina': 4.10.2(@freesewing/core@4.10.2)(@freesewing/plugin-path-utils@4.10.2(@freesewing/core@4.10.2))(@freesewing/snapseries@4.10.2)
+      '@freesewing/sandy': 4.10.2(@freesewing/core@4.10.2)(@freesewing/plugin-ringsector@4.10.2(@freesewing/core@4.10.2))(@freesewing/snapseries@4.10.2)
+      '@freesewing/sarah': 4.10.2(@freesewing/core@4.10.2)(@freesewing/plugin-path-utils@4.10.2(@freesewing/core@4.10.2))
+      '@freesewing/sasha': 4.10.2(@freesewing/bella@4.10.2(@freesewing/core@4.10.2))(@freesewing/core@4.10.2)
+      '@freesewing/shale': 4.10.2(@freesewing/core@4.10.2)
+      '@freesewing/shelly': 4.10.2(@freesewing/core@4.10.2)
+      '@freesewing/shin': 4.10.2(@freesewing/core@4.10.2)(@freesewing/snapseries@4.10.2)
+      '@freesewing/simon': 4.10.2(@freesewing/brian@4.10.2(@freesewing/core@4.10.2)(@freesewing/library@4.10.2(@freesewing/core@4.10.2))(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2)))(@freesewing/core@4.10.2)(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2))(@freesewing/plugin-flip@4.10.2(@freesewing/core@4.10.2))
+      '@freesewing/simone': 4.10.2(@freesewing/brian@4.10.2(@freesewing/core@4.10.2)(@freesewing/library@4.10.2(@freesewing/core@4.10.2))(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2)))(@freesewing/core@4.10.2)(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2))(@freesewing/plugin-flip@4.10.2(@freesewing/core@4.10.2))(@freesewing/simon@4.10.2(@freesewing/brian@4.10.2(@freesewing/core@4.10.2)(@freesewing/library@4.10.2(@freesewing/core@4.10.2))(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2)))(@freesewing/core@4.10.2)(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2))(@freesewing/plugin-flip@4.10.2(@freesewing/core@4.10.2)))
+      '@freesewing/skully': 4.10.2(@freesewing/core@4.10.2)
+      '@freesewing/snapseries': 4.10.2
+      '@freesewing/sophie': 4.10.2(@freesewing/core@4.10.2)
+      '@freesewing/sunny': 4.10.2(@freesewing/core@4.10.2)(@freesewing/plugin-path-utils@4.10.2(@freesewing/core@4.10.2))
+      '@freesewing/sven': 4.10.2(@freesewing/brian@4.10.2(@freesewing/core@4.10.2)(@freesewing/library@4.10.2(@freesewing/core@4.10.2))(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2)))(@freesewing/core@4.10.2)(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2))
+      '@freesewing/tamiko': 4.10.2(@freesewing/core@4.10.2)(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2))
+      '@freesewing/teagan': 4.10.2(@freesewing/brian@4.10.2(@freesewing/core@4.10.2)(@freesewing/library@4.10.2(@freesewing/core@4.10.2))(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2)))(@freesewing/core@4.10.2)(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2))
+      '@freesewing/tiberius': 4.10.2(@freesewing/core@4.10.2)
+      '@freesewing/tina': 4.10.2(@freesewing/core@4.10.2)
+      '@freesewing/titan': 4.10.2(@freesewing/core@4.10.2)(@freesewing/snapseries@4.10.2)
+      '@freesewing/toni': 4.10.2(@freesewing/core@4.10.2)
+      '@freesewing/trayvon': 4.10.2(@freesewing/core@4.10.2)(@freesewing/snapseries@4.10.2)
+      '@freesewing/tristan': 4.10.2(@freesewing/bella@4.10.2(@freesewing/core@4.10.2))(@freesewing/core@4.10.2)
+      '@freesewing/uma': 4.10.2(@freesewing/core@4.10.2)
+      '@freesewing/umbra': 4.10.2(@freesewing/core@4.10.2)(@freesewing/plugin-path-utils@4.10.2(@freesewing/core@4.10.2))
+      '@freesewing/wahid': 4.10.2(@freesewing/brian@4.10.2(@freesewing/core@4.10.2)(@freesewing/library@4.10.2(@freesewing/core@4.10.2))(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2)))(@freesewing/core@4.10.2)(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2))
+      '@freesewing/walburga': 4.10.2(@freesewing/core@4.10.2)
+      '@freesewing/waralee': 4.10.2(@freesewing/core@4.10.2)
+      '@freesewing/yuri': 4.10.2(@freesewing/brian@4.10.2(@freesewing/core@4.10.2)(@freesewing/library@4.10.2(@freesewing/core@4.10.2))(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2)))(@freesewing/core@4.10.2)(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2))
+    transitivePeerDependencies:
+      - '@freesewing/plugin-path-utils'
+      - '@freesewing/plugin-ringsector'
 
   '@freesewing/config@4.10.2': {}
 
@@ -879,7 +1630,150 @@ snapshots:
       lodash.set: 4.3.2
       lodash.unset: 4.5.2
 
+  '@freesewing/cornelius@4.10.2(@freesewing/core@4.10.2)':
+    dependencies:
+      '@freesewing/core': 4.10.2
+
+  '@freesewing/crux@4.10.2(@freesewing/core@4.10.2)':
+    dependencies:
+      '@freesewing/core': 4.10.2
+      '@freesewing/cornelius': 4.10.2(@freesewing/core@4.10.2)
+
+  '@freesewing/devon@4.10.2(@freesewing/bella@4.10.2(@freesewing/core@4.10.2))(@freesewing/core@4.10.2)(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2))':
+    dependencies:
+      '@freesewing/brian': 4.10.2(@freesewing/core@4.10.2)(@freesewing/library@4.10.2(@freesewing/core@4.10.2))(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2))
+      '@freesewing/core': 4.10.2
+      '@freesewing/library': 4.10.2(@freesewing/core@4.10.2)
+      '@freesewing/noble': 4.10.2(@freesewing/bella@4.10.2(@freesewing/core@4.10.2))(@freesewing/core@4.10.2)
+    transitivePeerDependencies:
+      - '@freesewing/bella'
+      - '@freesewing/plugin-bust'
+
+  '@freesewing/diana@4.10.2(@freesewing/brian@4.10.2(@freesewing/core@4.10.2)(@freesewing/library@4.10.2(@freesewing/core@4.10.2))(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2)))(@freesewing/core@4.10.2)(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2))':
+    dependencies:
+      '@freesewing/brian': 4.10.2(@freesewing/core@4.10.2)(@freesewing/library@4.10.2(@freesewing/core@4.10.2))(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2))
+      '@freesewing/core': 4.10.2
+      '@freesewing/library': 4.10.2(@freesewing/core@4.10.2)
+      '@freesewing/plugin-bust': 4.10.2(@freesewing/core@4.10.2)
+
+  '@freesewing/florence@4.10.2(@freesewing/core@4.10.2)':
+    dependencies:
+      '@freesewing/core': 4.10.2
+
+  '@freesewing/florent@4.10.2(@freesewing/core@4.10.2)':
+    dependencies:
+      '@freesewing/core': 4.10.2
+
+  '@freesewing/gozer@4.10.2(@freesewing/core@4.10.2)':
+    dependencies:
+      '@freesewing/core': 4.10.2
+
+  '@freesewing/hannah@4.10.2(@freesewing/core@4.10.2)':
+    dependencies:
+      '@freesewing/core': 4.10.2
+      '@freesewing/library': 4.10.2(@freesewing/core@4.10.2)
+      '@freesewing/snapseries': 4.10.2
+      '@freesewing/toni': 4.10.2(@freesewing/core@4.10.2)
+
+  '@freesewing/hi@4.10.2(@freesewing/core@4.10.2)':
+    dependencies:
+      '@freesewing/core': 4.10.2
+
+  '@freesewing/holmes@4.10.2(@freesewing/core@4.10.2)(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2))':
+    dependencies:
+      '@freesewing/core': 4.10.2
+      '@freesewing/plugin-bust': 4.10.2(@freesewing/core@4.10.2)
+      '@freesewing/plugin-gore': 4.10.2(@freesewing/core@4.10.2)
+
+  '@freesewing/hortensia@4.10.2(@freesewing/core@4.10.2)':
+    dependencies:
+      '@freesewing/core': 4.10.2
+
+  '@freesewing/huey@4.10.2(@freesewing/brian@4.10.2(@freesewing/core@4.10.2)(@freesewing/library@4.10.2(@freesewing/core@4.10.2))(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2)))(@freesewing/core@4.10.2)(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2))':
+    dependencies:
+      '@freesewing/brian': 4.10.2(@freesewing/core@4.10.2)(@freesewing/library@4.10.2(@freesewing/core@4.10.2))(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2))
+      '@freesewing/core': 4.10.2
+      '@freesewing/library': 4.10.2(@freesewing/core@4.10.2)
+      '@freesewing/plugin-bust': 4.10.2(@freesewing/core@4.10.2)
+
+  '@freesewing/hugo@4.10.2(@freesewing/brian@4.10.2(@freesewing/core@4.10.2)(@freesewing/library@4.10.2(@freesewing/core@4.10.2))(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2)))(@freesewing/core@4.10.2)(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2))':
+    dependencies:
+      '@freesewing/brian': 4.10.2(@freesewing/core@4.10.2)(@freesewing/library@4.10.2(@freesewing/core@4.10.2))(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2))
+      '@freesewing/core': 4.10.2
+      '@freesewing/library': 4.10.2(@freesewing/core@4.10.2)
+      '@freesewing/plugin-bust': 4.10.2(@freesewing/core@4.10.2)
+
+  '@freesewing/i18n@4.10.2': {}
+
+  '@freesewing/jaeger@4.10.2(@freesewing/bent@4.10.2(@freesewing/brian@4.10.2(@freesewing/core@4.10.2)(@freesewing/library@4.10.2(@freesewing/core@4.10.2))(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2)))(@freesewing/core@4.10.2)(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2)))(@freesewing/brian@4.10.2(@freesewing/core@4.10.2)(@freesewing/library@4.10.2(@freesewing/core@4.10.2))(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2)))(@freesewing/core@4.10.2)(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2))':
+    dependencies:
+      '@freesewing/bent': 4.10.2(@freesewing/brian@4.10.2(@freesewing/core@4.10.2)(@freesewing/library@4.10.2(@freesewing/core@4.10.2))(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2)))(@freesewing/core@4.10.2)(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2))
+      '@freesewing/brian': 4.10.2(@freesewing/core@4.10.2)(@freesewing/library@4.10.2(@freesewing/core@4.10.2))(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2))
+      '@freesewing/core': 4.10.2
+      '@freesewing/library': 4.10.2(@freesewing/core@4.10.2)
+      '@freesewing/plugin-bust': 4.10.2(@freesewing/core@4.10.2)
+
+  '@freesewing/jane@4.10.2(@freesewing/core@4.10.2)':
+    dependencies:
+      '@freesewing/core': 4.10.2
+
+  '@freesewing/jett@4.10.2(@freesewing/brian@4.10.2(@freesewing/core@4.10.2)(@freesewing/library@4.10.2(@freesewing/core@4.10.2))(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2)))(@freesewing/core@4.10.2)(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2))':
+    dependencies:
+      '@freesewing/brian': 4.10.2(@freesewing/core@4.10.2)(@freesewing/library@4.10.2(@freesewing/core@4.10.2))(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2))
+      '@freesewing/core': 4.10.2
+      '@freesewing/library': 4.10.2(@freesewing/core@4.10.2)
+      '@freesewing/plugin-bust': 4.10.2(@freesewing/core@4.10.2)
+
   '@freesewing/library@4.10.2(@freesewing/core@4.10.2)':
+    dependencies:
+      '@freesewing/core': 4.10.2
+
+  '@freesewing/lily@4.10.2(@freesewing/core@4.10.2)(@freesewing/paco@4.10.2(@freesewing/core@4.10.2)(@freesewing/snapseries@4.10.2)(@freesewing/titan@4.10.2(@freesewing/core@4.10.2)(@freesewing/snapseries@4.10.2)))(@freesewing/titan@4.10.2(@freesewing/core@4.10.2)(@freesewing/snapseries@4.10.2))':
+    dependencies:
+      '@freesewing/core': 4.10.2
+      '@freesewing/paco': 4.10.2(@freesewing/core@4.10.2)(@freesewing/snapseries@4.10.2)(@freesewing/titan@4.10.2(@freesewing/core@4.10.2)(@freesewing/snapseries@4.10.2))
+      '@freesewing/titan': 4.10.2(@freesewing/core@4.10.2)(@freesewing/snapseries@4.10.2)
+
+  '@freesewing/lucy@4.10.2(@freesewing/core@4.10.2)':
+    dependencies:
+      '@freesewing/core': 4.10.2
+
+  '@freesewing/lumina@4.10.2(@freesewing/core@4.10.2)':
+    dependencies:
+      '@freesewing/core': 4.10.2
+      '@freesewing/lumira': 4.10.2(@freesewing/core@4.10.2)
+
+  '@freesewing/lumira@4.10.2(@freesewing/core@4.10.2)':
+    dependencies:
+      '@freesewing/core': 4.10.2
+
+  '@freesewing/lunetius@4.10.2(@freesewing/core@4.10.2)':
+    dependencies:
+      '@freesewing/core': 4.10.2
+
+  '@freesewing/models@4.10.2':
+    dependencies:
+      '@freesewing/config': 4.10.2
+
+  '@freesewing/noble@4.10.2(@freesewing/bella@4.10.2(@freesewing/core@4.10.2))(@freesewing/core@4.10.2)':
+    dependencies:
+      '@freesewing/bella': 4.10.2(@freesewing/core@4.10.2)
+      '@freesewing/core': 4.10.2
+
+  '@freesewing/octoplushy@4.10.2(@freesewing/core@4.10.2)':
+    dependencies:
+      '@freesewing/core': 4.10.2
+
+  '@freesewing/onyx@4.10.2(@freesewing/core@4.10.2)':
+    dependencies:
+      '@freesewing/core': 4.10.2
+      '@freesewing/plugin-bust': 4.10.2(@freesewing/core@4.10.2)
+
+  '@freesewing/opal@4.10.2(@freesewing/core@4.10.2)':
+    dependencies:
+      '@freesewing/core': 4.10.2
+
+  '@freesewing/otis@4.10.2(@freesewing/core@4.10.2)':
     dependencies:
       '@freesewing/core': 4.10.2
 
@@ -888,6 +1782,17 @@ snapshots:
       '@freesewing/core': 4.10.2
       '@freesewing/snapseries': 4.10.2
       '@freesewing/titan': 4.10.2(@freesewing/core@4.10.2)(@freesewing/snapseries@4.10.2)
+
+  '@freesewing/penelope@4.10.2(@freesewing/core@4.10.2)':
+    dependencies:
+      '@freesewing/core': 4.10.2
+
+  '@freesewing/percy@4.10.2(@freesewing/core@4.10.2)(@freesewing/snapseries@4.10.2)':
+    dependencies:
+      '@freesewing/core': 4.10.2
+      '@freesewing/titan': 4.10.2(@freesewing/core@4.10.2)(@freesewing/snapseries@4.10.2)
+    transitivePeerDependencies:
+      - '@freesewing/snapseries'
 
   '@freesewing/plugin-annotations@4.10.2(@freesewing/core@4.10.2)':
     dependencies:
@@ -902,11 +1807,27 @@ snapshots:
     dependencies:
       '@freesewing/core': 4.10.2
 
+  '@freesewing/plugin-flip@4.10.2(@freesewing/core@4.10.2)':
+    dependencies:
+      '@freesewing/core': 4.10.2
+
+  '@freesewing/plugin-gore@4.10.2(@freesewing/core@4.10.2)':
+    dependencies:
+      '@freesewing/core': 4.10.2
+
   '@freesewing/plugin-measurements@4.10.2(@freesewing/core@4.10.2)':
     dependencies:
       '@freesewing/core': 4.10.2
 
   '@freesewing/plugin-mirror@4.10.2(@freesewing/core@4.10.2)':
+    dependencies:
+      '@freesewing/core': 4.10.2
+
+  '@freesewing/plugin-path-utils@4.10.2(@freesewing/core@4.10.2)':
+    dependencies:
+      '@freesewing/core': 4.10.2
+
+  '@freesewing/plugin-ringsector@4.10.2(@freesewing/core@4.10.2)':
     dependencies:
       '@freesewing/core': 4.10.2
 
@@ -922,12 +1843,167 @@ snapshots:
     dependencies:
       '@freesewing/core': 4.10.2
 
+  '@freesewing/polly@4.10.2(@freesewing/core@4.10.2)':
+    dependencies:
+      '@freesewing/core': 4.10.2
+
+  '@freesewing/sabrina@4.10.2(@freesewing/core@4.10.2)(@freesewing/plugin-path-utils@4.10.2(@freesewing/core@4.10.2))(@freesewing/snapseries@4.10.2)':
+    dependencies:
+      '@freesewing/core': 4.10.2
+      '@freesewing/plugin-path-utils': 4.10.2(@freesewing/core@4.10.2)
+      '@freesewing/snapseries': 4.10.2
+
+  '@freesewing/sandy@4.10.2(@freesewing/core@4.10.2)(@freesewing/plugin-ringsector@4.10.2(@freesewing/core@4.10.2))(@freesewing/snapseries@4.10.2)':
+    dependencies:
+      '@freesewing/core': 4.10.2
+      '@freesewing/plugin-ringsector': 4.10.2(@freesewing/core@4.10.2)
+      '@freesewing/snapseries': 4.10.2
+
+  '@freesewing/sarah@4.10.2(@freesewing/core@4.10.2)(@freesewing/plugin-path-utils@4.10.2(@freesewing/core@4.10.2))':
+    dependencies:
+      '@freesewing/core': 4.10.2
+      '@freesewing/plugin-path-utils': 4.10.2(@freesewing/core@4.10.2)
+
+  '@freesewing/sasha@4.10.2(@freesewing/bella@4.10.2(@freesewing/core@4.10.2))(@freesewing/core@4.10.2)':
+    dependencies:
+      '@freesewing/core': 4.10.2
+      '@freesewing/library': 4.10.2(@freesewing/core@4.10.2)
+      '@freesewing/noble': 4.10.2(@freesewing/bella@4.10.2(@freesewing/core@4.10.2))(@freesewing/core@4.10.2)
+    transitivePeerDependencies:
+      - '@freesewing/bella'
+
+  '@freesewing/shale@4.10.2(@freesewing/core@4.10.2)':
+    dependencies:
+      '@freesewing/core': 4.10.2
+      '@freesewing/i18n': 4.10.2
+      '@freesewing/plugin-path-utils': 4.10.2(@freesewing/core@4.10.2)
+      '@freesewing/plugin-ringsector': 4.10.2(@freesewing/core@4.10.2)
+      '@freesewing/snapseries': 4.10.2
+
+  '@freesewing/shelly@4.10.2(@freesewing/core@4.10.2)':
+    dependencies:
+      '@freesewing/core': 4.10.2
+      '@freesewing/plugin-bust': 4.10.2(@freesewing/core@4.10.2)
+
+  '@freesewing/shin@4.10.2(@freesewing/core@4.10.2)(@freesewing/snapseries@4.10.2)':
+    dependencies:
+      '@freesewing/core': 4.10.2
+      '@freesewing/snapseries': 4.10.2
+
+  '@freesewing/simon@4.10.2(@freesewing/brian@4.10.2(@freesewing/core@4.10.2)(@freesewing/library@4.10.2(@freesewing/core@4.10.2))(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2)))(@freesewing/core@4.10.2)(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2))(@freesewing/plugin-flip@4.10.2(@freesewing/core@4.10.2))':
+    dependencies:
+      '@freesewing/brian': 4.10.2(@freesewing/core@4.10.2)(@freesewing/library@4.10.2(@freesewing/core@4.10.2))(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2))
+      '@freesewing/core': 4.10.2
+      '@freesewing/library': 4.10.2(@freesewing/core@4.10.2)
+      '@freesewing/plugin-bust': 4.10.2(@freesewing/core@4.10.2)
+      '@freesewing/plugin-flip': 4.10.2(@freesewing/core@4.10.2)
+
+  '@freesewing/simone@4.10.2(@freesewing/brian@4.10.2(@freesewing/core@4.10.2)(@freesewing/library@4.10.2(@freesewing/core@4.10.2))(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2)))(@freesewing/core@4.10.2)(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2))(@freesewing/plugin-flip@4.10.2(@freesewing/core@4.10.2))(@freesewing/simon@4.10.2(@freesewing/brian@4.10.2(@freesewing/core@4.10.2)(@freesewing/library@4.10.2(@freesewing/core@4.10.2))(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2)))(@freesewing/core@4.10.2)(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2))(@freesewing/plugin-flip@4.10.2(@freesewing/core@4.10.2)))':
+    dependencies:
+      '@freesewing/brian': 4.10.2(@freesewing/core@4.10.2)(@freesewing/library@4.10.2(@freesewing/core@4.10.2))(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2))
+      '@freesewing/core': 4.10.2
+      '@freesewing/plugin-bust': 4.10.2(@freesewing/core@4.10.2)
+      '@freesewing/plugin-flip': 4.10.2(@freesewing/core@4.10.2)
+      '@freesewing/simon': 4.10.2(@freesewing/brian@4.10.2(@freesewing/core@4.10.2)(@freesewing/library@4.10.2(@freesewing/core@4.10.2))(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2)))(@freesewing/core@4.10.2)(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2))(@freesewing/plugin-flip@4.10.2(@freesewing/core@4.10.2))
+
+  '@freesewing/skully@4.10.2(@freesewing/core@4.10.2)':
+    dependencies:
+      '@freesewing/core': 4.10.2
+
   '@freesewing/snapseries@4.10.2': {}
+
+  '@freesewing/sophie@4.10.2(@freesewing/core@4.10.2)':
+    dependencies:
+      '@freesewing/core': 4.10.2
+
+  '@freesewing/sunny@4.10.2(@freesewing/core@4.10.2)(@freesewing/plugin-path-utils@4.10.2(@freesewing/core@4.10.2))':
+    dependencies:
+      '@freesewing/core': 4.10.2
+      '@freesewing/plugin-path-utils': 4.10.2(@freesewing/core@4.10.2)
+
+  '@freesewing/sven@4.10.2(@freesewing/brian@4.10.2(@freesewing/core@4.10.2)(@freesewing/library@4.10.2(@freesewing/core@4.10.2))(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2)))(@freesewing/core@4.10.2)(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2))':
+    dependencies:
+      '@freesewing/brian': 4.10.2(@freesewing/core@4.10.2)(@freesewing/library@4.10.2(@freesewing/core@4.10.2))(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2))
+      '@freesewing/core': 4.10.2
+      '@freesewing/library': 4.10.2(@freesewing/core@4.10.2)
+      '@freesewing/plugin-bust': 4.10.2(@freesewing/core@4.10.2)
+
+  '@freesewing/tamiko@4.10.2(@freesewing/core@4.10.2)(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2))':
+    dependencies:
+      '@freesewing/core': 4.10.2
+      '@freesewing/plugin-bust': 4.10.2(@freesewing/core@4.10.2)
+
+  '@freesewing/teagan@4.10.2(@freesewing/brian@4.10.2(@freesewing/core@4.10.2)(@freesewing/library@4.10.2(@freesewing/core@4.10.2))(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2)))(@freesewing/core@4.10.2)(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2))':
+    dependencies:
+      '@freesewing/brian': 4.10.2(@freesewing/core@4.10.2)(@freesewing/library@4.10.2(@freesewing/core@4.10.2))(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2))
+      '@freesewing/core': 4.10.2
+      '@freesewing/library': 4.10.2(@freesewing/core@4.10.2)
+      '@freesewing/plugin-bust': 4.10.2(@freesewing/core@4.10.2)
+
+  '@freesewing/tiberius@4.10.2(@freesewing/core@4.10.2)':
+    dependencies:
+      '@freesewing/core': 4.10.2
+
+  '@freesewing/tina@4.10.2(@freesewing/core@4.10.2)':
+    dependencies:
+      '@freesewing/core': 4.10.2
+      '@freesewing/toni': 4.10.2(@freesewing/core@4.10.2)
 
   '@freesewing/titan@4.10.2(@freesewing/core@4.10.2)(@freesewing/snapseries@4.10.2)':
     dependencies:
       '@freesewing/core': 4.10.2
       '@freesewing/snapseries': 4.10.2
+
+  '@freesewing/toni@4.10.2(@freesewing/core@4.10.2)':
+    dependencies:
+      '@freesewing/brian': 4.10.2(@freesewing/core@4.10.2)(@freesewing/library@4.10.2(@freesewing/core@4.10.2))(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2))
+      '@freesewing/core': 4.10.2
+      '@freesewing/library': 4.10.2(@freesewing/core@4.10.2)
+      '@freesewing/plugin-bust': 4.10.2(@freesewing/core@4.10.2)
+      '@freesewing/plugin-path-utils': 4.10.2(@freesewing/core@4.10.2)
+
+  '@freesewing/trayvon@4.10.2(@freesewing/core@4.10.2)(@freesewing/snapseries@4.10.2)':
+    dependencies:
+      '@freesewing/core': 4.10.2
+      '@freesewing/snapseries': 4.10.2
+
+  '@freesewing/tristan@4.10.2(@freesewing/bella@4.10.2(@freesewing/core@4.10.2))(@freesewing/core@4.10.2)':
+    dependencies:
+      '@freesewing/core': 4.10.2
+      '@freesewing/noble': 4.10.2(@freesewing/bella@4.10.2(@freesewing/core@4.10.2))(@freesewing/core@4.10.2)
+      '@freesewing/plugin-ringsector': 4.10.2(@freesewing/core@4.10.2)
+    transitivePeerDependencies:
+      - '@freesewing/bella'
+
+  '@freesewing/uma@4.10.2(@freesewing/core@4.10.2)':
+    dependencies:
+      '@freesewing/core': 4.10.2
+
+  '@freesewing/umbra@4.10.2(@freesewing/core@4.10.2)(@freesewing/plugin-path-utils@4.10.2(@freesewing/core@4.10.2))':
+    dependencies:
+      '@freesewing/core': 4.10.2
+      '@freesewing/plugin-path-utils': 4.10.2(@freesewing/core@4.10.2)
+
+  '@freesewing/wahid@4.10.2(@freesewing/brian@4.10.2(@freesewing/core@4.10.2)(@freesewing/library@4.10.2(@freesewing/core@4.10.2))(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2)))(@freesewing/core@4.10.2)(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2))':
+    dependencies:
+      '@freesewing/brian': 4.10.2(@freesewing/core@4.10.2)(@freesewing/library@4.10.2(@freesewing/core@4.10.2))(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2))
+      '@freesewing/core': 4.10.2
+      '@freesewing/plugin-bust': 4.10.2(@freesewing/core@4.10.2)
+
+  '@freesewing/walburga@4.10.2(@freesewing/core@4.10.2)':
+    dependencies:
+      '@freesewing/core': 4.10.2
+
+  '@freesewing/waralee@4.10.2(@freesewing/core@4.10.2)':
+    dependencies:
+      '@freesewing/core': 4.10.2
+
+  '@freesewing/yuri@4.10.2(@freesewing/brian@4.10.2(@freesewing/core@4.10.2)(@freesewing/library@4.10.2(@freesewing/core@4.10.2))(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2)))(@freesewing/core@4.10.2)(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2))':
+    dependencies:
+      '@freesewing/brian': 4.10.2(@freesewing/core@4.10.2)(@freesewing/library@4.10.2(@freesewing/core@4.10.2))(@freesewing/plugin-bust@4.10.2(@freesewing/core@4.10.2))
+      '@freesewing/core': 4.10.2
+      '@freesewing/library': 4.10.2(@freesewing/core@4.10.2)
+      '@freesewing/plugin-bust': 4.10.2(@freesewing/core@4.10.2)
 
   '@hono/node-server@1.19.19(hono@4.13.19)':
     dependencies:
@@ -954,6 +2030,57 @@ snapshots:
       zod-to-json-schema: 3.25.2(zod@3.25.76)
     transitivePeerDependencies:
       - supports-color
+
+  '@resvg/resvg-js-android-arm-eabi@2.6.2':
+    optional: true
+
+  '@resvg/resvg-js-android-arm64@2.6.2':
+    optional: true
+
+  '@resvg/resvg-js-darwin-arm64@2.6.2':
+    optional: true
+
+  '@resvg/resvg-js-darwin-x64@2.6.2':
+    optional: true
+
+  '@resvg/resvg-js-linux-arm-gnueabihf@2.6.2':
+    optional: true
+
+  '@resvg/resvg-js-linux-arm64-gnu@2.6.2':
+    optional: true
+
+  '@resvg/resvg-js-linux-arm64-musl@2.6.2':
+    optional: true
+
+  '@resvg/resvg-js-linux-x64-gnu@2.6.2':
+    optional: true
+
+  '@resvg/resvg-js-linux-x64-musl@2.6.2':
+    optional: true
+
+  '@resvg/resvg-js-win32-arm64-msvc@2.6.2':
+    optional: true
+
+  '@resvg/resvg-js-win32-ia32-msvc@2.6.2':
+    optional: true
+
+  '@resvg/resvg-js-win32-x64-msvc@2.6.2':
+    optional: true
+
+  '@resvg/resvg-js@2.6.2':
+    optionalDependencies:
+      '@resvg/resvg-js-android-arm-eabi': 2.6.2
+      '@resvg/resvg-js-android-arm64': 2.6.2
+      '@resvg/resvg-js-darwin-arm64': 2.6.2
+      '@resvg/resvg-js-darwin-x64': 2.6.2
+      '@resvg/resvg-js-linux-arm-gnueabihf': 2.6.2
+      '@resvg/resvg-js-linux-arm64-gnu': 2.6.2
+      '@resvg/resvg-js-linux-arm64-musl': 2.6.2
+      '@resvg/resvg-js-linux-x64-gnu': 2.6.2
+      '@resvg/resvg-js-linux-x64-musl': 2.6.2
+      '@resvg/resvg-js-win32-arm64-msvc': 2.6.2
+      '@resvg/resvg-js-win32-ia32-msvc': 2.6.2
+      '@resvg/resvg-js-win32-x64-msvc': 2.6.2
 
   '@swc/helpers@0.5.24': {}
 

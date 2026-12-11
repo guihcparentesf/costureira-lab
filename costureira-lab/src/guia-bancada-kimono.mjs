@@ -90,6 +90,7 @@ function roteiro(modelo) {
     {
       id: 'ombros',
       titulo: 'Una os ombros',
+      gestosVisuais: [`Sobreponha frente e costas em cada ombro. ${usaFrancesa ? 'Avesso com avesso.' : 'Direito com direito.'}`, 'Siga do decote à ponta do ombro.', tecnicaReta(p.ombro)],
       acao: `Sobreponha uma frente às costas em cada ombro. Comece no decote e siga até a ponta do ombro. ${tecnicaReta(p.ombro)}`,
       maquina: maquinaReta(p.ombro),
       confira: usaFrancesa

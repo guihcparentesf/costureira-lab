@@ -1,11 +1,11 @@
 {
   "name": "costureira-lab",
-  "version": "2.0.0-alpha.17",
+  "version": "2.0.0-alpha.20",
   "description": "Moldes A4 de short, blusinha, vestido e kimono com croquis vestidos, guia ilustrado de costura e prova proporcional ao risco.",
   "interface": {
     "displayName": "Costureira Lab",
-    "shortDescription": "Moldes A4 e guias visuais de costura para quatro peças",
-    "longDescription": "Confira a silhueta, as peças e onde medir em Croqui / Molde. Siga a montagem em Como costurar, com ponto, sapatilha, guia da chapa, vídeos e demonstrações animadas das manobras por dentro.",
+    "shortDescription": "Moldes A4 e escola de costura",
+    "longDescription": "Confira a silhueta, as peças e onde medir. Siga a montagem por imagens, com ponto, sapatilha, guia da chapa e animações. No Ateliê, estude tecidos, acabamentos e os 74 projetos do acervo FreeSewing.",
     "developerName": "Projeto Costureira Lab",
     "category": "Productivity",
     "capabilities": [

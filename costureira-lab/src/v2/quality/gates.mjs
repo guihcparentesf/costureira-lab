@@ -1,4 +1,5 @@
 import { FmeaEntrySchema, GateResultSchema, MaturityRecordSchema, TruthReportSchema } from '../domain/contracts.mjs';
+import { avaliarFichaFisica, bloqueiosDaAuditoria, bloqueiosDaDidatica, portoesTecnicosPendentes } from './evidence.mjs';
 
 /**
  * FMEA, Avaliação de Portões G0–G7 (fail-closed), Maturidade M0–M5 e Relatório de Verdade (Norma §18 e Anexo A).
@@ -97,9 +98,12 @@ export function avaliarPortoesShort({
   auditoriaDidatica,
   provaFisicaRegistro = null,
 }) {
-  const temCriticaG2 = auditoriaIndependente.achados.some(a => a.gate === 'G2_GEOMETRIA_CONFERIDA' && (a.severidade === 'CRITICA' || a.severidade === 'ALTA'));
-  const temCriticaG3 = auditoriaIndependente.achados.some(a => a.gate === 'G3_ANATOMIA_REVISADA' && (a.severidade === 'CRITICA' || a.severidade === 'ALTA'));
-  const temCriticaG4 = auditoriaIndependente.achados.some(a => a.gate === 'G4_CONFECCAO_REVISADA' && (a.severidade === 'CRITICA' || a.severidade === 'ALTA'));
+  const bloqueiosG2 = bloqueiosDaAuditoria(auditoriaIndependente, 'G2_GEOMETRIA_CONFERIDA');
+  const temCriticaG2 = bloqueiosG2.length > 0;
+  const bloqueiosG3 = bloqueiosDaAuditoria(auditoriaIndependente, 'G3_ANATOMIA_REVISADA');
+  const temCriticaG3 = bloqueiosG3.length > 0;
+  const bloqueiosG4 = bloqueiosDaAuditoria(auditoriaIndependente, 'G4_CONFECCAO_REVISADA');
+  const temCriticaG4 = bloqueiosG4.length > 0;
 
   const g0 = GateResultSchema.parse({
     id: 'G0_EVIDENCIA_TECNICA',
@@ -132,8 +136,8 @@ export function avaliarPortoesShort({
     resumo: temCriticaG2
       ? 'Auditor geométrico independente detectou deformação de contorno, desvio de costura ou falta de esquadro.'
       : 'Auditor geométrico independente aprovou polígonos fechados, pares <= 0,2 mm, esquadro ~90° na cintura e truing em U.',
-    evidencias: auditoriaIndependente.comparacaoFreeSewing ? ['auditoria-independente', 'freesewing-benchmark'] : ['auditoria-independente'],
-    bloqueios: auditoriaIndependente.achados.filter(a => a.gate === 'G2_GEOMETRIA_CONFERIDA').map(a => `${a.codigo}: ${a.titulo} (${a.observado})`),
+    evidencias: temCriticaG2 ? [] : ['auditoria-independente', ...(auditoriaIndependente.comparacaoFreeSewing ? ['freesewing-benchmark'] : [])],
+    bloqueios: bloqueiosG2,
     acoesUsuario: [],
     responsavel: 'audit/independent-auditor',
   });
@@ -145,12 +149,14 @@ export function avaliarPortoesShort({
       ? 'Risco anatômico crítico detectado (saída de gancho, altura sentada ou folga de passagem/coxa fora do envelope).'
       : 'Dimensões medidas no molde atendem profundidade dinâmica sentada, saídas de gancho F/C reais, coxa e passagem pelo quadril.',
     evidencias: ['envelope-aldrich-freesewing'],
-    bloqueios: auditoriaIndependente.achados.filter(a => a.gate === 'G3_ANATOMIA_REVISADA').map(a => `${a.codigo}: ${a.titulo} (${a.observado} vs ${a.esperado})`),
+    bloqueios: bloqueiosG3,
     acoesUsuario: [],
     responsavel: 'audit/independent-auditor',
   });
 
-  const bloqueiosDidaticaG4 = (auditoriaDidatica?.bloqueiosPrecedencia ?? []);
+  const bloqueiosDidaticaG4 = Array.isArray(auditoriaDidatica?.bloqueiosPrecedencia)
+    ? auditoriaDidatica.bloqueiosPrecedencia
+    : ['Falta verificação da precedência das operações.'];
   const g4 = GateResultSchema.parse({
     id: 'G4_CONFECCAO_REVISADA',
     status: (temCriticaG4 || bloqueiosDidaticaG4.length > 0) ? 'FAIL' : 'PASS',
@@ -159,29 +165,31 @@ export function avaliarPortoesShort({
       : 'Grafo de operações reversível antes do aparo/acabamento, orçamento de tolerâncias aprovado e reservas de iniciante garantidas.',
     evidencias: ['reserve-engine', 'operation-graph'],
     bloqueios: [
-      ...auditoriaIndependente.achados.filter(a => a.gate === 'G4_CONFECCAO_REVISADA').map(a => `${a.codigo}: ${a.titulo}`),
+      ...bloqueiosG4,
       ...bloqueiosDidaticaG4,
     ],
     acoesUsuario: [],
     responsavel: 'construction/operation-graph',
   });
 
-  const g5Fail = auditoriaDidatica && !auditoriaDidatica.aprovado;
+  const bloqueiosG5 = bloqueiosDaDidatica(auditoriaDidatica);
+  const g5Fail = bloqueiosG5.length > 0;
   const g5 = GateResultSchema.parse({
     id: 'G5_DIDATICA_REVISADA',
     status: g5Fail ? 'FAIL' : 'PASS',
     resumo: g5Fail
       ? 'Iniciante virtual encontrou lacunas ou instruções irreversíveis no manual.'
       : 'Manual de micro-operações aprovado na simulação literal de iniciante virtual (com máquina HD6805C e recuperação "E se der errado?").',
-    evidencias: ['virtual-beginner-audit'],
-    bloqueios: auditoriaDidatica?.lacunas ?? [],
+    evidencias: g5Fail ? [] : ['virtual-beginner-audit'],
+    bloqueios: bloqueiosG5,
     acoesUsuario: [],
     responsavel: 'pedagogy/virtual-beginner',
   });
 
-  const gatesTecnicosOk = [g0, g1, g2, g3, g4, g5].every(g => g.status === 'PASS');
-  const provaAprovada = Boolean(provaFisicaRegistro?.aprovado);
-  const provaReprovada = provaFisicaRegistro && provaFisicaRegistro.aprovado === false;
+  const gatesTecnicosOk = portoesTecnicosPendentes([g0, g1, g2, g3, g4, g5]).length === 0;
+  const ficha = avaliarFichaFisica(provaFisicaRegistro, { demo: entradas.demo, gatesTecnicosOk });
+  const provaAprovada = ficha?.aprovado === true;
+  const provaReprovada = ficha?.aprovado === false;
 
   const g6 = GateResultSchema.parse({
     id: 'G6_PROVA_FISICA_PENDENTE',
@@ -203,12 +211,12 @@ export function avaliarPortoesShort({
     id: 'G7_PROVA_FISICA_APROVADA',
     status: provaAprovada ? 'PASS' : (provaReprovada ? 'FAIL' : 'PENDENTE'),
     resumo: provaAprovada
-      ? `Prova física aprovada pelo usuário em ${provaFisicaRegistro.data}.`
+      ? `Prova física aprovada pelo usuário em ${ficha.data}.`
       : (provaReprovada
           ? 'Prova física registrou necessidade de ajuste; retornar para revisão semântica antes de novo corte.'
           : 'Aguardando prova física real no corpo (nenhum cálculo ou simulação substitui G7).'),
-    evidencias: provaFisicaRegistro ? [`prova-${provaFisicaRegistro.data}`] : [],
-    bloqueios: provaReprovada ? [provaFisicaRegistro.relato] : [],
+    evidencias: ficha ? [`prova-${ficha.data}`] : [],
+    bloqueios: provaReprovada ? [ficha.relato] : [],
     acoesUsuario: provaAprovada ? [] : ['Registrar prova real via registrar_prova_short após vestir, sentar e caminhar.'],
     responsavel: 'usuario-humano',
   });
@@ -218,11 +226,13 @@ export function avaliarPortoesShort({
   const maturidade = MaturityRecordSchema.parse({
     categoria: 'short-tecido-plano-cos-elastico',
     construcao: `${entradas.construcaoCos ?? 'cos_aplicado_reto'} / ${entradas.nivel ?? 'iniciante'}`,
-    nivel: provaAprovada ? 'M5' : 'M3',
-    descricao: provaAprovada
-      ? 'M5: Provas físicas bem-sucedidas registradas nas condições documentadas.'
-      : 'M3: Método fundamentado, auditoria independente e benchmark contra FreeSewing/Aldrich aprovados; aguardando nova prova física real (M4/M5).',
-    permiteCorteDefinitivo: provaAprovada && !entradas.demo,
+    nivel: !gatesTecnicosOk ? (g0.status === 'PASS' ? 'M1' : 'M0') : (provaAprovada ? 'M5' : 'M3'),
+    descricao: !gatesTecnicosOk
+      ? 'A construção ainda precisa comprovar todos os portões técnicos.'
+      : (provaAprovada
+          ? 'M5: Provas físicas bem-sucedidas registradas nas condições documentadas.'
+          : 'M3: Método fundamentado, auditoria independente e benchmark contra FreeSewing/Aldrich aprovados; aguardando nova prova física real (M4/M5).'),
+    permiteCorteDefinitivo: provaAprovada,
     permitePrototipoProva: liberadoParaPrototipoProva,
     limites: [
       'Validado para tecido plano sem elasticidade (viscose, linho, tricoline, crepe).',
@@ -240,11 +250,11 @@ export function avaliarPortoesShort({
   const truthReport = TruthReportSchema.parse({
     schemaVersion: '2.0.0',
     statusLiberacao,
-    comprovado: [
+    comprovado: gatesTecnicosOk ? [
       'Geometria fechada sem autointerseções e casamentos de costura medidos nos polígonos finais (desvio <= 0,2 mm).',
       'Saída de gancho F/C e profundidade vertical confrontadas contra Aldrich (6ª ed.) e FreeSewing Titan/Paco v4.10.2.',
       `Reservas de segurança do iniciante presentes na linha de corte (${entradas.construcaoCos === 'cos_integrado' ? 'cós integrado sem tira separada' : 'tira do cós com +7,0 cm'}).`,
-    ],
+    ] : [],
     estimado: [
       'Encolhimento residual previsto conforme perfil têxtil até realização da pré-lavagem real.',
       'Ponto de partida provisório do elástico (ajustar obrigatoriamente no corpo antes de cortar).',

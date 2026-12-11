@@ -1,3 +1,4 @@
+import { aplicarFichaFisicaAoRegistro } from './v2/quality/evidence.mjs';
 import { escreverBancada } from './guia-bancada-base.mjs';
 import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
@@ -349,6 +350,7 @@ export async function registrarProvaKimono(raiz, args) {
   if (reg.demo && f.aprovado) {
     throw new Error('Versão marcada como DEMONSTRAÇÃO — NÃO USAR PARA CORTAR não pode ser aprovada em prova física.');
   }
+  aplicarFichaFisicaAoRegistro(reg.qualidade, f, { demo: reg.demo });
   const estado = f.aprovado ? 'aprovado-em-prova-fisica' : 'prova-registrada-aguardando-ajuste';
   const dados = { ...f, estado, geometriaSha256: reg.geometriaSha256 };
   await publicar(path.join(pasta, 'provas'), async p => {
@@ -356,18 +358,6 @@ export async function registrarProvaKimono(raiz, args) {
     return dados;
   });
   reg.provaFisica = estado;
-  if (reg.qualidade?.gates) {
-    const g7 = reg.qualidade.gates.find(g => g.id === 'G7_PROVA_FISICA_APROVADA');
-    if (g7) {
-      g7.status = f.aprovado ? 'PASS' : 'FAIL';
-      g7.resumo = f.aprovado ? `Prova física aprovada em ${f.data}.` : `Prova física pediu ajuste: ${f.relato}`;
-    }
-    if (f.aprovado && reg.qualidade.maturidade) {
-      reg.qualidade.maturidade.nivel = 'M5';
-      reg.qualidade.maturidade.permiteCorteDefinitivo = true;
-      reg.qualidade.truthReport.statusLiberacao = 'APROVADO_EM_PROVA_FISICA';
-    }
-  }
   await writeFile(regPath, JSON.stringify(reg, null, 2) + '\n', 'utf8');
   return dados;
 }

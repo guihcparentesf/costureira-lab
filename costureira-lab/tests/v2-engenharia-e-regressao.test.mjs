@@ -4,6 +4,9 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { modelarBlusinha } from '../src/blusinha.mjs';
+import { modelarKimono } from '../src/kimono.mjs';
+import { planejarPesquisaConstrucao } from '../src/v2/garments/family-research.mjs';
+import { aplicarFichaFisicaAoRegistro, portoesTecnicosPendentes } from '../src/v2/quality/evidence.mjs';
 import { carregar } from '../src/laboratorio.mjs';
 import { modelarShort as modelarShortV1Historico } from '../src/legacy/short-v1-historico.mjs';
 import { QUANDO_ALINHAVAR } from '../src/maquina.mjs';
@@ -11,7 +14,7 @@ import { modelar as modelarVestido } from '../src/modelo.mjs';
 import { modelarShort as modelarShortV2 } from '../src/short.mjs';
 import { construirProgramaSiteShort, escreverSitePeca } from '../src/site-peca.mjs';
 import { auditarShortIndependente } from '../src/v2/audit/independent-auditor.mjs';
-import { validarConformidadeAdaptadorV2 } from '../src/v2/garments/base-adapter.mjs';
+import { avaliarPortoesPecaGenerico, validarConformidadeAdaptadorV2 } from '../src/v2/garments/base-adapter.mjs';
 import { benchmarkFormasReaisBlusinhaSvg } from '../src/v2/garments/blusinha/benchmark-svg.mjs';
 import { guiaDeLinhasDoMolde } from '../src/v2/pedagogy/linhas-molde.mjs';
 import { auditarInicianteVirtual } from '../src/v2/pedagogy/virtual-beginner.mjs';
@@ -277,4 +280,77 @@ test('Guia das linhas usa a medida do molde e só mostra a linha de aparar quand
   const semMedidas = guiaDeLinhasDoMolde();
   assert.equal(semMedidas.distanciaDaBorda, null);
   assert.doesNotMatch(semMedidas.instrucoes.map(passo => passo.texto).join(' '), /[0-9]+ cm/);
+});
+
+test('Pesquisa de novas famílias distingue bloco, construção e disponibilidade de motor', () => {
+  const evase = planejarPesquisaConstrucao('saia', 'evase_com_pences');
+  assert.equal(evase.variante.implementada, false);
+  assert.equal(evase.variante.candidatosFreeSewing[0].url, 'https://freesewing.eu/designs/sarah/');
+  assert.equal(evase.variante.candidatosFreeSewing[0].podeContarParaG0, false);
+  assert.equal(planejarPesquisaConstrucao('saia', 'gode').variante.candidatosFreeSewing[0].nome, 'Sandy');
+  assert.equal(planejarPesquisaConstrucao('saia', 'franzida_com_cos').variante.candidatosFreeSewing.length, 0);
+  assert.equal(planejarPesquisaConstrucao('short', 'cos_integrado').variante.implementada, true);
+  assert.equal(planejarPesquisaConstrucao('vestido', 'vestido_com_forro').variante, null);
+  assert.deepEqual(planejarPesquisaConstrucao('__proto__').variantes, []);
+  assert.equal(evase.portoes.length, 8);
+});
+
+test('Portões genéricos bloqueiam evidência ausente e fichas de prova incompatíveis', () => {
+  const fonte = { categoria: 'saia-sintetica', construcao: 'teste', fontesG0: 'Fonte sintética', evidenciasG0: ['fonte-teste'] };
+  const ficha = { aprovado: true, data: '2026-12-10', relato: 'Ensaio sintético para o teste de portões.' };
+  const auditoriaIndependente = {
+    auditor: 'fixture-auditor',
+    aprovadoTecnicamente: true,
+    dimensoesObservadasMm: { cintura: 780 },
+    achados: [],
+  };
+  const auditoriaDidatica = auditarInicianteVirtual({
+    operationGraph: [{
+      id: 'op-prova', requerCheckpointProvaG7: true, facesContato: 'verificar', linhaCosturaNominal: 'verificar',
+      eSeDerErrado: 'verificar', inspecao: 'verificar', maquinaConfig: 'verificar',
+    }],
+  });
+  const completo = { ...fonte, auditoriaIndependente, auditoriaDidatica };
+  const ausente = avaliarPortoesPecaGenerico({ categoria: fonte.categoria, construcao: fonte.construcao, provaFisicaRegistro: ficha });
+  assert.deepEqual(ausente.gates.map(gate => gate.status), ['FAIL', 'PASS', 'FAIL', 'FAIL', 'FAIL', 'FAIL', 'FAIL', 'PENDENTE']);
+  assert.equal(ausente.gatesTecnicosOk, false);
+  assert.equal(ausente.maturidade.permiteCorteDefinitivo, false);
+  assert.equal(ausente.truthReport.statusLiberacao, 'BLOQUEADO_FALHA_ENGENHARIA');
+
+  const demonstração = avaliarPortoesPecaGenerico({ ...completo, demo: true, provaFisicaRegistro: ficha });
+  assert.equal(demonstração.gates[7].status, 'PENDENTE');
+  assert.equal(demonstração.maturidade.permiteCorteDefinitivo, false);
+  const dataInvalida = avaliarPortoesPecaGenerico({ ...completo, provaFisicaRegistro: { ...ficha, data: '2026-02-31' } });
+  assert.equal(dataInvalida.gates[7].status, 'PENDENTE');
+  const prova = avaliarPortoesPecaGenerico({ ...completo, provaFisicaRegistro: ficha });
+  assert.equal(prova.gates[7].status, 'PASS');
+  assert.equal(prova.maturidade.permiteCorteDefinitivo, true);
+
+  const qualidade = avaliarPortoesPecaGenerico(completo);
+  aplicarFichaFisicaAoRegistro(qualidade, ficha, { demo: false });
+  assert.equal(qualidade.gates[6].status, 'PASS');
+  assert.equal(qualidade.gates[7].status, 'PASS');
+  assert.deepEqual(qualidade.gates[7].evidencias, ['prova-2026-12-10']);
+  assert.throws(() => aplicarFichaFisicaAoRegistro(ausente, ficha, { demo: false }), /G0–G5/);
+});
+
+test('Auditoria de contrato rejeita portões duplicados e evidência vazia', () => {
+  const short = modelarShortV2(fixtureCaso001.entradas);
+  assert.equal(validarConformidadeAdaptadorV2(short).conforme, true);
+  const qualidade = { ...short.qualidade, gates: structuredClone(short.qualidade.gates) };
+  qualidade.gates[0].evidencias = ['   '];
+  assert.deepEqual(portoesTecnicosPendentes(qualidade.gates), ['G0_EVIDENCIA_TECNICA']);
+  assert.equal(validarConformidadeAdaptadorV2({ ...short, qualidade }).conforme, false);
+  qualidade.gates[0] = qualidade.gates[1];
+  assert.equal(validarConformidadeAdaptadorV2({ ...short, qualidade }).conforme, false);
+  assert.equal(validarConformidadeAdaptadorV2({ ...short, politicasReserva: {} }).conforme, false);
+});
+
+test('O campo legado de medidas de kimono não aprova prova física no traçado', () => {
+  const modelo = modelarKimono({
+    bustoCm: 94, quadrilCm: 102, tecido: 'tricoline de algodão',
+    provaFisicaRegistro: { aprovado: true, data: '2026-12-10', relato: 'Relato ainda sem vínculo com a versão.' },
+  });
+  assert.equal(modelo.qualidade.gates[7].status, 'PENDENTE');
+  assert.equal(modelo.qualidade.maturidade.permiteCorteDefinitivo, false);
 });

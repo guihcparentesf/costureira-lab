@@ -1,8 +1,12 @@
-# Costureira Lab v2.0.0-alpha.6
+# Costureira Lab v2.0.0-alpha.20
 
 Sistema local no Windows para **engenharia de moldes paramétricos sob medida** com portões *fail-closed* (`G0–G7`), auditoria geométrica independente, benchmark contra blocos reais (**Winifred Aldrich 4ª/6ª ed.**, **Helen Joseph-Armstrong**, **Palmer & Alto**, **Reader's Digest**, **Claire Shaeffer** e **FreeSewing `Titan`/`Paco`/`Bella`/`Breanna` v4.10.2 MIT**) e guias para a máquina **Singer Heavy Duty HD6805 / HD6805C**.
 
-O pacote `alpha.6` unifica todas as **4 categorias** (**kimono**, **short**, **blusinha** e **vestido**) nos geradores MCP principais com as telas **Croqui / Molde** e **Como costurar**, **montagem direta com alinhavo localizado quando necessário**, **prancha derivada dos contornos reais** e **visuais da chapa e das camadas**, mantendo as reservas de ajuste e os portões *fail-closed* `G0–G7`.
+Os geradores MCP de **kimono**, **short**, **blusinha** e **vestido** compartilham as telas **Croqui / Molde**, **Como costurar** e **Ateliê**. A bancada reúne o gesto ilustrado, a guia na chapa e a conferência em retalho. O Ateliê inclui aulas para a Singer HD6805C, biblioteca de tecidos, diagnóstico de falhas e enciclopédia de acabamentos.
+
+Baixe e abra [Saia Jardim](docs/demonstracoes/saia-ficticia-visual.html) e o [Acervo FreeSewing](docs/demonstracoes/acervo-freesewing.html) na mesma pasta. A Saia Jardim compara o bloco Sarah com um evasê de pences e oferece cinco exercícios em papel ou retalho. O acervo permite pesquisar 74 projetos e ampliar as 73 pranchas de geometria. [Registro da versão](docs/ACERVO-FREESEWING-ALPHA19.md) · [Fontes dos vídeos](docs/FONTES-VIDEO-DE-BANCADA.md)
+
+No briefing, `propor_modelagem_de_atelie` mostra imagens da construção e das alternativas, explica a diferença em linguagem comum e sugere acabamentos por região. `explicar_termo_de_costura` mostra a figura de termos como pence, cós e braguilha. Use `conferir_briefing_de_atelie` para registrar a escolha, o tecido e as medidas confirmadas. [Briefing com imagens](docs/BRIEFING-VISUAL-ALPHA20.md)
 
 > **Documentos normativos da v2:** [`docs/NORMA-GERAL-ENGENHARIA-E-VALIDACAO.md`](docs/NORMA-GERAL-ENGENHARIA-E-VALIDACAO.md) e [`docs/PROPOSTA-REFUNDACAO-V2.md`](docs/PROPOSTA-REFUNDACAO-V2.md).
 
@@ -22,17 +26,15 @@ No gerador atual, as quatro categorias incluem na primeira página do molde A4 o
 ## Instalação no Antigravity e no Codex (Local ou via GitHub)
 
 ### No Antigravity (local no workspace)
-- O comando `node scripts/build.mjs` compila o bundle MCP em `costureira-lab/server/index.mjs` e sincroniza o pacote pronto em:
-  - `.agents/plugins/costureira-lab` (workspace local)
-  - `%USERPROFILE%\.gemini\config\plugins\costureira-lab` (plugin global do usuário)
+- Em `costureira-lab/`, execute `pnpm build` para compilar o servidor, gerar a demonstração e exportar o ZIP em `output/exportacoes/`. Para também atualizar as cópias do plugin no workspace e no perfil do Antigravity, execute `node scripts/build.mjs --sincronizar-instalacao`.
 
 ### No Codex (via pasta local ou backup no GitHub)
 O repositório traz `.agents/plugins/marketplace.json`, `.codex-plugin/plugin.json`, `.mcp.json` e `costureira-lab/server/index.mjs` já compilados e portáteis (sem caminhos pessoais fixos):
 
-1. **Pela pasta local:** clone/aponte a branch `feature/costureira-lab-v2` deste repositório como marketplace local no Codex (`costureira-lab-v2` em `.agents/plugins/marketplace.json`).
-2. **Pelo backup no GitHub:** `https://github.com/guihcparentesf/costureira-lab.git` na branch `feature/costureira-lab-v2`.
+1. **Pela pasta local:** aponte o Codex para o marketplace `costureira-lab-v2` em `.agents/plugins/marketplace.json`.
+2. **Pelo GitHub:** use a branch [codex/didatica-visual-bancada](https://github.com/guihcparentesf/costureira-lab/tree/codex/didatica-visual-bancada).
 3. **Onde ficam suas medidas privadas e PDFs gerados:**
-   - Se `COSTUREIRA_RAIZ` estiver definida nas variáveis de ambiente do usuário/MCP, o servidor lê/grava nessa pasta (por exemplo, `f:\_COSTUREIRA LAB - Google`).
+   - Defina `COSTUREIRA_RAIZ` no ambiente do usuário ou do MCP para manter o servidor na pasta de dados existente.
    - Quando rodado diretamente do clone/marketplace local, detecta automaticamente a raiz do repositório.
    - Quando instalado remotamente no cache do Codex sem `local.json` nem `COSTUREIRA_RAIZ`, grava em `%USERPROFILE%\Documents\Costureira Lab v2` (mantendo seus arquivos `privado/` e `output/` separados do plugin).
 
@@ -43,11 +45,19 @@ O repositório traz `.agents/plugins/marketplace.json`, `.codex-plugin/plugin.js
 ```powershell
 Set-Location costureira-lab
 
-# Compilar bundle portátil e sincronizar plugin local
-node scripts/build.mjs
+# Compilar o bundle e exportar o pacote portátil
+pnpm build
 
-# Testes completos (34 testes: short, kimono, blusinha, vestido, reservas e MCP stdio)
-node --test
+# Suíte completa, incluindo MCP stdio
+pnpm test
+
+# Regenerar os HTMLs de demonstração e do acervo
+pnpm demonstracao
+
+# Consultar o acervo e gerar uma vista de estudo
+node src/cli.mjs catalogo-freesewing saia
+node src/cli.mjs previa-freesewing sandy
+node src/cli.mjs saia-jardim
 
 # Validar briefing e gerar protótipos
 node src/cli.mjs validar-short

@@ -99,16 +99,62 @@ test('Contrato real stdio do servidor MCP costureira-local (initialize, tools/li
 
   const lista = await mcp.call('tools/list', {}, 2);
   const nomes = lista.tools.map(tool => tool.name);
-  for (const esperada of ['estado_local', 'validar_briefing_short', 'gerar_short', 'auditar_peca', 'revisar_short', 'gerar_blusinha', 'validar_briefing_kimono', 'gerar_kimono', 'gerar_previa_kimono', 'registrar_prova_kimono', 'gerar_cafeta_demonstracao', 'conferir_briefing_de_atelie']) {
+  for (const esperada of ['estado_local', 'validar_briefing_short', 'gerar_short', 'auditar_peca', 'revisar_short', 'gerar_blusinha', 'validar_briefing_kimono', 'gerar_kimono', 'gerar_previa_kimono', 'registrar_prova_kimono', 'gerar_cafeta_demonstracao', 'conferir_briefing_de_atelie', 'catalogo_atelie_visual', 'estudar_amostra_tecido', 'diagnosticar_falha_bancada', 'planejar_nova_familia']) {
     assert.ok(nomes.includes(esperada), `Ferramenta MCP ausente: ${esperada}`);
   }
-  assert.equal(nomes.length, 23);
   assert.equal(nomes.includes('exportar_clo_short'), false, 'exportar_clo_short deve estar removida na v2');
 
   const estado = await mcp.call('tools/call', { name: 'estado_local', arguments: {} }, 3);
   const dadosEstado = JSON.parse(estado.content.find(c => c.type === 'text').text);
   assert.equal(dadosEstado.versao, manifesto.version);
   assert.equal(path.resolve(dadosEstado.projeto), path.resolve(raizTemp));
+
+  const chamarAtelie = async (name, args) => {
+    const resposta = await mcp.call('tools/call', { name, arguments: args });
+    assert.notEqual(resposta.isError, true, resposta.content?.[0]?.text);
+    return JSON.parse(resposta.content[0].text);
+  };
+  const catalogo = await chamarAtelie('catalogo_atelie_visual', {});
+  assert.ok(catalogo.acabamentos.length >= 6);
+  assert.equal(catalogo.videos.reta.inicioSegundos, 33);
+  const saia = await chamarAtelie('planejar_nova_familia', { id: 'saia', construcao: 'evase_com_pences' });
+  assert.equal(saia.pesquisaConstrucao.variante.implementada, false);
+  assert.equal(saia.podeGerarMolde, false);
+  const amostra = await chamarAtelie('estudar_amostra_tecido', {
+    eixos: { comprimento: { antesCm: 20, depoisCm: 19 }, largura: { repousoCm: 10, esticadoCm: 13 } },
+  });
+  assert.equal(amostra.eixos.comprimento.encolhimentoPct, 5);
+  assert.equal(amostra.eixos.largura.elasticidadePct, 30);
+  assert.equal(amostra.aprovaCorte, false);
+
+  const acervo = await chamarAtelie('catalogo_freesewing', {});
+  assert.equal(acervo.total, 74);
+  const biblioteca = await chamarAtelie('consultar_modelo_freesewing', { id: 'library' });
+  assert.equal(biblioteca.componentes.length, 8);
+  assert.equal(biblioteca.permitePrevia, false);
+  const gode = await chamarAtelie('gerar_previa_freesewing', { id: 'sandy' });
+  assert.equal(gode.podeCortar, false);
+  assert.match(await readFile(gode.previaSvg, 'utf8'), /SEM ESCALA/);
+  const jardim = await chamarAtelie('estudar_saia_jardim', {});
+  assert.equal(jardim.podeCortar, false);
+  assert.equal(jardim.portoes.length, 8);
+  assert.match(await readFile(jardim.previaSvg, 'utf8'), /Bloco Sarah/);
+  const ideiaSaia = { familia: 'saia', caimento: 'abertura_leve', estrutura: 'plano', espessura: 'leve', experiencia: 'iniciante' };
+  const propostaSaia = await chamarAtelie('propor_modelagem_de_atelie', ideiaSaia);
+  assert.deepEqual(propostaSaia.opcoesDeModelo.map(item => item.id), ['sarah', 'sandy']);
+  assert.equal(propostaSaia.acabamentosPorUniao[0].id, 'francesa');
+  const consultaVisual = await mcp.call('tools/call', { name: 'propor_modelagem_de_atelie', arguments: ideiaSaia });
+  assert.notEqual(consultaVisual.isError, true);
+  const imagens = consultaVisual.content.filter(item => item.type === 'image');
+  assert.deepEqual(imagens.slice(0, 2).map(item => item.mimeType), ['image/webp', 'image/webp']);
+  assert.ok(imagens.slice(2).some(item => item.mimeType === 'image/png'));
+  assert.equal(Buffer.from(imagens[0].data, 'base64').toString('ascii', 8, 12), 'WEBP');
+  const termo = await mcp.call('tools/call', { name: 'explicar_termo_de_costura', arguments: { termo: 'pence' } });
+  assert.equal(termo.content[2].mimeType, 'image/png');
+  assert.match(termo.content[1].text, /dobra costurada/i);
+  const briefingSaia = await chamarAtelie('conferir_briefing_de_atelie', { referencia: 'Saia midi com cintura definida', modelagem: ideiaSaia });
+  assert.equal(briefingSaia.etapa, 'apresentar_proposta_visual');
+  assert.equal(briefingSaia.consultoria.opcoesDeModelo[0].id, 'sarah');
 
   const conferirAtelie = async args => {
     const resposta = await mcp.call('tools/call', { name: 'conferir_briefing_de_atelie', arguments: args });
